@@ -1,0 +1,4 @@
+interface:
+  display_name: "整数哥德巴赫与筛法奇偶障碍"
+  short_description: "从第一性原理分析逐偶数问题，查新文献、核对旧反例并复算关键步骤"
+  default_prompt: "使用 $integer-goldbach-parity 检查一个整数哥德巴赫研究方向的假设、文献和反例。"

@@ -1,0 +1,41 @@
+[
+  {
+    "N": 100000000,
+    "z": 2,
+    "W": 2,
+    "K": 9,
+    "number_rows": 167,
+    "number_cols": 17,
+    "mass": 2839,
+    "ordered_pairs": 0,
+    "below_mid": 1411,
+    "above_mid": 1428,
+    "normalized_fourier": 0.89214266
+  },
+  {
+    "N": 3600000000,
+    "z": 3,
+    "W": 6,
+    "K": 7,
+    "number_rows": 992,
+    "number_cols": 89,
+    "mass": 88288,
+    "ordered_pairs": 0,
+    "below_mid": 50374,
+    "above_mid": 37914,
+    "normalized_fourier": 0.90947073
+  },
+  {
+    "N": 10000000000,
+    "z": 3,
+    "W": 6,
+    "K": 7,
+    "number_rows": 1582,
+    "number_cols": 149,
+    "mass": 235718,
+    "ordered_pairs": 0,
+    "below_mid": 134696,
+    "above_mid": 101022,
+    "normalized_fourier": 0.91206695
+  }
+]

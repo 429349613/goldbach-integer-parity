@@ -1,0 +1,114 @@
+[
+  {
+    "X": 256,
+    "prime_count": 54,
+    "model_count": 33,
+    "dyadic_even_count": 65,
+    "missing_even": 33,
+    "targets": [
+      130,
+      132,
+      134,
+      140,
+      142,
+      144
+    ],
+    "prime_reps": [
+      14,
+      18,
+      11,
+      14,
+      15,
+      22
+    ],
+    "all_deleted": 42,
+    "t": 6,
+    "J": 10,
+    "clipped_union": 17,
+    "relative_BV_endpoint": 161
+  },
+  {
+    "X": 1024,
+    "prime_count": 172,
+    "model_count": 129,
+    "dyadic_even_count": 257,
+    "missing_even": 130,
+    "targets": [
+      514,
+      516,
+      518,
+      526,
+      528,
+      530
+    ],
+    "prime_reps": [
+      27,
+      46,
+      22,
+      29,
+      50,
+      28
+    ],
+    "all_deleted": 135,
+    "t": 11,
+    "J": 21,
+    "clipped_union": 42,
+    "relative_BV_endpoint": 505
+  },
+  {
+    "X": 4096,
+    "prime_count": 564,
+    "model_count": 511,
+    "dyadic_even_count": 1025,
+    "missing_even": 515,
+    "targets": [
+      2052,
+      2054,
+      2056,
+      2064,
+      2066,
+      2068
+    ],
+    "prime_reps": [
+      130,
+      68,
+      64,
+      116,
+      67,
+      70
+    ],
+    "all_deleted": 428,
+    "t": 32,
+    "J": 37,
+    "clipped_union": 128,
+    "relative_BV_endpoint": 1347
+  },
+  {
+    "X": 16384,
+    "prime_count": 1900,
+    "model_count": 1860,
+    "dyadic_even_count": 4097,
+    "missing_even": 2181,
+    "targets": [
+      8196,
+      8198,
+      8200,
+      8208,
+      8210,
+      8212
+    ],
+    "prime_reps": [
+      326,
+      167,
+      246,
+      360,
+      208,
+      182
+    ],
+    "all_deleted": 1472,
+    "t": 84,
+    "J": 96,
+    "clipped_union": 349,
+    "relative_BV_endpoint": 4270
+  }
+]

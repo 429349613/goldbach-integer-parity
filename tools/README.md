@@ -1,0 +1,81 @@
+# 整数哥德巴赫的有限检验与数值证书
+
+这些脚本检查三个问题。给素数重新分配权重以后，哪些统计量仍然检测不到指定偶数的配对消失？用合数等量替换素数时，哪些同余条件会发生变化？筛法估计中使用的常数，能否用整数或有理数运算复核？
+
+每个脚本只支持其中明确规定的模型、参数和输入。有限实验不能推出所有偶数都有素数表示。
+
+## 从三个例子开始
+
+以下命令在仓库根目录执行，使用 Python 3.14。保留断言，避免 `-O`。这三个例子只依赖标准库。
+
+```sh
+python -B -X utf8 tools/spectral/check_reflected_prime_shifts.py
+python -B -X utf8 tools/chen/central_sixth_certificate.py
+python -B -X utf8 tools/models/test_boolean_diagnostic.py
+```
+
+| 脚本 | 复核对象 | 可比对的结果 |
+|---|---|---|
+| [反射素数平移](spectral/check_reflected_prime_shifts.py) | 限定 $3N/8\le p\le 5N/8$ 且 $(p,N)=1$，逐对枚举和按平移量汇总交叉核对 | $N=30026,30030$ 时中央有序素数对数分别为 98、418 |
+| [中央陈氏权](chen/central_sixth_certificate.py) | 有理数网格上下界，筛参数 $a=1/6,\ b=4/17$ | 第一行 $K\in[8020704,8038279]/10^9$。带 `assumed` 的各行另外使用了给定的上界或分布水平 |
+| [布尔表达式](models/test_boolean_diagnostic.py) | 用 $x^2=x$ 化简后，以独立真值表验证；同时检查伪证书和非法输入 | 6 项单元测试通过 |
+
+## 按问题选择工具
+
+| 目录 | 用途与代表入口 | 额外依赖 |
+|---|---|---|
+| [adversaries](adversaries/) | 线性规划比较零配对、镜像与真素数权，见 [六项回归](adversaries/regress.py) | NumPy、SciPy |
+| [replacement](replacement/) | [等量替换](replacement/bv_obstruction.py)、[分数权舍入](replacement/fractional_probe.py)、[轮类上下界](replacement/wheel_bounds.py)分开计算。舍入后的总量需要另查 | 前两项仅标准库，部分脚本用 NumPy |
+| [reflection](reflection/) | [除数块](reflection/reflected_divisor_block_check.py)、特征、相位方差与二次互反对照 | 除数块仅标准库，其余用 NumPy |
+| [g2](g2/) | [核对有号和下限恒等式](g2/g2_scan.py)。`g2_lp.py` 固定分母，对照 `adversaries` 的变分母模型 | NumPy、SciPy |
+| [bv](bv/) | [带符号 Buchstab 数值近似](bv/signed_buchstab.py)及大素数模检验 | NumPy |
+| [chen](chen/) | [平衡半素数](chen/balanced_semiprime_buchstab.py)、[有限对称矩](chen/finite_symmetric_moment_certificate.py)、[粗糙数重叠](chen/rough_overlap_certificate.py)等常数和边界 | 仅 `half_entropy_scalar_quadratic.py` 用 SymPy、mpmath |
+| [spectral](spectral/) | 反射平移、[素数质量配对](spectral/check_prime_mass_transport.py)、外层赋值、Euler 因子和微小区间见证 | 仅标准库 |
+| [windows](windows/) | [粗糙集边际容量](windows/rough_capacity_certificate.py)、[最小素因子](windows/least_factor_sieve_gap.py)、中央区间卷积 | 前两项仅标准库，大区间卷积另用 NumPy、SymPy |
+| [coprime](coprime/) | [互素纤维](coprime/rough_coprime_fibers.py)、合数补偿、单侧行和及前缀检验 | NumPy、SymPy |
+| [models](models/) | [布尔诊断](models/boolean_diagnostic.py)、[乘积碰撞](models/sidon_relocation.py)、反射映射及角投影 | 仅 `sv12_five_holdouts.py` 用 NumPy |
+
+保留目录之间的相对位置。`chen` 的两项积分检验复用 `windows/least_factor_sieve_gap.py`，`coprime/composite_compensation.py` 复用 `chen/central_sixth_certificate.py`。
+
+## 如何解释对手权的输出
+
+对固定偶数 $N$，给 $3\le p\le N-2$ 的每个素数一个权重 $w_p$，比较同一个统计量 $F$ 在三类权重下的值。真值取所有 $w_p=1$。对于 $N-p$ 为素数的位置，零配对模型固定 $w_p=0$，镜像模型固定 $w_p=2$。其余权重可在约束下改变。`BASE` 约束非负和总量，后续各档加入整除计数、同余误差、莫比乌斯和刘维尔统计、两素因子的整除行。
+
+```sh
+python -B -X utf8 tools/adversaries/adv_gate.py --N 10004 --stat g2 --jobs 1
+python -B -X utf8 tools/adversaries/regress.py 100004 --jobs=1
+```
+
+- `RESTATEMENT` 表示在指定的基本约束下，零配对模型已经无法匹配观测值。要得到一般的逻辑等价，还需要独立的数学证明。
+- `BLIND` 表示该次数值检验未排除零配对和镜像两类模型。带绝对值的目标只精确建模最小值，利用观测符号近似最大值只能给出最大值的下界。此时判定仅按最小值做单侧筛查。
+- `PROVEN_INFO_DISTINGUISHES` 表示在增加给定的有限约束后，数值区间排除了观测值。约束以真实样本为中心，容差会影响结果。`CONSTRAINTS_INFEASIBLE` 表示约束自身已不可行。
+- `adv_gate_t2.py` 的一般系数检验用交替符号搜索。没有发现违反项只表示该次搜索未找到。浮点 LP 的返回码、对偶灵敏度及启发式割均须与严格有理证书区分。
+
+内置的六个统计量在 [stats_builtin.py](adversaries/stats_builtin.py) 中定义。命令行使用内置名称；自定义统计量可直接调用 `adv_gate.gate(ctx, stat)`。回归输出在当前工作目录生成 `regress_100004.json`，任一回归不符都以非零状态退出。
+
+## 复现记录
+
+测试环境为 Python 3.14.4、NumPy 2.5.3、SciPy 1.18.1、SymPy 1.14.0、mpmath 1.3.0。可在独立 Python 环境中按需安装。
+
+```sh
+python -m pip install numpy==2.5.3 scipy==1.18.1 sympy==1.14.0 mpmath==1.3.0
+```
+
+68 个 Python 文件均完成语法检查。其中 61 个作为入口，在独立的临时工作目录中串行运行了 62 次，全部正常退出。轮类证书分生成、重放两次。`regress.py` 在 $N=100004$ 的六项比较符合预期，72 次 LP 的状态码均为 0。布尔诊断的 6 项测试通过。没有断言的统计或搜索入口只检查了程序能否跑完。
+
+下列是使用显式参数的入口，其余已跑入口采用各自默认参数。调用 `wheel_bounds.py` 的两条命令应在同一工作目录按顺序执行。
+
+```sh
+python -B -X utf8 tools/adversaries/adv_gate_t2.py --N 2004 --max-iter 2
+python -B -X utf8 tools/g2/g2_scan.py 1000006
+python -B -X utf8 tools/reflection/e1_adversaries.py 100004
+python -B -X utf8 tools/replacement/swap_bv_probe.py 100004
+python -B -X utf8 tools/replacement/wheel_bounds.py --N 2004 --layered --steps 8 --save-cert
+python -B -X utf8 tools/replacement/wheel_bounds.py --N 2004 --verify-cert
+python -B -X utf8 tools/models/sidon_relocation.py 10004 100004
+python -B -X utf8 tools/models/boolean_diagnostic.py '["mul", ["w"], ["w"]]'
+```
+
+另两条显式命令见上面的对手权示例。`g2_scan.py` 和轮类证书会在工作目录写出 JSON 或 NPZ，复跑同名文件会被覆盖。$N=2004$ 的轮类示例重放得到 $[0,1643/8]$，只验证该分数模型的上下界。
+
+`stats_builtin.py` 作为导入模块参与测试。未单独运行 `g2/g2_lp.py` 的完整优化、`bv/bv_large_prime_adv.py`、`models/sv12_five_holdouts.py`，以及 `windows` 下的 `double_semiprime_interval.py`、`quarter_semiprime_residual.py`、`cross_scale_cofactor.py` 三个大区间程序。这些程序的默认规模更大。

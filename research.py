@@ -1,0 +1,329 @@
+"""Offline search and validation for the integer Goldbach parity ledger."""
+
+import argparse
+from collections import Counter
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import sys
+import tempfile
+import unicodedata
+
+
+ROOT = Path(__file__).resolve().parent
+LEDGER = "ledger/records.jsonl"
+SECTIONS = ("notes", "obstructions", "studies", "references")
+ROOT_DOCS = ("SURVEY.md", "METHOD.md")
+FIELDS = ("id", "idea", "status", "reason", "evidence")
+ID = re.compile(r"[A-Z][A-Z0-9]*-[0-9]{2,}")
+CACHE = ROOT / ".cache" / "research-v1.idx"
+ALIASES = (
+    ("哥德巴赫", "哥猜", "goldbach"),
+    ("奇偶", "parity"),
+    ("筛法", "sieve"),
+    ("莫比乌斯", "默比乌斯", "möbius", "mobius", "moebius", "μ", r"\mu"),
+    ("刘维尔", "柳维尔", "liouville", "lambda", "λ", r"\lambda"),
+    ("冯·曼戈尔特", "芒戈尔特", "mangoldt", "Λ", r"\Lambda"),
+    ("布赫斯塔布", "布赫施塔布", "buchstab"),
+    ("狄利克雷", "dirichlet"),
+    ("半素数", "semiprime"),
+    ("反射", "reflection", "reflected"),
+    ("反模型", "countermodel", "counterexample", "反例"),
+    ("对手", "adversary", "adversarial"),
+    ("傅里叶", "傅立叶", "fourier", "全频", "所有频率", "all frequencies"),
+    ("例外", "例外集", "稀疏富零点", "孤洞", "稀疏零点", "exceptional set"),
+    ("塞尔伯格", "塞尔贝格", "selberg"),
+    ("贝尔林", "伯林", "beurling"),
+    ("粗糙", "rough"),
+    ("线性规划", "linear programming", "lp"),
+    ("type ii", "type 2", "typeii", "type2", "二型", "第二类和"),
+    ("bv", "bombieri-vinogradov", "bombieri vinogradov"),
+    ("grh", "广义黎曼假设", "generalized riemann hypothesis"),
+    ("ν", r"\nu", "nu"),
+    ("ζ", r"\zeta", "zeta"),
+    ("ω", r"\omega", "omega"),
+    ("θ", r"\theta", "theta"),
+    ("π", r"\pi", "pi"),
+)
+
+
+def normalize(text):
+    text = unicodedata.normalize("NFKC", text)
+    # Preserve uppercase von Mangoldt Λ separately from Liouville λ.
+    text = text.replace(r"\Lambda", "Λ").replace("Λ", "mangoldt")
+    text = text.replace("‐", "-").replace("‑", "-").replace("–", "-").replace("−", "-")
+    return " ".join(text.casefold().split())
+
+
+GROUPS = [tuple(map(normalize, group)) for group in ALIASES]
+SYNONYMS = {term: group for group in GROUPS for term in group}
+
+
+def is_link(path):
+    info = path.lstat()
+    return stat.S_ISLNK(info.st_mode) or bool(
+        getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+    )
+
+
+def local_file(relative):
+    """Accept existing, ordinary files addressed by repository-relative POSIX paths."""
+    if not isinstance(relative, str) or re.search(r"[:\\\x00-\x1f]", relative):
+        raise ValueError("引用须为仓库内的相对路径")
+    path = ROOT
+    for part in relative.split("/"):
+        if not part or part.startswith(".") or part.endswith((" ", ".")):
+            raise ValueError(f"引用越界或含隐藏路径 {relative!r}")
+        path = path / part
+        if is_link(path):
+            raise ValueError(f"引用不能经过链接 {relative!r}")
+    if not path.is_file() or not path.resolve().is_relative_to(ROOT):
+        raise ValueError(f"引用不是仓库内的文件 {relative!r}")
+    return path
+
+
+def read_ledger():
+    raw = local_file(LEDGER).read_bytes()
+    records, checked = {}, set()
+    for n, line in enumerate(raw.decode("utf-8-sig").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+            if not isinstance(row, dict):
+                raise ValueError("每行应为 JSON 对象")
+            for field in FIELDS:
+                if not isinstance(row.get(field), str) or not row[field].strip():
+                    raise ValueError(f"{field} 应为非空字符串")
+            key = row["id"]
+            if not ID.fullmatch(key):
+                raise ValueError(f"ID 格式错误 {key!r}")
+            if key in records:
+                raise ValueError(f"重复 ID {key}")
+            refs = row.get("refs", [])
+            if not isinstance(refs, list):
+                raise ValueError("refs 应为路径列表")
+            for ref in refs:
+                if not isinstance(ref, str):
+                    raise ValueError("引用应为字符串")
+                if ref not in checked:
+                    try:
+                        local_file(ref)
+                    except OSError as exc:
+                        raise ValueError(f"引用文件缺失或不可读 {ref!r}") from exc
+                    checked.add(ref)
+            records[key] = {field: row[field] for field in FIELDS} | {"refs": refs}
+        except ValueError as exc:
+            raise ValueError(f"{LEDGER} 第 {n} 行，{exc}") from exc
+    if not records:
+        raise ValueError("总账为空")
+    return raw, records
+
+
+def documents(directory):
+    """Do not descend into hidden folders, symlinks or Windows junctions."""
+    if not directory.exists() or is_link(directory) or not directory.is_dir():
+        return
+    for path in sorted(directory.iterdir(), key=lambda p: p.name):
+        if path.name.startswith(".") or is_link(path):
+            continue
+        if path.is_dir():
+            yield from documents(path)
+        elif path.suffix.lower() == ".md" and path.is_file():
+            yield path.relative_to(ROOT).as_posix(), path.read_bytes()
+
+
+def cache_path():
+    folder = CACHE.parent
+    if folder.exists() and (is_link(folder) or not folder.is_dir()):
+        raise ValueError(".cache 必须是仓库内的普通目录")
+    folder.mkdir(exist_ok=True)
+    if folder.resolve() != ROOT / ".cache" or is_link(folder):
+        raise ValueError(".cache 不可指向其他位置")
+    if CACHE.exists() and (is_link(CACHE) or not CACHE.is_file()):
+        raise ValueError("索引位置不可为链接或目录")
+    return CACHE
+
+
+def write_index(path, data):
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    temp = tempfile.NamedTemporaryFile(dir=path.parent, prefix="research-", delete=False)
+    try:
+        with temp:
+            temp.write(hashlib.sha256(payload).hexdigest().encode() + b"\n" + payload)
+            temp.flush()
+            os.fsync(temp.fileno())
+        os.replace(temp.name, path)
+    finally:
+        Path(temp.name).unlink(missing_ok=True)
+
+
+def index(raw, records, rebuild=False):
+    # Include paths and bytes to catch renames and edits preserving size and mtime.
+    docs = {k: v for section in SECTIONS for k, v in documents(ROOT / section)}
+    for name in ROOT_DOCS:
+        path = ROOT / name
+        if path.is_file() and not is_link(path):
+            docs[name] = path.read_bytes()
+    digest = hashlib.sha256(Path(__file__).read_bytes())
+    digest.update(hashlib.sha256(raw).digest())
+    for relative, content in docs.items():
+        digest.update(relative.encode("utf-8") + b"\0" + hashlib.sha256(content).digest())
+    revision = digest.hexdigest()
+    cache = cache_path()
+    if not rebuild:
+        try:
+            checksum, payload = cache.read_bytes().split(b"\n", 1)
+            if checksum == hashlib.sha256(payload).hexdigest().encode():
+                data = json.loads(payload)
+                if (data["revision"] == revision and isinstance(data["text"], dict)
+                        and data["text"].keys() == records.keys() | docs.keys()):
+                    return data["text"], False
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+
+    text = {}
+    for key, row in records.items():
+        lines = [row[field] for field in FIELDS[1:]] + row["refs"]
+        text[key] = [(line, normalize(line)) for line in lines]
+    for path, content in docs.items():
+        text[path] = [(line.strip(), normalize(line)) for line in content.decode("utf-8-sig").splitlines()]
+    write_index(cache, {"revision": revision, "text": text})
+    return text, True
+
+
+def search(text, records, terms, scope, limit):
+    terms = [normalize(term) for term in terms]
+    if not all(terms):
+        raise ValueError("关键词不能为空")
+    # Short Latin abbreviations must not match inside e.g. "alpha" or "number".
+    def pattern(term):
+        parts = []
+        for word in SYNONYMS.get(term, (term,)):
+            part = re.escape(word)
+            if re.fullmatch("[a-z]{1,3}", word):
+                part = r"(?<![a-z])" + part + r"(?![a-z])"
+            elif word.startswith("\\"):
+                part += r"(?![a-z])"
+            parts.append(part)
+        return re.compile("|".join(parts))
+
+    queries = [pattern(term) for term in terms]
+    hits = []
+    for key, lines in text.items():
+        kind = "records" if key in records else "docs"
+        if scope not in ("all", kind):
+            continue
+        title = records[key]["idea"] if kind == "records" else key
+        head = normalize(key + " " + title)
+        corpus = head + "\n" + "\n".join(s for _, s in lines)
+        if not all(q.search(corpus) for q in queries):
+            continue
+        score = sum(bool(q.search(head)) for q in queries)
+        hit = {"kind": kind, "title": title}
+        if kind == "records":
+            hit.update(id=key, status=records[key]["status"])
+        else:
+            hit["path"] = key
+        for n, (line, folded) in enumerate(lines, 1):
+            offsets = [m.start() for q in queries if (m := q.search(folded))]
+            if offsets:
+                start = max(0, min(offsets) - 45)
+                hit["snippet"] = line[start:start + 180]
+                if kind == "docs":
+                    hit["line"] = n
+                break
+        exact = normalize(key) in terms
+        hits.append(((kind != "records", not exact, -score, key), hit))
+    return {"total": len(hits), "results": [hit for _, hit in sorted(hits)[:limit]]}
+
+
+def display(command, result):
+    if command == "show":
+        print(result["id"], result["idea"])
+        for field, label in (("status", "状态"), ("reason", "依据"), ("evidence", "证据")):
+            print(f"{label}　{result[field]}")
+        for ref in result["refs"]:
+            print("  ", ref)
+    elif command == "search":
+        print(f"共 {result['total']} 项，显示 {len(result['results'])} 项")
+        if not result["total"]:
+            print("可以试试更短的关键词，或减少需要同时匹配的条件（AND）。")
+        for hit in result["results"]:
+            if "id" in hit:
+                print(f"{hit['id']} [{hit['status']}] {hit['title']}")
+            else:
+                line = f"#{hit['line']}" if "line" in hit else ""
+                print(hit["path"] + line)
+            if "snippet" in hit and hit["snippet"] != hit["title"]:
+                print("  ", hit["snippet"])
+    elif command == "stats":
+        print("记录数", result["records"])
+        for key, counts in (("分组", result["by_prefix"]), ("状态", result["by_status"])):
+            print(key)
+            for name, count in sorted(counts.items()):
+                print(f"  {name}  {count}")
+    elif command == "index":
+        print("已重建" if result["rebuilt"] else "索引有效", f"记录 {result['records']}，文档 {result['docs']}")
+    else:
+        print(f"检查通过，{result['records']} 条记录，{result['refs']} 条文件引用")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    subs = parser.add_subparsers(dest="command", required=True)
+    find = subs.add_parser("search", help="检索全部关键词，优先显示总账")
+    find.add_argument("terms", nargs="+")
+    find.add_argument("--scope", choices=("all", "records", "docs"), default="all")
+    find.add_argument("-n", "--limit", type=int, default=10)
+    subs.add_parser("show", help="显示单条记录").add_argument("id")
+    subs.add_parser("index", help="更新索引").add_argument("--rebuild", action="store_true")
+    subs.add_parser("check", help="验证总账及文件引用")
+    subs.add_parser("stats", help="按编号和状态计数")
+    for sub in [parser, *subs.choices.values()]:
+        sub.add_argument("--json", action="store_true", default=argparse.SUPPRESS, help="输出 JSON")
+    args = parser.parse_args()
+    as_json = getattr(args, "json", False)
+    try:
+        raw, records = read_ledger()
+        result = {"records": len(records)}
+        if args.command == "check":
+            result.update(ok=True, refs=sum(len(row["refs"]) for row in records.values()))
+        elif args.command == "stats":
+            result.update(by_prefix=Counter(key.partition("-")[0] for key in records),
+                          by_status=Counter(row["status"] for row in records.values()))
+        elif args.command == "show":
+            key = args.id.strip().upper()
+            if key not in records:
+                raise ValueError(f"无此记录 {key}")
+            result = records[key]
+        else:
+            if args.command == "search" and args.limit < 1:
+                raise ValueError("--limit 应为正数")
+            text, rebuilt = index(raw, records, getattr(args, "rebuild", False))
+            if args.command == "index":
+                result.update(rebuilt=rebuilt, docs=len(text) - len(records))
+            else:
+                result = search(text, records, args.terms, args.scope, args.limit)
+        if as_json:
+            print(json.dumps(result, ensure_ascii=False))
+        else:
+            display(args.command, result)
+    except (ValueError, OSError) as exc:
+        message = exc.strerror if isinstance(exc, OSError) else str(exc)
+        if as_json:
+            print(json.dumps({"error": message}, ensure_ascii=False))
+        else:
+            print(message, file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
+    sys.exit(main())

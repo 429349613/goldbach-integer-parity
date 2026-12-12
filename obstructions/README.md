@@ -1,0 +1,28 @@
+# 方法的适用边界
+
+每个反例都有条件。若要使用一条排除结论，先比对统计量、变量范围、归一化和允许的误差。改变这些条件时应重新检查反例。
+
+- [AL-25、AL-26 与跨位置 / R1–R4 候选的二难全族塌缩](<al25-al26-cross-position-dichotomy.md>)
+- [先证“平均”或“几乎所有 N”，再传到每个 N](<average-over-n-then-transfer.md>)
+- [三条可能的桥各自遗漏什么](<bridge-three-observables.md>)
+- [双截点插值后将负合数项当小误差](<composite-interpolant-absolute-negative.md>)
+- [F3a 非对称 1/2 通道上的模长/大值天花板、单侧移围道与特征侧 Vaughan 塌缩](<f3a-magnitude-and-vaughan-block.md>)
+- [高次互反（三次、四次、一般 n 次）造逐对对象：K5′ 塌缩](<higher-reciprocity-k5-prime.md>)
+- [只用线性统计证 r(N)  0](<linear-statistics-only.md>)
+- [LWW 型标记素数机制：迁到反射 N−p，或拿来供给哥猜的破奇偶输入](<lww-marked-prime-rough-blind.md>)
+- [Mangerel 有限 Fourier 伸缩刚性推进 $g_y$、固定 $N$ 模伸缩群与粗糙分解超图 R1/R2 塌缩](<mangerel-dilation-and-hypergraph-r1r2.md>)
+- [模形式/θ 恒等式的计数奇偶：2-adic 稀疏性](<modular-parity-lacunarity.md>)
+- [Goal 第 1 轮（N1/N2）：Guo 对数 Chowla、Li–Liu $(1+1.9)$、素数阶乘 2-进特征墙与带号超图塌缩](<n1-n2-guo-liliu-f2-signed-hypergraph.md>)
+- [死路卡：/goal 第 2 轮 N3/N4（Pascadi 非阿贝尔 Kloosterman 放大、移位素数和积构型、单位圆复积性形变与 $p$-进精度分级层上同调）](<n3-n4-pascadi-sumproduct-complex-sheaf.md>)
+- [死路卡：/goal 第 3 轮 N5/N6（双侧反射耦合平滑相变、自由概率非交换累积量、热带代数/积和式 R2，与 MPPTW/PW 三线性引擎、Sawin–Shusterman 假设 $R^$ 极限边界）](<n5-n6-twosided-tropical-permanent-mpptw-rstar.md>)
+- [死路卡：v3.0 预筛第 4 轮 N7/N8（Beyond Endoscopy 固定迹轨道、Akeno 2606.29559 哥猜分布水平、v3.0 第 2 档未封区全封口与 Raghavan 2603.27045 迭代 Kell](<n7-n8-beyond-endoscopy-akeno-tier2-heavycoin-km.md>)
+- [死路卡：第 3 档大山硬攻 N9/N10（Beyond Endoscopy 非椭圆双曲项与行列式泊松、分裂环面相对迹公式 $T\backslash\mathrm{PGL}_2/T$、2026 Dirichlet 负矩与高秩/移位双](<n9-n10-nonelliptic-rtf-negmoments-shifted-conv.md>)
+- [ν_rough 单靠 PNT＋BV 就能被检出，不能再当判死对手](<nu-rough-bv-visible.md>)
+- [粗糙三因子：单独证“开中段的三因子数 ≤ 25.7316% M”](<rough-fifth-middle-share.md>)
+- [粗糙端的闭轨、换圈和同位碰撞](<rough-loop-cycle-diagonal.md>)
+- [借"目标集的调和/代数结构"或"模长圆法"，在粗糙尺度上分辨 N−p 是素数还是 P₂](<rough-target-harmonic-borrow.md>)
+- [粗糙阈值阶梯 Z：刻度错，且整条阶梯不破奇偶](<rough-threshold-ladder-z.md>)
+- [DEAD：自筛 / "p 同时作加数和因子" 族 𝔉_θ（2026-12-02，sandbox-day1）](<self-sieve-summand-factor.md>)
+- [用 λ 完全积性"锁号"的多点乘法约束统计量（附：Λ⊗Λ 两侧联合分解）](<sign-lock-multiplicative-relations.md>)
+- [把 (p, N−p) 同时抬到某个代数对象里，借那个对象的结构破奇偶](<simultaneous-lift.md>)
+- [把 Type I 水平提到 EH，再用陈氏型账本](<type1-level-up-to-eh.md>)

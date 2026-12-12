@@ -1,0 +1,369 @@
+{
+  "small": {
+    "generator_sets": 2048,
+    "bound": 12,
+    "aux": [
+      2,
+      3,
+      5
+    ]
+  },
+  "bohr": [
+    {
+      "model": "bohr",
+      "N": 130,
+      "X": 256,
+      "r_p": 14,
+      "r_s": 0,
+      "rows": [
+        {
+          "q": 2,
+          "anchor": false,
+          "D": 42,
+          "A": 0,
+          "rescued": 0,
+          "semiprime_holes": 54,
+          "semiprime_defects": 54,
+          "semiprime_signed_loss": 54,
+          "H": 255,
+          "all_signed_loss": 255
+        },
+        {
+          "q": 3,
+          "anchor": true,
+          "D": 42,
+          "A": 33,
+          "rescued": 8,
+          "semiprime_holes": 34,
+          "semiprime_defects": 39,
+          "semiprime_signed_loss": 29,
+          "H": 188,
+          "all_signed_loss": 136
+        }
+      ],
+      "add_two_control": {
+        "q": 2,
+        "anchor": true,
+        "D": 41,
+        "A": 0,
+        "rescued": 0,
+        "semiprime_holes": 41,
+        "semiprime_defects": 41,
+        "semiprime_signed_loss": 41,
+        "H": 151,
+        "all_signed_loss": 114
+      },
+      "missing_even": 33
+    },
+    {
+      "model": "bohr",
+      "N": 514,
+      "X": 1024,
+      "r_p": 27,
+      "r_s": 0,
+      "rows": [
+        {
+          "q": 2,
+          "anchor": false,
+          "D": 135,
+          "A": 0,
+          "rescued": 0,
+          "semiprime_holes": 172,
+          "semiprime_defects": 172,
+          "semiprime_signed_loss": 172,
+          "H": 1023,
+          "all_signed_loss": 1023
+        },
+        {
+          "q": 3,
+          "anchor": true,
+          "D": 135,
+          "A": 128,
+          "rescued": 34,
+          "semiprime_holes": 101,
+          "semiprime_defects": 110,
+          "semiprime_signed_loss": 92,
+          "H": 755,
+          "all_signed_loss": 538
+        }
+      ],
+      "add_two_control": {
+        "q": 2,
+        "anchor": true,
+        "D": 134,
+        "A": 0,
+        "rescued": 0,
+        "semiprime_holes": 134,
+        "semiprime_defects": 134,
+        "semiprime_signed_loss": 134,
+        "H": 637,
+        "all_signed_loss": 484
+      },
+      "missing_even": 130
+    },
+    {
+      "model": "bohr",
+      "N": 2052,
+      "X": 4096,
+      "r_p": 130,
+      "r_s": 0,
+      "rows": [
+        {
+          "q": 2,
+          "anchor": false,
+          "D": 428,
+          "A": 0,
+          "rescued": 0,
+          "semiprime_holes": 564,
+          "semiprime_defects": 564,
+          "semiprime_signed_loss": 564,
+          "H": 4095,
+          "all_signed_loss": 4095
+        },
+        {
+          "q": 3,
+          "anchor": true,
+          "D": 428,
+          "A": 473,
+          "rescued": 99,
+          "semiprime_holes": 329,
+          "semiprime_defects": 369,
+          "semiprime_signed_loss": 289,
+          "H": 2996,
+          "all_signed_loss": 2005
+        }
+      ],
+      "add_two_control": {
+        "q": 2,
+        "anchor": true,
+        "D": 427,
+        "A": 0,
+        "rescued": 0,
+        "semiprime_holes": 427,
+        "semiprime_defects": 427,
+        "semiprime_signed_loss": 427,
+        "H": 2566,
+        "all_signed_loss": 1898
+      },
+      "missing_even": 515
+    },
+    {
+      "model": "bohr",
+      "N": 8196,
+      "X": 16384,
+      "r_p": 326,
+      "r_s": 0,
+      "rows": [
+        {
+          "q": 2,
+          "anchor": false,
+          "D": 1472,
+          "A": 0,
+          "rescued": 0,
+          "semiprime_holes": 1900,
+          "semiprime_defects": 1900,
+          "semiprime_signed_loss": 1900,
+          "H": 16383,
+          "all_signed_loss": 16383
+        },
+        {
+          "q": 3,
+          "anchor": true,
+          "D": 1472,
+          "A": 1674,
+          "rescued": 274,
+          "semiprime_holes": 1198,
+          "semiprime_defects": 1317,
+          "semiprime_signed_loss": 1079,
+          "H": 12125,
+          "all_signed_loss": 7730
+        }
+      ],
+      "add_two_control": {
+        "q": 2,
+        "anchor": true,
+        "D": 1471,
+        "A": 0,
+        "rescued": 0,
+        "semiprime_holes": 1471,
+        "semiprime_defects": 1471,
+        "semiprime_signed_loss": 1471,
+        "H": 10319,
+        "all_signed_loss": 7349
+      },
+      "missing_even": 2181
+    }
+  ],
+  "counterexamples": {
+    "prescribed_target": [
+      {
+        "N": 6,
+        "deleted": 1,
+        "r_p": 1,
+        "X": 12,
+        "H": 0
+      },
+      {
+        "N": 10,
+        "deleted": 2,
+        "r_p": 3,
+        "X": 20,
+        "H": 0
+      },
+      {
+        "N": 34,
+        "deleted": 4,
+        "r_p": 7,
+        "X": 68,
+        "H": 0
+      },
+      {
+        "N": 100,
+        "deleted": 6,
+        "r_p": 12,
+        "X": 200,
+        "H": 0
+      },
+      {
+        "N": 202,
+        "deleted": 9,
+        "r_p": 17,
+        "X": 404,
+        "H": 0
+      },
+      {
+        "N": 1004,
+        "deleted": 18,
+        "r_p": 36,
+        "X": 2008,
+        "H": 0
+      }
+    ],
+    "signed_blind": [
+      {
+        "X": 100,
+        "signed_diff": 0,
+        "holes": 24
+      },
+      {
+        "X": 1000,
+        "signed_diff": -4,
+        "holes": 250
+      },
+      {
+        "X": 10000,
+        "signed_diff": -3,
+        "holes": 2500
+      },
+      {
+        "X": 100000,
+        "signed_diff": 0,
+        "holes": 24999
+      }
+    ]
+  },
+  "controls": [
+    {
+      "model": "true",
+      "N": 10004,
+      "X": 10004,
+      "r_p": 198,
+      "r_s": 198,
+      "rows": [
+        {
+          "q": 2,
+          "anchor": true,
+          "D": 0,
+          "A": 0,
+          "rescued": 0,
+          "semiprime_holes": 0,
+          "semiprime_defects": 0,
+          "semiprime_signed_loss": 0,
+          "H": 0,
+          "all_signed_loss": 0
+        },
+        {
+          "q": 3,
+          "anchor": true,
+          "D": 0,
+          "A": 0,
+          "rescued": 0,
+          "semiprime_holes": 0,
+          "semiprime_defects": 0,
+          "semiprime_signed_loss": 0,
+          "H": 0,
+          "all_signed_loss": 0
+        }
+      ],
+      "add_two_control": null
+    },
+    {
+      "model": "true",
+      "N": 100004,
+      "X": 100004,
+      "r_p": 1254,
+      "r_s": 1254,
+      "rows": [
+        {
+          "q": 2,
+          "anchor": true,
+          "D": 0,
+          "A": 0,
+          "rescued": 0,
+          "semiprime_holes": 0,
+          "semiprime_defects": 0,
+          "semiprime_signed_loss": 0,
+          "H": 0,
+          "all_signed_loss": 0
+        },
+        {
+          "q": 3,
+          "anchor": true,
+          "D": 0,
+          "A": 0,
+          "rescued": 0,
+          "semiprime_holes": 0,
+          "semiprime_defects": 0,
+          "semiprime_signed_loss": 0,
+          "H": 0,
+          "all_signed_loss": 0
+        }
+      ],
+      "add_two_control": null
+    },
+    {
+      "model": "CRT35",
+      "N": 100004,
+      "X": 100004,
+      "r_p": 1254,
+      "r_s": 0,
+      "rows": [
+        {
+          "q": 2,
+          "anchor": true,
+          "D": 627,
+          "A": 0,
+          "rescued": 0,
+          "semiprime_holes": 627,
+          "semiprime_defects": 627,
+          "semiprime_signed_loss": 627,
+          "H": 627,
+          "all_signed_loss": 0
+        },
+        {
+          "q": 3,
+          "anchor": true,
+          "D": 627,
+          "A": 627,
+          "rescued": 0,
+          "semiprime_holes": 627,
+          "semiprime_defects": 793,
+          "semiprime_signed_loss": 461,
+          "H": 627,
+          "all_signed_loss": -1662
+        }
+      ],
+      "add_two_control": null
+    }
+  ]
+}

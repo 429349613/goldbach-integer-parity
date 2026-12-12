@@ -1,0 +1,151 @@
+[
+  {
+    "id": "L-goldbach-binary-pointwise-positivity",
+    "checked": "2026-12-12",
+    "desk": "goldbach",
+    "route_id": "default",
+    "module": "Conjectures.Goldbach.BinaryPointwisePositivity",
+    "status": "closed",
+    "topic": "逐点正性",
+    "related": [
+      "SV-12",
+      "SP-17"
+    ],
+    "dependency_count": 67,
+    "dependencies_in_selection": []
+  },
+  {
+    "id": "L-goldbach-central-rough-chen-mass",
+    "checked": "2026-12-12",
+    "desk": "goldbach",
+    "route_id": "farey-inverse-sieve",
+    "module": "Conjectures.Goldbach.CentralRoughChenMass",
+    "status": "open",
+    "topic": "中央陈氏质量",
+    "related": [
+      "SV-39",
+      "SV-12"
+    ],
+    "dependency_count": 0,
+    "dependencies_in_selection": []
+  },
+  {
+    "id": "L-goldbach-li-liu-hypothesis-c",
+    "checked": "2026-12-12",
+    "desk": "goldbach",
+    "route_id": "li-liu-spectral",
+    "module": "Conjectures.Goldbach.LiLiuHypothesisC",
+    "status": "open",
+    "topic": "李–刘谱假设 C",
+    "related": [
+      "SP-17"
+    ],
+    "dependency_count": 2,
+    "dependencies_in_selection": []
+  },
+  {
+    "id": "L-goldbach-rough-fifth-two-positive-weights-semiprime-null",
+    "checked": "2026-12-12",
+    "desk": "goldbach",
+    "route_id": "rough-fifth-parity",
+    "module": "Conjectures.Goldbach.RoughFifthTwoPositiveWeightsSemiprimeNull",
+    "status": "open",
+    "topic": "两种正权消去半素数",
+    "related": [
+      "SV-18",
+      "SV-40"
+    ],
+    "dependency_count": 0,
+    "dependencies_in_selection": []
+  },
+  {
+    "id": "L-goldbach-rough-fifth-three-prime-first-band-20002",
+    "checked": "2026-12-12",
+    "desk": "goldbach",
+    "route_id": "rough-fifth-parity",
+    "module": "Conjectures.Goldbach.RoughFifthThreePrimeFirstBand20002",
+    "status": "proved",
+    "topic": "粗糙三因子的极窄首带",
+    "related": [
+      "SV-19",
+      "SV-46"
+    ],
+    "dependency_count": 2,
+    "dependencies_in_selection": []
+  },
+  {
+    "id": "L-goldbach-red-a-rough-fifth-three-factor-after-first-band",
+    "checked": "2026-12-12",
+    "desk": "goldbach",
+    "route_id": "rough-fifth-parity",
+    "module": "Conjectures.Goldbach.RedARoughFifthThreeFactorAfterFirstBand",
+    "status": "open",
+    "topic": "扣除首带后的三因子盒",
+    "related": [
+      "SV-19",
+      "SV-47"
+    ],
+    "dependency_count": 1,
+    "dependencies_in_selection": [
+      "L-goldbach-rough-fifth-three-prime-first-band-20002"
+    ]
+  },
+  {
+    "id": "L-sieve-parity-u4-beurling-capacity-obstruction",
+    "checked": "2026-12-12",
+    "desk": "goldbach",
+    "route_id": "04-type1-clearance-and-capacity",
+    "module": "Conjectures.SieveParity.U4BeurlingCapacityObstruction",
+    "status": "open",
+    "topic": "合数替换总量",
+    "related": [
+      "SP-31"
+    ],
+    "dependency_count": 0,
+    "dependencies_in_selection": []
+  },
+  {
+    "id": "L-sieve-parity-u4-pure-prime-cap-split",
+    "checked": "2026-12-12",
+    "desk": "goldbach",
+    "route_id": "04-type1-clearance-and-capacity",
+    "module": "Conjectures.SieveParity.U4PurePrimeCapSplit",
+    "status": "proved",
+    "topic": "纯素数重加权",
+    "related": [
+      "SP-31"
+    ],
+    "dependency_count": 0,
+    "dependencies_in_selection": []
+  },
+  {
+    "id": "L-goldbach-wheel-local-parity-countermodel",
+    "checked": "2026-12-12",
+    "desk": "goldbach",
+    "route_id": "rough-fifth-parity",
+    "module": "Conjectures.Goldbach.WheelLocalParityCountermodel",
+    "status": "proved",
+    "topic": "局部周期权重反例",
+    "related": [
+      "IP-13",
+      "OT-25"
+    ],
+    "dependency_count": 3,
+    "dependencies_in_selection": []
+  },
+  {
+    "id": "L-goldbach-explore-parity-adversary-goldbach-weighted-obstruction",
+    "checked": "2026-12-12",
+    "desk": "goldbach",
+    "route_id": "default",
+    "module": "Conjectures.Goldbach.ExploreParityAdversaryGoldbachWeightedObstruction",
+    "status": "proved",
+    "topic": "下界筛权的 Liouville 障碍",
+    "related": [
+      "CS-03",
+      "SV-12"
+    ],
+    "dependency_count": 1,
+    "dependencies_in_selection": []
+  }
+]

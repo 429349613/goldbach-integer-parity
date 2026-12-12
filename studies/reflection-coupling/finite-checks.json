@@ -1,0 +1,43 @@
+{
+  "seed": 20261210,
+  "finite_bases": [
+    256,
+    2048,
+    16384
+  ],
+  "rows": [
+    {
+      "base": 256,
+      "target": 510,
+      "prime_ordered_reps": 64,
+      "model_ordered_reps": 0,
+      "selected": 64,
+      "all_prefix_BV_up_to_sqrt": 328,
+      "sqrt2_normalized_model": 0.125538,
+      "sqrt2_normalized_bohr": 0.894908,
+      "sqrt2_normalized_primes": 0.058836
+    },
+    {
+      "base": 2048,
+      "target": 3990,
+      "prime_ordered_reps": 326,
+      "model_ordered_reps": 0,
+      "selected": 437,
+      "all_prefix_BV_up_to_sqrt": 1920,
+      "sqrt2_normalized_model": 0.06867,
+      "sqrt2_normalized_bohr": 0.90077,
+      "sqrt2_normalized_primes": 0.031104
+    },
+    {
+      "base": 16384,
+      "target": 30030,
+      "prime_ordered_reps": 1810,
+      "model_ordered_reps": 0,
+      "selected": 2815,
+      "all_prefix_BV_up_to_sqrt": 11969,
+      "sqrt2_normalized_model": 0.026698,
+      "sqrt2_normalized_bohr": 0.922874,
+      "sqrt2_normalized_primes": 0.005469
+    }
+  ]
+}
