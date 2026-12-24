@@ -8,6 +8,8 @@
 
 - [增量计划](increment.py)与[每日记录](daily.py)处理查新，见[分站接续](../references/updates/README.md)。
 
+- [check_signed_groups.py](spectral/check_signed_groups.py) 复算两端集合反演、四格重叠、交集符号及坏模。
+- [check_free_weights.py](spectral/check_free_weights.py) 核对自由改权的 CRT 计数、跨层消去、局部 Gram 及反向估计常数。
 - [check_halfweight_transfer.py](spectral/check_halfweight_transfer.py) 检查真素数源重配、三因子分层与截点恒等式。
 - [check_cofactor_band.py](spectral/check_cofactor_band.py) 检查双端余因子的离散支撑、频率展开和重配分离。
 - [check_parity_scout.py](spectral/check_parity_scout.py) 核验正权四点证书、平移反例、二次剩余联合行及重新配重。见 [IP-22](../notes/sieve/20261224-429349613-联合二次剩余检验对零素数对模型的排除范围.md)。
