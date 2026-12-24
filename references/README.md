@@ -1,6 +1,6 @@
 # 文献卡
 
-[每日增量与版本差异](updates/README.md) · [跟踪范围](watch.json) · [三人协作](../team/README.md)
+[每日增量与版本差异](updates/README.md) · [跟踪范围](watch.json)
 
 下列条目是研究笔记中的文献摘要，阅读深度各异。涉及具体定理时请回到原文及最新版本，引用状态以[近期检索记录](../SURVEY.md)和论文原页为准。
 

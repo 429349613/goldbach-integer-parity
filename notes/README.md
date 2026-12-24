@@ -1,5 +1,7 @@
 # 研究笔记
 
+[脑洞库](ideas/README.md) · [反例库](../obstructions/README.md) · [成果库](../studies/README.md)
+
 这些笔记按数学对象分组。各篇保留推导当时的假设和局部记号，部分实验只保留结论。比较常数前，先核对分母、窗口、例外集和是否取绝对值。普通 RH 与 Dirichlet GRH 已有 Lean 形式化证明。引用范围及下游估计的区别见[定理说明](../references/2026-dirichlet-grh.md)。
 
 建议先看[方法与证据](../METHOD.md)和[可复算专题](../studies/README.md)，需要证明细节时再查下面的分组。

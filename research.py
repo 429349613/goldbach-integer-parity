@@ -16,7 +16,7 @@ import unicodedata
 ROOT = Path(__file__).resolve().parent
 LEDGER = "ledger/records.jsonl"
 SECTIONS = ("notes", "obstructions", "studies", "references")
-ROOT_DOCS = ("SURVEY.md", "METHOD.md")
+ROOT_DOCS = ("SURVEY.md", "METHOD.md", "RESEARCH_LOG.md")
 FIELDS = ("id", "idea", "status", "reason", "evidence")
 ID = re.compile(r"[A-Z][A-Z0-9]*-[0-9]{2,}")
 CACHE = ROOT / ".cache" / "research-v1.idx"

@@ -13,7 +13,7 @@ from research import ROOT, is_link, read_ledger
 from desk import load_tasks
 
 LINK = re.compile(r"!?\[([^\]\n]+)\]\((?:<([^>\n]+)>|((?:[^()\n]|\([^()\n]*\))*))\)")
-AREAS = ("notes", "obstructions", "references", "studies", "certificates", "tools", "tests", "ledger", "lean", ".agents", "team")
+AREAS = ("notes", "obstructions", "references", "studies", "certificates", "tools", "tests", "ledger", "lean", ".agents")
 STUDIES = (
     "centered-loss",
     "reciprocal-moment", "double-mark", "whole-window",
@@ -90,7 +90,6 @@ if __name__ == "__main__":
     parser.add_argument("--reproduce", action="store_true", help="also run the standard-library checks")
     options = parser.parse_args()
     integrity()
-    run(".", "team.py", "check")
     run("tools", "daily.py", "check")
     run("tools", "increment.py", "check")
     if options.reproduce:

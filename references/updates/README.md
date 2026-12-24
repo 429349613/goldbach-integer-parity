@@ -15,10 +15,9 @@ py -3.14 -I -B tools/daily.py check
 
 ## 每天只查新增和有变化的内容
 
-轮值者在最新 main 上另开当天的资料分支，例如 `intake/2026-12-24-Alice`。其余两人只查看影响自己缺口的条目。先运行
+平时谁看到新资料，谁在 main 上补一条。下面的分站工具只在需要系统查新时使用。
 
 ~~~sh
-python -I -B team.py sync
 python -I -B tools/increment.py plan
 python -I -B tools/increment.py diff hexagon:2612.02133@v2 zenodo:25441937@record
 ~~~
@@ -26,7 +25,7 @@ python -I -B tools/increment.py diff hexagon:2612.02133@v2 zenodo:25441937@recor
 1. **按站接续。** [范围清单](../watch.json)按北京时间规定首次起点和平台。首次覆盖从 2026-12-24 开始，之前的文献继续用旧卡查找。每个站单独接续至今天，重查最近两个已覆盖日期，防止跨天、时区和延迟索引漏收。若漏收更早记录，手动向前扩窗。某站范围变动后，该站按新范围从起点重查。其余站不受影响。
 2. **先取元数据。** AI 按计划读取站点，查原记录的变更时间、修订、勘误和撤回。按最近更新顺序翻到窗口起点，含旧帖的新回复。平台分页、索引或权限不全时记录缺漏，不能说没有更新。研究台只读，按项目规则核对原题与最新裁决。原文与快照只放 Git 忽略的本机资料目录。
 3. **按版本去重。** 把候选键传给 `diff`，也可用 `diff -` 从标准输入每行读取一个键。相同版本或已证实的跨站别名跳过。旧资料卡提及的先核对正文，必要时只补索引。新版先看变动页和依赖。不同站的同一稿未证实时保留独立条目。研究台题面只在声明、依赖、状态或裁决实质变化时新增版本，未变不按天复制。讨论按回复号和实际编辑变化，GitHub 按公开提交号。
-4. **吸收。** 对确有增量的内容，按下文 `daily.py add` 追加小文件。写清定理位置、量词、对哪张任务卡有效、替代了哪一行或仍差什么。勘误和撤回保留旧记录及前版键，先提醒引用方暂停使用，再审查受影响的本地结论。外部预印本不会自动升级成总账定理。
+4. **吸收。** 对确有增量的内容，按下文 `daily.py add` 追加小文件。写清定理位置、量词、对哪张研究方向有效、替代了哪一行或仍差什么。勘误和撤回保留旧记录及前版键，先提醒引用方暂停使用，再审查受影响的本地结论。外部预印本不会自动升级成总账定理。
 5. **完成后再推进日期。** 下列命令为格式示例。日期和站点取自 `plan`，替换姓名、查询和真实结果。完整覆盖有新增用 found，完整覆盖无新增用 none。查到一半失败仍可先保存已核材料，但该站用 unavailable，保留缺口。仅核一条资料用文末普通回执。普通回执、失败或不连续的记录都不能跨过缺失日期。
 
 ~~~text
@@ -35,7 +34,7 @@ python -I -B tools/increment.py record arxiv none --who LOGIN --start YYYY-MM-DD
 python -I -B tools/increment.py record desk unavailable --who LOGIN --start YYYY-MM-DD --through YYYY-MM-DD --query "失败原因和未完成范围"
 ~~~
 
-每站查新结束后核对 `python -I -B tools/increment.py plan` 和 `python -I -B tools/daily.py list --date YYYY-MM-DD`。只提交已核增量和回执，PR 合并后全员接续。工具根据成功回执计算连续已查区间，不共享可互相覆盖的“最后一次运行时间”。不要把查到同一篇文献当成完成整个站点。没有常驻爬虫或定时发布。
+每站查新结束后核对 `python -I -B tools/increment.py plan` 和 `python -I -B tools/daily.py list --date YYYY-MM-DD`。只提交已核增量和回执，推到 main 后其他人即可接续。工具根据成功回执计算连续已查区间，不共享可互相覆盖的“最后一次运行时间”。不要把查到同一篇文献当成完成整个站点。没有常驻爬虫或定时发布。
 
 ## 补入一版
 
@@ -51,7 +50,7 @@ py -3.14 -I -B tools/daily.py add 草稿.json
 - `id` 用下表的小写键，`url` 给对应公开固定链接。`aliases` 是同一版在其他平台的键和链接，未核实则填 `{}`。不同站同号不自动合并。
 - `event` 首次收录用 `entry`，`previous` 填 `null`。修订用 `revision`，撤回用 `withdrawal`，均须指向已收录旧键。撤回用原编号加 `@withdrawn-YYYY-MM-DD`，链接指撤回公告所在的原记录页。保留旧版并列出受影响的论证。
 - `card` 填仓库相对路径 `references/文件名.md`。`depth` 按实际核查选 `card` 旧卡、`metadata` 题录、`abstract` 摘要、`statement` 定理、`proof` 证明、`reproduced` 复算。
-- `scope` 写假设、量词和核查边界，`delta` 写与旧版或既有输入的差异。`impact` 逐个引用 `team/gaps/*.json` 中的缺口编号，写清可复用的步骤和仍缺的估计。
+- `scope` 写假设、量词和核查边界，`delta` 写与旧版或既有输入的差异。`impact` 可用脑洞库文件名（不含 .md）、总账编号或 `general`，写清可复用的步骤和仍缺的估计。
 
 | 站点 | 来源键格式 |
 |---|---|

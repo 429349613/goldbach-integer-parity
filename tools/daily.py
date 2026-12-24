@@ -116,8 +116,11 @@ def validate(row, gaps):
 
 
 def load(extra=None):
-    gaps = {read(p)["id"] for p in (ROOT / "team" / "gaps").glob("*.json")}
-    require(gaps, "未找到 team/gaps/*.json")
+    gaps = {p.stem for p in (ROOT / "notes" / "ideas").glob("*.md") if p.stem != "README"}
+    ledger = ROOT / "ledger" / "records.jsonl"
+    if ledger.is_file():
+        gaps.update(json.loads(line)["id"] for line in ledger.read_text("utf8").splitlines() if line.strip())
+    gaps.add("general")
     require(UPDATES.resolve() == UPDATES, "查新目录不能重定向")
     rows, index = [], {}
     target = None

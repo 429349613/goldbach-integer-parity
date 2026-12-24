@@ -57,8 +57,8 @@ class Windows(unittest.TestCase):
             root = Path(name)
             updates = root / "references/updates"
             updates.mkdir(parents=True)
-            (root / "team/gaps").mkdir(parents=True)
-            (root / "team/gaps/g-test.json").write_text('{"id":"g-test"}',encoding="utf-8")
+            (root / "notes/ideas").mkdir(parents=True)
+            (root / "notes/ideas/g-test.md").write_text("test", encoding="utf-8")
             w = self.cfg | {"sources": {key:key for key in inc.daily.HOSTS}}
             (root / "references/watch.json").write_text(json.dumps(w),encoding="utf-8")
             args = ["increment.py","record","arxiv","none","--who","alice","--start",

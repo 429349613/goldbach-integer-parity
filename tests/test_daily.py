@@ -24,9 +24,9 @@ class DailyTests(unittest.TestCase):
         self.folder = self.root / "references" / "updates"
         self.folder.mkdir(parents=True)
         (self.folder.parent / "test.md").write_text("测试", encoding="utf-8")
-        gaps = self.root / "team" / "gaps"
+        gaps = self.root / "notes" / "ideas"
         gaps.mkdir(parents=True)
-        (gaps / "g-test.json").write_text(json.dumps({"id": GAP}), encoding="utf-8")
+        (gaps / "g-test.md").write_text("test", encoding="utf-8")
         self.row = dict(date=DAY, who="reader", id=KEY, url="https://arxiv.org/abs/2612.00001v1",
                         aliases={ALIAS: "https://zenodo.org/records/123"}, title="测试文献", authors="示例",
                         published=None, depth="abstract", card="references/test.md", scope="均值",

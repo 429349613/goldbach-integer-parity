@@ -1,4 +1,4 @@
 interface:
   display_name: "整数哥德巴赫与筛法奇偶障碍 · 第二版"
-  short_description: "三人认领、增量查新、独立复核与逐偶数研究"
-  default_prompt: "使用 $integer-goldbach-parity 接续整数二元哥德巴赫。先查远端缺口认领和文献变更，再冻结可证伪的缺口，按三阶段独立反审、真素源估计并保存实际证据。"
+  short_description: "多人独立研究、增量查新和成果归档"
+  default_prompt: "使用 $integer-goldbach-parity 接续整数二元哥德巴赫。开工前看研究日志，自选方向独立研究，做完后分类归档并补一行日志。"
