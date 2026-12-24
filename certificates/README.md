@@ -4,7 +4,7 @@
 
 ## 从单元测试开始
 
-在本目录执行以下命令。全部只用 Python 标准库，已在 Python 3.14 运行。Windows 可把命令中的 `python` 换成 `py -3.14`。请保留断言，不使用 `-O`。
+在本目录执行以下命令。全部只用 Python 标准库，已在 Python 3.14 运行。请保留断言，不使用 `-O`。
 
 ```sh
 python -E -S -B -X utf8 -m unittest discover -v

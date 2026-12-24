@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-24",
+  "who": "429349613",
+  "id": "forum:6747@20696607",
+  "url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/6747#discussioncomment-20696607",
+  "aliases": {},
+  "authors": "xlian206",
+  "title": "BKLNW 表八的三个左端点缺口（回帖题意）",
+  "published": "2026-12-24",
+  "depth": "statement",
+  "card": "references/20261224-429349613-反射行与谱估计更正的讨论补录.md",
+  "scope": "发帖者报告 50 行中的 47 行可用 Schoenfeld 界。仅复算其余三行左端点。",
+  "delta": "在对数左端点 40、45、50 处，上界与目标之比分别约 6.785524、1.249804、1.233556。",
+  "impact": {
+    "general": "此界不能单独推出三行所需常数，尚需更强的数值输入。"
+  },
+  "event": "entry",
+  "previous": null
+}

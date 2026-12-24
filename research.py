@@ -272,7 +272,9 @@ def search(text, records, terms, scope, limit):
 
 
 def display(command, result):
-    if command == "locate":
+    if command == "next":
+        print(result["suggestion"], "仅按本地总账提示，未预约。同步主线后请再确认。")
+    elif command == "locate":
         print(*result["paths"], sep="\n")
     elif command == "show":
         print(result["id"], result["idea"])
@@ -321,6 +323,7 @@ def main():
     subs.add_parser("index", help="更新索引").add_argument("--rebuild", action="store_true")
     subs.add_parser("check", help="验证总账及文件引用")
     subs.add_parser("stats", help="按编号和状态计数")
+    subs.add_parser("next", help="只读提示本地该类下一个编号，不预约").add_argument("prefix")
     for sub in [parser, *subs.choices.values()]:
         sub.add_argument("--json", action="store_true", default=argparse.SUPPRESS, help="输出 JSON")
     args = parser.parse_args()
@@ -340,6 +343,12 @@ def main():
         elif args.command == "stats":
             result.update(by_prefix=Counter(key.partition("-")[0] for key in records),
                           by_status=Counter(row["status"] for row in records.values()))
+        elif args.command == "next":
+            prefix = args.prefix.strip().upper()
+            if not re.fullmatch(r"[A-Z][A-Z0-9]*", prefix):
+                raise ValueError("请输入编号前缀，例如 SV")
+            numbers = [int(key.partition("-")[2]) for key in records if key.startswith(prefix + "-")]
+            result = {"suggestion": f"{prefix}-{max(numbers, default=0)+1:02d}", "reserved": False}
         elif args.command == "show":
             key = args.id.strip().upper()
             if key not in records:

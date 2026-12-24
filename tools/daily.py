@@ -8,7 +8,13 @@ import re
 import sys
 from urllib.parse import urlsplit
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).absolute().parents[1]
+if __package__:
+    from .archive_rules import ordinary_path, valid_login
+else:  # Standalone script, including python -I.
+    sys.path.insert(0, str(ROOT / "tools"))
+    from archive_rules import ordinary_path, valid_login
+
 UPDATES = ROOT / "references" / "updates"
 HOSTS = {"arxiv": "arxiv.org", "hexagon": "hexagonmath.org", "zenodo": "zenodo.org",
          "desk": "goldbach.tech", "forum": "github.com", "github": "github.com"}
@@ -28,9 +34,31 @@ def fields(pairs):
     return obj
 
 
+def checked(path):
+    require(ordinary_path(path), f"路径中不能有链接或目录联接 {path}")
+    return path
+
+
 def read(path):
-    raw = sys.stdin.buffer.read() if path == "-" else Path(path).read_bytes()
+    raw = sys.stdin.buffer.read() if path == "-" else checked(Path(path)).read_bytes()
     return json.loads(raw.decode("utf-8-sig"), object_pairs_hook=fields)
+
+
+def update_files(folder):
+    # glob/rglob may omit symlinked directories or descend into a junction.
+    if not checked(folder).exists():
+        return
+    for path in folder.iterdir():
+        if checked(path).is_dir():
+            yield from update_files(path)
+        elif path.suffix.lower() == ".json":
+            yield path
+
+
+def save(target, row):
+    checked(target).parent.mkdir(exist_ok=True, parents=True)
+    with checked(target).open("x", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(row, ensure_ascii=False, indent=2) + "\n")
 
 
 def text(value):
@@ -86,7 +114,7 @@ def validate(row, gaps):
     for field in expected - {"hits", "aliases", "impact", "previous", "published"}:
         require(text(row[field]), f"{field} 应为非空单行文字")
     day(row["date"])
-    require(re.fullmatch("[a-zA-Z0-9][a-zA-Z0-9._-]{0,48}", row["who"]), "请用公开协作代号")
+    require(valid_login(row["who"]), "请用 1 至 39 位 GitHub 登录名，仅限英文字母、数字和中间单个连字符")
     if receipt:
         hits = row["hits"]
         require(row["site"] in HOSTS and row["outcome"] in OUTCOMES, "站点或结果无效")
@@ -108,8 +136,8 @@ def validate(row, gaps):
     if row["event"] == "withdrawal":
         require(row["id"].split("@withdrawn-")[1] <= row["date"], "撤回日期晚于收录")
     card = ROOT / row["card"]
-    require(re.fullmatch(r"references/[^/\\:]+\.md", row["card"]) and card.is_file()
-            and card.resolve() == card, "须引用公开资料卡 references/*.md")
+    require(re.fullmatch(r"references/[^/\\:]+\.md", row["card"]) and checked(card).is_file(),
+            "须引用公开资料卡 references/*.md")
     require(isinstance(row["impact"], dict) and row["impact"] and
             all(g in gaps and text(note) for g, note in row["impact"].items()), "缺口编号未知或未写具体影响")
     return row["id"].replace(":", "-").replace("/", "~") + ".json"
@@ -117,29 +145,26 @@ def validate(row, gaps):
 
 def load(extra=None):
     gaps = set()
-    for p in (ROOT / "notes" / "ideas").glob("*.md"):
+    for p in checked(ROOT / "notes" / "ideas").glob("*.md"):
         if p.stem == "README":
             continue
-        require(p.resolve() == p, "脑洞正文不能是链接")
+        checked(p)
         gaps.add(p.stem)
         match = re.search(r"^关联编号 `(g-[a-z0-9]+(?:-[a-z0-9]+)*)`$", p.read_text("utf-8"), re.M)
         if match:
             require(match[1] not in gaps, f"重复的关联编号 {match[1]}")
             gaps.add(match[1])
-    ledger = ROOT / "ledger" / "records.jsonl"
+    ledger = checked(ROOT / "ledger" / "records.jsonl")
     if ledger.is_file():
         gaps.update(json.loads(line)["id"] for line in ledger.read_text("utf8").splitlines() if line.strip())
     gaps.add("general")
-    require(UPDATES.resolve() == UPDATES, "查新目录不能重定向")
     rows, index = [], {}
     target = None
-    paths = sorted(UPDATES.rglob("*.json"))
+    paths = sorted(update_files(UPDATES))
     if extra is not None:
         paths.append(None)
     for path in paths:
         try:
-            if path:
-                require(path.resolve() == path, "不能读取链接")
             row = read(path) if path else extra
             name = validate(row, gaps)
             expected = UPDATES / row["date"] / name
@@ -148,8 +173,7 @@ def load(extra=None):
             elif row in rows:
                 continue
             else:
-                target = expected
-                require(target.resolve() == target, "不能通过链接写入")
+                target = checked(expected)
                 require(not target.exists(), "记录冲突，请核对版本")
             if "id" in row:
                 for key in (row["id"], *row["aliases"]):
@@ -237,11 +261,11 @@ def main():
             require(isinstance(extra, dict), "须提供一份 JSON 对象")
         elif args.cmd == "receipt":
             extra = {k: vars(args)[k] for k in sorted(RECEIPT)}
+        if extra and isinstance(extra.get("query"), str):
+            require(not extra["query"].startswith("[window "), "完整查新区间须用 increment.py record 登记")
         gaps, rows, index, target = load(extra)
         if target:
-            target.parent.mkdir(exist_ok=True, parents=True)
-            with target.open("x", encoding="utf-8", newline="\n") as f:
-                f.write(json.dumps(extra, ensure_ascii=False, indent=2) + "\n")
+            save(target, extra)
             print(target.relative_to(ROOT).as_posix())
         elif extra is not None:
             print("记录相同，已跳过")

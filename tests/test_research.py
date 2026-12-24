@@ -55,6 +55,16 @@ class ResearchTests(unittest.TestCase):
         self.assertEqual(self.cli("stats")["by_prefix"], {"SP": 1, "IP": 1})
         self.assertFalse((self.root / ".cache").exists())
 
+    def test_next_number_is_local_read_only_and_refreshes(self):
+        before = self.ledger.read_bytes()
+        self.assertEqual(self.cli("next", "sp"), {"suggestion": "SP-32", "reserved": False})
+        self.assertEqual(self.cli("next", "Z9")["suggestion"], "Z9-01")
+        self.cli("next", "SP-31", ok=False)
+        self.assertEqual(self.ledger.read_bytes(), before)
+        self.rows.append(dict(self.rows[0], id="SP-102"))
+        self.save()
+        self.assertEqual(self.cli("next", "SP")["suggestion"], "SP-103")
+
     def test_aliases_order_and_scope(self):
         results = self.cli("search", "Liouville", "反射")["results"]
         self.assertEqual(results[0]["id"], "SP-31")

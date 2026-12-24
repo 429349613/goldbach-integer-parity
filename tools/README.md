@@ -4,6 +4,8 @@
 
 每个脚本只支持其中明确规定的模型、参数和输入。有限实验不能推出所有偶数都有素数表示。
 
+在仓库根运行 `python -B -X utf8 verify.py --reproduce` 可自动发现 `studies/*/verify.py` 和 `tools/spectral/check_*.py`。这些入口只用标准库、无参数、离线运行。资料快照不参与公开复算，只有本机已保存相应快照时才可使用 [intake.py](intake.py)。
+
 ## 开题查重
 
 先独立写一步，再用[查重入口](precedents.py)查两次。一次问想做的事，一次只写卡住的那条估计，去掉自己起的名字。

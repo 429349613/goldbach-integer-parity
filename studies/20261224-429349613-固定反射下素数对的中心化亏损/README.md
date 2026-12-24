@@ -30,9 +30,9 @@
 在仓库根运行以下命令。首项只用标准库，后两项需本机已收录的快照。
 
 ~~~powershell
-py -3.14 -I -B -X utf8 studies/20261224-429349613-固定反射下素数对的中心化亏损/verify.py
-py -3.14 -B -X utf8 tools/intake.py papers "Theorem 5.3" --path H2610.00350
-py -3.14 -B -X utf8 tools/intake.py forum "#13927" -n 1
+python -I -B -X utf8 studies/20261224-429349613-固定反射下素数对的中心化亏损/verify.py
+python -B -X utf8 tools/intake.py papers "Theorem 5.3" --path H2610.00350
+python -B -X utf8 tools/intake.py forum "#13927" -n 1
 ~~~
 
 书面推导、独立反审与有限样本复算的范围分别见各页。新增推导未作 Lean 形式化。

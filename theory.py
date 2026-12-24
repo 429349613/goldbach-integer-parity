@@ -18,7 +18,9 @@ SKILL = ROOT / ".agents" / "skills" / "integer-goldbach-parity"
 TRACKS = ("structure", "estimate", "construction")
 SCOPES = ("finite", "identity", "conditional", "average", "subsequence", "eventual", "all_even")
 ACTIONS = ("incubate", "switch", "pause", "review", "archive")
-TEXT = ("finding", "keep", "first_gap", "next_test", "desk", "arxiv", "hexagon")
+SOURCES = ("desk", "arxiv", "hexagon")
+EXTRA_SOURCES = ("zenodo", "forum", "github")
+TEXT = ("finding", "keep", "first_gap", "next_test", *SOURCES)
 FILES = ("evidence", "checks", "independent_review", "lean")
 
 
@@ -86,15 +88,22 @@ def is_modern(plan):
     return "protocol" in plan and v2().modern(plan)
 
 
-def decision(folder, modern=False, preview=False):
+def decision(folder, plan, preview=False):
+    modern = is_modern(plan)
     data = load(folder / "decision.json", strict=modern)
     fields = {"action", "scope", "records", *TEXT, *FILES}
+    scopes = SCOPES
     if modern:
         fields.add("impact")
-    require(set(data) == fields, "请按本轮协议字段填写 decision.json")
+        scopes += ("order",)
+        if v2().legacy_decision(plan):
+            scopes += ("estimate", "construction")
+        else:
+            fields.update(EXTRA_SOURCES)
+            v2().nonempty(data, (*SOURCES, *EXTRA_SOURCES))
+    require(set(data) == fields, f"请按本轮协议字段填写 decision.json，核对 {sorted(set(data) ^ fields)}")
     require(data["action"] in ACTIONS or (preview and data["action"] == ""),
             "action 可选 " + ", ".join(ACTIONS))
-    scopes = SCOPES + (("estimate", "construction", "order") if modern else ())
     require(data["scope"] in scopes, "scope 可选 " + ", ".join(scopes))
     text_fields(data, TEXT)
     refs = data["records"]
@@ -171,7 +180,7 @@ def inspect():
             require(key in markers and parent == read(home / (key + ".sha256")).decode("ascii").strip(),
                     f"{key} 封存指纹不一致")
             receipt = load(d / "seal.json", strict=modern)
-            result, proof = decision(d, modern)
+            result, proof = decision(d, plan)
             if modern:
                 gate = v2().assess(plan, result, d, proof, history, ordinary, read, load_modern, sha, False)
                 require(receipt.get("gate") == gate, f"{key} 协议判决或续票变动")
@@ -208,6 +217,7 @@ def begin(args, version, active, parent, count, records, history):
     if modern:
         require(v2().wants_protocol2(args), "新版立项标志不符")
         unlock_bytes = v2().make_plan(args, plan, records, history, WORK, read, sha)
+        draft.update(dict.fromkeys(EXTRA_SOURCES, ""))
         draft["impact"] = v2().fresh_impact()
     ordinary(WORK).mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=WORK, prefix=".plan-") as temp:
@@ -230,7 +240,7 @@ def seal(key, active, records, version, history):
     digest = sha(read(d / "decision.json"))
     plan = active["plan"]
     modern = is_modern(plan)
-    result, hashes = decision(d, modern)
+    result, hashes = decision(d, plan)
     require(set(result["records"]) <= records.keys(), "引用了总账不存在的编号")
     data = dict(plan=sha(read(d / "plan.json")), decision=digest, evidence=hashes, ledger=version)
     if modern:
@@ -333,18 +343,27 @@ def main():
         draft = load_modern(d / "decision.json")
         pre = v2().preflight_status(d, ordinary, load_modern)
         unmet = [k for k, item in (pre or {}).items() if item["verdict"] != "pass"]
-        missing_review = [p for p in (v2().ROLES["challenge"], v2().ROLES["replay"])
-                          if any(isinstance(draft.get(k), list) and p in draft[k]
-                                 for k in ("checks", "independent_review"))
-                          and not ordinary(d / p).is_file()]
-        if (not draft.get("scope") and not draft.get("evidence")) or (unmet and missing_review):
-            return dict(id=key, protocol=2, route="pending", ticket=False, math_certified=False,
-                        preflight=pre, unmet=unmet, missing_review=missing_review,
-                        note="先完成预检、实际结果和独立证据；未发放任何续票。")
-        result, proof = decision(d, True, True)
+        waiting_for_team = plan["team"] == "six" and pre is not None and not unmet
+        missing_review = []
+        missing_declared = False
+        for role in ("challenge", "replay", "value"):
+            path = v2().ROLES[role]
+            listed = any(isinstance(draft.get(k), list) and path in draft[k] for k in FILES)
+            if (listed or waiting_for_team) and not ordinary(d / path).exists():
+                missing_review.append(path)
+                missing_declared |= listed
+        note = ("尚未收到 " + "、".join(missing_review) + "。预览只列缺件，未发放续票。"
+                if missing_review else "请填写实际结果和证据。未发放任何续票。")
+        pending = dict(id=key, protocol=2, route="pending", ticket=False, math_certified=False,
+                       preflight=pre, unmet=unmet, missing_review=missing_review, note=note)
+        if (not draft.get("scope") and not draft.get("evidence")) or missing_declared:
+            return pending
+        result, proof = decision(d, plan, preview=True)
         require(set(result["records"]) <= records.keys(), "引用了总账不存在的编号")
         prior = {k: item for k, item in history.items() if k != key}
-        return v2().assess(plan, result, d, proof, prior, ordinary, read, load_modern, sha, True)
+        gate = v2().assess(plan, result, d, proof, prior, ordinary, read, load_modern, sha, True)
+        # An absent, unclaimed report must not hide a verified negative review.
+        return pending if missing_review and gate["route"] == "reassess" else gate
     report = dict(records=len(records), active=active, sealed=count-int(bool(active)))
     if args.mode == "status":
         if active and is_modern(active["plan"]):

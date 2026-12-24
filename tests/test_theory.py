@@ -78,6 +78,20 @@ class HandoffTests(unittest.TestCase):
         (self.work / "seal.json").rename(self.work / "lost.json")
         self.run_cmd("status", ok=False)
 
+    def test_legacy_scope_and_source_fields_are_unchanged(self):
+        self.run_cmd(*self.begin)
+        draft = json.loads((self.work / "decision.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(draft), set(self.fields))
+        (self.work / "proof.md").write_text("v1 fixture", encoding="utf-8")
+        for fields in (dict(scope="order"), dict(scope="estimate"), dict(scope="construction"),
+                       dict(zenodo="offline", forum="offline", github="offline")):
+            with self.subTest(fields=fields):
+                self.fill(**fields)
+                self.run_cmd("seal", "Z0001", ok=False)
+        self.fill()
+        self.run_cmd("seal", "Z0001")
+        self.assertEqual(self.run_cmd("status", "--detail")["previous"]["decision"], self.fields)
+
     def test_changed_reference(self):
         self.prepare()
         extra = self.record | {"id": "SV-02"}

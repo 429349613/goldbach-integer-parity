@@ -9,6 +9,7 @@ import re
 import desk
 import research
 from tools import daily, intake
+from tools.archive_rules import ordinary_path
 
 ROOT = research.ROOT
 
@@ -135,13 +136,13 @@ def public_snapshots():
     home = intake.HOME
     if not home.is_dir():
         return []
-    if home.resolve() != home or research.is_link(home):
+    if not ordinary_path(home):
         raise ValueError("资料目录不能是链接")
     bases = sorted((d for d in home.glob("????-??-??") if d.is_dir()
                     and re.fullmatch(r"\d{4}-\d{2}-\d{2}", d.name)), reverse=True)
     for base in bases:
         for d in (base, base / "discussions", base / "reflection-search"):
-            if d.exists() and (d.resolve() != d or research.is_link(d)):
+            if not ordinary_path(d):
                 raise ValueError("快照目录不能是链接")
             if d.is_dir() and any(research.is_link(f) for f in d.iterdir()):
                 raise ValueError("快照包含链接，已停止读取")
@@ -164,7 +165,7 @@ def catalogue(base):
                     if not re.fullmatch(r"(?:\d{4}\.\d{4,5}|[a-z.-]+/\d{7})(?:v\d+)?", code):
                         continue
                     url = "https://arxiv.org/abs/" + code
-                elif site == "hexagon" and re.fullmatch(r"/\d{4}\.\d{5}v\d+", raw):
+                elif site == "hexagon" and re.fullmatch(r"/\d{4}\.\d{4,5}v\d+", raw):
                     url = "https://hexagonmath.org" + raw
                 elif site == "zenodo" and raw.isdigit():
                     url = "https://zenodo.org/records/" + raw

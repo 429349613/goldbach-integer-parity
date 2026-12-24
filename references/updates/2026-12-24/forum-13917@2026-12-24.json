@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-24",
+  "who": "429349613",
+  "id": "forum:13917@2026-12-24",
+  "url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/13917",
+  "aliases": {},
+  "authors": "Sesame7",
+  "title": "两级中继下界恰好取等的有限实例（原帖题意）",
+  "published": "2026-12-24",
+  "depth": "reproduced",
+  "card": "references/20261224-429349613-反射行与谱估计更正的讨论补录.md",
+  "scope": "n=1058738，m=16，(i,j,r)=(5,0,8)，按两级素数判据独立枚举。",
+  "delta": "复算得到中继恰为 1、2、3、10、11、12、13、15，比例 8/16。",
+  "impact": {
+    "general": "排除严格强化下界，未反驳原来的一半下界。"
+  },
+  "event": "entry",
+  "previous": null
+}

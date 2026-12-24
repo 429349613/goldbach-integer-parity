@@ -1,4 +1,4 @@
 interface:
-  display_name: "整数哥德巴赫与筛法奇偶障碍 · 第二版"
-  short_description: "多人独立研究、增量查新和成果归档"
-  default_prompt: "使用 $integer-goldbach-parity 接续整数二元哥德巴赫。开工前看研究日志，自选方向独立研究，做完后分类归档并补一行日志。"
+  display_name: "整数哥德巴赫与筛法奇偶障碍"
+  short_description: "日常查重、六站查新和署名归档，可选本地 Z 轮深度攻关"
+  default_prompt: "使用 $integer-goldbach-parity 接续整数二元哥德巴赫研究。按 AGENTS.md 同步 main、读日志末尾并查重。写明可复核的增量和最早未证行，分类保存署名笔记并补一行日志。仅在明确要求本地 Z 轮时启用深度攻关协议。"

@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-24",
+  "who": "429349613",
+  "id": "forum:13927@2026-12-24",
+  "url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/13927",
+  "aliases": {},
+  "authors": "okxdmml",
+  "title": "粗整数与素数之差的结构化模数估计（原帖第二项）",
+  "published": "2026-12-24",
+  "depth": "statement",
+  "card": "references/20261224-429349613-反射行与谱估计更正的讨论补录.md",
+  "scope": "固定个数互异非零二幂差，整除模数的最小公倍数受平方自由及结构条件限制。仅核陈述。",
+  "delta": "旧卡已摘录强峰计数。本次补核第二项所报 0.5229 密分模数与 0.5247 光滑模数的约束。",
+  "impact": {
+    "general": "不得外推到任意模数或任意固定反射中心。"
+  },
+  "event": "entry",
+  "previous": null
+}

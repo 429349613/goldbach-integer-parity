@@ -1,11 +1,11 @@
 # 实验交接与有限复算
 
-从仓库根目录执行。保留旧版可复算入口；新轮先读 [第二版操作规程](operations.md) 和 [三阶段角色](team.md)。云端优先 `python3 -I -B`，Windows 用 `py -3.14 -I -B`；常规命令标准库即可、均不联网。下面兼容入口的 `begin` 示例只适用协议 1 的历史重放，不用于现在的新题。
+从仓库根执行。日常研究与归档见[技能入口](../SKILL.md#日常协作)，跳到[有限证书](#有限证书)即可单独复算。仅在明确要求本地 Z 轮时使用[第二版操作规程](operations.md)，选择六岗时另读[三阶段角色](team.md)。这些命令只读写本地数据，不能代替在线核对。
 
 ## 如何接续
 
 ~~~sh
-python -B theory.py status
+python -I -B theory.py status
 ~~~
 
 只读默认状态给出总账条数、未完实验的计划、草稿是否已填写，以及上次之后总账内容是否变化。若 active 非空，进入它的 folder 核对第一步和证据。无活动计划时，先固定对象、量词、允许输入、归一化和目标，独立推导至少一步。不要根据总账排序猜测研究优先级。
@@ -13,52 +13,49 @@ python -B theory.py status
 独立判断后再运行以下命令。把示例编号和查询词换为实际对象。总账变化时先从原始材料核对变化，不把旧的下一步直接当作今天的指令。
 
 ~~~sh
-python -B theory.py status --detail
-python -B research.py prior "两边合数的负贡献有多大，能把正项扔掉吗"
-python -B research.py search 反射 半素数
-python -B research.py show IP-14
-python -B desk.py SV-12
+python -I -B research.py prior "两边合数的负贡献有多大，能把正项扔掉吗"
+python -I -B research.py prior "双粗 空组 带号 净下界"
+python -I -B theory.py status --detail
+python -I -B research.py search 反射 半素数
+python -I -B research.py show IP-14
 ~~~
 
-研究任务后续仍须进行研究台只读核对及 arXiv 与 Hexagon Math 两站查新。上述命令只使用本地资料，research.py search 可能刷新 .cache 下的检索索引。实际可用的输入以主站声明、原文和证明为准。若只要求维护、状态或已有证书复算，不开新轮。
+上述命令使用本地资料，`research.py search` 可能刷新 `.cache` 检索索引。仅在本机已有 `.local/intake/` 快照时，可选用 `tools/intake.py` 对照材料。实际研究按[六站查新](protocol.md#三查新与研究台)回到主站、原文与证明。状态、维护或已有证书复算不启动新轮。
 
 ## 本地实验
 
-示例仅示范命令格式。根据本次独立推导选择 structure、estimate 或 construction，分别对应理论孵化、定量估计、直接构造。不要把下面的已知回归样本登记成新成果。
+新轮按[立项与一次传递](operations.md#二立项与一次传递)运行 `python -I -B theory.py begin --protocol 2` 并填写相应参数。程序在 Git 已忽略的 `.local/theory/` 下分配本地编号，同一时间只保留一个活动计划。`plan.json` 自动写入 `decision_schema=2`，请按本轮生成的 `decision.json` 填写。[完整示例](../examples/v2/decision.json)给出合成的六岗判决及精确预算。示例中的材料不能成为真实证据。
 
-~~~sh
-python -B theory.py begin --track structure --claim "旧边缘能否控制交叉项" --step "写出两种求和次序与重数恒等式" --test "用保持全部行的替换集寻找反例" --stop "出现明确反例即暂停这条推理"
-~~~
-
-程序在 Git 已忽略的 `.local/theory/` 下分配 Z0001 等本地编号。每次只保留一份活动计划。计划保存后，将实际推导与反测放在该目录内，填写 decision.json。需要查新时，不将草稿、私有目录或凭据发给外部服务。
-
-| 字段 | 内容 |
+| 新版字段 | 填写内容 |
 |---|---|
-| scope | finite 有限实验、identity 恒等式、conditional 条件结果、average 平均结果、subsequence 无穷子序列、eventual 充分大偶数、all_even 全体偶数。标明针对何种数学对象 |
-| action | incubate、switch、pause、review 或 archive，含义见 [八项职责](workflow.md) |
-| finding、keep | 实际发现及可复用运算，包括新对象怎样恢复旧量 |
-| first_gap、next_test | 首个未证步骤或证据边界，下一条可证伪命题或恢复条件 |
-| desk、arxiv、hexagon | 各自的核对日期、公开题号或平台版本、检索范围、证据深度与差异。未核实时如实写明原因和覆盖缺口 |
-| records | 关联的正式总账编号数组。未入账可为空。archive 要求有对应条目，来源与本轮实质差异另写入推导 |
-| evidence | 至少一份非空推导、反例或停机说明，写实验目录内的相对文件名 |
-| checks、independent_review、lean | 实际机检、独立审稿、形式化文件路径数组，未执行的填空数组。不得用自审冒充独立审稿 |
+| `scope` | `finite` 有限、`identity` 恒等式、`conditional` 条件、`average` 平均、`subsequence` 无穷子序列、`eventual` 逐充分大偶数、`all_even` 全体偶数、`order` 自然量级 |
+| `impact` | 按[判决规则](operations.md#三判决证据和删除检查)说明增量、层次、删除效果、下游和预算。`eventual` 可以对应 `piece` 或 `total`。`endpoint` 须覆盖 `goal` |
+| `action` | 在 `assess` 允许的动作中选择 `incubate`、`switch`、`pause` 或 `review`。`archive` 仅供协议 1 |
+| `finding`、`keep` | 实际发现及可复用运算，包括新对象怎样恢复旧量 |
+| `first_gap`、`next_test` | 首个未证步骤或证据边界，以及下一条可证伪命题或恢复条件 |
+| `arxiv`、`hexagon`、`zenodo`、`desk`、`forum`、`github` | 分别写日期、检索范围、版本、原文位置和差异。未能核实时说明原因及缺口，六字段均需填写 |
+| `records` | 关联的正式总账编号数组，未入账可为空。来源与本轮实质差异另写入推导 |
+| `evidence` | 至少一份非空推导、反例或停机说明，写本轮目录内的相对文件名 |
+| `checks`、`independent_review`、`lean` | 实际复算、独立审稿、形式化文件路径数组，未执行的填 `[]`。形式化交付须有机检与独审 |
+
+`--team solo` 可在 `evidence` 中只列一份真实文件。单人所做自检应标注自检，不补造六岗文件或独立意见，不能领取续投票。`--team six` 的[角色稿件](../examples/v2/roles.md)和两份独立审查须对应同一份冻结计划与预检。各岗位仅写分配到的文件。
 
 ~~~sh
-python -B research.py check
-python -B theory.py seal Z0001
-python -B theory.py status --detail
+python -I -B research.py check
+python -I -B theory.py assess
+python -I -B theory.py check
 ~~~
 
-把示例编号替换为 active 的编号。封存命令检查格式、编号、文件边界，并保存 SHA-256。封存不会确认数学正确性，也不会自动更改总账。指纹不一致时对照原件或备份，勿直接改写使其通过。无工具时先阅读本轮 plan.json 与已有文件。只有 seal.json 与目录外同编号 .sha256 均存在且核对一致，才按已封存处理。
+先处理预览提示和缺失证据，按实际结果选择动作，完成[链接与验收](operations.md#五链接与验收)。需要封存时由协调者将 `Z编号` 替换成 `active` 的实际编号，仅运行一次 `python -I -B theory.py seal Z编号`。再用 `python -I -B theory.py status --detail` 和 `python -I -B theory.py recall Z编号` 回读。封存检查格式、编号、文件边界并保存 SHA-256，不自动改写总账或确认数学正确性。只有 `seal.json` 与目录外同编号 `.sha256` 均存在且核对一致，才按已封存处理。
 
-跨机器交接以 [正式总账](../../../../ledger/README.md)、公开推导与复算文件为准。不要把 .local 下的草稿加入版本控制。需交接未完命题时，将可公开的问题、首个缺口和下一次检验写入适当的研究笔记并关联总账。既有记录应保留适用范围和修正依据。
+跨机器协作以[正式总账](../../../../ledger/README.md)、公开推导与复算文件为准。未完命题可将首个缺口、证据和下一次检验写入署名笔记。`.local/` 的草稿不加入版本控制，不向外部服务发送私有材料或凭据。
 
 ## 有限证书
 
 ~~~sh
-python -B theory.py check
-python -B theory.py check --full
-python -B .agents/skills/integer-goldbach-parity/scripts/certificate.py .agents/skills/integer-goldbach-parity/examples/dual.json
+python -I -B theory.py check
+python -I -B theory.py check --full
+python -I -B .agents/skills/integer-goldbach-parity/scripts/certificate.py .agents/skills/integer-goldbach-parity/examples/dual.json
 ~~~
 
 普通检查读取总账并核对本地交接、三份有限证书。完整检查还执行项目原有的 verify.py --reproduce，包括标准库验证与交接回归测试，不构建 Lean。以下整数样本用于校准方法，数据已公开给本次实验，不充当留出集。
@@ -73,20 +70,20 @@ python -B .agents/skills/integer-goldbach-parity/scripts/certificate.py .agents/
 
 ## 新轮、旧轮和封印分离
 
-接续先读 `status` 的 active，`status --detail` 只在独立一步后看旧判词，`recall Z编号` 读真实证据；无活动才用 `gaps`、总账和反例决定是否新开。协议 1 的历史（含已在旧计划上开展的工作）维持旧格式，不迁改 plan/decision/receipt 或添加虚拟角色；为了追溯可在下一轮或独立备忘录记录纠错影响。协议 2 新计划的前后指纹链与真数学论证分开。团队只写分配到的证据文件，主协调者完成三坑、独立复算、反方和盲价值合并后审查。记录 source 证据应分开列 arXiv、Hexagon、Zenodo 和研究台；无法查的明确失败。草稿没有审查/Lean 则留空数组，不能上传到正文凑齐。
+协议 1 和未带 `decision_schema=2` 的旧协议 2 计划接续或回放时保留原字段、原判决和原指纹链。不补填新来源字段，不改写封印，不添加虚拟角色。发现旧记录有误时另存纠错说明和影响范围。
 
-从目录导出/跨机交接时保留根脚本、隐藏的 .agents、相关公开证据和受授权交接的本地 Z 计划/证据与匹配指纹，保持相对路径；原证据与元数据完整再运行 `status` 和 `check`，不重签缺失旧指纹。缺少环境时手工查最近活动目录，不把消息摘要当一致性核验。把首个缺口、禁区、上的最后实际命令、下一次可证伪试验和明确尚未验证项放在可见交接。若只要本地协作，不建立云端额外发布、推送或计划任务。
+从目录导出/跨机交接时保留根脚本、隐藏的 .agents、相关公开证据和受授权交接的本地 Z 计划/证据与匹配指纹，保持相对路径；原证据与元数据完整再运行 `status` 和 `check`，不重签缺失旧指纹。缺少环境时手工查最近活动目录，不把消息摘要当一致性核验。把首个缺口、禁区、上次实际运行的命令、下一次可证伪试验和明确尚未验证项放在可见交接。若只要本地协作，不建立云端额外发布、推送或计划任务。
 
 ## 历史回放与压力测试
 
 ```bash
-python3 -I -B theory.py audit
-python3 -I -B theory.py backtest
-python3 -I -B theory.py backtest --rows
-python3 -I -B theory.py stress
+python -I -B theory.py audit
+python -I -B theory.py backtest
+python -I -B theory.py backtest --rows
+python -I -B theory.py stress
 ```
 
-- audit 只报实际计划、封存、证据和缺口，不能据字段统计授予数学结论。backtest 是对实际可用历史与新政策的只读重放；区分真实长历史、只有 v1 证据的重读、以及用合成样本验证命令。本次方法起源于函数域第二版；**函数域的 107 轮不属于整数回测**，不能把其票数、差异率、独立角色或冻结内容挪到 Z。
+- audit 只报实际计划、封存、证据和缺口，不能据字段统计授予数学结论。backtest 按原记录所用协议只读回放已有判决；区分真实长历史、只有 v1 证据的重读、以及用合成样本验证命令。本次方法起源于函数域第二版；**函数域的 107 轮不属于整数回测**，不能把其票数、差异率、独立角色或冻结内容挪到 Z。
 - 若做真实历史重评，第一遍先与独立价值评审隔离并定规则，第二遍才比较分歧、历史封印和重复预算；记录采样偏差、候选本已被设计者看过与否、失效条件和是否源于同一锁定轮次。来源只是证据类型或既有意见，除非确实审阅了证明，不当作数学真值。
 - stress 在临时副本测试机械重复、只改空白/标题、复用旧证据、冒充独立意见/预检、同缺口重复消费、有限升格、仍有未付项或零余量。另用真实严格正的合成净账验证会转 review、不是“证明已完成”。以实测项目为准，未执行的照实列出。脚本无法判所有语义重合；独立反方找出同一数学缺口时要阻止再次续投。
 - 在新增文档/代码的独立副本先跑 `status`、`check`、链接脚本与现有回归；需要跑昂贵历史或数值时遵守当前预算。历史不补编，不把机械检查通过当成完整数学证明。只对当前实际算过的例子报证据层级。

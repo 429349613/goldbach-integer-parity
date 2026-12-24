@@ -8,20 +8,20 @@
 
 - [破奇偶方法的审计基准与回归样本](20261224-429349613-破奇偶方法的审计基准与回归样本.md)
 
-- [代数与局部障碍](algebra/README.md) · 2 篇
+- [代数与局部障碍](algebra/README.md)
 
-- [从平均到单点的条件](bridges/README.md) · 9 篇
+- [从平均到单点的条件](bridges/README.md)
 
-- [模型比较](comparisons/README.md) · 2 篇
+- [模型比较](comparisons/README.md)
 
-- [相位、矩与模型检验](methods/README.md) · 33 篇
+- [相位、矩与模型检验](methods/README.md)
 
-- [整数集与乘法约束](models/README.md) · 6 篇
+- [整数集与乘法约束](models/README.md)
 
-- [移位素数与反射](shifts/README.md) · 4 篇
+- [移位素数与反射](shifts/README.md)
 
-- [反射和、筛法与 Type II](sieve/README.md) · 212 篇
+- [反射和、筛法与 Type II](sieve/README.md)
 
-- [谱方法与冻结方向](spectral/README.md) · 143 篇
+- [谱方法与冻结方向](spectral/README.md)
 
-- [粗糙三因子与计数证书](triples/README.md) · 70 篇
+- [粗糙三因子与计数证书](triples/README.md)

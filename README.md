@@ -14,10 +14,11 @@
 
 ## 本地检索与复算
 
-在仓库根使用 Python 3.10 或更新版本。Windows 可将 `python` 换为 `py -3.14`。
+在仓库根使用 Python 3.10 或更新版本。下文的 `python` 可换为系统对应的 `python3` 或 Windows 的 `py -3`。
 
 ~~~sh
 python -B research.py search 半素数 反射
+python -I -B research.py prior "双侧合数的带号估计"
 python -B research.py show IP-22
 python -B verify.py
 python -B verify.py --reproduce

@@ -1,13 +1,15 @@
 # 怎样追踪前人工作和最新进展
 
-每次发起新研究、接续攻关或重估现状时，先在[文献卡](references/README.md)找到旧基线，随后联网分别查 **[arXiv](https://arxiv.org/search/)** 和 **[Hexagon Math](https://hexagonmath.org/search)**。两站的编号可能外观相同，标识必须包括平台、编号和版本。下面的记录有日期，不能代替以后的查新。
+每次发起新研究、接续攻关或重估现状时，先在[文献卡](references/README.md)找到旧基线。按[六站范围](references/watch.json)分别查四个核心来源 [arXiv](https://arxiv.org/search/)、[Hexagon Math](https://hexagonmath.org/search)、[Zenodo](https://zenodo.org/)、[研究台](https://www.goldbach.tech/)，以及两个社区来源 [公开讨论](https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions)和 [GitHub](https://github.com/)。编号要包含平台与版本。讨论核到具体回复、编辑和撤回，仓库核到公开提交和发布版本。
+
+按[分站接续说明](references/updates/README.md)记录。针对一条线索的查询用 `daily.py receipt`，完整窗口用 `increment.py record`。只有后者的连续成功区间计入日期进度。无法访问或未查全时写明缺口。以下有日期的历史记录只说明当时的核验范围。
 
 ## 检索和判断
 
 | 检索目的 | 查什么 | 核对什么 |
 |---|---|---|
 | 前人怎么处理 | 沿引用逆查原论文、专著与已刊版本，查等价名字和相邻问题 | 精确对象、定理编号、证明所用假设 |
-| 近一年有什么变化 | 两个平台各自按相关性和时间检索。优先查上次记录之后的新稿、修订稿和早期论文的新版本，另查最近 12 个月 | 改进的是指数、常数、权重、模数范围还是量词 |
+| 近一年有什么变化 | 各站按相关性与更新时间检索。优先查上次记录后新稿、修订和回帖，另查最近 12 个月 | 改进的是指数、常数、权重、模数范围还是量词 |
 | 结论是否可靠 | 按标题、作者、编号查修正、撤稿、反例、公开评审及后续引用。查看平台版本史，交叉核对期刊、DOI 和可用的公开证明 | 勘误是否改变所用推理，代码验证覆盖了哪个定理、是否仍含假设 |
 
 至少覆盖这三组意图。检索式从公开的数学对象构造，不把研究草案发给搜索引擎。站内检索受限时，补用 `site:arxiv.org` 和 `site:hexagonmath.org`，点击原站的版本页和全文。用 `Goldbach exceptional set`、`Chen theorem almost primes`、`prime producing sieves Type II`、`reflected Liouville correlation` 等词轮换，不能只搜 Goldbach。

@@ -18,4 +18,4 @@
 
 ## 有限算例及边界
 
-从根执行 `python3 -I -B .agents/skills/integer-goldbach-parity/scripts/certificate.py .agents/skills/integer-goldbach-parity/examples/dual.json`，对 [short](../examples/short.json) 和 [signed](../examples/signed.json) 同样可复算。三例的格式、窗口、结论见 [交接的有限证书](handoff.md#有限证书)。脚本从定义计算实际素数源、粗糙和平方自由，核真分母、中心和精确有理半径。它只验证给定有限证书，不搜索所有权，也不证明渐近分布或上述任意全纤维模型的可行性。更高维或正反向标记的新例在适当研究目录记录，不复制早期答案充当盲测。
+从根执行 `python -I -B .agents/skills/integer-goldbach-parity/scripts/certificate.py .agents/skills/integer-goldbach-parity/examples/dual.json`，对 [short](../examples/short.json) 和 [signed](../examples/signed.json) 同样可复算。三例的格式、窗口、结论见 [交接的有限证书](handoff.md#有限证书)。脚本从定义计算实际素数源、粗糙和平方自由，核真分母、中心和精确有理半径。它只验证给定有限证书，不搜索所有权，也不证明渐近分布或上述任意全纤维模型的可行性。更高维或正反向标记的新例在适当研究目录记录，不复制早期答案充当盲测。

@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-24",
+  "who": "429349613",
+  "site": "github",
+  "outcome": "found",
+  "query": "[window eeba36a450ed2b4b 2026-12-24..2026-12-24] 北京时间 00:00 至 22:02:38。QSSXHH 和 Visio-Vanitas 的公开仓库各 1 页共 55 个，按创建与推送时间、公开事件 1 和 3 页及公开作者和提交者日期检索核增量，未逐个人分支重读旧历史。OurGoldbachProofs 的 anon-manuscript 与 finite-field-twin-primes-goldbach 分别 8 和 1 个分支，逐分支提交、标签与发布各 1 页，首版查完整文件树。",
+  "hits": [
+    "github:ourgoldbachproofs/finite-field-twin-primes-goldbach@79e5de85342227deddfdead1e5884be1b0d1584b",
+    "github:ourgoldbachproofs/finite-field-twin-primes-goldbach@ccb4f4160929102332f1be715db558f71ec56f77"
+  ]
+}

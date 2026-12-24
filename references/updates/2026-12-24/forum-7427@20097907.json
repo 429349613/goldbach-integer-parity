@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-24",
+  "who": "429349613",
+  "id": "forum:7427@20097907",
+  "url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/7427#discussioncomment-20097907",
+  "aliases": {},
+  "authors": "fdreamsu",
+  "title": "固定中心远分母对的相位分格（旧回复编辑）",
+  "published": "2026-12-03",
+  "depth": "statement",
+  "card": "references/20261224-429349613-反射行与谱估计更正的讨论补录.md",
+  "scope": "固定 s∈[X,2X]，Z=X^(1/120)，两分母至 Z^5。核对 12 月 24 日 10:08:07 的编辑。",
+  "delta": "作者给出的 Z^(69/10+ε) 仅控制从每格扣掉共同均值后的偏差总量。",
+  "impact": {
+    "general": "共同均值仍可能同向累积，完整线性和的上界仍为 Z^(7+ε)。"
+  },
+  "event": "entry",
+  "previous": null
+}

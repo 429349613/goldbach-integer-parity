@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-24",
+  "who": "429349613",
+  "id": "github:ourgoldbachproofs/finite-field-twin-primes-goldbach@ccb4f4160929102332f1be715db558f71ec56f77",
+  "url": "https://github.com/OurGoldbachProofs/finite-field-twin-primes-goldbach/commit/ccb4f4160929102332f1be715db558f71ec56f77",
+  "aliases": {},
+  "authors": "OurGoldbachProofs",
+  "title": "finite-field-twin-primes-goldbach ccb4f416",
+  "published": "2026-12-24",
+  "depth": "metadata",
+  "card": "references/20261224-429349613-双标记与逆元分数四次矩的精确反射对照.md",
+  "scope": "核对提交改动清单与 README，不把项目说明当作独立数学证明。",
+  "delta": "补明定理范围、核验说明及署名，已有文献卡引用此版本。",
+  "impact": {
+    "SV-67": "可对照双端分组的思路，函数域消去机制不直接适用于整数。"
+  },
+  "event": "revision",
+  "previous": "github:ourgoldbachproofs/finite-field-twin-primes-goldbach@79e5de85342227deddfdead1e5884be1b0d1584b"
+}

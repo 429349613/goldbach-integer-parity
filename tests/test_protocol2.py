@@ -11,6 +11,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 CERT = Path(".agents/skills/integer-goldbach-parity")
+SOURCES = ("desk", "arxiv", "hexagon", "zenodo", "forum", "github")
 
 
 def digest(path):
@@ -55,7 +56,7 @@ class ProtocolEntrypoint(unittest.TestCase):
     def populate(self, key, label, *, action="incubate", scope="identity", reach="piece",
                  budget=None, verdict="pass", effect="part", gap="synthetic-gap",
                  same_author=False, malicious_digest=False, preflight="pass", duplicate=None,
-                 kind="bound", new=True):
+                 kind="bound", new=True, legacy=False):
         d = self.home / key
         team = d / "team"
         for x in ("target", "attack", "invent", "replay"):
@@ -77,7 +78,7 @@ class ProtocolEntrypoint(unittest.TestCase):
         self.dump(d / "decision.json", dict(action=action, scope=scope, records=["SV-01"],
                   finding=f"fixture finding {label}", keep=f"fixture material {label}",
                   first_gap=f"fixture gap {label}", next_test=f"fixture next check {label}",
-                  desk="offline fixture", arxiv="offline fixture", hexagon="offline fixture",
+                  **dict.fromkeys(SOURCES[:3] if legacy else SOURCES, "offline fixture"),
                   evidence=["team/target.md", "team/attack.md", "team/invent.md"],
                   checks=["team/replay.md"], independent_review=["team/challenge.json"], lean=[],
                   impact=dict(kind=kind, reach=reach, new=new, after=f"changed bound {label}",
@@ -101,6 +102,126 @@ class ProtocolEntrypoint(unittest.TestCase):
         self.assertEqual(self.run_cli("backtest", "--rows")["protocol2_receipts_replayed"], 0)
         self.assertEqual(self.work_snapshot(), snapshot)
         self.assertEqual(self.ledger.read_bytes(), before)
+
+    def test_previous_v2_receipts_keep_original_fields_and_routing(self):
+        # Reconstruct old-format inputs only in this temporary test workspace.
+        for i, (scope, reach, kind, effect, route) in enumerate((
+                ("construction", "aux", "operation", "tool", "transfer"),
+                ("estimate", "piece", "bound", "part", "test"),
+                ("identity", "piece", "bound", "whole", "store")), 1):
+            key, gap = f"Z{i:04d}", f"legacy-{i}"
+            self.begin(key, gap=gap)
+            folder = self.home / key
+            plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+            del plan["decision_schema"]
+            self.dump(folder / "plan.json", plan)
+            (folder / "plan.sha256").write_text(digest(folder / "plan.json"), encoding="ascii")
+            self.populate(key, key, gap=gap, action="pause", scope=scope, reach=reach,
+                          kind=kind, effect=effect, legacy=True)
+            self.assertEqual(self.run_cli("seal", key)["gate"]["route"], route)
+        snapshot = self.work_snapshot()
+        self.assertEqual(self.run_cli("status")["sealed"], 3)
+        self.assertEqual(self.run_cli("backtest")["protocol2_receipts_replayed"], 3)
+        self.assertEqual(self.work_snapshot(), snapshot)
+
+    def test_current_v2_decision_example_and_six_sources(self):
+        self.begin("example")
+        folder = self.home / "Z0001"
+        decision = folder / "decision.json"
+        plan = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+        self.assertEqual(plan["decision_schema"], 2)
+        empty = json.loads(decision.read_text(encoding="utf-8"))
+        self.assertTrue(all(empty[k] == "" for k in SOURCES))
+        self.populate("Z0001", "example")
+        template = self.root / CERT / "examples/v2/decision.json"
+        sample = json.loads(template.read_text(encoding="utf-8"))
+        self.assertEqual(set(sample), set(empty))
+        for source in SOURCES:
+            with self.subTest(source=source):
+                self.dump(decision, sample | {source: " "})
+                self.assertIn(source, self.run_cli("assess", ok=False))
+        self.dump(decision, {k: v for k, v in sample.items() if k not in SOURCES[3:]})
+        self.assertIn("zenodo", self.run_cli("seal", "Z0001", ok=False))
+        shutil.copyfile(template, decision)
+        gate = self.run_cli("assess")
+        self.assertEqual(gate["budget"]["net"], "5/8")
+        self.assertFalse(gate["budget"]["strictly_improved"])
+        self.assertEqual(gate["route"], "test")
+        self.assertFalse(self.run_cli("seal", "Z0001")["gate"]["ticket"])
+        self.assertEqual(self.run_cli("recall", "Z0001")[0]["decision"], sample)
+
+    def test_quantifiers_and_reach_are_independent_below_endpoint(self):
+        self.begin("quantifiers")
+        for scope in ("subsequence", "eventual", "all_even", "order"):
+            for reach, effect, route in (("total", "whole", "review"), ("piece", "part", "test"),
+                                         ("aux", "tool", "transfer"), ("model", "none", "store")):
+                with self.subTest(scope=scope, reach=reach):
+                    self.populate("Z0001", "quantifiers", scope=scope, reach=reach, effect=effect)
+                    self.assertEqual(self.run_cli("assess")["route"], route)
+        for scope, reach in (("estimate", "piece"), ("construction", "aux"),
+                             ("subsequence", "endpoint"), ("identity", "total"),
+                             ("finite", "total"), ("average", "piece"), ("conditional", "piece")):
+            with self.subTest(scope=scope, reach=reach):
+                self.populate("Z0001", "quantifiers", scope=scope, reach=reach)
+                self.run_cli("assess", ok=False)
+        self.populate("Z0001", "quantifiers", action="review", scope="eventual", reach="total",
+                      effect="whole", budget=dict(old=-1, main=0, losses={}, unpaid=[]))
+        gate = self.run_cli("seal", "Z0001")["gate"]
+        self.assertEqual(gate["route"], "review")
+        self.assertFalse(gate["budget"]["strictly_positive"])
+        self.assertFalse(gate["ticket"] or gate["math_certified"])
+
+    def test_stronger_blind_effect_requires_reassessment(self):
+        self.begin("dispute")
+        for reach, effect in (("aux", "part"), ("aux", "whole"), ("piece", "whole")):
+            with self.subTest(reach=reach, effect=effect):
+                self.populate("Z0001", "dispute", reach=reach, effect=effect)
+                gate = self.run_cli("assess")
+                self.assertEqual(gate["route"], "reassess")
+                self.assertFalse(gate["eligible_on_seal"])
+                self.assertIn(effect, gate["reason"])
+                self.assertIn(reach, gate["reason"])
+        self.run_cli("seal", "Z0001", ok=False)
+        self.populate("Z0001", "dispute", action="review", reach="piece", effect="whole")
+        gate = self.run_cli("seal", "Z0001")["gate"]
+        self.assertEqual(gate["route"], "reassess")
+        self.assertFalse(gate["ticket"])
+
+    def test_assess_reports_pending_reviews_after_preflight_passes(self):
+        self.begin("waiting")
+        self.populate("Z0001", "waiting")
+        missing = ["team/challenge.json", "team/replay.md", "team/value.json"]
+        for name in missing:
+            (self.home / "Z0001" / name).unlink()
+        snapshot = self.work_snapshot()
+        pending = self.run_cli("assess")
+        self.assertEqual(pending["route"], "pending")
+        self.assertEqual(pending["unmet"], [])
+        self.assertEqual(pending["missing_review"], missing)
+        self.assertIn("challenge.json", pending["note"])
+        self.assertFalse(pending["ticket"])
+        self.run_cli("seal", "Z0001", ok=False)
+        self.assertEqual(self.work_snapshot(), snapshot)
+
+    def test_missing_blind_vote_does_not_hide_negative_review(self):
+        self.begin("stop")
+        for verdict, route in (("pass", "pending"), ("fail", "retire")):
+            with self.subTest(verdict=verdict):
+                self.populate("Z0001", "stop", action="switch", verdict=verdict)
+                (self.home / "Z0001/team/value.json").unlink()
+                self.assertEqual(self.run_cli("assess")["route"], route)
+        self.assertEqual(self.run_cli("seal", "Z0001")["gate"]["route"], "retire")
+
+    def test_solo_can_preserve_one_file_without_fictitious_reviews(self):
+        self.begin("solo", more=("--team", "solo"))
+        folder = self.home / "Z0001"
+        (folder / "proof.md").write_text("test-only independent calculation", encoding="utf-8")
+        sample = json.loads((self.root / CERT / "examples/v2/decision.json").read_text(encoding="utf-8"))
+        self.dump(folder / "decision.json", sample | dict(evidence=["proof.md"], checks=[], independent_review=[]))
+        self.assertEqual(self.run_cli("assess")["route"], "reassess")
+        gate = self.run_cli("seal", "Z0001")["gate"]
+        self.assertFalse(gate["complete"] or gate["ticket"])
+        self.assertIn("单人", gate["reason"])
 
     def test_probe_preview_seal_consume_no_second_ticket(self):
         before = self.ledger.read_bytes()

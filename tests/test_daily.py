@@ -21,6 +21,8 @@ class DailyTests(unittest.TestCase):
         self.script = self.root / "tools" / "daily.py"
         self.script.parent.mkdir()
         self.script.write_bytes(SCRIPT.read_bytes())
+        rules = SCRIPT.with_name("archive_rules.py")
+        (self.script.parent / rules.name).write_bytes(rules.read_bytes())
         self.folder = self.root / "references" / "updates"
         self.folder.mkdir(parents=True)
         (self.folder.parent / "test.md").write_text("测试", encoding="utf-8")
@@ -53,6 +55,38 @@ class DailyTests(unittest.TestCase):
         self.assertIn("无回执", self.cli("list", "--date", DAY))
         self.assertEqual(self.cli("list", "--since", "2026-12-25"), "")
 
+    def test_github_login_for_cards_and_receipts(self):
+        self.add(who="A-1" + "b" * 36)
+        self.cli("receipt", DAY, "z", "desk", "none", "测试")
+        for name in ["a" * 40, "李", "a.b", "a_b", "a--b", "a-", "-a", "Ａ"]:
+            with self.subTest(name=name):
+                self.assertIn("GitHub", self.add(False, who=name))
+        self.cli("receipt", DAY, "a.b", "desk", "none", "测试", ok=False)
+
+    def link_directory(self, link, target):
+        if sys.platform == "win32":
+            # Junctions do not need the Windows developer-mode symlink privilege.
+            import _winapi
+            _winapi.CreateJunction(str(target), str(link))
+            self.addCleanup(link.rmdir)
+        else:
+            link.symlink_to(target, target_is_directory=True)
+            self.addCleanup(link.unlink)
+
+    def test_redirected_ancestor_is_rejected_before_reading(self):
+        notes = self.root / "notes"
+        other = self.root / "other"
+        notes.rename(other)
+        self.link_directory(notes, other)
+        self.assertIn("链接", self.cli("check", ok=False))
+
+    def test_redirected_date_is_rejected_before_writing(self):
+        other = self.root / "other"
+        other.mkdir()
+        self.link_directory(self.folder / DAY, other)
+        self.assertIn("链接", self.add(False))
+        self.assertFalse(list(other.iterdir()))
+
     def test_receipts(self):
         self.add()
         args = ("receipt", DAY, "peer", "zenodo", "found", "近两日反射", ALIAS)
@@ -71,6 +105,13 @@ class DailyTests(unittest.TestCase):
         for outcome, hits in [("found", []), ("found", [KEY]), ("none", [ALIAS]), ("found", [ALIAS, ALIAS])]:
             self.cli("receipt", DAY, "peer", "zenodo", outcome, "检索", *hits, ok=False)
         self.cli("receipt", "2026-12-23", "peer", "arxiv", "found", "检索", KEY, ok=False)
+
+    def test_one_off_receipt_cannot_claim_a_scan_window(self):
+        query = "[window 0123456789abcdef 2026-12-24..2026-12-24] example"
+        self.cli("receipt", DAY, "reader", "desk", "none", query, ok=False)
+        draft = dict(date=DAY, who="reader", site="desk", outcome="none", query=query, hits=[])
+        self.cli("add", "-", data=json.dumps(draft), ok=False)
+        self.assertFalse(list(self.folder.iterdir()))
 
     def test_versions_and_withdrawal(self):
         self.add()

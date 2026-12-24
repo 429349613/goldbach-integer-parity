@@ -1,0 +1,34 @@
+{
+  "scope": "eventual",
+  "action": "pause",
+  "records": [],
+  "finding": "离线示例。假设对每个充分大偶数，已在同一支撑上证明一个分项的归一化下界为 5/8。",
+  "keep": "仅演示如何把逐偶数分项与整体结论分开记录。所有数值都是测试数据。",
+  "first_gap": "还缺另一带号项的统一下界，不能断言总和为正。",
+  "next_test": "核查另一项的负贡献能否在同一支撑上严格小于 5/8。",
+  "desk": "离线示例，未查研究台题面及裁决。",
+  "arxiv": "离线示例，未核对 arXiv 原文及版本。",
+  "hexagon": "离线示例，未核对 Hexagon Math 原文及版本。",
+  "zenodo": "离线示例，未查 Zenodo 记录。",
+  "forum": "离线示例，未查讨论区原帖、回复及更正。",
+  "github": "离线示例，未查 GitHub 仓库变动。",
+  "evidence": ["team/target.md", "team/attack.md", "team/invent.md"],
+  "checks": ["team/replay.md"],
+  "independent_review": ["team/challenge.json"],
+  "lean": [],
+  "impact": {
+    "kind": "bound",
+    "reach": "piece",
+    "new": true,
+    "after": "示例分项的下界从 1/2 改善到 5/8。",
+    "remaining": "另一带号项的负贡献尚未付清。",
+    "without": "删除此估计后，该分项只能使用旧下界 1/2。",
+    "consumer": "同一偶数上的两项带号和下界。",
+    "budget": {
+      "old": "1/2",
+      "main": 1,
+      "losses": {"square_tail": "1/4", "overlap": "1/8"},
+      "unpaid": ["另一带号项的负贡献"]
+    }
+  }
+}

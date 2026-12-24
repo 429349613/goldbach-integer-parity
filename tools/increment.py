@@ -3,13 +3,15 @@
 import argparse
 from datetime import date, datetime, timedelta, timezone
 import hashlib
-import json
 from pathlib import Path
 import re
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import daily
+if __package__:
+    from . import daily
+else:
+    sys.path.insert(0, str(Path(__file__).absolute().parent))
+    import daily
 
 ROOT = daily.ROOT
 TAG = re.compile(r"^\[window ([a-f0-9]{16}) ([0-9-]{10})\.\.([0-9-]{10})\] (.+)$")
@@ -70,25 +72,32 @@ def start_for(cfg, end):
 
 
 def old_sources():
-    # Exact immutable identifiers only. A mention in a bibliography is not a review.
+    # A card's date is not the revision date of a live task or discussion.
+    # Keep those as unversioned hints unless the URL identifies a reply.
+    prefix = r"(?<![a-z0-9_./@=-])(?:https?://)?(?:www\.)?"
+    end = r"(?![a-z0-9_-]|\.[a-z0-9])"
     patterns = (
-        (r"arxiv\.org/(?:abs|pdf)/((?:[a-z.-]+/)?[\d.]+)v(\d+)", r"arxiv:\1@v\2"),
-        (r"hexagonmath\.org/(?:abs/|pdf/)?(\d{4}\.\d{5})v(\d+)", r"hexagon:\1@v\2"),
-        (r"zenodo\.org/(?:api/)?records/(\d+)", r"zenodo:\1@record"),
-        (r"github\.com/([\w.-]+/[\w.-]+)/(?:commit|blob|tree)/([0-9a-f]{40})", r"github:\1@\2"),
+        (r"arxiv\.org/(?:abs|pdf)/([0-9]{4}\.[0-9]{4,5}|[a-z.-]+/[0-9]{7})v([1-9][0-9]*)(?:\.pdf)?",
+         r"arxiv:\1@v\2"),
+        (r"hexagonmath\.org/(?:abs/|pdf/)?([0-9]{4}\.[0-9]{4,5})v([1-9][0-9]*)(?:\.pdf)?", r"hexagon:\1@v\2"),
+        (r"zenodo\.org/(?:api/)?records/([0-9]+)", r"zenodo:\1@record"),
+        (r"goldbach\.tech/api/v1/tasks/([a-z0-9][a-z0-9_-]*)", r"desk:\1"),
+        (r"github\.com/cgandgameenginelearner/goldbach-proofs/discussions/([0-9]+)/?(?:#discussioncomment-([0-9]+))?",
+         r"forum:\1@\2"),
+        (r"github\.com/([a-z0-9-]+/[a-z0-9._-]+)/(?:commit|blob|tree)/([0-9a-f]{7,40})", r"github:\1@\2"),
     )
     index = {}
-    for doc in sorted((ROOT / "references").glob("*.md")):
-        daily.require(doc.resolve() == doc, "资料卡不能是链接")
-        body = doc.read_text(encoding="utf8").lower()
+    for doc in sorted(daily.checked(ROOT / "references").glob("*.md")):
+        body = daily.checked(doc).read_text(encoding="utf8").lower()
         for regex, fmt in patterns:
-            for m in re.finditer(regex, body):
-                index.setdefault(m.expand(fmt), doc.name)
+            for m in re.finditer(prefix + regex + end, body):
+                index.setdefault(m.expand(fmt).rstrip("@"), doc.name)
     return index
 
 
 def compare(keys, index, old):
     known = {s.partition("@")[0] for s in (*index, *old)}
+    commits = [s for s in (*index, *old) if re.fullmatch(r"github:[^@]+@[0-9a-f]{7,40}", s)]
     seen = set()
     for key in keys:
         daily.require(re.fullmatch(r"[a-z]+:[a-z0-9][a-z0-9._/-]*@[a-z0-9][a-z0-9.-]*", key)
@@ -96,12 +105,18 @@ def compare(keys, index, old):
         if key in seen:
             continue
         seen.add(key)
+        base, _, version = key.partition("@")
         if key in index:
             row = index[key]
             yield "已收录", key, row["id"], row["card"]
         elif key in old:
             yield "旧卡提及，先复核", key, old[key]
-        elif key.partition("@")[0] in known:
+        elif base in old and (base.startswith("desk:") or re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", version)):
+            yield "旧卡提及，版本待核", key, old[base]
+        elif (base.startswith("github:") and re.fullmatch("[0-9a-f]{7,40}", version)
+              and any(s.startswith(key) or key.startswith(s) for s in commits)):
+            yield "短提交号匹配，核对完整提交号", key
+        elif base in known:
             yield "版本有别，核差异", key
         else:
             yield "待核新来源", key
@@ -154,9 +169,7 @@ def main():
         if not dest:
             print("记录相同，已跳过")
             return
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        with dest.open("x", encoding="utf-8", newline="\n") as out:
-            out.write(json.dumps(row, ensure_ascii=False, indent=2) + "\n")
+        daily.save(dest, row)
         print(dest.relative_to(ROOT).as_posix(), "本地记录。合入 main 后其他成员才能接续。")
 
 

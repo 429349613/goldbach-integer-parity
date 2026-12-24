@@ -12,6 +12,7 @@ import sys
 import unicodedata
 
 GOALS = ("eventual", "all_even", "subsequence", "order")
+DECISION_SCHEMA = 2
 TEAMS = ("six", "solo")
 ROLES = {
     "target": "team/target.md",
@@ -32,7 +33,7 @@ ROLE_DUTY = {
 PREFLIGHT = "team/preflight.json"
 GAP = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+){0,7}\Z")
 UNLOCK = re.compile(r"[a-z][a-z0-9_-]{0,60}\.md\Z")
-PLAN_FIELDS = {"protocol", "goal", "gap", "lever", "before", "win", "team", "uses",
+PLAN_FIELDS = {"protocol", "decision_schema", "goal", "gap", "lever", "before", "win", "team", "uses",
                "phase", "gap_parent", "unlock", "id", "previous", "ledger",
                "track", "claim", "step", "test", "stop"}
 IMPACT_FIELDS = {"kind", "reach", "new", "after", "remaining", "without", "consumer", "budget"}
@@ -43,7 +44,7 @@ PRE_RESULT = ("pass", "fail", "unknown")
 CH_FIELDS = {"verdict", "attempt", "boundary", "delta", "author", "plan_sha256", "preflight_sha256"}
 VA_FIELDS = {"vote", "gap", "effect", "why", "deletion", "kill", "author",
              "plan_sha256", "preflight_sha256"}
-TERMINAL = {"eventual", "all_even", "subsequence", "order"}
+TERMINAL = frozenset(GOALS)
 
 
 def need(test, message):
@@ -72,6 +73,11 @@ def modern(plan):
     version = plan.get("protocol", 1)
     need(type(version) is int and version in (1, 2), "未知立项协议")
     return version == 2
+
+
+def legacy_decision(plan):
+    # The frozen plan, never the editable decision, selects the receipt rules.
+    return plan.get("protocol") == 2 and "decision_schema" not in plan
 
 
 def wants_protocol2(args):
@@ -161,7 +167,7 @@ def gap_phase(plan, history, proposed_unlock):
 
 
 def make_plan(args, plan, records, history, home, read, sha):
-    plan.update(protocol=2, goal=args.goal or "eventual", team=args.team or "six",
+    plan.update(protocol=2, decision_schema=DECISION_SCHEMA, goal=args.goal or "eventual", team=args.team or "six",
                 gap=args.gap, lever=args.lever, before=args.before, win=args.win, uses=args.uses or [])
     nonempty(plan, ("gap", "lever", "before", "win"))
     raw = None
@@ -176,7 +182,12 @@ def make_plan(args, plan, records, history, home, read, sha):
 
 
 def validate_plan(plan, records, history, unlock_bytes, sha):
-    need(set(plan) == PLAN_FIELDS, "协议 2 计划字段不完整")
+    if legacy_decision(plan):
+        need(set(plan) == PLAN_FIELDS - {"decision_schema"}, "旧协议 2 计划字段不完整")
+    else:
+        need(set(plan) == PLAN_FIELDS, "协议 2 计划字段不完整")
+        need(type(plan["decision_schema"]) is int and plan["decision_schema"] == DECISION_SCHEMA,
+             "未知的协议 2 判决格式")
     need(plan["goal"] in GOALS and plan["team"] in TEAMS, "目标范围或队伍选择不符")
     nonempty(plan, ("gap", "lever", "before", "win", "claim", "step", "test", "stop"))
     need(math_key(plan["before"]) != math_key(plan["win"]), "预期改变与旧界完全相同")
@@ -211,7 +222,8 @@ def roles(entry):
                 gap=plan["gap"], assigned_by_cli=False, preflight=PREFLIGHT,
                 files=({} if solo else {role: dict(path=path, duty=ROLE_DUTY[role])
                                         for role, path in ROLES.items()}),
-                note="只列文件分工，不能证明代理身份、独立性或已实际运行。")
+                note=("单人记录可仅列实际推导文件，未做的复算、反审和形式化留空数组。单人不获续票。"
+                      if solo else "只列文件分工，不能证明代理身份、独立性或已实际运行。"))
 
 
 def exact(value):
@@ -248,7 +260,11 @@ def impact_ok(data, plan):
     need(kind in KINDS and reach in REACH and type(value["new"]) is bool, "新增种类或可达范围无效")
     need(kind != "repeat" or not value["new"], "重复结果不能称实质新增")
     budget = checked_budget(value["budget"])
-    need((data["scope"] in TERMINAL) == (reach == "endpoint"), "实际量词与终点标签不匹配")
+    need(reach != "endpoint" or data["scope"] in TERMINAL, "终点须声明实际量词或自然量级")
+    if legacy_decision(plan):
+        need(data["scope"] not in TERMINAL or reach == "endpoint", "旧判决的实际量词与终点标签不匹配")
+    else:
+        need(reach != "total" or data["scope"] in TERMINAL, "整体改善须声明实际量词或自然量级")
     need(data["scope"] not in ("finite", "conditional", "average") or reach not in ("endpoint", "total", "piece"),
          "有限、条件或平均不能冒充逐偶数的真实增益")
     need(reach != "piece" or kind in ("bound", "construction", "operation"), "分项增益须有实际界、构造或操作")
@@ -351,6 +367,8 @@ def assess(plan, data, folder, hashes, history, ordinary, read, load, sha, previ
         route, reason, allowed = "retire", "独立反方否决该机制，保留反例", ["pause", "switch"]
     elif not added["new"]:
         route, reason, allowed = "store", "没有实质增量，允许保存但不重复投入", ["pause", "switch"]
+    elif plan["team"] == "solo" and not legacy_decision(plan):
+        reason = "单人留证，可暂停、换轨或送复议。未完成独立审查，不发续票。"
     elif complete:
         if attack.get("verdict") != "pass" or value.get("gap") != plan["gap"]:
             reason = "反审未通过或价值审查识别的缺口不同，先复议"
@@ -361,6 +379,10 @@ def assess(plan, data, folder, hashes, history, ordinary, read, load, sha, previ
                 reason = "独立价值票尚未辨认整体增益，先复议"
         elif plan["phase"] == "consume":
             reason = "本缺口的唯一传递票已经消耗；保留结果但不滚动续投"
+        elif not legacy_decision(plan) and value["effect"] in {
+                "piece": ("whole",), "aux": ("whole", "part"), "model": ("whole", "part", "tool")
+        }[added["reach"]]:
+            reason = f"盲评影响 {value['effect']} 高于申报范围 {added['reach']}，须核对范围后复议"
         elif value.get("vote") == "shelve":
             route, reason, allowed = "store", "独立价值审查建议储备", ["pause", "switch"]
         elif value.get("vote") != "fund":
