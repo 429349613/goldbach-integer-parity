@@ -22,11 +22,11 @@
 
 ### 已形式化的基础输入
 
-[RH 与 Dirichlet GRH 的五条定理](references/2026-dirichlet-grh.md)已核对研究台公告、社区说明和 MIT 公开核验记录。引用早期的条件定理时，核查哪些前提可由这五条提供，余下条件单独列出。
+[RH 与 Dirichlet GRH 的五条定理](references/20261212-429349613-RH与狄利克雷GRH的Lean定理及引用范围.md)已核对研究台公告、社区说明和 MIT 公开核验记录。引用早期的条件定理时，核查哪些前提可由这五条提供，余下条件单独列出。
 
 ### 陈氏筛和素因子结构
 
-- [陈景润 1973 年的工作](references/1973-chen-1plus2.md)是这里的历史基准。素数加一个至多有两个素因子的数，仍允许第二项是半素数。本次按已有书目及[陈景润论文目录](https://mathshistory.st-andrews.ac.uk/Extras/Chen_Jingrun_publications/)对照，未重读原证明。
+- [陈景润 1973 年的工作](references/20261212-429349613-陈景润的大偶数一加二定理.md)是这里的历史基准。素数加一个至多有两个素因子的数，仍允许第二项是半素数。本次按已有书目及[陈景润论文目录](https://mathshistory.st-andrews.ac.uk/Extras/Chen_Jingrun_publications/)对照，未重读原证明。
 - [Li–Liu，arXiv:2606.05224v2](https://arxiv.org/abs/2606.05224v2)，[第 2 页，定义 (1.6) 和定理 1.1](https://arxiv.org/pdf/2606.05224v2#page=2)。作者考虑 $N=p+rq$，其中 $p,q$ 是素数且 $r=1$ 或为满足 $r\le q^{0.9}$ 的素数。改进在两个因子的相对大小，仍需分离 $r=1$ 的贡献。
 - [Aquila，Hexagon:2612.01170v1](https://hexagonmath.org/2612.01170v1)，2026-12-11，[第 1 页定理 1](https://hexagonmath.org/pdf/2612.01170v1#page=1)。作者给出 $p<N^{0.915}$ 的表示计数下界，补数平方自由，最多含两个素因子，每个至少为 $N^{0.093}$。这限制了素数所在区间和补数的小因子，仍允许补数有两个素因子。与上一项的约束不同，两份下界不能直接取交。关联 SV-12、SV-39。
 

@@ -8,10 +8,10 @@
 
 - [增量计划](increment.py)与[每日记录](daily.py)处理查新，见[分站接续](../references/updates/README.md)。
 
-- [check_parity_scout.py](spectral/check_parity_scout.py) 核验正权四点证书、平移反例、二次剩余联合行及重新配重。见 [IP-22](../notes/sieve/parity-scout.md)。
-- [log_cofactor_check.py](log_cofactor_check.py) 以有理区间和逐点乘积比核验[条件筛的常数与有限恒等式](../notes/sieve/log-cofactor.md)。
-- [forum_checks.py](forum_checks.py) 对[四组公开讨论](../references/2026-12-24-discussions.md)做局部复算。
-- [intake.py](intake.py) 按关键词只读查询本机资料包。新增 `papers` 逐页查找反射逆定理相关原文，输出版本、页码和来源。命令见[资料地图](../references/2026-12-24-intake.md)。
+- [check_parity_scout.py](spectral/check_parity_scout.py) 核验正权四点证书、平移反例、二次剩余联合行及重新配重。见 [IP-22](../notes/sieve/20261224-429349613-联合二次剩余检验对零素数对模型的排除范围.md)。
+- [log_cofactor_check.py](log_cofactor_check.py) 以有理区间和逐点乘积比核验[条件筛的常数与有限恒等式](../notes/sieve/20261224-429349613-固定偶数大素因子检测所需的半素数加权上界.md)。
+- [forum_checks.py](forum_checks.py) 对[四组公开讨论](../references/20261224-429349613-研究台公开讨论中的整数二元哥德巴赫线索.md)做局部复算。
+- [intake.py](intake.py) 按关键词只读查询本机资料包。新增 `papers` 逐页查找反射逆定理相关原文，输出版本、页码和来源。命令见[资料地图](../references/20261224-429349613-整数二元哥德巴赫资料地图与增量.md)。
 
 ## 从三个例子开始
 
@@ -46,7 +46,7 @@ python -B -X utf8 tools/models/test_boolean_diagnostic.py
 
 保留目录之间的相对位置。`chen` 的两项积分检验复用 `windows/least_factor_sieve_gap.py`，`coprime/composite_compensation.py` 复用 `chen/central_sixth_certificate.py`。
 
-有限中央窗的精确最小值复算见[破奇偶审计基准](../notes/破奇偶审计基准.md)：[第一实现](windows/central_exact.py)和[第二实现](windows/central_exact_independent.py)均为整数 NTT（需 NumPy），核对指定的百万偶数区间，不是渐近结论。
+有限中央窗的精确最小值复算见[破奇偶审计基准](../notes/20261224-429349613-破奇偶方法的审计基准与回归样本.md)：[第一实现](windows/central_exact.py)和[第二实现](windows/central_exact_independent.py)均为整数 NTT（需 NumPy），核对指定的百万偶数区间，不是渐近结论。
 
 ## 如何解释对手权的输出
 

@@ -1,6 +1,6 @@
 """Search four short-divisor moments, then certify or reject each candidate exactly.
 
-Python 3, standard library. See 七阶短除数权的搜索与六层复核.md.
+Python 3, standard library. See 20261212-429349613-七阶短除数权的搜索与六层复核.md.
 """
 from __future__ import annotations
 

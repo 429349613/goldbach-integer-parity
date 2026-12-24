@@ -3,8 +3,8 @@
 For c = log_m(q), the intervals are L = (0.45, 0.473], Z = (0.473, 0.475),
 and H = [0.475, 0.5). Endpoints do not affect their integrals. Masses below
 are divided by the original denominator M. The pointwise box coefficient is
-from 固定偶数中段的重新计费.md and the density-one limit I_B/H_total is from
-固定带五次根试除的失效与反射因子层.md.
+from 20261212-429349613-固定偶数三因子中段的充分条件与分母改进.md and the density-one limit I_B/H_total is from
+20261203-429349613-固定带五次根试除的失效与反射因子层.md.
 """
 
 from fractions import Fraction as Q

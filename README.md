@@ -9,7 +9,7 @@
 | 内容 | 入口 |
 |---|---|
 | 研究记录 | [研究总账](ledger/README.md) · [分主题笔记](notes/README.md) · [方法与证据](METHOD.md) |
-| 外部研究 | [文献增量](references/updates/README.md) · [研究台题面](references/desk.md) · [查新说明](SURVEY.md) |
+| 外部研究 | [文献增量](references/updates/README.md) · [研究台题面](references/20261212-429349613-哥德巴赫研究台与本地记录对照.md) · [查新说明](SURVEY.md) |
 | 证明与复算 | [Lean 模块](lean/README.md) · [有限证书](certificates/README.md) · [复算工具](tools/README.md) |
 
 ## 本地检索与复算

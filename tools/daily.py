@@ -116,7 +116,16 @@ def validate(row, gaps):
 
 
 def load(extra=None):
-    gaps = {p.stem for p in (ROOT / "notes" / "ideas").glob("*.md") if p.stem != "README"}
+    gaps = set()
+    for p in (ROOT / "notes" / "ideas").glob("*.md"):
+        if p.stem == "README":
+            continue
+        require(p.resolve() == p, "脑洞正文不能是链接")
+        gaps.add(p.stem)
+        match = re.search(r"^关联编号 `(g-[a-z0-9]+(?:-[a-z0-9]+)*)`$", p.read_text("utf-8"), re.M)
+        if match:
+            require(match[1] not in gaps, f"重复的关联编号 {match[1]}")
+            gaps.add(match[1])
     ledger = ROOT / "ledger" / "records.jsonl"
     if ledger.is_file():
         gaps.update(json.loads(line)["id"] for line in ledger.read_text("utf8").splitlines() if line.strip())

@@ -50,7 +50,7 @@ py -3.14 -I -B tools/daily.py add 草稿.json
 - `id` 用下表的小写键，`url` 给对应公开固定链接。`aliases` 是同一版在其他平台的键和链接，未核实则填 `{}`。不同站同号不自动合并。
 - `event` 首次收录用 `entry`，`previous` 填 `null`。修订用 `revision`，撤回用 `withdrawal`，均须指向已收录旧键。撤回用原编号加 `@withdrawn-YYYY-MM-DD`，链接指撤回公告所在的原记录页。保留旧版并列出受影响的论证。
 - `card` 填仓库相对路径 `references/文件名.md`。`depth` 按实际核查选 `card` 旧卡、`metadata` 题录、`abstract` 摘要、`statement` 定理、`proof` 证明、`reproduced` 复算。
-- `scope` 写假设、量词和核查边界，`delta` 写与旧版或既有输入的差异。`impact` 可用脑洞库文件名（不含 .md）、总账编号或 `general`，写清可复用的步骤和仍缺的估计。
+- `scope` 写假设、量词和核查边界，`delta` 写与旧版或既有输入的差异。`impact` 可用脑洞正文中保留的稳定关联编号（如 `g-monochrome-lower`）、脑洞文件名（不含 .md）、总账编号或 `general`，写清可复用的步骤和仍缺的估计。
 
 | 站点 | 来源键格式 |
 |---|---|

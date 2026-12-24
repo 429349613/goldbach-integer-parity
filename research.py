@@ -2,10 +2,12 @@
 
 import argparse
 from collections import Counter
+import csv
 import hashlib
 import json
 import os
 from pathlib import Path
+from urllib.parse import unquote
 import re
 import stat
 import sys
@@ -83,6 +85,34 @@ def local_file(relative):
     if not path.is_file() or not path.resolve().is_relative_to(ROOT):
         raise ValueError(f"引用不是仓库内的文件 {relative!r}")
     return path
+
+
+def renames():
+    """Published relative paths, without consulting a local checkout's Git history."""
+    with local_file("ledger/renames.tsv").open(encoding="utf-8", newline="") as fh:
+        rows = csv.reader(fh, delimiter="\t", quoting=csv.QUOTE_NONE)
+        if next(rows, None) != ["原路径", "现路径", "日期依据"]:
+            raise ValueError("旧路径索引缺少表头")
+        paths = {}
+        for old, new, source in rows:
+            if (not source or old in paths or old == new or
+                    any(not part or part.startswith(".") or "\\" in part or ":" in part
+                        for s in (old, new) for part in s.split("/"))):
+                raise ValueError(f"旧路径索引有重复或无效记录 {old}")
+            paths[old] = new
+    return paths
+
+
+def locate(path):
+    key = unquote(path.split("#", 1)[0]).replace("\\", "/").removeprefix("./").rstrip("/")
+    paths = renames()
+    if key in paths:
+        return [paths[key]]
+    found = sorted({new for old, new in paths.items()
+                    if key in (new, Path(old).name, Path(old).stem)})
+    if not found:
+        raise ValueError(f"旧路径索引中没有 {key}，可用 search 按主题查询")
+    return found
 
 
 def read_ledger():
@@ -242,7 +272,9 @@ def search(text, records, terms, scope, limit):
 
 
 def display(command, result):
-    if command == "show":
+    if command == "locate":
+        print(*result["paths"], sep="\n")
+    elif command == "show":
         print(result["id"], result["idea"])
         for field, label in (("status", "状态"), ("reason", "依据"), ("evidence", "证据")):
             print(f"{label}　{result[field]}")
@@ -280,6 +312,7 @@ def main():
     find.add_argument("--scope", choices=("all", "records", "docs"), default="all")
     find.add_argument("-n", "--limit", type=int, default=10)
     subs.add_parser("show", help="显示单条记录").add_argument("id")
+    subs.add_parser("locate", help="按旧路径或旧文件名找迁移后的材料").add_argument("path")
     subs.add_parser("index", help="更新索引").add_argument("--rebuild", action="store_true")
     subs.add_parser("check", help="验证总账及文件引用")
     subs.add_parser("stats", help="按编号和状态计数")
@@ -292,6 +325,8 @@ def main():
         result = {"records": len(records)}
         if args.command == "check":
             result.update(ok=True, refs=sum(len(row["refs"]) for row in records.values()))
+        elif args.command == "locate":
+            result = {"paths": locate(args.path)}
         elif args.command == "stats":
             result.update(by_prefix=Counter(key.partition("-")[0] for key in records),
                           by_status=Counter(row["status"] for row in records.values()))

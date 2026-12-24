@@ -8,12 +8,14 @@
 
 在仓库根运行 `python -B theory.py status` 只读接手。先续接未完成计划，新命题先独立写出一个可检查的推导步骤，再用 `python -B theory.py status --detail` 查看上一轮判决。按[八项研究职责](.agents/skills/integer-goldbach-parity/references/workflow.md)推进，并按[交接规程](.agents/skills/integer-goldbach-parity/references/handoff.md)留证。只问状态或维护工具时不启动研究。无本地实验记录时从用户目标与定义起步，总账的最后一行不代表优先方向。
 
-- 每轮研究对照[哥德巴赫研究台原始命题和依赖](references/desk.md)，优先使用官方 AI4S MCP 只读查题，状态以主站为准。
-- 使用[已形式化的 RH 与 Dirichlet GRH](references/2026-dirichlet-grh.md)时核对函数族和定理签名，单列额外假设。
+- 每轮研究对照[哥德巴赫研究台原始命题和依赖](references/20261212-429349613-哥德巴赫研究台与本地记录对照.md)，优先使用官方 AI4S MCP 只读查题，状态以主站为准。
+- 使用[已形式化的 RH 与 Dirichlet GRH](references/20261212-429349613-RH与狄利克雷GRH的Lean定理及引用范围.md)时核对函数族和定理签名，单列额外假设。
 - [研究日志](RESEARCH_LOG.md)供快速接手。正式研究记录以 [ledger/records.jsonl](ledger/records.jsonl) 为准。修改后在仓库根运行 `python research.py check`，索引可用 `python research.py index --rebuild` 重建。本机实验保存在被忽略的 `.local/theory/` 中。工具只封存草稿，不自动改写总账。跨机器只共享可公开的归档和证据。下面的正式 Z 轮规程仅用于各自的本地实验，不要求其他参与者配合。
 - 只报告实际完成的核验。区分整数与函数域、单个目标与平均、无条件与条件结论、有限模型与渐近证明。
 - 仓库只收可公开的数学内容、可复现代码和必要数据。使用相对路径。实验缓存和个人工作材料留在版本控制之外。
 - 对外发布、认领课题、上传材料或远程写入需单独授权。普通维护和离线复核按当前任务范围操作。
+
+研究材料按[项目技能的归档命名规则](.agents/skills/integer-goldbach-parity/SKILL.md#归档命名)使用 `YYYYMMDD-署名-中文主题`。查旧文件可运行 `python -B research.py locate 旧路径`。历史迁移表见[新旧路径对照](ledger/renames.tsv)。
 
 ## 第二版阶段门（后续新 Z 轮）
 

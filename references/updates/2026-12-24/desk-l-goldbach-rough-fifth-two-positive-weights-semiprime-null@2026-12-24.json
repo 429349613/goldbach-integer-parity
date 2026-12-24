@@ -8,7 +8,7 @@
   "title": "两种正权消去半素数",
   "published": null,
   "depth": "card",
-  "card": "references/2026-12-24-parity-scout.md",
+  "card": "references/20261224-429349613-固定真素数源的奇偶检验与先例.md",
   "scope": "当日题面为 open。五次根粗筛上要求 4F_N(1/4)−F_N(1/2) 至少为质量的十分之一。",
   "delta": "主站预筛且指数为 Ω。SV-62 不预筛，指数减一并按 log log N 缩放。",
   "impact": {

@@ -4,6 +4,8 @@
 
 ## 如何查
 
+历史文件的[新旧路径对照](renames.tsv)列出更名前的完整路径、当前路径和日期依据。本次整理中，历史档案缺少个人署名时，文件名用整理者的 GitHub 账号 `429349613`。首次入库日只说明本库收录时间。文献原作者及发表时间以卡片正文为准。外部引用如需永久定位旧版，使用迁移前的提交 `db5e756` 和原路径。
+
 在仓库根目录运行以下命令。Python 3.10 或更新版本即可。
 
 ```sh
@@ -12,6 +14,8 @@ python research.py show SP-31
 python research.py search 半素数 反射
 python research.py search "Type II" --scope docs -n 5
 python research.py search Liouville --scope records --json
+python research.py locate notes/sieve/parity-scout.md
+python research.py locate g-monochrome-lower
 ```
 
 多个词同时匹配。先用对象名，再换失败机制和等价表述。`λ` 指 Liouville 函数，`Λ` 指 von Mangoldt 函数。查找入口可从这些编号开始。
@@ -19,14 +23,14 @@ python research.py search Liouville --scope records --json
 | 编号 | 主题 | 对照材料 |
 |---|---|---|
 | SV-12、SV-39、SV-52 | 筛法、半素数与反射双线性和 | [筛法笔记](../notes/sieve/README.md) |
-| IP-12 至 IP-15 | 信息量、熵与零表示集合 | [反射耦合](../studies/reflection-coupling/README.md) |
-| SP-17、SP-31 | 谱方法、可替换的算术信息 | [有限替换证书](../studies/finite-replacements/README.md) |
-| ML-27 | 乘法模型 | [合数覆盖](../studies/composite-cover/README.md) |
-| ZL-41 | 零点、特征和与窗口 | [三角短窗](../studies/abel-windows/README.md) |
+| IP-12 至 IP-15 | 信息量、熵与零表示集合 | [反射耦合](../studies/20261212-429349613-反射耦合与傅里叶逼近/README.md) |
+| SP-17、SP-31 | 谱方法、可替换的算术信息 | [有限替换证书](../studies/20261212-429349613-有限替换与素数模余类约束/README.md) |
+| ML-27 | 乘法模型 | [合数覆盖](../studies/20261212-429349613-合数的乘法覆盖与素数对缺失/README.md) |
+| ZL-41 | 零点、特征和与窗口 | [三角短窗](../studies/20261212-429349613-莫比乌斯扭转和的阿贝尔三角短窗估计/README.md) |
 | CS-03、CS-19 | 凸优化和对偶证书 | [有限检验](../tools/README.md) |
 | AC、AL、ED、GE、OT | 加法组合、代数、遍历、几何及其他方法 | [方法边界](../obstructions/README.md) |
 
-使用 [研究台对照表](../references/desk.md) 从本库编号反查公开命题，例如 `python desk.py SV-19`。新增相关题目时，同时维护 `desk.json` 的公开编号、依赖和核对日期。
+使用 [研究台对照表](../references/20261212-429349613-哥德巴赫研究台与本地记录对照.md) 从本库编号反查公开命题，例如 `python desk.py SV-19`。新增相关题目时，同时维护 `desk.json` 的公开编号、依赖和核对日期。
 
 ## 记录新结果
 
