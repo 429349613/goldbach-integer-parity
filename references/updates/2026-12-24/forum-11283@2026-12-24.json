@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-24",
+  "who": "429349613",
+  "id": "forum:11283@2026-12-24",
+  "url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/11283",
+  "aliases": {},
+  "authors": "0x8A63F77D",
+  "title": "[B22 分离短尺度] 固定偶数下的双素数相关：一个保持两侧边际却改变 Möbius 总分的六环",
+  "published": null,
+  "depth": "statement",
+  "card": "references/20261224-429349613-B22分离短因子与截断筛权查重.md",
+  "scope": "核正文、2026-12-15 编辑时间及零回复。",
+  "delta": "宽弧归约已有先例，普通边际六环不同于单侧加权边际四环。",
+  "impact": {
+    "g-b22-four-cycle-obstruction-p-dispersion": "宽弧归约已有先例，普通边际六环不同于单侧加权边际四环。"
+  },
+  "event": "entry",
+  "previous": null
+}

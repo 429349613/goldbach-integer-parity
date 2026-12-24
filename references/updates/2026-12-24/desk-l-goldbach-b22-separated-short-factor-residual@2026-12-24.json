@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-24",
+  "who": "429349613",
+  "id": "desk:l-goldbach-b22-separated-short-factor-residual@2026-12-24",
+  "url": "https://www.goldbach.tech/api/v1/tasks/L-goldbach-b22-separated-short-factor-residual",
+  "aliases": {},
+  "authors": "哥德巴赫研究台",
+  "title": "B22 分离短尺度的带符号余项",
+  "published": null,
+  "depth": "statement",
+  "card": "references/20261224-429349613-B22分离短因子与截断筛权查重.md",
+  "scope": "读取公开 Lean 题面，指纹 0dd0bd7c6df0，状态 open。",
+  "delta": "核实两向动态分离、十六次根截断与宽弧补集。",
+  "impact": {
+    "g-b22-four-cycle-obstruction-p-dispersion": "核实两向动态分离、十六次根截断与宽弧补集。"
+  },
+  "event": "entry",
+  "previous": null
+}

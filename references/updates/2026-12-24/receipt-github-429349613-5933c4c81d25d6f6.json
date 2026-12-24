@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-24",
+  "hits": [
+    "github:429349613/goldbach-integer-parity@f71830f4daa954889897b7c5b3868d8e74a092c2"
+  ],
+  "outcome": "found",
+  "query": "B22 定向核对。读取 f71830f 中的 B22 设想，核对到 2aa3bd6。",
+  "site": "github",
+  "who": "429349613"
+}

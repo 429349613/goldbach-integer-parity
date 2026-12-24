@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-24",
+  "who": "429349613",
+  "id": "zenodo:24915629@record",
+  "url": "https://zenodo.org/records/24915629",
+  "aliases": {},
+  "authors": "Chris Karalis, Robert Cleveland",
+  "title": "A bilinear estimate at a Goldbach target: two primes and a small multiplier",
+  "published": null,
+  "depth": "metadata",
+  "card": "references/20261224-429349613-B22分离短因子与截断筛权查重.md",
+  "scope": "核版本记录、标题和摘要中的无零区假设。",
+  "delta": "双素数与小乘子作为相邻线索，未将范围外推到 B22。",
+  "impact": {
+    "g-b22-four-cycle-obstruction-p-dispersion": "双素数与小乘子作为相邻线索，未将范围外推到 B22。"
+  },
+  "event": "entry",
+  "previous": null
+}

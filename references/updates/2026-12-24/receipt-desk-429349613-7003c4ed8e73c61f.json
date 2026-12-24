@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-24",
+  "hits": [
+    "desk:l-goldbach-b22-separated-short-factor-residual@2026-12-24"
+  ],
+  "outcome": "found",
+  "query": "B22 定向核对。读取公开 Lean 题面，指纹 0dd0bd7c6df0，状态 open。",
+  "site": "desk",
+  "who": "429349613"
+}

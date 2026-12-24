@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-24",
+  "who": "429349613",
+  "id": "github:429349613/goldbach-integer-parity@f71830f4daa954889897b7c5b3868d8e74a092c2",
+  "url": "https://github.com/429349613/goldbach-integer-parity/commit/f71830f4daa954889897b7c5b3868d8e74a092c2",
+  "aliases": {},
+  "authors": "mars102574-max",
+  "title": "B22 单侧除数四环障碍与长素数色散临界线",
+  "published": null,
+  "depth": "statement",
+  "card": "references/20261224-429349613-B22分离短因子与截断筛权查重.md",
+  "scope": "读取 f71830f 中的 B22 设想，核对到 2aa3bd6。",
+  "delta": "长变量色散顺序沿用，实验条件与主站截断分开复核。",
+  "impact": {
+    "g-b22-four-cycle-obstruction-p-dispersion": "长变量色散顺序沿用，实验条件与主站截断分开复核。"
+  },
+  "event": "entry",
+  "previous": null
+}

@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-24",
+  "who": "429349613",
+  "id": "arxiv:1606.06781@v4",
+  "url": "https://arxiv.org/abs/1606.06781v4",
+  "aliases": {},
+  "authors": "Andrew Granville, Dimitris Koukoulopoulos, James Maynard",
+  "title": "Sieve weights and their smoothings",
+  "published": null,
+  "depth": "statement",
+  "card": "references/20261224-429349613-B22分离短因子与截断筛权查重.md",
+  "scope": "核第 4–6 页式 (1.4)、(1.9)、(1.10)，包含支撑适用条件。",
+  "delta": "给 U 为十六次根时的稀疏支撑与二阶主系数，不能单独支付全窗。",
+  "impact": {
+    "g-b22-four-cycle-obstruction-p-dispersion": "给 U 为十六次根时的稀疏支撑与二阶主系数，不能单独支付全窗。"
+  },
+  "event": "entry",
+  "previous": null
+}
