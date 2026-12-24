@@ -1,0 +1,11 @@
+{
+  "vote": "uncertain",
+  "gap": "",
+  "effect": "unknown",
+  "why": "模板；先独立识别真正缺口后说明原因。",
+  "deletion": "模板；删除后确切失去的一行。",
+  "kill": "模板；一次传递试验的停止条件。",
+  "author": "",
+  "plan_sha256": "",
+  "preflight_sha256": ""
+}

@@ -1,0 +1,14 @@
+{
+  "main_term": {
+    "verdict": "unknown",
+    "note": "模板；待从原式核实际主项、权、局部因子和端点。"
+  },
+  "coefficients": {
+    "verdict": "unknown",
+    "note": "模板；待核每次反射/换序中任意系数的保留或分解。"
+  },
+  "margin": {
+    "verdict": "unknown",
+    "note": "模板；待核平方厚尾、重数、对角及确定性净余量。"
+  }
+}

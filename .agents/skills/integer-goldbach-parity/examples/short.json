@@ -1,0 +1,7 @@
+{
+  "mode": "countermodel",
+  "N": 846, "window": ["9/20", "1/2"],
+  "reference": [385, 389, 397],
+  "cutoff": 29, "signed": false, "extra": [], "radius": {},
+  "weights": [[407, 1], [413, 1], [415, 1]]
+}

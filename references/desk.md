@@ -11,6 +11,12 @@
 3. 若主站为 `proved`，追查对应声明、证明版本及可用导入。若为 `refuted`，核对反例究竟针对哪个版本。若为 `closed`，先读关闭原因。占用、关闭、验证和数学证明是不同状态，状态冲突时记录差异。引用结果时以实际数学命题和主站公开核验为准。
 4. 写回研究记录时保留公开题号、核对日期、依赖、已覆盖部分和本地新增问题。选题和复核过程只读。下表的任何一项都不会自动发题或提交。
 
+## 2026-12-24 更新
+
+本日后续核对[双侧合数条件归约](https://www.goldbach.tech/api/v1/tasks/L-goldbach-rough-two-sided-composite-recovery)，加入第 19 项对照。其四个显式前提和 [SV-57](../studies/halfmark/README.md) 的半程权不是同一个陈述。
+
+[讨论与主站交叉核查](2026-12-24-discussions.md) · [新增论文与归约](2026-12-24-intake.md)。本次核对 14 个单题，6 个旧入口更新日期，另增 8 个。下表保留原有十题的历史记录，最新逐题核对日期和对应编号用仓根的 `py -3.14 -B desk.py` 查看。未复查的旧条目沿用原日期。
+
 ## 2026-12-12 的十个入口
 
 已逐题对照 AI4S 公开读取与主站记录。链接直接指向主站的公开单题 JSON。状态会变化，开展研究前重新核对。
@@ -32,6 +38,26 @@
 
 例如，谱假设 C 挂在 `li-liu-spectral` 路线，和未解决的三因子盒属于不同分支。后者直接列出首带题为依赖。一个计数上界写有 `proved`，只说明该题的精确范围已获核验。
 
+## 固定反射查新补录
+
+12 月 24 日，以 AI4S 题面和主站单题原文对照 10 项，指纹一致。复查已有三项，加列以下七项。主仓索引从 19 项增至 26 项。状态只对链接中的具体命题有效，数学范围见[固定反射查新](2026-12-24-reflection-inverse.md)。
+
+| 题目 | 状态 | 本地入口 |
+|---|---|---|
+| [远素数行对余项](https://www.goldbach.tech/api/v1/tasks/L-goldbach-blue-type2-b22-far-gap-residual) | open | SV-12、SV-45 |
+| [无链接相对算子界](https://www.goldbach.tech/api/v1/tasks/L-goldbach-chowla-relative-unlinked-operator-norm) | proved | ML-22 |
+| [反射分块下界](https://www.goldbach.tech/api/v1/tasks/L-goldbach-dyadic-cell-reflected-cancellation) | open | AC-04、SV-45、SP-34 |
+| [双因子过渡带 B22](https://www.goldbach.tech/api/v1/tasks/L-goldbach-frontier-type2-b2-b2) | open | SV-12、SV-45 |
+| [指定 Möbius 与 Liouville 的反射卷积](https://www.goldbach.tech/api/v1/tasks/L-goldbach-kc-omega-target-mobius-pair) | proved | ML-09、ML-22 |
+| [素数补数阻尼矩](https://www.goldbach.tech/api/v1/tasks/L-goldbach-liouville-reflected-moments) | proved | ML-04、ML-09 |
+| [削峰后次弧的单向下界](https://www.goldbach.tech/api/v1/tasks/L-goldbach-packet-capped-signed-floor) | open | AC-04、SP-34 |
+
+[SV-60](../studies/centered-loss/types.md) 与双侧合数归约对照，[SV-61](../studies/centered-loss/graph.md) 与固定偶数半素数窗对照。[SP-34](../studies/centered-loss/rank.md) 针对特定合数列的分段矩阵。这三条都没有解出表中的开放题。
+
+## 联合观测与正参数读数
+
+[12 月 24 日补查三项](2026-12-24-parity-scout.md)。五次根粗筛 Liouville 题、正权题、奇偶障碍题均已比对原始签名。IP-22 和 SV-62 记录本地增量。
+
 ## 离线定位与手动查验
 
-在仓库根运行 `python desk.py SP-31` 可看对应的公开题号和链接。`python desk.py --live L-goldbach-li-liu-hypothesis-c` 只查询这一条公开记录，输出当前状态、题面、依赖等选定字段及与快照的差异。离线[索引数据](../ledger/desk.json)只列十个入口之间的依赖和每题的直接依赖总数，完整依赖见主站。公开查询不会改动快照。
+在仓库根运行 `python desk.py SP-31` 可看对应的公开题号和链接。`python desk.py --live L-goldbach-li-liu-hypothesis-c` 只查询这一条公开记录，输出当前状态、题面、依赖等选定字段及与快照的差异。离线[索引数据](../ledger/desk.json)只列收录入口之间的已核依赖和每题的直接依赖总数，完整依赖见主站。公开查询不会改动快照。

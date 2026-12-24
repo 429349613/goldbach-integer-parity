@@ -1,7 +1,7 @@
 [
   {
     "id": "L-goldbach-binary-pointwise-positivity",
-    "checked": "2026-12-12",
+    "checked": "2026-12-24",
     "desk": "goldbach",
     "route_id": "default",
     "module": "Conjectures.Goldbach.BinaryPointwisePositivity",
@@ -12,11 +12,13 @@
       "SP-17"
     ],
     "dependency_count": 67,
-    "dependencies_in_selection": []
+    "dependencies_in_selection": [
+      "L-goldbach-exception-localized-square-root"
+    ]
   },
   {
     "id": "L-goldbach-central-rough-chen-mass",
-    "checked": "2026-12-12",
+    "checked": "2026-12-24",
     "desk": "goldbach",
     "route_id": "farey-inverse-sieve",
     "module": "Conjectures.Goldbach.CentralRoughChenMass",
@@ -31,7 +33,7 @@
   },
   {
     "id": "L-goldbach-li-liu-hypothesis-c",
-    "checked": "2026-12-12",
+    "checked": "2026-12-24",
     "desk": "goldbach",
     "route_id": "li-liu-spectral",
     "module": "Conjectures.Goldbach.LiLiuHypothesisC",
@@ -45,7 +47,7 @@
   },
   {
     "id": "L-goldbach-rough-fifth-two-positive-weights-semiprime-null",
-    "checked": "2026-12-12",
+    "checked": "2026-12-24",
     "desk": "goldbach",
     "route_id": "rough-fifth-parity",
     "module": "Conjectures.Goldbach.RoughFifthTwoPositiveWeightsSemiprimeNull",
@@ -53,14 +55,16 @@
     "topic": "两种正权消去半素数",
     "related": [
       "SV-18",
-      "SV-40"
+      "SV-40",
+      "SV-54",
+      "SV-62"
     ],
     "dependency_count": 0,
     "dependencies_in_selection": []
   },
   {
     "id": "L-goldbach-rough-fifth-three-prime-first-band-20002",
-    "checked": "2026-12-12",
+    "checked": "2026-12-24",
     "desk": "goldbach",
     "route_id": "rough-fifth-parity",
     "module": "Conjectures.Goldbach.RoughFifthThreePrimeFirstBand20002",
@@ -75,7 +79,7 @@
   },
   {
     "id": "L-goldbach-red-a-rough-fifth-three-factor-after-first-band",
-    "checked": "2026-12-12",
+    "checked": "2026-12-24",
     "desk": "goldbach",
     "route_id": "rough-fifth-parity",
     "module": "Conjectures.Goldbach.RedARoughFifthThreeFactorAfterFirstBand",
@@ -135,7 +139,7 @@
   },
   {
     "id": "L-goldbach-explore-parity-adversary-goldbach-weighted-obstruction",
-    "checked": "2026-12-12",
+    "checked": "2026-12-24",
     "desk": "goldbach",
     "route_id": "default",
     "module": "Conjectures.Goldbach.ExploreParityAdversaryGoldbachWeightedObstruction",
@@ -143,9 +147,256 @@
     "topic": "下界筛权的 Liouville 障碍",
     "related": [
       "CS-03",
-      "SV-12"
+      "SV-12",
+      "IP-22"
     ],
     "dependency_count": 1,
+    "dependencies_in_selection": []
+  },
+  {
+    "id": "L-goldbach-b22-separated-short-factor-residual",
+    "topic": "B22 分离短因子",
+    "related": [
+      "IP-20"
+    ],
+    "desk": "goldbach",
+    "route_id": "frontier-type2-dyadic-matrix",
+    "module": "Conjectures.Goldbach.B22SeparatedShortFactorResidual",
+    "status": "open",
+    "checked": "2026-12-24",
+    "dependency_count": 0,
+    "dependencies_in_selection": []
+  },
+  {
+    "id": "L-goldbach-blue-rough-fifth-balanced-product-switch",
+    "topic": "平衡乘积切换",
+    "related": [
+      "SV-55",
+      "SV-19"
+    ],
+    "desk": "goldbach",
+    "route_id": "rough-fifth-parity",
+    "module": "Conjectures.Goldbach.BlueRoughFifthBalancedProductSwitch",
+    "status": "open",
+    "checked": "2026-12-24",
+    "dependency_count": 3,
+    "dependencies_in_selection": []
+  },
+  {
+    "id": "L-goldbach-chen-1973-binary-goldbach-prime-plus-p2",
+    "topic": "陈氏 1+2",
+    "related": [
+      "SV-39",
+      "SV-55"
+    ],
+    "desk": "goldbach",
+    "route_id": "pascadi-spectral-sieve",
+    "module": "Conjectures.Goldbach.Chen1973BinaryGoldbachPrimePlusP2",
+    "status": "proved",
+    "checked": "2026-12-24",
+    "dependency_count": 2,
+    "dependencies_in_selection": []
+  },
+  {
+    "id": "L-goldbach-exception-localized-square-root",
+    "topic": "局部例外集",
+    "related": [
+      "IP-14"
+    ],
+    "desk": "goldbach",
+    "route_id": "exceptions",
+    "module": "Conjectures.Goldbach.ExceptionLocalizedSquareRoot",
+    "status": "proved",
+    "checked": "2026-12-24",
+    "dependency_count": 2,
+    "dependencies_in_selection": []
+  },
+  {
+    "id": "L-goldbach-fixed-even-reflected-balanced-semiprime-window-cap",
+    "topic": "固定偶数半素数窗",
+    "related": [
+      "SV-24",
+      "SV-55",
+      "SV-61"
+    ],
+    "desk": "goldbach",
+    "route_id": "signed-factor-windows",
+    "module": "Conjectures.Goldbach.FixedEvenReflectedBalancedSemiprimeWindowCap",
+    "status": "open",
+    "checked": "2026-12-24",
+    "dependency_count": 0,
+    "dependencies_in_selection": []
+  },
+  {
+    "id": "L-goldbach-near-balanced-angular-semiprime-price",
+    "topic": "近平衡角区半素数",
+    "related": [
+      "SV-24",
+      "SV-55"
+    ],
+    "desk": "goldbach",
+    "route_id": "rough-fifth-parity",
+    "module": "Conjectures.Goldbach.NearBalancedAngularSemiprimePrice",
+    "status": "open",
+    "checked": "2026-12-24",
+    "dependency_count": 0,
+    "dependencies_in_selection": []
+  },
+  {
+    "id": "L-goldbach-rough-fifth-liouville",
+    "topic": "五次根粗糙 Liouville",
+    "related": [
+      "SV-18",
+      "SV-54",
+      "IP-22"
+    ],
+    "desk": "goldbach",
+    "route_id": "rough-fifth-parity",
+    "module": "Conjectures.Goldbach.RoughFifthLiouville",
+    "status": "open",
+    "checked": "2026-12-24",
+    "dependency_count": 6,
+    "dependencies_in_selection": []
+  },
+  {
+    "id": "L-goldbach-rough-fifth-triples",
+    "topic": "五次根三因子",
+    "related": [
+      "SV-19",
+      "SV-54"
+    ],
+    "desk": "goldbach",
+    "route_id": "rough-fifth-parity",
+    "module": "Conjectures.Goldbach.RoughFifthTriples",
+    "status": "open",
+    "checked": "2026-12-24",
+    "dependency_count": 5,
+    "dependencies_in_selection": [
+      "L-goldbach-blue-rough-fifth-balanced-product-switch"
+    ]
+  },
+  {
+    "id": "L-goldbach-rough-two-sided-composite-recovery",
+    "checked": "2026-12-24",
+    "desk": "goldbach",
+    "route_id": "rough-fifth-parity",
+    "module": "Conjectures.Goldbach.RoughTwoSidedCompositeRecovery",
+    "status": "proved",
+    "topic": "粗合数双侧条件归约",
+    "related": [
+      "SP-19",
+      "SV-56",
+      "SV-57",
+      "SV-60"
+    ],
+    "dependency_count": 0,
+    "dependencies_in_selection": []
+  },
+  {
+    "id": "L-goldbach-blue-type2-b22-far-gap-residual",
+    "topic": "远素数行对余项",
+    "related": [
+      "SV-12",
+      "SV-45"
+    ],
+    "desk": "goldbach",
+    "route_id": "frontier-type2-dyadic-matrix",
+    "status": "open",
+    "module": "Conjectures.Goldbach.BlueType2B22FarGapResidual",
+    "checked": "2026-12-24",
+    "dependency_count": 1,
+    "dependencies_in_selection": []
+  },
+  {
+    "id": "L-goldbach-chowla-relative-unlinked-operator-norm",
+    "topic": "无链接相对算子界",
+    "related": [
+      "ML-22"
+    ],
+    "desk": "goldbach",
+    "route_id": "liouville-dilation",
+    "status": "proved",
+    "module": "Conjectures.Goldbach.ChowlaRelativeUnlinkedOperatorNorm",
+    "checked": "2026-12-24",
+    "dependency_count": 0,
+    "dependencies_in_selection": []
+  },
+  {
+    "id": "L-goldbach-dyadic-cell-reflected-cancellation",
+    "topic": "反射分块下界",
+    "related": [
+      "AC-04",
+      "SV-45",
+      "SP-34"
+    ],
+    "desk": "goldbach",
+    "route_id": "odd-character-interference",
+    "status": "open",
+    "module": "Conjectures.Goldbach.DyadicCellReflectedCancellation",
+    "checked": "2026-12-24",
+    "dependency_count": 0,
+    "dependencies_in_selection": []
+  },
+  {
+    "id": "L-goldbach-frontier-type2-b2-b2",
+    "topic": "双因子过渡带 B22",
+    "related": [
+      "SV-12",
+      "SV-45"
+    ],
+    "desk": "goldbach",
+    "route_id": "frontier-type2-dyadic-matrix",
+    "status": "open",
+    "module": "Conjectures.Goldbach.FrontierType2B2B2",
+    "checked": "2026-12-24",
+    "dependency_count": 7,
+    "dependencies_in_selection": [
+      "L-goldbach-b22-separated-short-factor-residual"
+    ]
+  },
+  {
+    "id": "L-goldbach-kc-omega-target-mobius-pair",
+    "topic": "指定 Möbius 与 Liouville 的反射卷积",
+    "related": [
+      "ML-09",
+      "ML-22"
+    ],
+    "desk": "goldbach",
+    "route_id": "liouville-dilation",
+    "status": "proved",
+    "module": "Conjectures.Goldbach.KcOmegaTargetMobiusPair",
+    "checked": "2026-12-24",
+    "dependency_count": 0,
+    "dependencies_in_selection": []
+  },
+  {
+    "id": "L-goldbach-liouville-reflected-moments",
+    "topic": "素数补数阻尼矩",
+    "related": [
+      "ML-04",
+      "ML-09"
+    ],
+    "desk": "goldbach",
+    "route_id": "rough-fifth-parity",
+    "status": "proved",
+    "module": "Conjectures.Goldbach.LiouvilleReflectedMoments",
+    "checked": "2026-12-24",
+    "dependency_count": 6,
+    "dependencies_in_selection": []
+  },
+  {
+    "id": "L-goldbach-packet-capped-signed-floor",
+    "topic": "削峰后次弧的单向下界",
+    "related": [
+      "AC-04",
+      "SP-34"
+    ],
+    "desk": "goldbach",
+    "route_id": "minor-truncation",
+    "status": "open",
+    "module": "Conjectures.Goldbach.PacketCappedSignedFloor",
+    "checked": "2026-12-24",
+    "dependency_count": 0,
     "dependencies_in_selection": []
   }
 ]

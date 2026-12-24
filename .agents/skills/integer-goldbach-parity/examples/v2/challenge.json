@@ -1,0 +1,9 @@
+{
+  "verdict": "unknown",
+  "attempt": "模板；以原始命题构造独立反例或重推最危险式。",
+  "boundary": "模板；列尚未核的假设、误差和量词。",
+  "delta": "模板；明确所审查的实际新增。",
+  "author": "",
+  "plan_sha256": "",
+  "preflight_sha256": ""
+}

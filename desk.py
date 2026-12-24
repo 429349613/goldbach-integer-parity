@@ -1,11 +1,12 @@
 """Locate related public Goldbach questions. Networking requires one explicit --live ID."""
 import argparse
 from datetime import date
+import gzip
 import json
 from pathlib import Path
 import re
 import sys
-from urllib.request import build_opener, HTTPRedirectHandler
+from urllib.request import build_opener, HTTPRedirectHandler, Request
 
 BASE = "https://www.goldbach.tech/api/v1/tasks/"
 ROOT = Path(__file__).resolve().parent
@@ -17,8 +18,16 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 def lookup(task):
-    with build_opener(NoRedirect).open(BASE + task, timeout=20) as response:
-        result = json.loads(response.read(2_000_000))
+    request = Request(BASE + task, headers={"Accept-Encoding": "gzip"})
+    with build_opener(NoRedirect).open(request, timeout=20) as response:
+        if response.headers.get("Content-Encoding", "").lower() == "gzip":
+            with gzip.GzipFile(fileobj=response) as stream:
+                raw = stream.read(2_000_001)
+        else:
+            raw = response.read(2_000_001)
+    if len(raw) > 2_000_000:
+        raise ValueError("public task exceeds the response size limit")
+    result = json.loads(raw)
     if not isinstance(result, dict) or result.get("id") != task:
         raise ValueError("public response did not match the selected ID")
     return {k: result.get(k) for k in ("id", "desk", "route_id", "module", "status",

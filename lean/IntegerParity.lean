@@ -62,6 +62,7 @@ import IntegerParity.Rough.MarkedFactors
 import IntegerParity.Rough.ReflectedPredecessor
 import IntegerParity.Rough.SeventhMomentDetector
 import IntegerParity.Rough.ShortDivisorWitness
+import IntegerParity.Rough.SquarefreeShortDivisorWitness
 import IntegerParity.Rough.SignedArcBudget
 import IntegerParity.Rough.TripleEdgeGeometry
 import IntegerParity.Rough.TripleFiberFeedback

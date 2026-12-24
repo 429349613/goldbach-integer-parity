@@ -2,6 +2,8 @@
 
 每个反例都有条件。若要使用一条排除结论，先比对统计量、变量范围、归一化和允许的误差。改变这些条件时应重新检查反例。
 
+- [平移保留全部差分统计、联合行仍可重新配重的条件](../notes/sieve/parity-scout.md) · [真素因子轴低秩近似的限制](../notes/sieve/parity-local-rank.md)
+- [分段负方向多仍允许标签秩一](../studies/centered-loss/rank.md) · [真实边际与模数约束仍可容纳零素数对](../studies/centered-loss/graph.md)
 - [AL-25、AL-26 与跨位置 / R1–R4 候选的二难全族塌缩](<al25-al26-cross-position-dichotomy.md>)
 - [先证“平均”或“几乎所有 N”，再传到每个 N](<average-over-n-then-transfer.md>)
 - [三条可能的桥各自遗漏什么](<bridge-three-observables.md>)

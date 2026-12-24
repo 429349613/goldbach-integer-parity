@@ -4,6 +4,13 @@
 
 每个脚本只支持其中明确规定的模型、参数和输入。有限实验不能推出所有偶数都有素数表示。
 
+## 逐偶数研究与资料包
+
+- [check_parity_scout.py](spectral/check_parity_scout.py) 核验正权四点证书、平移反例、二次剩余联合行及重新配重。见 [IP-22](../notes/sieve/parity-scout.md)。
+- [log_cofactor_check.py](log_cofactor_check.py) 以有理区间和逐点乘积比核验[条件筛的常数与有限恒等式](../notes/sieve/log-cofactor.md)。
+- [forum_checks.py](forum_checks.py) 对[四组公开讨论](../references/2026-12-24-discussions.md)做局部复算。
+- [intake.py](intake.py) 按关键词只读查询本机资料包。新增 `papers` 逐页查找反射逆定理相关原文，输出版本、页码和来源。命令见[资料地图](../references/2026-12-24-intake.md)。
+
 ## 从三个例子开始
 
 以下命令在仓库根目录执行，使用 Python 3.14。保留断言，避免 `-O`。这三个例子只依赖标准库。
@@ -33,9 +40,11 @@ python -B -X utf8 tools/models/test_boolean_diagnostic.py
 | [spectral](spectral/) | 反射平移、[素数质量配对](spectral/check_prime_mass_transport.py)、外层赋值、Euler 因子和微小区间见证 | 仅标准库 |
 | [windows](windows/) | [粗糙集边际容量](windows/rough_capacity_certificate.py)、[最小素因子](windows/least_factor_sieve_gap.py)、中央区间卷积 | 前两项仅标准库，大区间卷积另用 NumPy、SymPy |
 | [coprime](coprime/) | [互素纤维](coprime/rough_coprime_fibers.py)、合数补偿、单侧行和及前缀检验 | NumPy、SymPy |
-| [models](models/) | [布尔诊断](models/boolean_diagnostic.py)、[乘积碰撞](models/sidon_relocation.py)、反射映射及角投影 | 仅 `sv12_five_holdouts.py` 用 NumPy |
+| [models](models/) | [布尔诊断](models/boolean_diagnostic.py)、[乘积碰撞](models/sidon_relocation.py)、[“聚法”红队复算](models/verify_jufa_reverse_sieve.py)、反射映射及角投影 | `sv12_five_holdouts.py` 与 `verify_jufa_reverse_sieve.py` 用 NumPy |
 
 保留目录之间的相对位置。`chen` 的两项积分检验复用 `windows/least_factor_sieve_gap.py`，`coprime/composite_compensation.py` 复用 `chen/central_sixth_certificate.py`。
+
+有限中央窗的精确最小值复算见[破奇偶审计基准](../notes/破奇偶审计基准.md)：[第一实现](windows/central_exact.py)和[第二实现](windows/central_exact_independent.py)均为整数 NTT（需 NumPy），核对指定的百万偶数区间，不是渐近结论。
 
 ## 如何解释对手权的输出
 

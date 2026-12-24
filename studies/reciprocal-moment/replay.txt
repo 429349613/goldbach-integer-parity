@@ -1,0 +1,70 @@
+Integer K4 independent finite replay. Python 3.14.4
+kernel rational points=200 finite_grids=21 (12 convex + 9 PSD) inverse_intervals=42 max_width=1.95e-10 ratio_small_lambda=[0.486544,2.022697]
+kernel floating complex_inverse=36 max_diff=6.52e-12 Taylor_split=4 max_diff=7.11e-15
+complement D=1 x=15 g=1 q<=65536 direct=[-0.0005687,0.0005681] dual~0.000000000000 pi_width~7.54e-18 multiplier~+0.0000000000+0.0000000000i diff=0 tail_bound~1e-12
+complement D=77 x=15 g=1 q<=65536 direct=[0.1351988,0.1363354] dual~0.135767222635 pi_width~8.44e-18 multiplier~+0.0503862112+0.2333479857i diff=6.7e-16 tail_bound~1.23e-11
+complement D=143 x=1 g=1 q<=65536 direct=[0.0526880,0.0530260] dual~0.052856972495 pi_width~4.35e-18 multiplier~-0.3455298540+0.1221055181i diff=3.1e-16 tail_bound~9.38e-12
+complement D=77 x=14 g=7 q<=65536 direct=[-0.3143576,-0.3133115] dual~-0.313834700348 pi_width~7.46e-18 multiplier~+1.4369361342-0.2653262749i diff=2.5e-16 tail_bound~1.23e-11
+complement D=2 x=2 g=2 q<=65536 direct=[0.0787805,0.0792889] dual~0.079034581263 pi_width~4.27e-18 multiplier~+1.5842079733-0.3507478718i diff=1.2e-16 tail_bound~1.28e-11
+complement D=26741 x=1232 g=11 q<=65536 direct=[0.7005045,0.7447505] dual~0.722709143497 pi_width~1.25e-16 multiplier~+0.5265639950-0.3664134466i diff=9e-16 tail_bound~2.55e-11
+diagonal x=0 D=11^4 shell_lower_rounded= [4.174099, 4.183888, 4.179889]
+exact scale tests 602
+exact row coefficient maps {'unreduced': 49, 'small': 63, 'threshold': 42, 'subtracted': 49, 'p_divides_q': 8}
+large prime Laplace envelope cases=1095 unequal_denominators=390 max_upper_ratio~4.4240966
+shared mixed quadruples {'quad': 28812, 'multiple': 23916, 'zero': 114, 'pc': 576} coeff_keys 24091 q2_resonance_prime_count 137
+moment A=25 H=1 J=1 q=(1, 2, 15, 32, 101) values=5.54584e-05 2.77292e-05 7.11782e-05 9.12357e-05 0.000114651
+moment A=25 H=5 J=7 q=(1, 2, 15, 32, 101) values=1.2541e-05 2.43135e-06 3.36698e-06 2.37965e-06 5.65309e-06
+moment A=25 H=19 J=61 q=(1, 2, 15, 32, 101) values=1.62894e-06 2.34939e-07 3.77035e-07 3.52917e-07 6.95004e-07
+moment A=77 H=1 J=1 q=(1, 2, 15, 32, 101) values=3.1247e-07 1.56235e-07 7.04473e-06 2.36698e-06 7.7436e-06
+moment A=77 H=5 J=7 q=(1, 2, 15, 32, 101) values=5.95503e-08 2.49173e-08 1.8558e-07 2.09534e-07 3.0349e-07
+moment A=77 H=19 J=61 q=(1, 2, 15, 32, 101) values=1.60916e-08 1.59827e-08 1.9947e-08 1.55754e-08 3.13921e-08
+moment A=143 H=1 J=1 q=(1, 2, 15, 32, 101) values=1.81701e-07 9.08507e-08 1.07354e-06 1.84972e-06 3.61019e-06
+moment A=143 H=5 J=7 q=(1, 2, 15, 32, 101) values=2.60099e-08 1.83741e-08 4.30698e-08 6.68487e-08 1.40441e-07
+moment A=143 H=19 J=61 q=(1, 2, 15, 32, 101) values=5.82735e-09 3.80155e-09 5.87044e-09 5.22519e-09 1.07472e-08
+moment full_cases=45 unit_rows=1134 raw_labels=6785 exact_sparse_coeffs=47045 max_rel_integrated=2.46e-14 max_rel_at_zero=1.75e-15
+dyadic Q=1 point/integral h=2,5 ratios=[0.84236526, 1.18045136]
+dyadic Q=2 point/integral h=2,5 ratios=[0.04399211, 0.00835391]
+dyadic Q=15 point/integral h=2,5 ratios=[0.9743138, 0.93392627]
+dyadic Q=32 point/integral h=2,5 ratios=[0.99672031, 0.97497742]
+dyadic Q=101 point/integral h=2,5 ratios=[1.00129474, 0.99213964]
+dyadic q-prefix cases including h=0 453
+original U,Z x<=2048 central even X<=1024 {'ordered': 5029, 'mid': 97}
+finite CRT period 44100 cases 2048
+box X=90000000 left_per_mille=(565, 313, 285) sizes=700,3,5 accepted=78 signs={-1: 42, 1: 36} T_signed~-0.0551206858 T_abs~0.7928713193
+  exact lattice and spline {'e': 660795, 'raw': 257, 'common': 30, 'clipped': 20, 'compatible': 159536, 'spline': 1034, 'empty_spline': 32, 'positive_spline': 437, 'k>1': 541, 'h>1': 738, 'incompatible': 7824, 'wrong_sign_failed/tested': (437, 437), 'lost_h_failed/tested': (326, 326), 'tail_changes': 79}
+  margin per mille (285, 12, 32)
+box X=90000000 left_per_mille=(568, 319, 279) sizes=754,3,3 accepted=40 signs={-1: 22, 1: 18} T_signed~-0.0418888680 T_abs~0.4171465792
+  exact lattice and spline {'e': 673788, 'raw': 131, 'common': 14, 'clipped': 8, 'compatible': 105504, 'spline': 568, 'empty_spline': 32, 'positive_spline': 264, 'incompatible': 2784, 'k>1': 258, 'h>1': 385, 'wrong_sign_failed/tested': (264, 264), 'lost_h_failed/tested': (187, 187), 'tail_changes': 30}
+  margin per mille (279, 9, 14)
+oriented labels including reflection 236
+two-prime test P={17,19}
+box X=72000000 left_per_mille=(568, 319, 279) sizes=653,1,4 accepted=14 signs={-1: 7, 1: 7} T_signed~0.0011636931 T_abs~0.1473001597
+  exact lattice and spline {'e': 530017, 'raw': 44, 'common': 1, 'clipped': 2, 'compatible': 35632, 'spline': 194, 'empty_spline': 32, 'positive_spline': 67, 'incompatible': 1808, 'k>1': 94, 'h>1': 90, 'wrong_sign_failed/tested': (67, 67), 'lost_h_failed/tested': (37, 37), 'tail_changes': 9}
+Rejected mutations: 26
+ 1. G(0) set to 0 in finite PSD test
+ 2. wrong Cauchy scale at Y=xi=1
+ 3. force gcd=1 D=77
+ 4. Euler g=1 D=77
+ 5. force gcd=1 D=2
+ 6. Euler g=1 D=2
+ 7. force gcd=1 D=26741
+ 8. Euler g=1 D=26741
+ 9. zero diagonal discarded
+10. drop second small-p row
+11. selector uses conjugate on negative row
+12. repeat every marked pair
+13. coprime conclusion without reduced t
+14. unit sum divided by phi(q)
+15. missing complex conjugation
+16. q=1 dropped
+17. delete prime midpoint
+18. shared local prime counted twice
+19. reverse frequency sign X=90000000 box=565
+20. drop h in step X=90000000 box=565
+21. reverse frequency sign X=90000000 box=568
+22. drop h in step X=90000000 box=568
+23. non-strict interval u=11/30
+24. non-strict interval u=2/5
+25. reverse frequency sign X=72000000 box=568
+26. drop h in step X=72000000 box=568
+PASS: finite cases only. No asymptotic, Goldbach or Lean conclusion.

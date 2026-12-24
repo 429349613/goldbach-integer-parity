@@ -15,7 +15,9 @@ from desk import load_tasks
 LINK = re.compile(r"!?\[([^\]\n]+)\]\((?:<([^>\n]+)>|((?:[^()\n]|\([^()\n]*\))*))\)")
 AREAS = ("notes", "obstructions", "references", "studies", "certificates", "tools", "tests", "ledger", "lean", ".agents")
 STUDIES = (
-    "abel-windows", "balanced-convolution", "balanced-windows", "bohr-set",
+    "centered-loss",
+    "reciprocal-moment", "double-mark", "whole-window",
+    "halfmark", "abel-windows", "balanced-convolution", "balanced-windows", "bohr-set",
     "composite-cover", "finite-replacements", "reflection-coupling",
     "rough-entropy", "selberg-rigidity", "sparse-exceptions",
 )
@@ -73,10 +75,12 @@ def run(folder, *args):
 
 
 def reproduce():
-    run(".", "-m", "unittest", "discover", "-s", "tests", "-p", "test_research.py")
+    run(".", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py")
+    run(".", "theory.py", "check")
     run("certificates", "-m", "unittest", "discover")
     for study in STUDIES:
         run("studies/" + study, "verify.py")
+    run("tools/spectral", "check_parity_scout.py")
     run("studies/balanced-convolution", "arc_control.py")
     run("studies/rough-entropy", "replay_swaps.py")
 

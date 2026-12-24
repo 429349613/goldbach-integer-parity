@@ -1,0 +1,33 @@
+marks 170 2197 branches,nonzero,unmarked,nonsf,bad [7, 116, 273, 339, 836, 289, 507] good nonsf with nonzero W 187
+marks 2198 500000 branches,nonzero,unmarked,nonsf,bad [1, 51361, 138762, 166355, 112499, 70729, 124451] good nonsf with nonzero W 44764
+holdout 2310 [(1, 77, 30)] -2
+holdout 3003 [(2, 77, 39)] -6
+fault strict short cut 3003 -4
+fault order 245 [] -> [(1, 7, 35)]
+fault max 442 [(2, 13, 34)] -> [(2, 13, 34), (2, 17, 26)]
+fault half 255 [(3, 17, 15)] -> [(2, 5, 51), (3, 17, 15)]
+fault root 210 [(1, 7, 30)] -> []
+C=1 residual 2 outside range, C=210 residual 2
+Fourier differences 511, windows 4, short cuts 169, sign faults 510
+local counts 1872
+CRT {'compatible': 53843, 'nonempty k>1': 5294, 'nonempty h>1': 5867, 'sign fault': 41659, 'incompatible': 10957}
+omit i>1 at X,R,C,b,r,n,M 30 9 2 1 2 12 3 extra (v0,h,residue) [((1, 1, 2), 1)]
+window 30 [-34, -20, -12]
+window 60 [-23, 48, 6]
+window 84 [-43, 5, 1]
+window 120 [-57, 10, 16]
+window 180 [-163, 7, 10]
+window 240 [-101, 18, 0]
+window 300 [-162, 10, 0]
+windows changed by opening both lower mark endpoints 12
+square paths 8973 nonsf C raw 3640 nonsf C if s=r=1 only 664 after full restoration 0
+free grouping {'reindexed': 28986, 'v0>1': 8183, 'k0>1': 9436, 'M>1': 11408, 'omit i>1 fault': 15433, 'signed i>1 terms': 29847, 'M>1 fault witness': 1}
+rough {'total': 788832, 'compatible': 370248, 'overlap': 65505, 'd>h': 131044, 'M=1': 38016, 'inverse b': 39537}
+fault collision q 41 b (3, 4) w [21, 21]
+fault collision q 5 b (6, 11) w [2, 2]
+numerator phase 111061 reduced 8050
+Mertens kernel 8400 divisor moments 1616 smooth inversion 3000
+per mille u,v 450 450 beta 160 320 K4 20 free 15
+per mille u,v 390 490 beta 232 464 K4 4 free 3
+diagonal 4/9: both lambda endpoints 1/6, no open gap
+PASS finite samples only

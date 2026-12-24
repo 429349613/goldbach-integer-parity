@@ -1,0 +1,151 @@
+envelope P,Y=1280/279 Y,Y=240/17 cap=19505/134912 T_bound<2.505982236+1e-9
+envelope finite N=210 points=69 powers=4 PP=14 AA=12.25074066 WW=9.27259908 WW_others=0.39862936
+envelope finite N=1006 points=335 powers=5 PP=15 AA=16.40517826 WW=10.82820435 WW_others=0.21592005
+envelope finite N=12288 points=4095 powers=9 PP=128 AA=160.99789794 WW=105.37595873 WW_others=5.27755299
+envelope finite N=90090 points=30029 powers=16 PP=1324 AA=1491.85036374 WW=1113.20041914 WW_others=30.45937564
+envelope finite N=2000002 points=666667 powers=60 PP=4686 AA=6609.41688498 WW=4152.64159253 WW_others=146.36378980
+constants: enclosing endpoints displayed rounded; tests use exact ratios
+  k=0.393469340287
+  C1=1.61479804289
+  C2=8.36320708813
+  AA=15.1376895294
+  PA=5.08298816507
+  no_pair=0.414593794325
+  no_BV=0.605507581177
+  full=4.10099379432
+  gap=4.26221329381
+  two_short=0.0391039109543
+  one_short=0.0296019852636
+  K_cap=0.761455026031
+  K_loss=0.08233380641
+  R_cap=0.702117623337
+  positive=7.04565574238e-08
+  semi=0.00635763690729
+  conditional old arithmetic 0.786160918912 0.0099056275783
+S3 permutations=6 types=3 last_blind=1 rest_one=3/2 nE_R(q=3/4)=3 ss=-9
+S4 permutations=24 types=5 last_blind=2 rest_one=4/3 nE_R(q=3/4)=4 ss=-16
+S5 permutations=120 types=7 last_blind=3 rest_one=5/4 nE_R(q=3/4)=5 ss=-25
+S6 permutations=720 types=11 last_blind=4 rest_one=6/5 nE_R(q=3/4)=111/32 ss=-36
+S7 permutations=5040 types=15 last_blind=5 rest_one=7/6 nE_R(q=3/4)=259/64 ss=-49
+S8 permutations=40320 types=22 last_blind=6 rest_one=8/7 nE_R(q=3/4)=37/8 ss=-64
+S9 permutations=362880 types=30 last_blind=7 rest_one=9/8 nE_R(q=3/4)=255/64 ss=-81
+S23 centered total_mark_types=5763 blind=684 EX=1552153/3266568 edge=23/3428830 v1=-53070131/3428830 hT6=-1714359/1714415 hT7=-1
+S25 centered total_mark_types=9296 blind=1212 EX=305537/628849 edge=25/5819616 v1=-2775375/161656 hT6=-323305/323312 hT7=-1
+minimum N>=6 injected pure powers=(8, 4, 4), opposite prime=(14, 9, 5)
+N=20 central points=7 ordered_PP=2 midpoint_prime=False pure_powers=2 nonPP_checked=1 max_upper_W/A=0.0115478570165@10 failure_if_powers_kept=2
+  injected 9+11, lower WW/AA = 0.245096720292
+N=210 central points=69 ordered_PP=14 midpoint_prime=False pure_powers=4 nonPP_checked=47 max_upper_W/A=0.0254890899926@91 failure_if_powers_kept=2
+  joint local cells=116 conditional=116 squarefree=45 CRT900=196 v2=1
+  integer log identities squarefree=42 trivial_nonsquarefree=27
+  Selberg toy D=13 j=1 eligible=3 form_times_G=1
+  Selberg toy D=13 j=2 eligible=9 form_times_G=1
+  open (1/3,2/3) points=69 pairs=690 CRT_cells=940 terms=1360
+    j=1 Euler=12.250740662 raw_split_error<=6.16896e-30
+      D=0 low=0 high=12.250740662 density=0
+      D=1 low=445.684259838 high=-433.433519176 density=452.143452
+      D=2 low=226.93672059 high=-214.685979928 density=226.9621616
+      D=14 low=-32.480982442 high=44.731723104 density=-44.42498061
+      D=70 low=-27.7140989479 high=39.9648396099 density=-43.5821894
+      D=210 low=-17.5759779755 high=29.8267186375 density=-25.34649247
+      injected de in place of lcm, missing low mass 192.91206796
+    j=2 Euler=9.27259908036 raw_split_error<=6.16896e-30
+      D=0 low=0 high=9.27259908036 density=0
+      D=1 low=2878.76028214 high=-2869.48768306 density=2920.481446
+      D=2 low=1460.26272917 high=-1450.99013009 density=1460.263376
+      D=14 low=-377.718699109 high=386.991298189 density=-465.2829142
+      D=70 low=-436.911120701 high=446.183719781 density=-559.1816474
+      D=210 low=-358.276175296 high=367.548774376 density=-407.4421549
+      injected de in place of lcm, missing low mass 1407.36723315
+  open (3/8,9/16) points=40 pairs=469 CRT_cells=940 terms=764
+    j=1 Euler=6.97269885675 raw_split_error<=3.465504e-30
+      D=0 low=0 high=6.97269885675 density=0
+      D=1 low=258.367686863 high=-251.394988006 density=254.3306918
+      D=2 low=129.692663776 high=-122.719964919 density=127.6662159
+      D=14 low=-14.7704195193 high=21.7431183761 density=-24.98905159
+      D=70 low=-12.7219793996 high=19.6946782564 density=-24.51498154
+      D=210 low=-18.6209968026 high=25.5936956594 density=-14.25740201
+    j=2 Euler=5.33888195202 raw_split_error<=3.465504e-30
+      D=0 low=0 high=5.33888195202 density=0
+      D=1 low=1668.84654037 high=-1663.50765842 density=1642.770813
+      D=2 low=834.436215092 high=-829.09733314 density=821.3981492
+      D=14 low=-186.963755358 high=192.30263731 density=-261.7216393
+      D=70 low=-229.373405576 high=234.712287528 density=-314.5396766
+      D=210 low=-286.070751937 high=291.409633889 density=-229.1862121
+N=1006 central points=335 ordered_PP=15 midpoint_prime=True pure_powers=5 nonPP_checked=310 max_upper_W/A=0.0334643472018@667 failure_if_powers_kept=0
+  joint local cells=89 conditional=89 squarefree=45 CRT900=196 v2=1
+  integer log identities squarefree=203 trivial_nonsquarefree=132
+  Selberg toy D=13 j=1 eligible=6 form_times_G=1
+  Selberg toy D=13 j=2 eligible=9 form_times_G=1
+  open (1/3,2/3) points=335 pairs=5085 CRT_cells=3556 terms=9148
+    j=1 Euler=16.4051782617 raw_split_error<=4.1495328e-29
+      D=0 low=0 high=16.4051782617 density=0
+      D=1 low=2163.82937748 high=-2147.42419921 density=2165.982442
+      D=2 low=1081.27911182 high=-1064.87393356 density=1085.580093
+      D=31 low=-761.361454289 high=777.766632551 density=-742.6046138
+      D=335 low=232.045577277 high=-215.640399016 density=119.5659092
+      D=1006 low=102.535369194 high=-86.1301909324 density=69.94963868
+    j=2 Euler=10.8282043501 raw_split_error<=4.1495328e-29
+      D=0 low=0 high=10.8282043501 density=0
+      D=1 low=13976.5897756 high=-13965.7615713 density=13990.49683
+      D=2 low=6967.47435923 high=-6956.64615488 density=6995.288389
+      D=31 low=-6314.69149496 high=6325.51969931 density=-6171.95482
+      D=335 low=2136.815495 high=-2125.98729065 density=1167.344255
+      D=1006 low=969.732166314 high=-958.903961964 density=730.5369506
+  open (3/8,9/16) points=188 pairs=3151 CRT_cells=3556 terms=5092
+    j=1 Euler=8.20608696197 raw_split_error<=2.3097312e-29
+      D=0 low=0 high=8.20608696197 density=0
+      D=1 low=1214.32812826 high=-1206.12204129 density=1218.365123
+      D=2 low=608.615479614 high=-600.409392652 density=610.6388024
+      D=31 low=-411.093267716 high=419.299354678 density=-417.7150952
+      D=335 low=21.5566350155 high=-13.3505480535 density=67.25582392
+      D=1006 low=79.8489795286 high=-71.6428925666 density=39.34667175
+    j=2 Euler=5.13862176423 raw_split_error<=2.3097312e-29
+      D=0 low=0 high=5.13862176423 density=0
+      D=1 low=7843.57873974 high=-7838.44011798 density=7869.654467
+      D=2 low=3921.81178058 high=-3916.67315882 density=3934.849719
+      D=31 low=-3414.92733005 high=3420.06595181 density=-3471.724586
+      D=335 low=251.251186245 high=-246.11256448 density=656.6311433
+      D=1006 low=778.777966078 high=-773.639344314 density=410.9270347
+N=12288 central points=4095 ordered_PP=128 midpoint_prime=False pure_powers=9 nonPP_checked=3949 max_upper_W/A=0.0348008735957@8137 failure_if_powers_kept=8
+  joint local cells=329 conditional=329 squarefree=45 CRT900=196 v2=12
+  integer log identities squarefree=2491 trivial_nonsquarefree=1604
+  Selberg toy D=13 j=1 eligible=5 form_times_G=1
+  Selberg toy D=13 j=2 eligible=9 form_times_G=1
+  open (1/3,2/3) points=4095 pairs=107398 CRT_cells=64406 terms=208416
+    j=1 Euler=160.997897941 raw_split_error<=1.080428544e-27
+      D=0 low=0 high=160.997897941 density=0
+      D=1 low=26450.3919426 high=-26289.3940446 density=26456.85113
+      D=2 low=13245.6912523 high=-13084.6933544 density=13245.69969
+      D=110 low=-4248.15787812 high=4409.15577606 density=-4257.857883
+      D=4096 low=-83.0065296087 high=244.00442755 density=5.90276199
+      D=12288 low=316.98744482 high=-155.989546879 density=493.5004975
+    j=2 Euler=105.375958733 raw_split_error<=1.080428544e-27
+      D=0 low=0 high=105.375958733 density=0
+      D=1 low=170848.16457 high=-170742.788612 density=170889.8857
+      D=2 low=85445.0884966 high=-85339.7125379 density=85445.08857
+      D=110 low=-37247.5509004 high=37352.9268591 density=-37314.67795
+      D=4096 low=-685.914859218 high=791.290817952 density=116.0912953
+      D=12288 low=2925.37454991 high=-2819.99859118 density=4647.905624
+  open (3/8,9/16) points=2303 pairs=66566 CRT_cells=64406 terms=117200
+    j=1 Euler=93.1857688011 raw_split_error<=6.075648e-28
+      D=0 low=0 high=93.1857688011 density=0
+      D=1 low=14875.5195711 high=-14782.3338023 density=14881.97876
+      D=2 low=7450.69763928 high=-7357.51187048 density=7450.706074
+      D=110 low=-2379.58396267 high=2472.76973147 density=-2395.045059
+      D=4096 low=125.659292877 high=-32.4735240764 density=3.320303619
+      D=12288 low=350.620869389 high=-257.435100587 density=277.5940298
+    j=2 Euler=61.4596967161 raw_split_error<=6.075648e-28
+      D=0 low=0 high=61.4596967161 density=0
+      D=1 low=96083.8395618 high=-96022.3798651 density=96125.56073
+      D=2 low=48062.8622482 high=-48001.4025515 density=48062.86232
+      D=110 low=-20875.4831969 high=20936.9428936 density=-20989.50635
+      D=4096 low=1098.61063124 high=-1037.15093452 density=65.30135359
+      D=12288 low=3207.95620995 high=-3146.49651324 density=2614.446914
+joint scalar toy N=1006 bins=3 y=13 alpha=0.70710746216 beta=0.761441407852 off_line=5094 PP>0->0 exact_deltas=0,0,0 negative_groups=0 injected_no_correction=detected
+joint scalar toy N=1006 bins=7 y=13 alpha=0.989892026281 beta=1.09581822104 off_line=2118 PP>0->0 exact_deltas=0,0,0 negative_groups=2 injected_no_correction=detected
+joint scalar toy N=12288 bins=199 y=19 alpha=0.990313278461 beta=0.29414919873 off_line=8210 PP>0->0 exact_deltas=0,0,0 negative_groups=0 injected_no_correction=detected
+joint scalar toy N=12288 bins=129 y=13 alpha=1.30022771169 beta=0.394291607528 off_line=13620 PP>0->0 exact_deltas=0,0,0 negative_groups=6 injected_no_correction=detected
+attack X=100006 band=(13,521] cells(size,prime,max_abs_h)=[(8334, 1539, '1'), (8333, 1537, '1')] reflection_PP=400 K0_PP=4380540971/7716358 K1_PP=0 nonnegative=True
+attack X=100042 band=(13,521] cells(size,prime,max_abs_h)=[(8337, 1539, '1'), (8336, 1536, '1')] reflection_PP=361 K0_PP=821113371/1447859 K1_PP=0 nonnegative=True
+attack X=100006 band=(3,53] cells(size,prime,max_abs_h)=[(8334, 1539, '1.00921068426'), (8333, 1537, '1.02109288116')] reflection_PP=400 K0_PP=4380540971/7716358 K1_PP=0 nonnegative=False
+PASS finite identities and expected failures only

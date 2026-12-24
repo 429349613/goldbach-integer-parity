@@ -1,0 +1,76 @@
+N=14 exp(2LU)=(5,4,7,1,1), midpoint retained
+For all samples Vhalf uses sqrt(N)/2. R10 is the actual short cutoff.
+N=10082 |I|=3361 R10=2.266e-08 V10=0 y_max=1.000922
+  nonsf=1319 nonsf-active=915 C+=855 C-=100 even-zero=49 primes=394 osc=1539 squares=24 multi=2569 PP=68 CC=270 CC-=20 shared=1703 mid=1
+  [P,P]=57.86478301 [C,C]=54.98729755 4[mu U,U]=-2.87748546
+  W=Vhalf absdiff=14.685187 move=6.730281 mask=9.955755
+  W=Vstar absdiff=14.751449 move=6.820744 mask=9.944870
+  W=U absdiff=12.600992 move=5.681378 mask=8.605747
+  W=P absdiff=12.471261 move=5.949597 mask=8.254678
+  CRT pairs=2500 incompatible=554 shared_hit=399 D1=1.3966032 D2=1.4452745 VV=57.136570 PV=55.650197
+  local divides=2 two-live=2 unit=52 CRT=18 two-empty=2
+  finite boxes=[51,125] y=5 count=140 gcd_ab_gt1=34 rough_repeats=52 a=b=1_narrow=4
+N=16384 |I|=5461 R10=1.729e-08 V10=0 y_max=1.000971
+  nonsf=2137 nonsf-active=1442 C+=1366 C-=188 even-zero=100 primes=606 osc=2493 multi=4410 squares=31 PP=98 CC=560 CC-=104 shared=2731 mid=1
+  [P,P]=84.12558560 [C,C]=80.34927328 4[mu U,U]=-3.77631232
+  W=Vhalf absdiff=21.494528 move=9.817646 mask=14.617330
+  W=Vstar absdiff=21.867701 move=9.943867 mask=14.929705
+  W=U absdiff=17.769180 move=8.525669 mask=11.473562
+  W=P absdiff=17.168444 move=8.248596 mask=11.362146
+  CRT pairs=3969 incompatible=713 shared_hit=801 D1=1.3832157 D2=1.4312552 VV=83.257726 PV=80.224977
+  local divides=10 two-live=10 unit=85 CRT=45
+  finite boxes=[65,160] y=5 count=368 gcd_ab_gt1=128 rough_repeats=128 a=b=1_narrow=6
+N=30030 |I|=10009 R10=1.277e-08 V10=0 y_max=1.001032
+  nonsf=3926 nonsf-active=2580 C+=2451 C-=383 even-zero=232 primes=1032 osc=4482 multi=8563 squares=41 PP=552 CC=890 CC-=0 shared=8089 mid=1
+  [P,P]=478.15092723 [C,C]=261.58095041 4[mu U,U]=-216.56997682
+  W=Vhalf absdiff=33.375215 move=20.405656 mask=15.100538
+  W=Vstar absdiff=32.840157 move=20.646113 mask=14.330084
+  W=U absdiff=29.995110 move=18.647070 mask=12.794182
+  W=P absdiff=23.822764 move=19.290677 mask=4.838128
+  CRT pairs=7396 incompatible=605 shared_hit=2248 D1=4.0370220 D2=3.5902006 VV=337.964748 PV=376.711568
+  local divides=38 two-live=4 CRT=48 unit=38 two-empty=2
+  finite boxes=[87,216] y=5 count=96 gcd_ab_gt1=52 rough_repeats=0 a=b=1_narrow=4
+N=65538 |I|=21845 R10=9.095e-09 V10=0 y_max=1.001110
+  nonsf=8567 nonsf-active=5417 C+=5115 C-=894 even-zero=622 primes=2102 osc=9760 multi=19960 squares=62 PP=566 CC=1958 CC-=258 shared=15245 mid=1
+  [P,P]=495.50754076 [C,C]=425.56534823 4[mu U,U]=-69.94219252
+  W=Vhalf absdiff=65.009048 move=34.722001 mask=36.052086
+  W=Vstar absdiff=65.478909 move=35.049864 mask=36.150968
+  W=U absdiff=56.213861 move=31.354622 mask=28.902714
+  W=P absdiff=53.224657 move=30.134594 mask=26.173471
+  CRT pairs=16384 incompatible=2187 shared_hit=4154 D1=2.8346472 D2=2.7294385 VV=484.609658 PV=496.690824
+  local divides=28 two-live=8 unit=86 CRT=54 two-empty=4
+  finite boxes=[129,320] y=5 count=1006 gcd_ab_gt1=496 rough_repeats=312 a=b=1_narrow=28
+N=97042 |I|=32347 R10=7.816e-09 V10=0 y_max=1.001149
+  nonsf=12678 nonsf-active=7876 C+=7434 C-=1363 even-zero=1001 primes=3001 osc=14381 multi=30517 squares=75 PP=376 CC=2516 CC-=496 shared=17683 mid=1
+  [P,P]=330.70538298 [C,C]=335.37901771 4[mu U,U]=4.67363472
+  W=Vhalf absdiff=88.041846 move=40.179498 mask=60.229667
+  W=Vstar absdiff=88.293115 move=40.363108 mask=60.285184
+  W=U absdiff=77.263058 move=35.092766 mask=52.857086
+  W=P absdiff=70.806977 move=31.731828 mask=48.199058
+  CRT pairs=24025 incompatible=5488 shared_hit=3826 D1=1.4978963 D2=1.5146731 VV=371.813993 PV=367.691958
+  local divides=12 two-live=4 unit=61 CRT=27 two-empty=2
+  finite boxes=[156,389] y=5 count=1406 gcd_ab_gt1=422 rough_repeats=484 a=b=1_narrow=18
+Fourier and exponent checks
+  G_6 knots=4 exact area/first OK Fourier max error=3.55e-15
+  G_12 knots=4 exact area/first OK Fourier max error=3.55e-15
+  G_30 knots=8 exact area/first OK Fourier max error=1.05e-14
+  G_60 knots=8 exact area/first OK Fourier max error=1.05e-14
+  G_210 knots=16 exact area/first OK Fourier max error=2.79e-14
+  G_2310 knots=32 exact area/first OK Fourier max error=5.01e-15
+  exponents single=.276 per_w=.288 sum=.798 w_error=.514 outer=.904
+  normalized powers smooth=-490 big_square=-40.5 BV=(-3,-3,-7)
+  rho=0.0857864376 rho > 1/12, rho/2 > 1/30 > 1/40
+Injected errors, first witness and wrong vs correct value
+  closed-window 30030: 10011 vs 10009
+  delete-midpoint 14: 0 vs 1
+  discard-shared (10082, 2, 2): 0 vs 1680
+  drop-rough-squares 10082: 88 vs 140
+  force-C-nonnegative (10082, 3410): 146410000/923521 vs 923521/146410000
+  freeze-active-set (10082, 3363): 57/59 vs 1
+  no-compatibility (10082, 3, 3): 1120 vs 0
+  omit-square-mask (10082, 3362): 2 vs 1
+  omit-x (10082, 1, 1, 1, 3): 4 vs 2
+  split-repeated-prime (10082, 3364): 1/4 vs 1
+  unreflected-subwindow 10082: -6.73033 vs -1.438743
+  use-N-after-reduction (10082, 2, 1, 1, 2): 1 vs 0
+PASS total positions=73023 CRT pairs=54274 mutations=12. Finite checks only.

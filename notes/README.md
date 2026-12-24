@@ -4,19 +4,21 @@
 
 建议先看[方法与证据](../METHOD.md)和[可复算专题](../studies/README.md)，需要证明细节时再查下面的分组。
 
+- [破奇偶审计基准：N=846、IP-14、F′ 与有限中央窗](破奇偶审计基准.md)
+
 - [代数与局部障碍](algebra/README.md) · 2 篇
 
 - [从平均到单点的条件](bridges/README.md) · 9 篇
 
 - [模型比较](comparisons/README.md) · 2 篇
 
-- [相位、矩与模型检验](methods/README.md) · 32 篇
+- [相位、矩与模型检验](methods/README.md) · 33 篇
 
 - [整数集与乘法约束](models/README.md) · 6 篇
 
 - [移位素数与反射](shifts/README.md) · 4 篇
 
-- [反射和、筛法与 Type II](sieve/README.md) · 205 篇
+- [反射和、筛法与 Type II](sieve/README.md) · 212 篇
 
 - [谱方法与冻结方向](spectral/README.md) · 143 篇
 

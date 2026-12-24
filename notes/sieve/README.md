@@ -2,6 +2,12 @@
 
 [全部笔记](../README.md) · [研究记录](../../ledger/README.md)
 
+- [二次剩余联合行、非负重配证书与同色合数上界](parity-scout.md) · [正参数采样](positive-samples.md) · [同余与谱尾](parity-local-rank.md)
+- [真实边际中心化负差、全合数列与有理弧](../../studies/centered-loss/README.md)
+- [半素数带上界的条件最优门槛与带标记互补和](log-cofactor.md)
+- [双侧合数权的最小因子尾部](composite-tail.md)
+- [T0113 整数迁移与四项恒等式](t0113-integer-parity.md)
+- [不平衡三素因子区域的上界](t0113-integer-bad-angle.md)
 - [(B) 类分布水平核查报告（b-level，2026-12-01）](<B类分布水平.md>)
 - [(C) 类四线性核心 Q=Σ_{mn+rs=N} α_mβ_nγ_rδ_s：文献、积性结构、数值（c-core）](<C类四线性核心.md>)
 - [Elliott 反射素数的高阶相位与粗筛条件分布](<Elliott反射素数的高阶相位与粗筛条件分布.md>)
