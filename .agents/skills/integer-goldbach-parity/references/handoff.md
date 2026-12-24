@@ -14,6 +14,7 @@ python -B theory.py status
 
 ~~~sh
 python -B theory.py status --detail
+python -B research.py prior "两边合数的负贡献有多大，能把正项扔掉吗"
 python -B research.py search 反射 半素数
 python -B research.py show IP-14
 python -B desk.py SV-12

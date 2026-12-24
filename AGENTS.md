@@ -6,6 +6,8 @@
 
 研究 ℤ 上的二元哥德巴赫猜想、评估新路线或接续时，使用项目技能 [integer-goldbach-parity](.agents/skills/integer-goldbach-parity/SKILL.md)。先从精确命题和允许的输入推导，再查记录与障碍，分别检索 arXiv 和 Hexagon Math，核对前人成果和后续修订。
 
+新思路独立写出第一步后、投入攻关前，用 `python -I -B research.py prior "命题及关键操作"` 查近似先例。把最难的余项换一种说法再查。对照原文，交代最近先例、沿用的算术输入、第一条仍缺的估计和这次能独立增加什么。命中只供比较，不能据此否决新表示。详见[查重与换权回放](tools/README.md#开题查重)。
+
 在仓库根运行 `python -B theory.py status` 只读接手。先续接未完成计划，新命题先独立写出一个可检查的推导步骤，再用 `python -B theory.py status --detail` 查看上一轮判决。按[八项研究职责](.agents/skills/integer-goldbach-parity/references/workflow.md)推进，并按[交接规程](.agents/skills/integer-goldbach-parity/references/handoff.md)留证。只问状态或维护工具时不启动研究。无本地实验记录时从用户目标与定义起步，总账的最后一行不代表优先方向。
 
 - 每轮研究对照[哥德巴赫研究台原始命题和依赖](references/20261212-429349613-哥德巴赫研究台与本地记录对照.md)，优先使用官方 AI4S MCP 只读查题，状态以主站为准。

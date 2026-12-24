@@ -284,6 +284,7 @@ def display(command, result):
         print(f"共 {result['total']} 项，显示 {len(result['results'])} 项")
         if not result["total"]:
             print("可以试试更短的关键词，或减少需要同时匹配的条件（AND）。")
+            print("查相近思路和公开快照可运行 research.py prior 加上原问题。")
         for hit in result["results"]:
             if "id" in hit:
                 print(f"{hit['id']} [{hit['status']}] {hit['title']}")
@@ -311,6 +312,10 @@ def main():
     find.add_argument("terms", nargs="+")
     find.add_argument("--scope", choices=("all", "records", "docs"), default="all")
     find.add_argument("-n", "--limit", type=int, default=10)
+    prior = subs.add_parser("prior", help="用问题查相近研究，含本机公开讨论、题录和已索引原文")
+    prior.add_argument("terms", nargs="+")
+    prior.add_argument("-n", "--limit", type=int, choices=range(1, 11), default=3, help="每类最多显示的来源数")
+    prior.add_argument("--repo-only", action="store_true", help="仅查主仓，跳过本机资料快照")
     subs.add_parser("show", help="显示单条记录").add_argument("id")
     subs.add_parser("locate", help="按旧路径或旧文件名找迁移后的材料").add_argument("path")
     subs.add_parser("index", help="更新索引").add_argument("--rebuild", action="store_true")
@@ -325,6 +330,11 @@ def main():
         result = {"records": len(records)}
         if args.command == "check":
             result.update(ok=True, refs=sum(len(row["refs"]) for row in records.values()))
+        elif args.command == "prior":
+            if str(ROOT) not in sys.path:
+                sys.path.insert(0, str(ROOT))
+            from tools import precedents
+            result = precedents.lookup(" ".join(args.terms), records, args.limit, args.repo_only)
         elif args.command == "locate":
             result = {"paths": locate(args.path)}
         elif args.command == "stats":
@@ -345,6 +355,8 @@ def main():
                 result = search(text, records, args.terms, args.scope, args.limit)
         if as_json:
             print(json.dumps(result, ensure_ascii=False))
+        elif args.command == "prior":
+            precedents.display(result)
         else:
             display(args.command, result)
     except (ValueError, OSError) as exc:

@@ -353,7 +353,7 @@ def main():
             report["previous"] = previous if args.detail else {k: previous[k] for k in ("id", "ledger_changed")}
         report["next"] = ("先核对总账变动，谨慎使用旧计划。" if (active or previous or {}).get("ledger_changed") else "")
         report["next"] += ("接续当前目录的独立推导，核对草稿与证据。" if active else
-                           "从定义独立写出第一步，再查 research.py 与研究台。独立判断后可用 status --detail 回看判决。")
+                           "从定义独立写出第一步，再用 research.py prior 查命题和未证估计，核对研究台及外部原文。独立判断后可用 status --detail 回看判决。")
     else:
         require(not active or active["draft"] != "invalid_json", "未完判决草稿不是完整 JSON")
         report["certificates"] = audit()

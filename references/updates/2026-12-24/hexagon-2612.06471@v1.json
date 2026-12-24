@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-24",
+  "who": "429349613",
+  "id": "hexagon:2612.06471@v1",
+  "url": "https://hexagonmath.org/2612.06471v1",
+  "aliases": {},
+  "authors": "Brice Pouly",
+  "title": "A parity criterion from divisibility tests and rough quotients",
+  "published": "2026-12-23",
+  "depth": "statement",
+  "card": "references/20261224-429349613-素因子插入与反射余类模型的适用条件.md",
+  "scope": "核定理 1.1 与 1.4 中的二次式模根密度、两列整除条件与尺度。",
+  "delta": "以素因子插入研究粗余因子与奇偶均值的联系，给出尺度反例。",
+  "impact": {
+    "SV-67": "真素数补数缺相应双线性分布输入，不能外推到固定正幂双粗层。"
+  },
+  "event": "entry",
+  "previous": null
+}

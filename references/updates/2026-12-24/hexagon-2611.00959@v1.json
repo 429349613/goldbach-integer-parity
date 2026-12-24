@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-24",
+  "who": "429349613",
+  "id": "hexagon:2611.00959@v1",
+  "url": "https://hexagonmath.org/2611.00959v1",
+  "aliases": {},
+  "authors": "Wren Aquila",
+  "title": "Conditional results at $N-p$: higher divisor sums, band-prime cofactors, and a conditional reduction",
+  "published": "2026-11-24",
+  "depth": "statement",
+  "card": "references/20261224-429349613-素因子插入与反射余类模型的适用条件.md",
+  "scope": "核定理 A、D 的条件和余类模型。",
+  "delta": "明确反射余类误差的截点、局部主项及充分界。",
+  "impact": {
+    "SV-67": "定理 D 仍假设宽带反射估计，另需近满水平余类误差界，不能作为双粗层净下界。"
+  },
+  "event": "entry",
+  "previous": null
+}

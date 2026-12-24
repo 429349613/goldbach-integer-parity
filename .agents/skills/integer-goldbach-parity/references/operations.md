@@ -9,6 +9,7 @@ python3 -I -B theory.py status
 python3 -I -B theory.py gaps '反射' '带号'
 python3 -I -B theory.py recall Z0001
 python3 -I -B theory.py status --detail
+python3 -I -B research.py prior '固定反射 两边合数 负贡献 舍弃正项'
 ```
 
 先写独立一步，再读上轮详细判决与相关总账/障碍卡，用 `research.py search` 分别查对象、原算子和失败模式。先续活动 Z，不接续已封存作者的建议当授权。对于新 Z，`gap` 取可追溯的稳定小写短名；同一余项同一事物沿用原名，形式不同要写还原式。自动文本查重不能鉴别任意等价变换；若盲价值审查另识别缺口，先复议，不改编号取得第二套预算。说明旧基线是可量化估计还是目前未证原式。
