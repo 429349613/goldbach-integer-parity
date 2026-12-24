@@ -6,6 +6,8 @@
 
 ## 逐偶数研究与资料包
 
+- [协作工具](../team.py)按缺口同步和认领，见[团队操作](../team/README.md)。[增量计划](increment.py)与[每日记录](daily.py)处理查新，见[分站接续](../references/updates/README.md)。
+
 - [check_parity_scout.py](spectral/check_parity_scout.py) 核验正权四点证书、平移反例、二次剩余联合行及重新配重。见 [IP-22](../notes/sieve/parity-scout.md)。
 - [log_cofactor_check.py](log_cofactor_check.py) 以有理区间和逐点乘积比核验[条件筛的常数与有限恒等式](../notes/sieve/log-cofactor.md)。
 - [forum_checks.py](forum_checks.py) 对[四组公开讨论](../references/2026-12-24-discussions.md)做局部复算。

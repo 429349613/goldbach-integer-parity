@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-24",
+  "who": "card-import",
+  "id": "hexagon:2612.02133@v1",
+  "url": "https://hexagonmath.org/2612.02133v1",
+  "aliases": {},
+  "authors": "Brice Pouly",
+  "title": "修正 Elliott 猜想的推广（资料卡题意）",
+  "published": "2026-12-14",
+  "depth": "card",
+  "card": "references/2026-vojdanovski-ordinary-chowla.md",
+  "scope": "旧卡记载 v1 为 52 页预印本，当时未附形式化。",
+  "delta": "保留 v1 的版本依据。引用时须同读 v2 的订正。",
+  "impact": {
+    "g-monochrome-lower": "未给出真素数补数上同色总量 H 的下界，不能当成该缺口的独立算术输入。"
+  },
+  "event": "entry",
+  "previous": null
+}

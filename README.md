@@ -1,61 +1,60 @@
-# 整数哥德巴赫问题与筛法的奇偶障碍
+# 整数二元哥德巴赫猜想 · 1+1 与筛法的奇偶障碍
 
-对给定偶数 $N$，筛掉 $N-p$ 的小素因子之后，怎样区分剩下的素数和半素数？哪些看似很强的分布条件，仍然允许一个偶数失去全部表示？
+[三人协作](team/README.md)　·　[当前缺口](team/gaps/)　·　[每日文献增量](references/updates/README.md)　·　[研究总账](ledger/README.md)　·　[反例与局限](obstructions/README.md)　·　[Lean 证明](lean/README.md)
 
-这里收集围绕这两个问题的研究笔记、反例模型、有限计算证书和 Lean 证明。**本库没有证明整数二元哥德巴赫猜想。** 反例针对特定推理或模型，不能当作真素数的反例。
+**问题仍然开放。** 对每个充分大的偶数 $N$，能否证明存在两个素数 $p,q$ 使 $p+q=N$？若要覆盖所有 $N\ge4$ 的偶数，还须衔接有限范围。本仓区分逐个目标、平均结果、条件推论与有限实验。
 
-## 当前研究入口
+## 我们正在攻哪一步
 
-[联合二次剩余与非负重配](notes/sieve/parity-scout.md) · [正参数采样的临界误差](notes/sieve/positive-samples.md) · [同余约束与谱尾](notes/sieve/parity-local-rank.md)
+固定 $N$，先取真素数 $p$，看补数 $m=N-p$。若 $m$ 的最小素因子超过 $N^{1/3}$ 且 $m>1$，它只能是素数或两素数的乘积。两类的 Liouville 符号相反。筛到这一层后，仍需独立证据排除所有补数都落在合数一侧的可能。
 
-[固定反射下的中心化负差研究](studies/centered-loss/README.md) · [分离窗口公式 (12)](studies/centered-loss/types.md) · [保边际反例](studies/centered-loss/graph.md) · [已有逆定理与本地重合对照](references/2026-12-24-reflection-inverse.md)
+[IP-22 的有限检验](notes/sieve/parity-scout.md)说明了为什么要让反例重新选权。在 $N=60666$ 的一份 20 项参考样本上，560 条观测允许素数质量为零。加第一组联合条件后，重配仍能逃脱。换成另一组事后选出的条件，逐点证书把所有匹配的非负重配的素数质量下界提高到 1。**怎样在真实素数源上独立估计这样的联合条件，仍是缺口。**
 
-[全窗双侧检验与仍缺的下界](studies/whole-window/README.md) · [整数逆元分数四次矩](studies/reciprocal-moment/README.md) · [整片双标记估计](studies/double-mark/README.md)
+| 选一条任务 | 交付什么 | 何时应当停 |
+|---|---|---|
+| [攻同色总量下界](team/gaps/g-monochrome-lower.json) | 给出一条可从真素数源估计的新约束，把方向和容差交给反例方向 | 下界只把未知的素数对数换了写法 |
+| [重做零素数对反例](team/gaps/g-joint-adversary.json) | 在全部允许点重新选权，交付可复算的零解或严格对偶下界 | 已有证书，或只靠额外假设排除对手 |
+| [检验正参数路线](team/gaps/g-alternating-samples.json) | 找能排除 $2\sinh z$ 端点模型的独立算术输入 | 只改变采样点、权重或容差 |
 
-[半程权相消与合数恢复](studies/halfmark/README.md) · [函数域到整数的迁移对照](references/2026-12-24-halfmark-transfer.md)
+每题的负责人和最新进展按远程工作分支读取。表格只说明数学分工。任何一条都可以被反例叫停。
 
-[查新与资料地图](references/2026-12-24-intake.md) · [研究台讨论与更正](references/2026-12-24-discussions.md) · [真半素数带的条件门槛](notes/sieve/log-cofactor.md) · [双侧合数权的小因子尾部](notes/sieve/composite-tail.md)
+## 给三位研究者和各自的 AI
 
-## 从一个例子开始
+每个缺口一张卡、一个主攻分支。其他人可独立复算、反驳或攻互补问题。正式入账前由另一位成员核对关键步骤。先读[团队操作](team/README.md)和[设计依据](team/design.md)。AI 接手使用[项目指令](AGENTS.md)与[仓内技能](.agents/skills/integer-goldbach-parity/SKILL.md)。
 
-在反射边 $\{m,N-m\}$ 上，每次随机选一端。两端各以一半的概率入选，但从不同时入选。若改成两端独立入选，单点概率不变，配对概率却变为四分之一。
+~~~sh
+python -I -B team.py sync
+python -I -B team.py brief g-monochrome-lower
+python -I -B tools/daily.py list --gap g-monochrome-lower
+~~~
 
-[反射耦合](studies/reflection-coupling/README.md)把这个简单现象放进算术模型。[稀疏例外](studies/sparse-exceptions/README.md)进一步讨论同一个集合的全频逼近、非目标偶数的渐近式和无穷多个零表示目标。阅读时要区分两种误差精度，也要区分能随 $N$ 改变的集合和一个固定集合。
+第一条需要联网，只读取远端分工和新进展，不合并、不切分支。离线用 `team.py status` 看本地快照。第二条列出目标、旧界、交接要求、共用依据和停止条件。独立反方可先加 `--independent` 只取题面。
 
-## 用什么材料回答问题
+**每天只增量吸收一次。** 轮值者先运行 `python -I -B tools/increment.py plan`，按来源接续上次成功范围。先对版本号查重，重点读新增定理、条件变化、修订与撤回。遇到来源中断就保留待补查日期。其他成员只看与自己任务有关的变化。[跟踪范围](references/watch.json)覆盖 arXiv、Hexagon、Zenodo、研究台主站与讨论区及相关公开 GitHub 仓库。
 
-| 要做的事 | 入口 |
+## 研究地图
+
+| 想了解什么 | 从哪里读起 |
 |---|---|
-| 接手续做、孵化新方法或检查有限证书 | [项目指令](AGENTS.md) · [技能](.agents/skills/integer-goldbach-parity/SKILL.md) · [交接与复算](.agents/skills/integer-goldbach-parity/references/handoff.md) |
-| 从第一性原理界定问题、测试候选输入 | [方法与证据](METHOD.md) · [方法的适用边界](obstructions/README.md) |
-| 查一条想法在哪里遇到困难 | [研究记录及检索方法](ledger/README.md) · [分主题研究笔记](notes/README.md) |
-| 核对原始题目、状态和已证依赖 | [哥德巴赫研究台对照](references/desk.md) · [离线题号索引](ledger/desk.json) |
-| 跟进前人证明、预印本、修订与撤稿 | [arXiv 和 Hexagon Math 查新规程](SURVEY.md) · [文献卡](references/README.md) |
-| 重做一个反例或局部估计 | [专题及验证脚本](studies/README.md) · [线性规划与其他实验](tools/README.md) |
-| 审查积分边界与枚举计算 | [粗糙三因子计算证书](certificates/README.md) |
-| 核对形式化的确切命题和假设 | [Lean 模块与验证范围](lean/README.md) |
+| 原理与反例 | [方法与证据](METHOD.md) · [反射耦合](studies/reflection-coupling/README.md) · [稀疏例外](studies/sparse-exceptions/README.md) · [完整短除数行](notes/full-signed-cutoffs.md) |
+| 近期推导 | [联合二次剩余](notes/sieve/parity-scout.md) · [正参数临界判据](notes/sieve/positive-samples.md) · [真素因子矩阵的局部谱尾](notes/sieve/parity-local-rank.md) |
+| 固定反射 | [中心化负差](studies/centered-loss/README.md) · [分离窗口公式](studies/centered-loss/types.md) · [保边际反例](studies/centered-loss/graph.md) · [逆定理对照](references/2026-12-24-reflection-inverse.md) |
+| 合数恢复与相消 | [半程权](studies/halfmark/README.md) · [小因子尾部](notes/sieve/composite-tail.md) · [半素数带条件门槛](notes/sieve/log-cofactor.md) · [全窗双侧检验](studies/whole-window/README.md) |
+| 方法迁移 | [函数域与整数](references/2026-12-24-halfmark-transfer.md) · [整数逆元四次矩](studies/reciprocal-moment/README.md) · [双标记](studies/double-mark/README.md) |
+| 核对输入 | [研究台题面与裁决](references/desk.md) · [RH 与 Dirichlet GRH 的实际范围](references/2026-dirichlet-grh.md) · [讨论区更正](references/2026-12-24-discussions.md) · [资料地图](references/2026-12-24-intake.md) · [查新规程](SURVEY.md) |
+| 全部材料 | [分主题笔记](notes/README.md) · [专题实验](studies/README.md) · [文献卡](references/README.md) · [工具](tools/README.md) · [计数证书](certificates/README.md) |
 
-## 离线复现
+## 从一个可复现结果开始
 
-以下命令从仓库根运行，使用 Python 3.10 或更新版本的标准库。Windows 可用 `py -3.14` 替换 `python`。
+在仓库根使用 Python 3.10 或更新版本。Windows 可将 python 换为 py -3.14。以下命令不查询外部站点。多副本协作测试在临时目录使用本地 Git，完整 Lean 构建另见 [Lean 说明](lean/README.md)。
 
-```sh
-python research.py search 全频 例外
-python research.py show IP-14
-python desk.py SP-31
-python research.py search 半素数 反射 -n 5
-python -B theory.py status
-python -B theory.py check
-python verify.py
-python verify.py --reproduce
-```
+~~~sh
+python -B research.py show IP-22
+python -I -B tools/spectral/check_parity_scout.py
+python -B research.py search 半素数 反射 -n 5
+python -B desk.py SP-34
+python -B verify.py
+python -B verify.py --reproduce
+~~~
 
-`verify.py` 校验研究记录、相对文件链接、Markdown 代码围栏和 Python 语法。`--reproduce` 另跑检索测试、计算证书单测及十五个专题的标准库验证。完整 Lean 构建及依赖 NumPy、SciPy 的大规模实验有独立入口。不要用 `python -O` 关闭断言。
-
-检索索引保存在 `.cache/`，按文件内容识别变更。可用 `python research.py index --rebuild` 重建。检索不会联网，外部论文的当前版本须回原站核对。支持项目技能的环境可直接使用 [integer-goldbach-parity](.agents/skills/integer-goldbach-parity/SKILL.md)。
-
-## 如何理解研究状态
-
-历史笔记反映不同阶段的局部结论，可能沿用不同的记号、试验参数和估计。按同一主题比较时，先对齐假设和归一化，以实际定理签名、可重放证书与标明范围的推导为准。[RH 与狄利克雷 GRH 已有 Lean 形式化证明](references/2026-dirichlet-grh.md)。引用时区分已经证明的输入和仍待证明的额外估计。仅有检索摘要的文献不作为证明依据。
-
-本库关注整数上的逐偶数问题。数值检验只能确认被检查的输入，反例只能否定它满足前提的推理。发现问题时，请指出具体编号、命题、参数或最小反例。
+完整复算检查研究记录、团队卡片、文献回执、测试和有限证书。它不认证渐近证明，不替代独立数学复核。对结果提出更正时，请指明记录编号、原式、适用范围和能重现分歧的最小例子。

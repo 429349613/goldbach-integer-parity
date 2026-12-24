@@ -1,0 +1,12 @@
+{
+  "start": "2026-12-24",
+  "overlap_days": 2,
+  "sources": {
+    "arxiv": "查 math.NT 的 Goldbach、sieve parity、shifted primes、Liouville、Elliott、Chen 及所引论文的更新、勘误和撤回，按最后更新时间翻页。",
+    "hexagon": "查 Goldbach、二元哥德巴赫、奇偶、反射、半素数及已引用稿号的版本和撤稿说明，按最后更新时间翻页。",
+    "zenodo": "查 Goldbach、Liouville、parity、Chowla、陈氏筛和已收录作品的版本记录，核对概念 DOI 与单次发布。",
+    "desk": "对照 ledger/desk.json 中的公开题面、依赖和裁决变化，查公开新题。已知编号按需单题核对，缺编号只列一次，不轮询。",
+    "forum": "检查公开 goldbach-proofs 讨论区按最近变动排序的主题，含旧帖新回复、编辑、撤回与反例。记录原帖或具体回复链接。",
+    "github": "核 QSSXHH、Visio-Vanitas 的公开新仓和相关提交，以及公开 anon-manuscript、finite-field-twin-primes-goldbach 的提交与版本。"
+  }
+}

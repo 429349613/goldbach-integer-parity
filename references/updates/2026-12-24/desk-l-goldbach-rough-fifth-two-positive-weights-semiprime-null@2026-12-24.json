@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-24",
+  "who": "card-import",
+  "id": "desk:l-goldbach-rough-fifth-two-positive-weights-semiprime-null@2026-12-24",
+  "url": "https://www.goldbach.tech/api/v1/tasks/L-goldbach-rough-fifth-two-positive-weights-semiprime-null",
+  "aliases": {},
+  "authors": "哥德巴赫研究台",
+  "title": "两种正权消去半素数",
+  "published": null,
+  "depth": "card",
+  "card": "references/2026-12-24-parity-scout.md",
+  "scope": "当日题面为 open。五次根粗筛上要求 4F_N(1/4)−F_N(1/2) 至少为质量的十分之一。",
+  "delta": "主站预筛且指数为 Ω。SV-62 不预筛，指数减一并按 log log N 缩放。",
+  "impact": {
+    "g-alternating-samples": "两点正权读数不能直接控制 SV-62 的交替单侧平均，仍需证明真源 D<1/2。"
+  },
+  "event": "entry",
+  "previous": null
+}

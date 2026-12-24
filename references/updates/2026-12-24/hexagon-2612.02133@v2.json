@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-24",
+  "who": "card-import",
+  "id": "hexagon:2612.02133@v2",
+  "url": "https://hexagonmath.org/pdf/2612.02133v2#page=2",
+  "aliases": {
+    "zenodo:25441937@record": "https://zenodo.org/records/25441937"
+  },
+  "authors": "Brice Pouly",
+  "title": "修正 Elliott 猜想的推广（资料卡题意）",
+  "published": "2026-12-14",
+  "depth": "card",
+  "card": "references/2026-12-24-reflection-inverse.md",
+  "scope": "定理 1.1 要求固定正斜率仿射式且根互异，书面版本列 Dirichlet GRH。",
+  "delta": "12 月 20 日 v2 订正定理 8.1，作者另报 Lean 接入。这里只转录卡片，未复算。",
+  "impact": {
+    "g-monochrome-lower": "反射 N−n 斜率为负且截距随 N 变。修订仍不能提供中央窗五次根粗筛上 H 的独立下界。"
+  },
+  "event": "revision",
+  "previous": "hexagon:2612.02133@v1"
+}
