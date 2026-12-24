@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-24",
+  "who": "429349613",
+  "id": "arxiv:2608.23500@v4",
+  "url": "https://arxiv.org/abs/2608.23500v4",
+  "aliases": {},
+  "authors": "Jizhou Guo",
+  "title": "Logarithmic Chowla Correlations Across All Shift Scales",
+  "published": "2026-08-24",
+  "depth": "card",
+  "card": "references/20261212-429349613-Guo论增长移位下的一致对数Chowla相关.md",
+  "scope": "按旧卡与版本史登记第 4 版。",
+  "delta": "9 月 1 日版区分小初段和大移位尾段。",
+  "impact": {
+    "ML-09": "不能代入固定目标反射。"
+  },
+  "event": "revision",
+  "previous": "arxiv:2608.23500@v1"
+}

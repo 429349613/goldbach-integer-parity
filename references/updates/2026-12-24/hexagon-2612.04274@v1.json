@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-24",
+  "who": "429349613",
+  "id": "hexagon:2612.04274@v1",
+  "url": "https://hexagonmath.org/2612.04274v1",
+  "aliases": {
+    "zenodo:25432547@record": "https://zenodo.org/records/25432547"
+  },
+  "authors": "Muhamad Wakid",
+  "title": "Central Möbius Divisor Sums and the Square-Root Transition in Goldbach’s Problem",
+  "published": "2026-12-19",
+  "depth": "statement",
+  "card": "references/20261224-429349613-Wakid平方根过渡的新版一阶矩.md",
+  "scope": "中央光滑素数窗的平方根过渡。",
+  "delta": "补记旧稿，过渡误差用 3/2−√2 次幂。",
+  "impact": {
+    "SV-57": "原有光滑块估计的出处。"
+  },
+  "event": "entry",
+  "previous": null
+}

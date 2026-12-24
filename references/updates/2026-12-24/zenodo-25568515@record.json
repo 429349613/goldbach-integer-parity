@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-24",
+  "who": "429349613",
+  "id": "zenodo:25568515@record",
+  "url": "https://zenodo.org/records/25568515",
+  "aliases": {},
+  "authors": "Yuqi Feng",
+  "title": "The degree needed to detect prime pairs from cofactor moments",
+  "published": "2026-12-23",
+  "depth": "statement",
+  "card": "references/20261224-429349613-整数反射与筛法的预印本增量核对.md",
+  "scope": "中央和线、差线的低阶余因子矩及小模权，核定理 1.1、推论 1.2 与前三节夹逼工具。",
+  "delta": "典型目标低阶保矩可删光素对，高阶包络有窄宽度。",
+  "impact": {
+    "SV-61": "真实支撑上的保矩重配比纯抽象边际更强，不能从包络宽度推正性。"
+  },
+  "event": "entry",
+  "previous": null
+}

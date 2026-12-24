@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-24",
+  "who": "429349613",
+  "id": "arxiv:2612.32741@v1",
+  "url": "https://arxiv.org/abs/2612.32741v1",
+  "aliases": {},
+  "authors": "Ziwei Hong",
+  "title": "Cancellation in ternary Möbius sums with one small variable",
+  "published": "2026-12-20",
+  "depth": "statement",
+  "card": "references/20261224-429349613-整数反射与筛法的预印本增量核对.md",
+  "scope": "反射加短第三变量的推论 1.2。",
+  "delta": "需要 H 超过三重对数尺度。",
+  "impact": {
+    "SV-58": "H=1 未覆盖。"
+  },
+  "event": "entry",
+  "previous": null
+}

@@ -8,6 +8,8 @@
 
 - [增量计划](increment.py)与[每日记录](daily.py)处理查新，见[分站接续](../references/updates/README.md)。
 
+- [check_halfweight_transfer.py](spectral/check_halfweight_transfer.py) 检查真素数源重配、三因子分层与截点恒等式。
+- [check_cofactor_band.py](spectral/check_cofactor_band.py) 检查双端余因子的离散支撑、频率展开和重配分离。
 - [check_parity_scout.py](spectral/check_parity_scout.py) 核验正权四点证书、平移反例、二次剩余联合行及重新配重。见 [IP-22](../notes/sieve/20261224-429349613-联合二次剩余检验对零素数对模型的排除范围.md)。
 - [log_cofactor_check.py](log_cofactor_check.py) 以有理区间和逐点乘积比核验[条件筛的常数与有限恒等式](../notes/sieve/20261224-429349613-固定偶数大素因子检测所需的半素数加权上界.md)。
 - [forum_checks.py](forum_checks.py) 对[四组公开讨论](../references/20261224-429349613-研究台公开讨论中的整数二元哥德巴赫线索.md)做局部复算。

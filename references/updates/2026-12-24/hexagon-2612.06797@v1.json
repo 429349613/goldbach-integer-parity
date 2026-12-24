@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-24",
+  "who": "429349613",
+  "id": "hexagon:2612.06797@v1",
+  "url": "https://hexagonmath.org/2612.06797v1",
+  "aliases": {},
+  "authors": "Muhamad Wakid",
+  "title": "Sharp Four-Factor Extremal Measures in a Continuous Sieve Model with Möbius Constraints",
+  "published": "2026-12-23",
+  "depth": "proof",
+  "card": "references/20261224-429349613-Wakid连续筛模型与带号素因子计数.md",
+  "scope": "核 §6、§8 的单标记和实际真源条件，另核 §1、§7 陈述。",
+  "delta": "连续测度模型区分有无带号标记，对真整数仍有误差前提。",
+  "impact": {
+    "SV-54": "投到五次根后，标记行区分不同三因子角区，未给各行真实质量。"
+  },
+  "event": "entry",
+  "previous": null
+}

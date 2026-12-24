@@ -122,6 +122,8 @@ def reproduce():
     for study in STUDIES:
         run("studies/" + study, "verify.py")
     run("tools/spectral", "check_parity_scout.py")
+    run("tools/spectral", "check_halfweight_transfer.py")
+    run("tools/spectral", "check_cofactor_band.py")
     run("studies/20261212-429349613-固定和的反射约束与平衡卷积", "arc_control.py")
     run("studies/20261212-429349613-粗糙集合的熵与标签互补", "replay_swaps.py")
 

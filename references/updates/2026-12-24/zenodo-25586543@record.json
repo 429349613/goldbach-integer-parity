@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-24",
+  "who": "429349613",
+  "id": "zenodo:25586543@record",
+  "url": "https://zenodo.org/records/25586543",
+  "aliases": {},
+  "authors": "Xiangrui Wang",
+  "title": "Signed divisor sums on shifted primes and rough semiprimes near the square-root threshold",
+  "published": "2026-12-24",
+  "depth": "statement",
+  "card": "references/20261224-429349613-整数反射与筛法的预印本增量核对.md",
+  "scope": "固定差二，平方根附近受限模数和半素数形状。",
+  "delta": "核 v1.1 定理 A、B 及条件推论 D。",
+  "impact": {
+    "SV-57": "中心化次序可借鉴，增大的反射截距不在范围内。"
+  },
+  "event": "entry",
+  "previous": null
+}

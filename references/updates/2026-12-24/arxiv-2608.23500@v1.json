@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-24",
+  "who": "429349613",
+  "id": "arxiv:2608.23500@v1",
+  "url": "https://arxiv.org/abs/2608.23500v1",
+  "aliases": {},
+  "authors": "Jizhou Guo",
+  "title": "Quantitative Logarithmic Chowla Correlations Uniformly over Growing Shifts",
+  "published": "2026-08-24",
+  "depth": "card",
+  "card": "references/20261212-429349613-Guo论增长移位下的一致对数Chowla相关.md",
+  "scope": "补录原始正移位卡。",
+  "delta": "保留首版号。",
+  "impact": {
+    "ML-09": "正移位不同于指定反射。"
+  },
+  "event": "entry",
+  "previous": null
+}

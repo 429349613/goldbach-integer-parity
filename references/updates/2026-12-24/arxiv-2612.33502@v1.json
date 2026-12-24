@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-24",
+  "who": "429349613",
+  "id": "arxiv:2612.33502@v1",
+  "url": "https://arxiv.org/abs/2612.33502v1",
+  "aliases": {},
+  "authors": "Firuz Rakhmonov",
+  "title": "Uniform Distribution of Products of Two Primes in Arithmetic Progressions and Applications to Binary Additive Problems",
+  "published": "2026-12-20",
+  "depth": "statement",
+  "card": "references/20261224-429349613-整数反射与筛法的预印本增量核对.md",
+  "scope": "指定良分解平方自由模数，核定理 1–3。",
+  "delta": "在 α=5/11 时给 6/11−ε 的分布水平。",
+  "impact": {
+    "SV-55": "不能按任意系数用于完整反射。"
+  },
+  "event": "entry",
+  "previous": null
+}

@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-24",
+  "who": "429349613",
+  "id": "zenodo:24190360@record",
+  "url": "https://zenodo.org/records/24190360",
+  "aliases": {},
+  "authors": "Benjamin Stanley Frohman",
+  "title": "定向相移筛权的历史声明与撤回（题意）",
+  "published": "2026-11-01",
+  "depth": "metadata",
+  "card": "references/20261224-429349613-整数反射与筛法的预印本增量核对.md",
+  "scope": "仅核公开历史记录的更正状态。",
+  "delta": "旧主张已撤回，原撤回日未确认，首次登记时已撤回。",
+  "impact": {
+    "SV-54": "不能引用旧声明排除零模型。"
+  },
+  "event": "entry",
+  "previous": null
+}

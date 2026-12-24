@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-24",
+  "who": "429349613",
+  "id": "arxiv:2608.23500@v5",
+  "url": "https://arxiv.org/abs/2608.23500v5",
+  "aliases": {},
+  "authors": "Jizhou Guo",
+  "title": "Two-Point Logarithmic Chowla Correlations at Growing Shifts",
+  "published": "2026-08-24",
+  "depth": "statement",
+  "card": "references/20261224-429349613-整数反射与筛法的预印本增量核对.md",
+  "scope": "正移位估计，按引言和范围核对。",
+  "delta": "12 月 21 日版加入二进平均绝对值的对数积分。",
+  "impact": {
+    "ML-09": "不提供真素数源上的反射估计。"
+  },
+  "event": "revision",
+  "previous": "arxiv:2608.23500@v4"
+}
