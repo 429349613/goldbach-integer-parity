@@ -13,8 +13,8 @@
 3. **无条件 Selberg 锥 $L^1$ 放大（`log N -> 2x`）、单 $\zeta$-RH 刘维尔–Selberg $L^2$-压缩（经 Log-Gaussian 反审抢救补丁）与精确半程除数塔 $H_k(n)$**：
    - **`Theorem E1`（无条件）**：利用精确点态等式 $|f-cb|=cb+(1-2c)f$（$c=1/4$）与 Selberg 奇异级数对角化（**补丁 B1-1**：BV 对 $\tau_3(d)$ 重数取 $B\ge 10$），将 [IP-30](../../obstructions/20261225-429349613-上半区间替换替身必然三角与正交残差壁垒.md) 中正交残差 $\log N$ 膨胀无条件压缩为常数倍 `2×`（宏观 $-1/2$ 反对齐）。
    - **`Theorem E2`（仅需 $\zeta$-RH，零 Dirichlet GRH）**：经敌对反审抓出原稿 $C_c^\infty$ 截断在中间尾 $t^*=(\log N)^4$ 的发散漏洞并打入 **Log-Gaussian Mellin 权补丁 `B2-1`**（$\Delta = \frac{1}{10(\log N)^{5/2}}$，二次高斯衰减 $\frac{4}{|t|}e^{-t^2/(200(\log N)^5)}$ 在全部 $|t|\ge (\log N)^3$ 上一致碾压 $\zeta$-RH 零点逼近项，尾项 $\ll N^{1-1/500}$）与点态界 $|P_Q(\frac{1}{2}+\delta+it)|\le 4\zeta(3/2)Q$，严格证明截断刘维尔–Selberg 权满足
-     $$\|\widetilde\beta_Q^{(-)} - \mathbf 1_{\mathbb P}\|_2^2 \;=\; O\!\left(\frac{N(\log\log N)^2}{(\log N)^2\log\log\log N}\right) \;=\; o\!\left(\frac{N}{(\log N)^2}\right),$$
-     首次在 Hilbert 空间 $L^2([1,N])$ 上把 `IP-30` 的 $N/(2\log N)$ 残差墙压至 $r_{\mathbb P}(N)$ 同阶以下！
+     $$\|\widetilde\beta_Q^{(-)} - \mathbf 1_{\mathbb P}\|_2^2 \;=\; O\!\left(\frac{N(\log\log N)^2}{(\log N)^2\log\log\log N}\right) \;=\; o_\varepsilon\!\left(\frac{N}{(\log N)^{2-\varepsilon}}\right),$$
+     首次在 Hilbert 空间 $L^2([1,N])$ 上把 `IP-30` 的 $N/(2\log N)$ 残差墙压降近一整阶 $\log N$（仅距 $r_{\mathbb P}(N)\asymp N/(\log N)^2$ 差双对数因子 $\frac{(\log\log N)^2}{\log\log\log N}$）！
    - **`Theorem E3`（纯 ZFC）**：精确半程莫比乌斯除数塔 $H_k(n) = \sum_{d\mid n,\, d\le\sqrt n}\mu(d)(\log(\sqrt n/d))^k$ 对一切无平方因子 $n$ 且 $\mu(n)=(-1)^k, \omega(n)>k$ 恒等于 `0`（$k=1$ 恒等抹杀全部 $P_3,P_5,\dots$，$k=2$ 恒等抹杀全部 $P_4,P_6,\dots$，已核验至 $k=4$）。
    - **跨路协同推论**：结合 `Theorem SR-1`（无条件零 $\mathrm{GL}_2$ 覆盖 $\theta < 8/15$ 良分解卷积）与 BFI (1986)，`IP-32` 秩-1 双曲线定理中两个不含 $\lambda$ 的区块在 $\theta\in(1/2, 8/15)$ 上全部做到 **100% 无条件且零 $\mathrm{GL}_2$**。
 4. **两条副产出（含诚实前提边界）**：
