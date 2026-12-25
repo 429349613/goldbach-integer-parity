@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-25",
+  "who": "429349613",
+  "id": "desk:l-goldbach-rough-fifth-liouville@2026-12-25",
+  "url": "https://www.goldbach.tech/api/v1/tasks/L-goldbach-rough-fifth-liouville",
+  "aliases": {},
+  "authors": "哥德巴赫研究台",
+  "title": "五次根粗筛补数的 Liouville 符号上界",
+  "published": null,
+  "depth": "statement",
+  "card": "references/20261225-429349613-逐素数自由相位与例外传播的先例.md",
+  "scope": "读题面 d4a11bfa5a36，状态 open。",
+  "delta": "逐大偶数的真素数源条件强于全集反射符号衰减。",
+  "impact": {
+    "general": "逐大偶数的真素数源条件强于全集反射符号衰减。"
+  },
+  "event": "entry",
+  "previous": null
+}

@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-25",
+  "who": "429349613",
+  "id": "github:2batsloverandomartifactromps-dotcom/goldbach-frontier@b9a1090c996159da138958e0939535a836e49d63",
+  "url": "https://github.com/2batsloverandomartifactromps-dotcom/goldbach-frontier/tree/b9a1090c996159da138958e0939535a836e49d63",
+  "aliases": {},
+  "authors": "Andrew D. Droll and contributors",
+  "title": "Goldbach Frontier",
+  "published": null,
+  "depth": "statement",
+  "card": "references/20261225-429349613-逐素数自由相位与例外传播的先例.md",
+  "scope": "读 STATEMENTS.md 的 energy 定义及二阶能量声明、失败记录 F-EXP-089。未复跑 Lean。",
+  "delta": "素数倍数传播已经有人提出。平方倍数上可从二阶能量倒算所需的最低传播规模。",
+  "impact": {
+    "general": "素数倍数传播已经有人提出。平方倍数上可从二阶能量倒算所需的最低传播规模。"
+  },
+  "event": "entry",
+  "previous": null
+}

@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-25",
+  "who": "429349613",
+  "id": "hexagon:2612.00686@v1",
+  "url": "https://hexagonmath.org/2612.00686v1",
+  "aliases": {},
+  "authors": "Yafu Wang",
+  "title": "Exact Endpoint Bounds and Uniform Growing-Order Additive Energy for the Binary Goldbach Exceptional Set",
+  "published": null,
+  "depth": "statement",
+  "card": "references/20261225-429349613-逐素数自由相位与例外传播的先例.md",
+  "scope": "核摘要、§10 的单点障碍。",
+  "delta": "单点能量为 1。使用集合能量必须先得到额外例外或另有独立约束。",
+  "impact": {
+    "general": "单点能量为 1。使用集合能量必须先得到额外例外或另有独立约束。"
+  },
+  "event": "entry",
+  "previous": null
+}

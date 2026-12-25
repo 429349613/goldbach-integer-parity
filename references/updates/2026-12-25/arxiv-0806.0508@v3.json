@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-25",
+  "who": "429349613",
+  "id": "arxiv:0806.0508@v3",
+  "url": "https://arxiv.org/abs/0806.0508v3",
+  "aliases": {},
+  "authors": "László Tóth, Pentti Haukkanen",
+  "title": "On the binomial convolution of arithmetical functions",
+  "published": "2008-06-03",
+  "depth": "statement",
+  "card": "references/20261225-429349613-逐素数自由相位与例外传播的先例.md",
+  "scope": "核定理 2.1、式 (3) 与 (13)。",
+  "delta": "共轭配对可逐素数自由翻相位，恒等式本身也适用于任意反射位置权。",
+  "impact": {
+    "general": "共轭配对可逐素数自由翻相位，恒等式本身也适用于任意反射位置权。"
+  },
+  "event": "entry",
+  "previous": null
+}

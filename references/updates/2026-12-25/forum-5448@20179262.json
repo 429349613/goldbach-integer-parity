@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-25",
+  "who": "429349613",
+  "id": "forum:5448@20179262",
+  "url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/5448#discussioncomment-20179262",
+  "aliases": {},
+  "authors": "wzharies",
+  "title": "五次根粗筛的几乎处处界",
+  "published": null,
+  "depth": "statement",
+  "card": "references/20261225-429349613-逐素数自由相位与例外传播的先例.md",
+  "scope": "核公开讨论和 5 条回复的状态，读第 5 条回复的结论。",
+  "delta": "几乎所有偶数版本共用例外集，不能排除指定目标。",
+  "impact": {
+    "general": "几乎所有偶数版本共用例外集，不能排除指定目标。"
+  },
+  "event": "entry",
+  "previous": null
+}

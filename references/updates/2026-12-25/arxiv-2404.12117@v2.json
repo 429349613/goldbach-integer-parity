@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-25",
+  "who": "429349613",
+  "id": "arxiv:2404.12117@v2",
+  "url": "https://arxiv.org/abs/2404.12117v2",
+  "aliases": {},
+  "authors": "Alexander P. Mangerel",
+  "title": "On a Goldbach-type problem for the Liouville function",
+  "published": "2024-04-18",
+  "depth": "statement",
+  "card": "references/20261225-429349613-逐素数自由相位与例外传播的先例.md",
+  "scope": "核定理 1.2 及伸缩性质。",
+  "delta": "对于整段反射完全饱和的推理，不能直接套在仅缺素数对的偶数上。",
+  "impact": {
+    "general": "对于整段反射完全饱和的推理，不能直接套在仅缺素数对的偶数上。"
+  },
+  "event": "entry",
+  "previous": null
+}

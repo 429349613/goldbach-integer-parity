@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-25",
+  "who": "429349613",
+  "id": "arxiv:2112.11412@v2",
+  "url": "https://arxiv.org/abs/2112.11412v2",
+  "aliases": {},
+  "authors": "Kaisa Matomäki, Jori Merikoski",
+  "title": "Siegel zeros, twin primes, Goldbach's conjecture, and primes in short intervals",
+  "published": "2021-12-21",
+  "depth": "statement",
+  "card": "references/20261225-429349613-逐素数自由相位与例外传播的先例.md",
+  "scope": "核命题 2.3 的负号分支及特征权条件。",
+  "delta": "同模实特征与逐素数任意相位的量词不同。",
+  "impact": {
+    "general": "同模实特征与逐素数任意相位的量词不同。"
+  },
+  "event": "entry",
+  "previous": null
+}

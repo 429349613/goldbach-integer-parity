@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-25",
+  "who": "429349613",
+  "id": "arxiv:2412.17199@v1",
+  "url": "https://arxiv.org/abs/2412.17199v1",
+  "aliases": {},
+  "authors": "Alexander P. Mangerel",
+  "title": "On Shusterman's Goldbach-type problem for sign patterns of the Liouville function",
+  "published": "2024-12-23",
+  "depth": "statement",
+  "card": "references/20261225-429349613-逐素数自由相位与例外传播的先例.md",
+  "scope": "核定理 1.2、1.3 和命题 1.4，保留 GRH 前提。",
+  "delta": "双负号可含三素积，缺少转到真双素的约束。",
+  "impact": {
+    "general": "双负号可含三素积，缺少转到真双素的约束。"
+  },
+  "event": "entry",
+  "previous": null
+}
