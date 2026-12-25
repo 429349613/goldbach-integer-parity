@@ -21,6 +21,10 @@ AREAS = ("notes", "obstructions", "references", "studies", "certificates", "tool
 LOG_LINE_WARN_BYTES = 600
 SLOW_TIMEOUTS = {
     "studies/20261225-nap-六标记陈氏上筛与超2H里程碑": 900,
+    "studies/20261225-nap-任意移位8比13与19301比31111及SP33零KS431比31668": 600,
+    "studies/20261225-nap-六标记陈氏8比13认证与中心1U突破": 600,
+    "studies/20261225-nap-已证GRH变分常数双向夹逼与CFZ套叠及Volterra": 360,
+    "studies/20261225-nap-暗物质谱显微镜与普适删点下界及14敌手极小杀灭集": 600,
 }
 
 
