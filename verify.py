@@ -97,7 +97,7 @@ def run(folder, *args, timeout=180):
 
 def discovered_checks(root):
     """Only designated, argument-free checks in the public research tree."""
-    for pattern in ("studies/*/verify.py", "tools/spectral/check_*.py"):
+    for pattern in ("studies/*/verify.py", "tools/spectral/check_*.py", "tools/models/check_*.py"):
         for script in sorted(root.glob(pattern)):
             if script.parent.name.startswith("."):
                 continue

@@ -49,7 +49,7 @@ def _patterns(day_str: str):
         ("forum", re.compile(r"https?://github\.com/CGandGameEngineLearner/goldbach-proofs/discussions/(\d+)(?!#discussioncomment-)\b", re.I),
          lambda m: (f"forum:{m.group(1)}@{day_str}",
                     f"https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/{m.group(1)}")),
-        ("github", re.compile(r"https?://github\.com/([a-z0-9._-]+/[a-z0-9._-]+)/(?:commit|tree)/([0-9a-f]{7,40})", re.I),
+        ("github", re.compile(r"https?://github\.com/([a-z0-9._-]+/[a-z0-9._-]+)/(?:commit|blob|tree)/([0-9a-f]{7,40})", re.I),
          lambda m: (f"github:{m.group(1).lower()}@{m.group(2).lower()}",
                     f"https://github.com/{m.group(1)}/commit/{m.group(2)}")),
     )
