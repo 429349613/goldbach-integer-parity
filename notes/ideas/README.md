@@ -31,10 +31,13 @@
 ## 活跃脑洞索引（自动生成）
 
 <!-- AUTO-INDEX:START -->
-当前活跃 **59** 篇（`open` 52 · `adopted` 2 · `parked` 5 · `killed` 0；`A` 层 48 · `B` 层 11 · `C` 层 0），历史耦合矩阵归档 **282** 篇（见 [archive/README.md](archive/README.md)）。
+当前活跃 **62** 篇（`open` 55 · `adopted` 2 · `parked` 5 · `killed` 0；`A` 层 51 · `B` 层 11 · `C` 层 0），历史耦合矩阵归档 **282** 篇（见 [archive/README.md](archive/README.md)）。
 
 | 状态 | 层级 | 目标 | 作者 | 脚本 | 脑洞 |
 |---|---|---|---|---|---|
+| `open` | `A` | `SP-32/ZL-37` | `429349613` | 有 | [乘性圆Hadamard对角消去与奇偶扭转稳定性](20261225-429349613-乘性圆Hadamard对角消去与奇偶扭转稳定性.md) |
+| `open` | `A` | `ML-23/SV-57` | `429349613` | 有 | [光滑商带号扩展图谱隙与逐偶数反射Chowla](20261225-429349613-光滑商带号扩展图谱隙与逐偶数反射Chowla.md) |
+| `open` | `A` | `AL-04/ED-03` | `429349613` | 有 | [哥德巴赫Frey椭圆曲线与2Selmer确定性刚性](20261225-429349613-哥德巴赫Frey椭圆曲线与2Selmer确定性刚性.md) |
 | `open` | `A` | `L-goldbach-b22-separated-short-factor-residual` | `mars102574-max` | — | [B22光滑巴尔班韦霍筛权与GrahamFord二阶矩](20261225-mars102574-max-B22光滑巴尔班韦霍筛权与GrahamFord二阶矩.md) |
 | `open` | `A` | `L-goldbach-b22-separated-short-factor-residual` | `mars102574-max` | — | [B22双频覆盖对偶与拉马努金精确消去扩弧](20261225-mars102574-max-B22双频覆盖对偶与拉马努金精确消去扩弧.md) |
 | `open` | `A` | `L-goldbach-b22-separated-short-factor-residual` | `mars102574-max` | 有 | [B22带号克洛斯特曼全圆大筛与GPY正交残差](20261225-mars102574-max-B22带号克洛斯特曼全圆大筛与GPY正交残差.md) |

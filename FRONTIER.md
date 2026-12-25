@@ -11,7 +11,7 @@
 
 | 主线 | 对应目标 / 总账 | 最近推进 | 当前位置与已证前沿 | 第一条未证估计 / 下一步 |
 |---|---|---|---|---|
-| **B22 分离短因子余项** | `L-goldbach-b22-separated-short-factor-residual` / `SV-69` / `IP-27` | `429349613`, `nap` | 宽弧已扣至 $O_D(NL^{-D})$；`nap` 将全局 Type-I 在 $\zeta$-RH+GRH 下推至 $N^{1/6}$（左下 $N^{1/4}$）并封死 `[X0]`–`[X13]`；$U=5$ 真整数四环已形式化。 | ① 纯双 Type-II 核心 $au_1v_1+bu_2v_2=N$（受阻于 $\theta_Q\ge 2/3$）；② 单端 Type-I 能否撤除 GRH 并闭合顶角 $(1/3,1/3)$。见 [429349613 B22](studies/20261224-429349613-B22分离短因子的宽弧与长素数色散/README.md)、[nap B22](studies/20261225-nap-B22分离短因子与广义奇偶障碍/README.md)。 |
+| **B22 分离短因子余项** | `L-goldbach-b22-separated-short-factor-residual` / `SV-69` / `IP-27` / `SV-72` | `429349613`, `nap` | 宽弧已扣至 $O_D(NL^{-D})$；`429349613` 已**完全撤除 $\zeta$-RH 与 GRH**，无条件全三角形胜 `[T2]`、在全 $\alpha<\beta$（三好分解 `153/256-α`）及半开对角 `[1/4,1/3)`（双好分解、最小胜差 `+1/432`）严胜 `[T3]`；`[X0]`–`[X13]` 与 $U=5$ 四环已封存。 | ① 纯双 Type-II 核心 $au_1v_1+bu_2v_2=N$（受阻于 $\theta_Q\ge 2/3$）；② 精确顶角 $(1/3,1/3)$ 处白盒重调 Lichtman Lemma 4.4 / Maynard `[JM1]` Lemma 14.5。见 [无条件一类突破](studies/20261225-429349613-B22分离短因子的无条件一类突破/README.md)、[nap B22](studies/20261225-nap-B22分离短因子与广义奇偶障碍/README.md)。 |
 | **近平衡角区半素数 / 六标记陈氏** | `L-goldbach-near-balanced-angular-semiprime-price` / `SV-70` | `nap` | 仅用已发表输入认证 $2K_{\mathrm{cert}}\le 6.7573404$，推得 $D_{1,2}(N)/H_N\ge 2.006337$ 与 $1+1.743110$，平衡盒 $[0.47,0.50]\le 0.811856 H_N$（仍在 `1+2` 包络）。 | 距离研究台目标 `0.697 H_N`（$2K=5.8013566$）仍差 `+0.114856 H_N`；平坦 $\theta=0$ 理论天花板为 `0.76892 H_N`，需突破 $153/256\to 5/8$ 色散墙。见 [六标记陈氏专题](studies/20261225-nap-六标记陈氏上筛与超2H里程碑/README.md)。 |
 | **双粗层空组核心与半程除数原点角** | `SV-66..68`, `IP-25`, `SV-71` | `429349613`, `nap` | `SV-67` 已证非空小素因子组任意阶节省；`nap` 穷尽单侧 `SP-33`（面积 `293/28704`）并证明开内部消去 `0%` 奇偶亏空，100% 亏空塌缩至微观角 $[1,Y]^2$ 与空组 $[(A-P)_\emptyset,(A-P)_\emptyset]$。 | 在双粗空组或微观角 $[1,Y]^2$（RH 下 $Y\ge L^{\omega(1)}$）给出能打破 $w_-=1-\lambda\otimes\lambda$ 的独立算术下界。见 [奇偶局域专题](studies/20261225-nap-半程除数奇偶局域与SP33全穷尽/README.md)、[双粗层剖解](studies/20261225-nap-研究台奇偶全检与双粗层剖解/README.md)。 |
 | **逐素数自由相位与例外传播** | `IP-14`, `SV-62`, `g-alternating-samples` | `429349613` | 已完成先例查重：二项卷积与倍数传播已有文献先例，平方倍数能量只给上界；正参数采样 `SV-62` 阈值锁定 $D<1/2$。 | 从单个假设例外偶数 $r_{\mathbb P}(N)=0$ 出发，给出可证伪的跨尺度传播下界，或给出独立控制 `SV-62` 中 $D<1/2$ 的真源估计。见 [先例查重](references/20261225-429349613-逐素数自由相位与例外传播的先例.md)。 |
@@ -25,15 +25,19 @@
 3. **$\mathrm{GL}_2$ 谱不确定性与三轴非调和障碍**：即便假设满 $\mathrm{GL}_2$ GRH + Ramanujan，度-2 导子惩罚仍锁死 $L^1/\text{Target}\ge X^{1/2}$；内外素数伸缩、中心化 Gowers $U^2\text{–}U^4$ 与 $p$-进 Witt 进位/Walsh 基均在 $w_-$ 下盲或退化（详见 [广义奇偶障碍](studies/20261225-nap-B22分离短因子与广义奇偶障碍/README.md)）。
 4. **`U4BeurlingCapacityObstruction` 题面存在 $r(H)=0$ 量词缺口**：无条件 10 行归约已关闭几乎所有偶数（收入 `lean/nap/`），但原 $\forall H\ge H_0$ 题面在假设例外 $r(H)=0$ 处存在 $\log H/\log\log H$ 缺口（详见 [预印本与抓虫卡](references/20261225-nap-近期四篇预印本原文复核与研究台奇偶抓虫.md)）。
 5. **统一有限耦合矩阵 $C_N^{(1/k)}$ 换壳诊断**：282 篇跨学科扫描已归纳为同一组零素数伪装边界（`Q_PAR`/`M_3pt^MP`/`Q_LUMP_H_FULLRANK`/`0/1 M_exact` 及 $\Pi_{00}=0$ 重述），详见 [统一边界卡](obstructions/20261225-429349613-有限耦合矩阵模型的统一零素数伪装边界.md)，**不再沿此模板新增脑洞**。
+6. **全素数翻转替身 $f_{\mathrm{flip}}^{\mathrm{rand}}$、复合保真对权 $w_{\mathrm{evil}}$ 与三项子方向锁死（`IP-28`）**：任何未实质使用 $f\le 1$ 或 $\Lambda=\mu*\log$ 的黑盒 RH/GRH/Fourier 路线均被 100% 素数支撑的 $f_{\mathrm{flip}}^{\mathrm{rand}}\in\{0,1,2\}$ 击穿（EH 对权阈值 $2$ 由 $w_-$ 精确取等）；无权 $C_2(N)=o(N)$ 无法排除 $w_{\mathrm{evil}}$；光滑微观角 $[\tilde Z_Y,\tilde Z_Y]_I$ 敏感度受 $2e^\gamma\mathfrak S(N)/\log N$ 约束；`Z0004` 空组除数行被 $e_q P\equiv 0$ 锁死，`NearBalanced` 在 Prop 5.2 内代数锁死于 $153/256\to 5/8$。详见 [翻转替身与复合保真壁垒](obstructions/20261225-429349613-全素数翻转替身与复合保真对权奇偶壁垒.md)。
 
 ---
 
 ## 三、待认领精选脑洞池（从活跃脑洞中筛选，优先消费）
 
-完整 59 篇活跃脑洞见 [notes/ideas/README.md](notes/ideas/README.md)（命令行筛选：`python -I -B tools/ideas_index.py list --status open --tier A`）。以下为优先推荐接手的候选：
+完整活跃脑洞见 [notes/ideas/README.md](notes/ideas/README.md)（命令行筛选：`python -I -B tools/ideas_index.py list --status open --tier A`）。以下为优先推荐接手的候选：
 
 | 候选脑洞 | 目标 | 重点要验的第一步 | 认领状态 |
 |---|---|---|---|
+| [哥德巴赫 Frey 椭圆曲线与 2-Selmer 确定性刚性](notes/ideas/20261225-429349613-哥德巴赫Frey椭圆曲线与2Selmer确定性刚性.md) | `AL-04/ED-03` | 构造商去 $\ell\mid N$ 坏约化子群的相对 2-Selmer 尺寸并检验 $J^2=4(I-3M^2)(12M^2-I)^2$ 薄族上界 | `429349613` 在攻 |
+| [乘性圆 Hadamard 对角消去与奇偶扭转稳定性](notes/ideas/20261225-429349613-乘性圆Hadamard对角消去与奇偶扭转稳定性.md) | `SP-32/ZL-37` | 在 $4\mid N$ 下结合 $2$-进局部因子攻击 $\chi\mapsto\chi\chi_{-4}$ 的 $O(1)$ 扭转稳定性（须显式区分偶/奇 $N$） | `429349613` 在攻 |
+| [光滑商带号扩展图谱隙与逐偶数反射 Chowla](notes/ideas/20261225-429349613-光滑商带号扩展图谱隙与逐偶数反射Chowla.md) | `ML-23/SV-57` | 检验 GRH 正交子空间割范数能否破 $\Omega(N/\sqrt{\log Y})$ 地板及四阶双线性提升隔离 `w_evil` | `429349613` 在攻 |
 | [B22 双频覆盖对偶与拉马努金扩弧](notes/ideas/20261225-mars102574-max-B22双频覆盖对偶与拉马努金精确消去扩弧.md) | `B22Separated` | 核验跨块互补频带在 $N^{2/21-\varepsilon}$ 扩弧下是否避开 `[X11]`–`[X13]` 亏缺 | 待认领 |
 | [B22 光滑巴尔班–韦霍筛权二阶矩](notes/ideas/20261225-mars102574-max-B22光滑巴尔班韦霍筛权与GrahamFord二阶矩.md) | `B22Separated` | 检查光滑权替代硬截断 $c(a)$ 后的边界误差转移代价 | 待认领 |
 | [模因分解色散与 Hecke 因子化突破 7/16 墙](notes/ideas/20261224-mars102574-max-模因分解色散与Hecke因子化突破十六分之七墙.md) | `SP-33` | 核验 $\Gamma_0(q_2q_2')$ 尖点 $1/q_2$ 在 $p^k\parallel X$ 时的 Hecke 范数损耗 | 待认领 |
@@ -49,6 +53,6 @@
 
 ## 四、维护与查新队列
 
-- **总账与专题同步**：5 项 12-24/25 新专题均已核对并入账（`SV-69`、`SV-70`、`SV-71`、`IP-26`、`IP-27`），`verify.py --audit` 应保持未入账专题为 `0`。
+- **总账与专题同步**：12-24/25 新专题与反例均已核对并入账（含 `SV-69..72`、`IP-26..28`），`verify.py --audit` 应保持未入账专题为 `0`。
 - **六站连续查新水位**：运行 `python -I -B tools/increment.py plan` 查看当前各站窗口；新写文献卡后可用 `python -I -B tools/import_card_updates.py references/<文献卡>.md` 一键提取待录入增量草稿。
 - **Lean 伴随包**：主仓 [lean/README.md](lean/README.md)（87 模块 / 540 定理）与独立伴随包 [lean/nap/README.md](lean/nap/README.md)（4 模块 / 117 定理）均使用 Lean 4.36.0，CI 当前仅运行 Python 复算，Lean 改动须本地 `lake --wfail build` 与公理审计后注明范围。
