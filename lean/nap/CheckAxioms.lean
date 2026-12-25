@@ -1,0 +1,132 @@
+import NapIntegerParity
+
+/-!
+# Complete Axiom Audit for `NapIntegerParity` (Author: nap)
+
+Prints `#print axioms` for EVERY public theorem in both modules.
+-/
+
+-- Module 1: ZZExhaustionAndParityLoc
+#print axioms NapIntegerParity.moebius_sq_real
+#print axioms NapIntegerParity.advWeight_nonneg
+#print axioms NapIntegerParity.advWeight_moebius_prime_prime
+#print axioms NapIntegerParity.zz_adv_eq_zz_sub_uu
+#print axioms NapIntegerParity.uu_adv_eq_uu_sub_zz
+#print axioms NapIntegerParity.pu_adv_eq_two_pu_sub_pp
+#print axioms NapIntegerParity.pp_adv_eq_zero
+#print axioms NapIntegerParity.global_parity_budget_moebius
+#print axioms NapIntegerParity.localG_nonneg
+#print axioms NapIntegerParity.localG_two_exact_dvd
+#print axioms NapIntegerParity.localG_two_four_dvd
+#print axioms NapIntegerParity.localL00_div_sq_not_dvd
+#print axioms NapIntegerParity.localL00_div_sq_exact_dvd
+#print axioms NapIntegerParity.localL00_div_sq_sq_dvd
+#print axioms NapIntegerParity.localL00_div_sq_dvd
+#print axioms NapIntegerParity.omega_full_half_iff_omega_cov_half
+#print axioms NapIntegerParity.omega_full_iff_omega_cov
+#print axioms NapIntegerParity.omega_wing_iff_sym
+#print axioms NapIntegerParity.omega_old_subset_omega_full
+#print axioms NapIntegerParity.omega_old_ssubset_omega_full
+#print axioms NapIntegerParity.omega_full_diag_iff
+#print axioms NapIntegerParity.omega_wing_half_gt_third
+#print axioms NapIntegerParity.area_old
+#print axioms NapIntegerParity.area_wing
+#print axioms NapIntegerParity.area_sym
+#print axioms NapIntegerParity.area_elem
+#print axioms NapIntegerParity.area_full
+#print axioms NapIntegerParity.mem_old_half_closure_iff
+#print axioms NapIntegerParity.elem_half_triangulation_iff
+#print axioms NapIntegerParity.full_half_triangulation_iff
+#print axioms NapIntegerParity.elem_and_full_tri_areas
+#print axioms NapIntegerParity.di12_margin_mono
+#print axioms NapIntegerParity.di12_top_corner_formula
+#print axioms NapIntegerParity.di12_holds_on_omega_sym_half
+#print axioms NapIntegerParity.di12_vertex_margins
+#print axioms NapIntegerParity.di12_exact_wall
+#print axioms NapIntegerParity.wing_exponent_inequalities
+#print axioms NapIntegerParity.sym_exponent_inequalities
+#print axioms NapIntegerParity.coprime_of_rough_smooth_sep
+#print axioms NapIntegerParity.wing_five_branch_coverage
+#print axioms NapIntegerParity.sym_four_branch_coverage
+#print axioms NapIntegerParity.brick_wall_three_prime
+#print axioms NapIntegerParity.brick_wall_two_prime
+#print axioms NapIntegerParity.brick_wall_three_prime_concrete
+#print axioms NapIntegerParity.brick_wall_two_prime_concrete
+
+-- Module 2: U4BeurlingAndDeskObstructions
+#print axioms NapIntegerParity.fullGoldbachPairs_card_le_add_tail
+#print axioms NapIntegerParity.goldbach_hitting_selberg_lower
+#print axioms NapIntegerParity.card_smallPrimePart_add_roughPart
+#print axioms NapIntegerParity.small_prime_part_card_bound
+#print axioms NapIntegerParity.a2_mem_semiprime_of_gt_cbrt
+#print axioms NapIntegerParity.selberg_char_orthogonality_transfer
+#print axioms NapIntegerParity.u4_beurling_master_obstruction
+#print axioms NapIntegerParity.u4_beurling_contradiction_of_rich_goldbach
+#print axioms NapIntegerParity.b22_p1_prime
+#print axioms NapIntegerParity.b22_p2_prime
+#print axioms NapIntegerParity.b22_q1_prime
+#print axioms NapIntegerParity.b22_q2_prime
+#print axioms NapIntegerParity.cU5_eq_moebius_sum
+#print axioms NapIntegerParity.b22_u5_four_cycle_witness
+#print axioms NapIntegerParity.dyadic_cell_reflected_identity
+#print axioms NapIntegerParity.dyadic_cell_reflected_identity_multi
+#print axioms NapIntegerParity.two_positive_weights_omega_layer_identity
+#print axioms NapIntegerParity.product_square_parity_lock
+
+-- Module 3: SV68GL2AndAngularBounds
+#print axioms NapIntegerParity.moebius_half_sum_mul_one_add
+#print axioms NapIntegerParity.moebius_half_sum_eq_zero_of_squarefree_even_omega
+#print axioms NapIntegerParity.moebius_half_sum_prime
+#print axioms NapIntegerParity.moebius_half_sum_210
+#print axioms NapIntegerParity.sv68_cc_wminus_raw
+#print axioms NapIntegerParity.sv68_cc_wminus
+#print axioms NapIntegerParity.sv68_cc_wplus
+#print axioms NapIntegerParity.sv68_pc_wminus_and_wplus
+#print axioms NapIntegerParity.sv68_jj_wminus_split
+#print axioms NapIntegerParity.sv68_d_nonneg_floor
+#print axioms NapIntegerParity.sv68_d_nonneg_floor_of_abs
+#print axioms NapIntegerParity.sv68_jj_wminus_lock
+#print axioms NapIntegerParity.sv68_ff_wminus_lock
+#print axioms NapIntegerParity.ip25_coeff_sum_ge_two
+#print axioms NapIntegerParity.ip25_cov_sq_le_var_mul_var
+#print axioms NapIntegerParity.ip25_numeric_floor_sv65_and_sv66
+#print axioms NapIntegerParity.cliff_plateau_omega5_fails
+#print axioms NapIntegerParity.lp_u_cancellation_peak
+#print axioms NapIntegerParity.lp_u_cancellation_tight
+#print axioms NapIntegerParity.lp_u_cancellation_instances
+#print axioms NapIntegerParity.rs_ceiling_blocks_target_k1
+#print axioms NapIntegerParity.wzs_v_eq_two_branch
+#print axioms NapIntegerParity.wzs_v_max_eq
+#print axioms NapIntegerParity.p2_pk_parity_signatures
+#print axioms NapIntegerParity.bal_fallback_threshold
+#print axioms NapIntegerParity.gl2_vs_gl1_voronoi_penalty
+#print axioms NapIntegerParity.gl2_blomer_harcos_wall
+#print axioms NapIntegerParity.gl2_uncertainty_min_half
+
+-- Module 4: NonHarmonicObstructionsAndChenMilestone
+#print axioms NapIntegerParity.moebius_inner_dilation_pair_zero
+#print axioms NapIntegerParity.inner_dilation_unweighted_collapse
+#print axioms NapIntegerParity.inner_dilation_log_weighted_collapse
+#print axioms NapIntegerParity.w_minus_dilation_invariant
+#print axioms NapIntegerParity.centered_invariant_const_shift
+#print axioms NapIntegerParity.u2Sum_eq_multDeriv
+#print axioms NapIntegerParity.u2Sum_eq_addEnergy4
+#print axioms NapIntegerParity.gowers_u2_u3_u4_invariant_const_shift
+#print axioms NapIntegerParity.gowers_u2_u3_u4_neg_invariant
+#print axioms NapIntegerParity.quad_phase_shift_identity
+#print axioms NapIntegerParity.carryMat_col_stochastic
+#print axioms NapIntegerParity.carryMat_nonneg
+#print axioms NapIntegerParity.carryMat_det
+#print axioms NapIntegerParity.carryMat_eigenvector
+#print axioms NapIntegerParity.carryMat_list_decay
+#print axioms NapIntegerParity.carryMat_pow_decay
+#print axioms NapIntegerParity.carryMat_eq_digit_transition
+#print axioms NapIntegerParity.binary_const_carry_vs_gf2_xor
+#print axioms NapIntegerParity.wzs_lemma_5_1_pointwise
+#print axioms NapIntegerParity.wzs_lemma_5_1_sharp
+#print axioms NapIntegerParity.wzs_lemma_5_1_of_primeFactors
+#print axioms NapIntegerParity.buchstab_six_mark_telescoping_algebra
+#print axioms NapIntegerParity.log_inv_b_cert_lt
+#print axioms NapIntegerParity.chen_milestone_rational_bridge
+#print axioms NapIntegerParity.log_inv_b_ip5_lt
+#print axioms NapIntegerParity.chen_2H_ip5_certified_bridge
