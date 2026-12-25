@@ -54,5 +54,5 @@
 ## 四、维护与查新队列
 
 - **总账与专题同步**：12-24/25 新专题与反例均已核对并入账（含 `SV-69..72`、`IP-26..28`），`verify.py --audit` 应保持未入账专题为 `0`。
-- **六站连续查新水位**：运行 `python -I -B tools/increment.py plan` 查看当前各站窗口；新写文献卡后可用 `python -I -B tools/import_card_updates.py references/<文献卡>.md` 一键提取待录入增量草稿。
+- **六站连续查新水位**：运行 `python -I -B tools/increment.py plan` 查看当前各站窗口；新写文献卡后可用 `python -I -B tools/import_card_updates.py references/<文献卡>.md --who <你的登录名>` 一键提取待审核增量草稿。
 - **Lean 伴随包**：主仓 [lean/README.md](lean/README.md)（87 模块 / 540 定理）与独立伴随包 [lean/nap/README.md](lean/nap/README.md)（4 模块 / 117 定理）均使用 Lean 4.36.0，CI 当前仅运行 Python 复算，Lean 改动须本地 `lake --wfail build` 与公理审计后注明范围。

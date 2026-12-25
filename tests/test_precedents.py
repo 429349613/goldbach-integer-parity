@@ -122,6 +122,12 @@ class Precedents(unittest.TestCase):
         with_arch = search.lookup("斯科罗霍德 哈里森 莱曼 排队", records, 3, repo_only=True, include_archive=True)
         self.assertTrue(any(r["source"].startswith("notes/ideas/archive/") for r in with_arch["results"].get("脑洞", [])))
 
+    def test_missing_local_snapshot_emits_single_concise_warning(self):
+        _, records = search.research.read_ledger()
+        with patch.object(search, "public_snapshots", return_value=[]):
+            res = search.lookup("半程除数", records, 2, repo_only=False)
+        self.assertEqual(res["warnings"], ["仅查主仓；未检测到可选本机快照"])
+
 
 if __name__ == "__main__":
     unittest.main()

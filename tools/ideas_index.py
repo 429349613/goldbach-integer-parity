@@ -10,10 +10,10 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 if __package__:
-    from .archive_rules import ordinary_path
+    from .archive_rules import GID_PATTERN, ordinary_path, valid_gid, valid_login
 else:
     sys.path.insert(0, str(ROOT / "tools"))
-    from archive_rules import ordinary_path
+    from archive_rules import GID_PATTERN, ordinary_path, valid_gid, valid_login
 
 IDEAS_DIR = ROOT / "notes" / "ideas"
 ARCHIVE_DIR = IDEAS_DIR / "archive"
@@ -28,8 +28,10 @@ WIP_SOFT_LIMIT = 10
 START_MARKER = "<!-- AUTO-INDEX:START -->"
 END_MARKER = "<!-- AUTO-INDEX:END -->"
 
-GID_DEF = re.compile(r"^关联编号\s+`(g-[a-z0-9-]+)`\s*$", re.M)
-GID_REF = re.compile(r"`(g-[a-z0-9-]+)`")
+GID_DEF = re.compile(rf"^关联编号\s+`({GID_PATTERN})`\s*$", re.M)
+GID_REF = re.compile(rf"`({GID_PATTERN})`")
+IGNORED_GID_TERMS = {"g-id"}
+FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 META_RE = {
     "status": re.compile(r"^- 状态：`([^`\n]+)`\s*$", re.M),
     "tier": re.compile(r"^- 层级：`([^`\n]+)`\s*$", re.M),
@@ -39,15 +41,37 @@ META_RE = {
 NAME_RE = re.compile(r"^(\d{8})-([A-Za-z0-9-]+)-(.+)\.md$")
 
 
+def strip_code_blocks(text: str) -> str:
+    """Remove fenced and indented code blocks so example placeholders are not scanned as g-ids."""
+    out = []
+    fence = None
+    may_indent = True
+    for line in text.splitlines():
+        fm = FENCE_RE.match(line)
+        if fence:
+            if fm and fm.group(1).startswith(fence) and not fm.group(2).strip():
+                fence = None
+                may_indent = True
+            continue
+        if may_indent and line.startswith(("    ", "\t")):
+            continue
+        may_indent = not line.strip()
+        if fm and (fm.group(1)[0] == "~" or "`" not in fm.group(2)):
+            fence = fm.group(1)
+            continue
+        out.append(line)
+    return "\n".join(out)
+
+
 def iter_md(folder: Path):
     if not folder.exists():
         return
-    if not ordinary_path(folder) or not folder.is_dir():
+    if not ordinary_path(folder, ROOT) or not folder.is_dir():
         raise ValueError(f"脑洞目录不可为链接或非目录：{folder}")
     for path in sorted(folder.iterdir(), key=lambda p: p.name):
         if path.name.startswith(".") or path.name == "README.md" or path.is_dir():
             continue
-        if not ordinary_path(path):
+        if not ordinary_path(path, ROOT):
             raise ValueError(f"脑洞文件不可为链接：{path}")
         if path.suffix.lower() == ".md" and path.is_file():
             yield path
@@ -59,19 +83,24 @@ def parse_idea(path: Path, require_meta: bool):
     if not m_name:
         raise ValueError(f"脑洞文件名格式错误：{path.name}")
     date_str, author, topic = m_name.groups()
+    if not valid_login(author):
+        raise ValueError(f"脑洞文件名署名非法：{path.name}")
     title = text.splitlines()[0].lstrip("# ").strip() if text.splitlines() else topic
+    prose = strip_code_blocks(text)
 
-    m_gid = GID_DEF.search(text)
+    m_gid = GID_DEF.search(prose)
     if not m_gid:
         if require_meta:
-            raise ValueError(f"{path.relative_to(ROOT).as_posix()} 缺少 `关联编号 `g-...`` 行")
+            raise ValueError(f"{path.relative_to(ROOT).as_posix()} 缺少合法 `关联编号 `g-...`` 行")
         gid = None
     else:
         gid = m_gid.group(1)
+        if not valid_gid(gid):
+            raise ValueError(f"{path.name}: 无效关联编号 {gid!r}")
 
     meta = {}
     for key, pat in META_RE.items():
-        m = pat.search(text)
+        m = pat.search(prose)
         if m:
             meta[key] = m.group(1).strip()
         elif require_meta:
@@ -85,14 +114,23 @@ def parse_idea(path: Path, require_meta: bool):
         if not meta["target"] or len(meta["target"]) > 120:
             raise ValueError(f"{path.name}: 目标字段为空或过长")
         if meta["script"] != "none":
-            for raw in [s.strip() for s in meta["script"].split(",") if s.strip()]:
-                if ":" in raw or "\\" in raw or raw.startswith((".", "/")):
-                    raise ValueError(f"{path.name}: 复算脚本须为仓库相对路径：{raw!r}")
+            parts = [s.strip() for s in meta["script"].split(",")]
+            if not parts or any(not raw for raw in parts):
+                raise ValueError(f"{path.name}: 复算脚本不能为空或含多余逗号：{meta['script']!r}")
+            root_resolved = ROOT.resolve()
+            for raw in parts:
+                segs = raw.split("/")
+                if (":" in raw or "\\" in raw or raw.startswith(("/", "."))
+                        or any(not seg or seg in (".", "..") or seg.startswith(".") for seg in segs)):
+                    raise ValueError(f"{path.name}: 复算脚本须为仓库内安全相对路径：{raw!r}")
                 target_path = ROOT / raw
-                if not ordinary_path(target_path) or not target_path.is_file() or target_path.suffix != ".py":
-                    raise ValueError(f"{path.name}: 复算脚本不存在或非 .py 文件：{raw!r}")
+                if (not ordinary_path(target_path, ROOT)
+                        or not target_path.is_file()
+                        or not target_path.resolve().is_relative_to(root_resolved)
+                        or target_path.suffix != ".py"):
+                    raise ValueError(f"{path.name}: 复算脚本不存在或非仓库内 .py 文件：{raw!r}")
 
-    refs = set(GID_REF.findall(text))
+    refs = {tok for tok in GID_REF.findall(prose) if tok not in IGNORED_GID_TERMS}
     if gid:
         refs.discard(gid)
 

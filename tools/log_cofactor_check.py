@@ -1,4 +1,4 @@
-"""Local scout replay. Pure integer products and rational log bounds, Python 3.14."""
+"""Local scout replay. Pure integer products and rational log bounds, Python 3.10+."""
 from collections import Counter
 from fractions import Fraction as Q
 from functools import cache

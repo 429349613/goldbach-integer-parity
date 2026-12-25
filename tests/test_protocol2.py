@@ -337,6 +337,24 @@ class ProtocolEntrypoint(unittest.TestCase):
         self.populate("Z0001", "sol", action="pause")
         self.assertFalse(self.run_cli("seal", "Z0001")["gate"]["ticket"])
 
+    def test_finite_obstruction_can_attach_lean_witness_at_model_reach(self):
+        self.begin("finlean")
+        self.populate("Z0001", "finlean", action="pause", scope="finite", reach="model",
+                      kind="obstruction", effect="none")
+        d = self.home / "Z0001"
+        (d / "witness.lean").write_text("theorem finite_witness : True := trivial\n", encoding="utf-8")
+        dec = json.loads((d / "decision.json").read_text(encoding="utf-8"))
+        dec["lean"] = ["witness.lean"]
+        self.dump(d / "decision.json", dec)
+        view = self.run_cli("assess")
+        self.assertTrue(view["complete"])
+        self.assertIn("pause", view["allowed"])
+
+        # Finite scope claiming piece reach with Lean still fails.
+        dec["impact"]["reach"] = "piece"
+        self.dump(d / "decision.json", dec)
+        self.assertIn("形式化交付", self.run_cli("assess", ok=False))
+
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--stress-json"]:

@@ -10,7 +10,7 @@
    - 直指具体未证算术估计、研究台任务或可复用局部工具；已在有限玩具模型上被对抗清零、或退化为 $\Pi_{00}=0$ 重述的条目**不进本目录**（有新反例价值则写成短卡进[反例库](../../obstructions/README.md)）；
    - 凡包含数值表的条目，必须附带仓内可运行 `.py` 脚本，或在元数据中显式标注 `复算脚本：none`；
    - **WIP 软上限**：每人同时保持的 `open` 脑洞建议不超过 **10 条**；新增前优先将旧条目结算为 `adopted` / `parked` / `killed`。
-3. **新增或改状态后**：运行 `python -I -B tools/ideas_index.py build` 自动刷新下表，并用 `python -I -B tools/ideas_index.py check` 校验。按条件筛选可用 `python -I -B tools/ideas_index.py list --status open --tier A`。
+3. **新增、改状态或解决合并冲突后**：运行 `python -I -B tools/ideas_index.py build` 自动刷新下表，并用 `python -I -B tools/ideas_index.py check` 校验。若并行改脑洞导致本页合并冲突，保留双方脑洞文件后直接重跑 `build` 即可无损解决，切勿手改表格。按条件筛选可用 `python -I -B tools/ideas_index.py list --status open --tier A`。
 
 ### 头部元数据模板
 

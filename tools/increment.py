@@ -87,8 +87,8 @@ def old_sources():
         (r"github\.com/([a-z0-9-]+/[a-z0-9._-]+)/(?:commit|blob|tree)/([0-9a-f]{7,40})", r"github:\1@\2"),
     )
     index = {}
-    for doc in sorted(daily.checked(ROOT / "references").glob("*.md")):
-        body = daily.checked(doc).read_text(encoding="utf8").lower()
+    for doc in sorted(daily.checked(ROOT / "references", ROOT).glob("*.md")):
+        body = daily.checked(doc, ROOT).read_text(encoding="utf-8-sig").lower()
         for regex, fmt in patterns:
             for m in re.finditer(prefix + regex + end, body):
                 index.setdefault(m.expand(fmt).rstrip("@"), doc.name)

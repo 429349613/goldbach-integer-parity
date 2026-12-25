@@ -10,7 +10,24 @@ permissions:
   contents: read
 
 jobs:
-  reproduce:
+  fast-checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Integrity, links, ideas index, hygiene audit, unit tests, and certificates
+        run: python -B -X utf8 verify.py --audit --fast
+
+  study-reproduce:
     strategy:
       fail-fast: false
       matrix:
@@ -24,7 +41,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Quick integrity, links, ideas index, and hygiene audit
-        run: python -B -X utf8 verify.py --audit
-      - name: Run unit tests, finite certificates, and study reproductions
-        run: python -B -X utf8 verify.py --reproduce
+      - name: Run offline study and spectral reproductions
+        run: python -B -X utf8 verify.py --studies-only

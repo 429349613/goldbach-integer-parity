@@ -5,7 +5,7 @@ https://hexagonmath.org/pdf/2612.01320v1#page=25
 https://creativecommons.org/licenses/by/4.0/
 Reimplemented and rearranged here with explicit checks against the paper.
 These checks concern the finite arithmetic, not the dispersion proof.
-Run from the repository root with py -3.14 -I -S -B tools/midpoint_receipt.py.
+Run from the repository root with python -I -S -B tools/midpoint_receipt.py.
 """
 from collections import Counter
 from itertools import product

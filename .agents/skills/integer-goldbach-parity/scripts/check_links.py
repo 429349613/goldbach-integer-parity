@@ -12,7 +12,7 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[4]
 SKILL = ROOT / ".agents" / "skills" / "integer-goldbach-parity"
 AREAS = {"notes", "obstructions", "references", "studies", "certificates", "tools",
-         "tests", "ledger", "lean"}
+         "tests", "ledger", "lean", ".github"}
 SKIP = {".local", ".git", ".lake", ".cache", ".venv", ".pytest_cache", ".ruff_cache",
         "__pycache__", "node_modules", "build", "dist", "private", "scratch"}
 # Match the destination after a closing bracket, including images and linked badges.

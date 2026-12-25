@@ -230,8 +230,8 @@ def index(raw, records, rebuild=False):
 
 
 def doc_rank(path):
-    """Prefer verified studies, obstructions, and formal notes over unverified ideas."""
-    if path.startswith("studies/"):
+    """Prefer frontier board, verified studies, obstructions, and formal notes over unverified ideas."""
+    if path == "FRONTIER.md" or path.startswith("studies/"):
         return 0
     if path.startswith("obstructions/"):
         return 1

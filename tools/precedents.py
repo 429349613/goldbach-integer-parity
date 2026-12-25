@@ -146,13 +146,16 @@ def public_snapshots():
     home = intake.HOME
     if not home.is_dir():
         return []
-    if not ordinary_path(home):
+    if home.absolute().is_relative_to(ROOT.absolute()):
+        if not ordinary_path(home, ROOT):
+            raise ValueError("资料目录不能是链接")
+    elif research.is_link(home):
         raise ValueError("资料目录不能是链接")
     bases = sorted((d for d in home.glob("????-??-??") if d.is_dir()
                     and re.fullmatch(r"\d{4}-\d{2}-\d{2}", d.name)), reverse=True)
     for base in bases:
         for d in (base, base / "discussions", base / "reflection-search"):
-            if not ordinary_path(d):
+            if not ordinary_path(d, home):
                 raise ValueError("快照目录不能是链接")
             if d.is_dir() and any(research.is_link(f) for f in d.iterdir()):
                 raise ValueError("快照包含链接，已停止读取")
@@ -331,9 +334,12 @@ def lookup(query, records, limit, repo_only=False, include_archive=False):
     rows = chain(documents(records, updates, include_archive=include_archive), snapshot_rows(bases, warnings))
     result = rank(query, rows, limit)
     if not repo_only:
-        for kind in ("讨论", "原文", "题录"):
-            if not result["coverage"].get(kind):
-                warnings.append(f"没有可查的{kind}快照")
+        if not bases:
+            warnings.append("仅查主仓；未检测到可选本机快照")
+        else:
+            for kind in ("讨论", "原文", "题录"):
+                if not result["coverage"].get(kind):
+                    warnings.append(f"没有可查的{kind}快照")
     result["snapshots"] = [b.name for b in bases]
     result["warnings"] = warnings
     connect_sources(result, records)

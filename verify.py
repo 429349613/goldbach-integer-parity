@@ -140,27 +140,42 @@ def audit():
     run("tools", "increment.py", "plan")
 
 
-def reproduce():
+def reproduce_fast():
     run(".", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py")
     run(".", "theory.py", "check")
     run("certificates", "-m", "unittest", "discover")
+
+
+def reproduce_studies():
     for folder, script in discovered_checks(ROOT):
         run(folder, script, timeout=SLOW_TIMEOUTS.get(folder, 180))
     run("studies/20261212-429349613-固定和的反射约束与平衡卷积", "arc_control.py")
     run("studies/20261212-429349613-粗糙集合的熵与标签互补", "replay_swaps.py")
 
 
+def reproduce():
+    reproduce_fast()
+    reproduce_studies()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--reproduce", action="store_true", help="also run the standard-library checks")
+    parser.add_argument("--reproduce", action="store_true", help="also run all unit tests, certificates, and study reproductions")
+    parser.add_argument("--fast", action="store_true", help="run integrity plus unit tests, theory check, and finite certificates (~35s)")
+    parser.add_argument("--studies-only", action="store_true", help="run only study and spectral reproductions (for parallel CI jobs)")
     parser.add_argument("--audit", action="store_true", help="print read-only collaboration hygiene summary")
     options = parser.parse_args()
-    integrity()
-    run("tools", "ideas_index.py", "check")
-    run("tools", "daily.py", "check")
-    run("tools", "increment.py", "check")
-    if options.audit:
-        audit()
-    if options.reproduce:
-        reproduce()
+    if options.studies_only:
+        reproduce_studies()
+    else:
+        integrity()
+        run("tools", "ideas_index.py", "check")
+        run("tools", "daily.py", "check")
+        run("tools", "increment.py", "check")
+        if options.audit:
+            audit()
+        if options.reproduce:
+            reproduce()
+        elif options.fast:
+            reproduce_fast()
     print("Checks passed.")

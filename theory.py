@@ -138,7 +138,8 @@ def decision(folder, plan, preview=False):
     if data["lean"]:
         require(data["checks"] and reviews, "形式化交付须列出机检和独立审稿")
         if modern:
-            require(data["scope"] not in ("finite", "conditional", "average"),
+            reach = data.get("impact", {}).get("reach") if isinstance(data.get("impact"), dict) else None
+            require(data["scope"] not in ("finite", "conditional", "average") or reach in ("model", "aux"),
                     "有限、条件或平均的试验不能冒作真逐偶数的形式化交付")
     if data["action"] == "archive":
         require(refs, "正式归档前请关联总账编号，未定稿可选 pause 或 review")

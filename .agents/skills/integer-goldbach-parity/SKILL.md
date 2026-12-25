@@ -7,7 +7,7 @@ description: "本仓整数二元哥德巴赫逐偶数 1+1。用于奇偶障碍�
 
 先读[项目指令](../../../AGENTS.md)。以下命令在含 `research.py`、`theory.py` 的本仓根目录执行。
 
-- **日常协作（默认）**。研究、归档和资料更新从同步 `main`、读日志、查重开始。无需本地 Z 目录或审查团队。
+- **日常协作（默认）**。研究、归档和资料更新从同步 `main`、读[前沿作战图](../../../FRONTIER.md)与日志、查重开始。无需本地 Z 目录或审查团队。
 - **本地 Z 轮（可选）**。仅在明确要求开轮或接续深度攻关时，按下文[深度攻关](#深度攻关)办理。
 - **只查状态、复算或维护**。按需只读运行 `python -I -B theory.py status` 或用 `python -B -X utf8 verify.py --reproduce` 复算。不开研究轮，不因此改写总账。
 - **只讨论思路**。允许自由构思和指出局限。按需只读对照本地记录，不自动同步、联网、实验、改库或开轮。用户另有查新或维护要求时一并完成。
@@ -26,8 +26,8 @@ description: "本仓整数二元哥德巴赫逐偶数 1+1。用于奇偶障碍�
 
 1. 先检查工作区。干净时执行 `git pull --ff-only origin main`，先读[前沿作战图](../../../FRONTIER.md)和 GitHub Issues（避开已封死红线并防撞车），再看[研究日志](../../../RESEARCH_LOG.md)末尾，保留他人未提交的改动。优先推进在攻主线或消费[活跃脑洞库](../../../notes/ideas/README.md)中的 `open` 候选（`python -I -B tools/ideas_index.py list --status open --tier A`），不刷脑洞篇数。精确检索用 `python -I -B research.py search 反射 半素数`（默认跳过历史耦合矩阵归档，需要时加 `--include-archive`）。
 2. 新题先从定义独立推导一步，再用 `python -I -B research.py prior "命题和关键操作"` 查最近先例（成果、反例、正式笔记与活跃脑洞分桶输出），换一种说法再查最难的余项。按[查重与换权回放](../../../tools/README.md#开题查重)回到原文，比较同一支撑下能否互推，写明沿用的输入、首个缺口和本次增量。命中与否均不能代替数学判断。
-3. [六站查新](references/protocol.md#三查新与研究台)覆盖 `arxiv / hexagon / zenodo / desk / forum / github`。写完文献卡后可用 `python -I -B tools/import_card_updates.py references/文献卡.md` 提取待录入草稿。零散核对用 `tools/daily.py receipt`；系统查新先用 `python -I -B tools/increment.py plan`，按[增量规程](../../../references/updates/README.md)核对版本、勘误、回复和撤回。只有 `tools/increment.py record` 记录的完整、连续、成功窗口才推进该站覆盖日期。`.local/intake/` 和 `tools/intake.py` 仅供本机已有快照时选用。
-4. 默认新建署名文件，按内容放入[脑洞库](../../../notes/ideas/README.md)、[反例库](../../../obstructions/README.md)、[成果库](../../../studies/README.md)或[文献库](../../../references/README.md)。活跃脑洞须填写四行结构化元数据（`状态 / 层级 / 目标 / 复算脚本`）并运行 `python -I -B tools/ideas_index.py build`，每人活跃 `open` 脑洞软上限 10 条；已在玩具模型上清零或退化为 $\Pi_{00}=0$ 重述的条目不入活跃脑洞库。研究日志末尾只补 **1–2 行（≤300 字）**，提交专题时同步更新[前沿作战图](../../../FRONTIER.md)。确需[正式入账](../../../ledger/README.md)时，先在干净工作区运行 `git pull --rebase origin main`，再根据最新总账取本类下一个空号。若并发撞号，同步后仅重排自己的新条目及引用，重新验收。
+3. [六站查新](references/protocol.md#三查新与研究台)覆盖 `arxiv / hexagon / zenodo / desk / forum / github`。写完文献卡后可用 `python -I -B tools/import_card_updates.py references/文献卡.md --who 你的登录名` 提取待审核草稿（须人工复核上下文并替换全部 `TODO`）。零散核对用 `tools/daily.py receipt`；系统查新先用 `python -I -B tools/increment.py plan`，按[增量规程](../../../references/updates/README.md)核对版本、勘误、回复和撤回。只有 `tools/increment.py record` 记录的完整、连续、成功窗口才推进该站覆盖日期。`.local/intake/` 和 `tools/intake.py` 仅供本机已有快照时选用。
+4. 默认新建署名文件，按内容放入[脑洞库](../../../notes/ideas/README.md)、[反例库](../../../obstructions/README.md)、[成果库](../../../studies/README.md)或[文献库](../../../references/README.md)。活跃脑洞须填写四行结构化元数据（`状态 / 层级 / 目标 / 复算脚本`）并运行 `python -I -B tools/ideas_index.py build`（rebase 遇 `notes/ideas/README.md` 冲突时保留双方脑洞文件后直接重跑 `build`，勿手改表格），每人活跃 `open` 脑洞软上限 10 条；已在玩具模型上清零或退化为 $\Pi_{00}=0$ 重述的条目不入活跃脑洞库。研究日志末尾只补 **1–2 行（≤300 字）**，提交专题时同步更新[前沿作战图](../../../FRONTIER.md)。确需[正式入账](../../../ledger/README.md)时，先在干净工作区运行 `git pull --rebase origin main`，再根据最新总账取本类下一个空号。若并发撞号，同步后仅重排自己的新条目及引用，重新验收。
 5. 修改后执行 `python -B -X utf8 verify.py`（及 `verify.py --audit`），涉及复算时加 `--reproduce`。只暂存本次公开文件；单篇小改按授权推 `main`，大批量提交（>5 文件）、新增专题目录或修改规则/工具走 PR，不强推。个人草稿、凭据和内部材料留在版本控制之外。
 
 ## 归档命名

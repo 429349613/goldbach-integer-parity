@@ -151,6 +151,24 @@ class DailyTests(unittest.TestCase):
             self.add(id=key, url=url, aliases={})
         self.assertIn("来源版本 5", self.cli("check"))
 
+    def test_rejects_todo_placeholders_and_accepts_bom(self):
+        for bad in [
+            dict(title="TODO: 原文标题"),
+            dict(authors="TBD"),
+            dict(scope="待填假设"),
+            dict(delta="占位说明"),
+            dict(impact={GAP: "TODO: 补全影响"}),
+        ]:
+            with self.subTest(bad=bad):
+                self.assertIn("占位符", self.add(False, **bad))
+        ledger = self.root / "ledger" / "records.jsonl"
+        ledger.parent.mkdir(parents=True, exist_ok=True)
+        ledger.write_text("\ufeff" + json.dumps({"id": "SV-99"}) + "\n", encoding="utf-8")
+        idea_bom = self.root / "notes" / "ideas" / "20261224-alice-含BOM脑洞.md"
+        idea_bom.write_text("\ufeff# 含BOM\n\n关联编号 `g-bom-ok`\n", encoding="utf-8")
+        self.add(impact={"SV-99": "经 BOM 账本核对", "g-bom-ok": "经 BOM 脑洞核对"})
+        self.assertIn("来源版本 1", self.cli("check"))
+
 
 if __name__ == "__main__":
     unittest.main()

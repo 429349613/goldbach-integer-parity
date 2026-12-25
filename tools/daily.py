@@ -10,10 +10,12 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).absolute().parents[1]
 if __package__:
-    from .archive_rules import ordinary_path, valid_login
+    from .archive_rules import GID_PATTERN, ordinary_path, valid_login
 else:  # Standalone script, including python -I.
     sys.path.insert(0, str(ROOT / "tools"))
-    from archive_rules import ordinary_path, valid_login
+    from archive_rules import GID_PATTERN, ordinary_path, valid_login
+
+PLACEHOLDER = re.compile(r"^(?:TODO|TBD|FIXME)(?:\b|[:：\s-])|^(?:待填|待补|占位)", re.I)
 
 UPDATES = ROOT / "references" / "updates"
 HOSTS = {"arxiv": "arxiv.org", "hexagon": "hexagonmath.org", "zenodo": "zenodo.org",
@@ -34,8 +36,8 @@ def fields(pairs):
     return obj
 
 
-def checked(path):
-    require(ordinary_path(path), f"路径中不能有链接或目录联接 {path}")
+def checked(path, root=None):
+    require(ordinary_path(path, ROOT if root is None else root), f"路径中不能有链接或目录联接 {path}")
     return path
 
 
@@ -106,6 +108,10 @@ def source_key(key, url):
                 and (path + "/").startswith("/" + ident + "/"), f"仓库不符 {key}")
 
 
+def not_placeholder(value):
+    return text(value) and not PLACEHOLDER.search(value)
+
+
 def validate(row, gaps):
     require(isinstance(row, dict), "每份记录应为一个 JSON 对象")
     receipt = "site" in row
@@ -135,11 +141,14 @@ def validate(row, gaps):
     require(("@withdrawn-" in row["id"]) == (row["event"] == "withdrawal"), "撤回须使用 @withdrawn-日期")
     if row["event"] == "withdrawal":
         require(row["id"].split("@withdrawn-")[1] <= row["date"], "撤回日期晚于收录")
+    for field in ("title", "authors", "scope", "delta"):
+        require(not_placeholder(row[field]), f"{field} 不能保留 TODO/待填占位符")
     card = ROOT / row["card"]
     require(re.fullmatch(r"references/[^/\\:]+\.md", row["card"]) and checked(card).is_file(),
             "须引用公开资料卡 references/*.md")
     require(isinstance(row["impact"], dict) and row["impact"] and
-            all(g in gaps and text(note) for g, note in row["impact"].items()), "缺口编号未知或未写具体影响")
+            all(g in gaps and not_placeholder(note) for g, note in row["impact"].items()),
+            "缺口编号未知、未写具体影响或仍含 TODO 占位符")
     return row["id"].replace(":", "-").replace("/", "~") + ".json"
 
 
@@ -155,13 +164,13 @@ def load(extra=None):
                 continue
             checked(p)
             gaps.add(p.stem)
-            match = re.search(r"^关联编号 `(g-[a-z0-9]+(?:-[a-z0-9]+)*)`$", p.read_text("utf-8"), re.M)
+            match = re.search(rf"^关联编号 `({GID_PATTERN})`$", p.read_text("utf-8-sig"), re.M)
             if match:
                 require(match[1] not in gaps, f"重复的关联编号 {match[1]}")
                 gaps.add(match[1])
     ledger = checked(ROOT / "ledger" / "records.jsonl")
     if ledger.is_file():
-        gaps.update(json.loads(line)["id"] for line in ledger.read_text("utf8").splitlines() if line.strip())
+        gaps.update(json.loads(line)["id"] for line in ledger.read_text("utf-8-sig").splitlines() if line.strip())
     gaps.add("general")
     rows, index = [], {}
     target = None

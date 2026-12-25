@@ -63,7 +63,7 @@ python -I -B tools/identity_search.py --root 6 --measure log --holdout 42926 999
 
 ## 从三个例子开始
 
-以下命令在仓库根目录执行，使用 Python 3.14。保留断言，避免 `-O`。这三个例子只依赖标准库。
+以下命令在仓库根目录执行，使用 Python 3.10 或更新版本。保留断言，避免 `-O`。这三个例子只依赖标准库。
 
 ```sh
 python -B -X utf8 tools/spectral/check_reflected_prime_shifts.py
