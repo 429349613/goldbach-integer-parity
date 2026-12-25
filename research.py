@@ -18,7 +18,8 @@ import unicodedata
 ROOT = Path(__file__).resolve().parent
 LEDGER = "ledger/records.jsonl"
 SECTIONS = ("notes", "obstructions", "studies", "references")
-ROOT_DOCS = ("SURVEY.md", "METHOD.md", "RESEARCH_LOG.md")
+ROOT_DOCS = ("FRONTIER.md", "SURVEY.md", "METHOD.md", "RESEARCH_LOG.md")
+ARCHIVE_PREFIX = "notes/ideas/archive/"
 FIELDS = ("id", "idea", "status", "reason", "evidence")
 ID = re.compile(r"[A-Z][A-Z0-9]*-[0-9]{2,}")
 CACHE = ROOT / ".cache" / "research-v1.idx"
@@ -153,7 +154,7 @@ def read_ledger():
     return raw, records
 
 
-def documents(directory):
+def documents(directory, include_archive=False):
     """Do not descend into hidden folders, symlinks or Windows junctions."""
     if not directory.exists() or is_link(directory) or not directory.is_dir():
         return
@@ -161,7 +162,10 @@ def documents(directory):
         if path.name.startswith(".") or is_link(path):
             continue
         if path.is_dir():
-            yield from documents(path)
+            rel_dir = path.relative_to(ROOT).as_posix() + "/"
+            if not include_archive and rel_dir == ARCHIVE_PREFIX:
+                continue
+            yield from documents(path, include_archive=include_archive)
         elif path.suffix.lower() == ".md" and path.is_file():
             yield path.relative_to(ROOT).as_posix(), path.read_bytes()
 
@@ -225,6 +229,49 @@ def index(raw, records, rebuild=False):
     return text, True
 
 
+def doc_rank(path):
+    """Prefer verified studies, obstructions, and formal notes over unverified ideas."""
+    if path.startswith("studies/"):
+        return 0
+    if path.startswith("obstructions/"):
+        return 1
+    if path.startswith("notes/ideas/archive/"):
+        return 6
+    if path.startswith("notes/ideas/"):
+        return 5
+    if path.startswith("notes/"):
+        return 2
+    if path.startswith("references/"):
+        return 3
+    return 4
+
+
+def scope_matches(scope, kind, key):
+    if scope == "all":
+        return True
+    if scope in ("records", "docs"):
+        return kind == scope
+    if kind != "docs":
+        return False
+    if scope == "studies":
+        return key.startswith("studies/")
+    if scope == "ideas":
+        return key.startswith("notes/ideas/")
+    return False
+
+
+def with_archive(text):
+    archive_dir = ROOT / "notes" / "ideas" / "archive"
+    if not archive_dir.is_dir() or is_link(archive_dir):
+        return text
+    extra = {}
+    for path, content in documents(archive_dir, include_archive=True):
+        extra[path] = [(line.strip(), normalize(line)) for line in content.decode("utf-8-sig").splitlines()]
+    if not extra:
+        return text
+    return {**text, **extra}
+
+
 def search(text, records, terms, scope, limit):
     terms = [normalize(term) for term in terms]
     if not all(terms):
@@ -245,7 +292,7 @@ def search(text, records, terms, scope, limit):
     hits = []
     for key, lines in text.items():
         kind = "records" if key in records else "docs"
-        if scope not in ("all", kind):
+        if not scope_matches(scope, kind, key):
             continue
         title = records[key]["idea"] if kind == "records" else key
         head = normalize(key + " " + title)
@@ -267,7 +314,8 @@ def search(text, records, terms, scope, limit):
                     hit["line"] = n
                 break
         exact = normalize(key) in terms
-        hits.append(((kind != "records", not exact, -score, key), hit))
+        tier = doc_rank(key) if kind == "docs" else 0
+        hits.append(((kind != "records", not exact, -score, tier, key), hit))
     return {"total": len(hits), "results": [hit for _, hit in sorted(hits)[:limit]]}
 
 
@@ -310,14 +358,16 @@ def display(command, result):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="command", required=True)
-    find = subs.add_parser("search", help="检索全部关键词，优先显示总账")
+    find = subs.add_parser("search", help="检索全部关键词，优先显示总账、成果与正式笔记")
     find.add_argument("terms", nargs="+")
-    find.add_argument("--scope", choices=("all", "records", "docs"), default="all")
+    find.add_argument("--scope", choices=("all", "records", "docs", "studies", "ideas"), default="all")
+    find.add_argument("--include-archive", action="store_true", help="包含 notes/ideas/archive/ 历史耦合矩阵归档")
     find.add_argument("-n", "--limit", type=int, default=10)
     prior = subs.add_parser("prior", help="用问题查相近研究，含本机公开讨论、题录和已索引原文")
     prior.add_argument("terms", nargs="+")
     prior.add_argument("-n", "--limit", type=int, choices=range(1, 11), default=3, help="每类最多显示的来源数")
     prior.add_argument("--repo-only", action="store_true", help="仅查主仓，跳过本机资料快照")
+    prior.add_argument("--include-archive", action="store_true", help="在脑洞桶中包含 notes/ideas/archive/ 归档")
     subs.add_parser("show", help="显示单条记录").add_argument("id")
     subs.add_parser("locate", help="按旧路径或旧文件名找迁移后的材料").add_argument("path")
     subs.add_parser("index", help="更新索引").add_argument("--rebuild", action="store_true")
@@ -337,7 +387,9 @@ def main():
             if str(ROOT) not in sys.path:
                 sys.path.insert(0, str(ROOT))
             from tools import precedents
-            result = precedents.lookup(" ".join(args.terms), records, args.limit, args.repo_only)
+            result = precedents.lookup(
+                " ".join(args.terms), records, args.limit, args.repo_only, args.include_archive
+            )
         elif args.command == "locate":
             result = {"paths": locate(args.path)}
         elif args.command == "stats":
@@ -361,6 +413,8 @@ def main():
             if args.command == "index":
                 result.update(rebuilt=rebuilt, docs=len(text) - len(records))
             else:
+                if getattr(args, "include_archive", False):
+                    text = with_archive(text)
                 result = search(text, records, args.terms, args.scope, args.limit)
         if as_json:
             print(json.dumps(result, ensure_ascii=False))

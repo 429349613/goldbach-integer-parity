@@ -48,6 +48,8 @@ python -I -B tools/identity_search.py --root 6 --measure log --holdout 42926 999
 
 ## 逐偶数研究与资料包
 
+- [脑洞元数据与自动索引](ideas_index.py)校验活跃 `notes/ideas/` 的四行元数据与全库 `g-id` 引用，支持 `list --status open --tier A`、`build` 和 `stats`（WIP 预警）。
+- [文献卡增量提取](import_card_updates.py)从 `references/*.md` 自动识别 `arXiv / hexagon / zenodo / forum` 来源键并去重生成 `daily.py add` 草稿。
 - [增量计划](increment.py)与[每日记录](daily.py)处理查新，见[分站接续](../references/updates/README.md)。
 
 - [check_signed_groups.py](spectral/check_signed_groups.py) 复算两端集合反演、四格重叠、交集符号及坏模。
@@ -79,16 +81,16 @@ python -B -X utf8 tools/models/test_boolean_diagnostic.py
 
 | 目录 | 用途与代表入口 | 额外依赖 |
 |---|---|---|
-| [adversaries](adversaries/) | 线性规划比较零配对、镜像与真素数权，见 [六项回归](adversaries/regress.py) | NumPy、SciPy |
-| [replacement](replacement/) | [等量替换](replacement/bv_obstruction.py)、[分数权舍入](replacement/fractional_probe.py)、[轮类上下界](replacement/wheel_bounds.py)分开计算。舍入后的总量需要另查 | 前两项仅标准库，部分脚本用 NumPy |
-| [reflection](reflection/) | [除数块](reflection/reflected_divisor_block_check.py)、特征、相位方差与二次互反对照 | 除数块仅标准库，其余用 NumPy |
-| [g2](g2/) | [核对有号和下限恒等式](g2/g2_scan.py)。`g2_lp.py` 固定分母，对照 `adversaries` 的变分母模型 | NumPy、SciPy |
-| [bv](bv/) | [带符号 Buchstab 数值近似](bv/signed_buchstab.py)及大素数模检验 | NumPy |
-| [chen](chen/) | [平衡半素数](chen/balanced_semiprime_buchstab.py)、[有限对称矩](chen/finite_symmetric_moment_certificate.py)、[粗糙数重叠](chen/rough_overlap_certificate.py)等常数和边界 | 仅 `half_entropy_scalar_quadratic.py` 用 SymPy、mpmath |
-| [spectral](spectral/) | 反射平移、[素数质量配对](spectral/check_prime_mass_transport.py)、外层赋值、Euler 因子和微小区间见证 | 仅标准库 |
-| [windows](windows/) | [粗糙集边际容量](windows/rough_capacity_certificate.py)、[最小素因子](windows/least_factor_sieve_gap.py)、中央区间卷积 | 前两项仅标准库，大区间卷积另用 NumPy、SymPy |
-| [coprime](coprime/) | [互素纤维](coprime/rough_coprime_fibers.py)、合数补偿、单侧行和及前缀检验 | NumPy、SymPy |
-| [models](models/) | [布尔诊断](models/boolean_diagnostic.py)、[乘积碰撞](models/sidon_relocation.py)、[“聚法”红队复算](models/verify_jufa_reverse_sieve.py)、反射映射及角投影 | `sv12_five_holdouts.py` 与 `verify_jufa_reverse_sieve.py` 用 NumPy |
+| [adversaries](adversaries) | 线性规划比较零配对、镜像与真素数权，见 [六项回归](adversaries/regress.py) | NumPy、SciPy |
+| [replacement](replacement) | [等量替换](replacement/bv_obstruction.py)、[分数权舍入](replacement/fractional_probe.py)、[轮类上下界](replacement/wheel_bounds.py)分开计算。舍入后的总量需要另查 | 前两项仅标准库，部分脚本用 NumPy |
+| [reflection](reflection) | [除数块](reflection/reflected_divisor_block_check.py)、特征、相位方差与二次互反对照 | 除数块仅标准库，其余用 NumPy |
+| [g2](g2) | [核对有号和下限恒等式](g2/g2_scan.py)。`g2_lp.py` 固定分母，对照 `adversaries` 的变分母模型 | NumPy、SciPy |
+| [bv](bv) | [带符号 Buchstab 数值近似](bv/signed_buchstab.py)及大素数模检验 | NumPy |
+| [chen](chen) | [平衡半素数](chen/balanced_semiprime_buchstab.py)、[有限对称矩](chen/finite_symmetric_moment_certificate.py)、[粗糙数重叠](chen/rough_overlap_certificate.py)等常数和边界 | 仅 `half_entropy_scalar_quadratic.py` 用 SymPy、mpmath |
+| [spectral](spectral) | 反射平移、[素数质量配对](spectral/check_prime_mass_transport.py)、外层赋值、Euler 因子和微小区间见证 | 仅标准库 |
+| [windows](windows) | [粗糙集边际容量](windows/rough_capacity_certificate.py)、[最小素因子](windows/least_factor_sieve_gap.py)、中央区间卷积 | 前两项仅标准库，大区间卷积另用 NumPy、SymPy |
+| [coprime](coprime) | [互素纤维](coprime/rough_coprime_fibers.py)、合数补偿、单侧行和及前缀检验 | NumPy、SymPy |
+| [models](models) | [布尔诊断](models/boolean_diagnostic.py)、[乘积碰撞](models/sidon_relocation.py)、[“聚法”红队复算](models/verify_jufa_reverse_sieve.py)、反射映射及角投影 | `sv12_five_holdouts.py` 与 `verify_jufa_reverse_sieve.py` 用 NumPy |
 
 保留目录之间的相对位置。`chen` 的两项积分检验复用 `windows/least_factor_sieve_gap.py`，`coprime/composite_compensation.py` 复用 `chen/central_sixth_certificate.py`。
 

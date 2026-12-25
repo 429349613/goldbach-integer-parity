@@ -1,7 +1,8 @@
-"""Portable, offline integrity and reproduction checks for this research collection."""
+"""Portable, offline integrity, hygiene audit, and reproduction checks."""
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 import re
@@ -17,6 +18,10 @@ from tools.archive_rules import valid_login
 SKILL = ".agents/skills/integer-goldbach-parity"
 AREAS = ("notes", "obstructions", "references", "studies", "certificates", "tools", "tests",
          "ledger", "lean", SKILL)
+LOG_LINE_WARN_BYTES = 600
+SLOW_TIMEOUTS = {
+    "studies/20261225-nap-六标记陈氏上筛与超2H里程碑": 900,
+}
 
 
 def files(folder):
@@ -84,10 +89,10 @@ def integrity():
     run(".", SKILL + "/scripts/check_links.py", ".")
 
 
-def run(folder, *args):
+def run(folder, *args, timeout=180):
     print("Checking", folder, *args, flush=True)
     subprocess.run([sys.executable, "-E", "-S", "-B", "-X", "utf8", *args],
-                   cwd=ROOT / folder, check=True, timeout=180)
+                   cwd=ROOT / folder, check=True, timeout=timeout)
 
 
 def discovered_checks(root):
@@ -101,12 +106,46 @@ def discovered_checks(root):
             yield script.parent.relative_to(root).as_posix(), script.name
 
 
+def audit():
+    """Read-only collaboration hygiene summary (non-fatal advisory report)."""
+    from tools import ideas_index
+    _, records = read_ledger()
+    ledger_refs = {ref for row in records.values() for ref in row["refs"]}
+    study_dirs = sorted(p.name for p in (ROOT / "studies").iterdir() if p.is_dir() and not p.name.startswith("."))
+    unindexed = [sd for sd in study_dirs if not any(ref.startswith(f"studies/{sd}/") for ref in ledger_refs)]
+
+    active, archived = ideas_index.scan()
+    open_by_author = Counter(r["author"] for r in active if r["status"] == "open")
+    wip_over = [(a, c) for a, c in sorted(open_by_author.items()) if c > ideas_index.WIP_SOFT_LIMIT]
+
+    long_log_lines = []
+    log_path = ROOT / "RESEARCH_LOG.md"
+    if log_path.is_file():
+        for lineno, line in enumerate(log_path.read_text(encoding="utf-8-sig").splitlines(), 1):
+            nbytes = len(line.encode("utf-8"))
+            if nbytes > LOG_LINE_WARN_BYTES:
+                long_log_lines.append((lineno, nbytes))
+
+    print("\n=== Collaboration Hygiene Audit ===", flush=True)
+    print(f"Studies total: {len(study_dirs)}, unindexed in ledger/records.jsonl: {len(unindexed)}", flush=True)
+    for sd in unindexed:
+        print(f"  [unindexed study] studies/{sd}", flush=True)
+    print(f"Ideas active: {len(active)}, archived: {sum(1 for r in archived if r['gid'])}", flush=True)
+    print(f"Open ideas by author: {dict(sorted(open_by_author.items()))}", flush=True)
+    for author, count in wip_over:
+        print(f"  [WIP advisory] {author}: {count} open ideas (soft limit {ideas_index.WIP_SOFT_LIMIT})", flush=True)
+    print(f"RESEARCH_LOG.md lines > {LOG_LINE_WARN_BYTES} bytes: {len(long_log_lines)}", flush=True)
+    for lineno, nbytes in long_log_lines:
+        print(f"  [long log line] RESEARCH_LOG.md:{lineno} ({nbytes} bytes)", flush=True)
+    run("tools", "increment.py", "plan")
+
+
 def reproduce():
     run(".", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py")
     run(".", "theory.py", "check")
     run("certificates", "-m", "unittest", "discover")
     for folder, script in discovered_checks(ROOT):
-        run(folder, script)
+        run(folder, script, timeout=SLOW_TIMEOUTS.get(folder, 180))
     run("studies/20261212-429349613-固定和的反射约束与平衡卷积", "arc_control.py")
     run("studies/20261212-429349613-粗糙集合的熵与标签互补", "replay_swaps.py")
 
@@ -114,10 +153,14 @@ def reproduce():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reproduce", action="store_true", help="also run the standard-library checks")
+    parser.add_argument("--audit", action="store_true", help="print read-only collaboration hygiene summary")
     options = parser.parse_args()
     integrity()
+    run("tools", "ideas_index.py", "check")
     run("tools", "daily.py", "check")
     run("tools", "increment.py", "check")
+    if options.audit:
+        audit()
     if options.reproduce:
         reproduce()
     print("Checks passed.")

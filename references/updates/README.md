@@ -45,10 +45,11 @@ python -I -B tools/increment.py record desk unavailable --who LOGIN --start YYYY
 先查重，再核实原文和公开资料卡。按 [v1](2026-12-24/hexagon-2612.02133@v1.json)、[v2 与跨站别名](2026-12-24/hexagon-2612.02133@v2.json) 或[研究台题目](2026-12-24/desk-l-goldbach-rough-fifth-two-positive-weights-semiprime-null@2026-12-24.json) 准备一个 UTF-8 JSON 对象。只收公开材料。草稿放在本目录外，不附访问参数、私有链接、原文或内部摘记。
 
 ~~~sh
+python -I -B tools/import_card_updates.py references/你的文献卡.md
 python -I -B tools/daily.py add 草稿.json
 ~~~
 
-路径换成 `-` 可读标准输入。命令自动命名。完全相同的来源或回执重放时跳过，同一键出现不同内容时报冲突，不覆盖。多人同时发现同一版，保留一条来源，各署自己的回执。
+写完文献卡后，可先用 [import_card_updates.py](../../tools/import_card_updates.py) 自动识别其中的 `arXiv / hexagon / zenodo / forum` 来源并跳过已收录项，补全 `TODO` 字段后再交给 `daily.py add`。路径换成 `-` 可读标准输入。命令自动命名。完全相同的来源或回执重放时跳过，同一键出现不同内容时报冲突，不覆盖。多人同时发现同一版，保留一条来源，各署自己的回执。
 
 - `date` 是收录日，`who` 用本人的 ASCII GitHub 登录名，长度 1 至 39，只用英文字母、数字和中间的单连字符。旧记录的 `card-import` 表示历史导入。`authors` 和 `title` 写原作者与题名，仅有题意时注明。`published` 是能核实的首发日，未知填 `null`。
 - `id` 用下表的小写键，`url` 给对应公开固定链接。`aliases` 是同一版在其他平台的键和链接，未核实则填 `{}`。不同站同号不自动合并。

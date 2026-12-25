@@ -2,6 +2,8 @@
 
 本目录包含有限组合恒等式、筛法中的条件归约、反例及数值证书。证明的适用范围由各定理的假设决定。**这里没有证明强哥德巴赫猜想。**
 
+本目录另含协作者 `nap` 维护的独立伴随 Lean 4.36.0 包 [NapIntegerParity](nap/README.md)（4 模块、117 条公开定理，覆盖半程除数奇偶局域与 `SP-33` 穷尽、研究台奇偶锁、`B22` `U=5` 四环、`GL_2` / 非调和障碍与六标记陈氏上筛阈值桥，单独配置 `lakefile.toml`，与主包 `IntegerParity` 各自独立编译）。
+
 ## 编译
 
 使用 Lean 4.36.0 和 Mathlib v4.36.0。在本目录执行以下命令。首次准备依赖需要访问公开的 Mathlib 仓库和编译缓存。
@@ -46,13 +48,13 @@ $$
 
 | 子目录 | 模块数 | 内容与入口 |
 | --- | ---: | --- |
-| [Obstructions](IntegerParity/Obstructions/) | 13 | [投影后权重的精确合并](IntegerParity/Obstructions/Pushforward.lean)、[反射定向的方差与尾界](IntegerParity/Obstructions/OrientationVariance.lean)、[有限观测与零表示模型](IntegerParity/Obstructions/ParityRelativization.lean) |
-| [Sieve](IntegerParity/Sieve/) | 10 | [陈氏权的逐点及加权恒等式](IntegerParity/Sieve/ChenIdentity.lean)、[局部筛水平](IntegerParity/Sieve/CentralChenLocalLevels.lean)、[Richert 权](IntegerParity/Sieve/WindowRichertBudget.lean) |
-| [Rough](IntegerParity/Rough/) | 32 | [五次根粗糙数分层](IntegerParity/Rough/FiniteLayers.lean)、[纤维二阶矩归约](IntegerParity/Rough/FiberEnergy.lean)、[七次多项式的符号](IntegerParity/Rough/SeventhMomentDetector.lean)、[端点不等式](IntegerParity/Rough/TripleOddEndpoint.lean) |
-| [Boxes](IntegerParity/Boxes/) | 7 | [短分块及覆盖](IntegerParity/Boxes/ShortBlocks.lean)、[盒边界计数](IntegerParity/Boxes/TripleEdgeCount.lean)、[步数为 1500 的有理上界](IntegerParity/Boxes/GridCert1500.lean) |
-| [Buchstab](IntegerParity/Buchstab/) | 15 | [Buchstab 函数的构造](IntegerParity/Buchstab/WuBuchstabConstruct.lean)、[积分上界](IntegerParity/Buchstab/WuPsiIntegral.lean)、[严格余量的估计](IntegerParity/Buchstab/WuSharperPsi.lean) |
-| [Quadrature](IntegerParity/Quadrature/) | 9 | [网格端点的整数计算](IntegerParity/Quadrature/Grid30000Data.lean)、[成对凸性上界](IntegerParity/Quadrature/GridConvex.lean)、[40 段之和的核验](IntegerParity/Quadrature/GridNumerical.lean) |
-| [Limits](IntegerParity/Limits/) | 2 | [连续性给出的筛参数](IntegerParity/Limits/CentralSieveLimit.lean)、[高乘积区间的网格上界](IntegerParity/Limits/ProductGrid.lean) |
+| [Obstructions](IntegerParity/Obstructions) | 13 | [投影后权重的精确合并](IntegerParity/Obstructions/Pushforward.lean)、[反射定向的方差与尾界](IntegerParity/Obstructions/OrientationVariance.lean)、[有限观测与零表示模型](IntegerParity/Obstructions/ParityRelativization.lean) |
+| [Sieve](IntegerParity/Sieve) | 10 | [陈氏权的逐点及加权恒等式](IntegerParity/Sieve/ChenIdentity.lean)、[局部筛水平](IntegerParity/Sieve/CentralChenLocalLevels.lean)、[Richert 权](IntegerParity/Sieve/WindowRichertBudget.lean) |
+| [Rough](IntegerParity/Rough) | 32 | [五次根粗糙数分层](IntegerParity/Rough/FiniteLayers.lean)、[纤维二阶矩归约](IntegerParity/Rough/FiberEnergy.lean)、[七次多项式的符号](IntegerParity/Rough/SeventhMomentDetector.lean)、[端点不等式](IntegerParity/Rough/TripleOddEndpoint.lean) |
+| [Boxes](IntegerParity/Boxes) | 7 | [短分块及覆盖](IntegerParity/Boxes/ShortBlocks.lean)、[盒边界计数](IntegerParity/Boxes/TripleEdgeCount.lean)、[步数为 1500 的有理上界](IntegerParity/Boxes/GridCert1500.lean) |
+| [Buchstab](IntegerParity/Buchstab) | 15 | [Buchstab 函数的构造](IntegerParity/Buchstab/WuBuchstabConstruct.lean)、[积分上界](IntegerParity/Buchstab/WuPsiIntegral.lean)、[严格余量的估计](IntegerParity/Buchstab/WuSharperPsi.lean) |
+| [Quadrature](IntegerParity/Quadrature) | 9 | [网格端点的整数计算](IntegerParity/Quadrature/Grid30000Data.lean)、[成对凸性上界](IntegerParity/Quadrature/GridConvex.lean)、[40 段之和的核验](IntegerParity/Quadrature/GridNumerical.lean) |
+| [Limits](IntegerParity/Limits) | 2 | [连续性给出的筛参数](IntegerParity/Limits/CentralSieveLimit.lean)、[高乘积区间的网格上界](IntegerParity/Limits/ProductGrid.lean) |
 
 ## 如何核对结论
 

@@ -145,15 +145,20 @@ def validate(row, gaps):
 
 def load(extra=None):
     gaps = set()
-    for p in checked(ROOT / "notes" / "ideas").glob("*.md"):
-        if p.stem == "README":
-            continue
-        checked(p)
-        gaps.add(p.stem)
-        match = re.search(r"^关联编号 `(g-[a-z0-9]+(?:-[a-z0-9]+)*)`$", p.read_text("utf-8"), re.M)
-        if match:
-            require(match[1] not in gaps, f"重复的关联编号 {match[1]}")
-            gaps.add(match[1])
+    idea_dirs = [checked(ROOT / "notes" / "ideas")]
+    archive_dir = ROOT / "notes" / "ideas" / "archive"
+    if archive_dir.exists():
+        idea_dirs.append(checked(archive_dir))
+    for folder in idea_dirs:
+        for p in folder.glob("*.md"):
+            if p.stem == "README":
+                continue
+            checked(p)
+            gaps.add(p.stem)
+            match = re.search(r"^关联编号 `(g-[a-z0-9]+(?:-[a-z0-9]+)*)`$", p.read_text("utf-8"), re.M)
+            if match:
+                require(match[1] not in gaps, f"重复的关联编号 {match[1]}")
+                gaps.add(match[1])
     ledger = checked(ROOT / "ledger" / "records.jsonl")
     if ledger.is_file():
         gaps.update(json.loads(line)["id"] for line in ledger.read_text("utf8").splitlines() if line.strip())

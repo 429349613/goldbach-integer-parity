@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-25",
+  "who": "429349613",
+  "id": "hexagon:2612.07344@v1",
+  "url": "https://hexagonmath.org/2612.07344v1",
+  "aliases": {},
+  "title": "Signed even-Omega divisor weight E(j) = mu^2(j)(2F(j) - Lambda(j)) (Hexagon 2612.07344v1)",
+  "authors": "Muhamad Wakid",
+  "published": "2026-12-24",
+  "depth": "reproduced",
+  "card": "references/20261225-nap-近期四篇预印本原文复核与研究台奇偶抓虫.md",
+  "scope": "逐固定偶数无平方因子偶-Ω合数带号权 E(j)；原文 TeX 核对与 w_- 对抗复算，未审 AI 生成预印本。",
+  "delta": "精确满足 E(j)=L(U(j)+Z(j))，与 SV-66 偶-Ω 消去互为对偶；在 w_- 下 C_{w_-}(E,E)≡0 且 B^o 锁死于 -M_W。",
+  "impact": {
+    "SV-66": "确认 w_- 奇偶锁死，不破固定 N 奇偶；可复用置换圈反例权 obstruct 与无条件立方根拆分 bal:thm。"
+  },
+  "event": "entry",
+  "previous": null
+}

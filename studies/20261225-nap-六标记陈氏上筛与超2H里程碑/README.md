@@ -45,6 +45,6 @@
 
 ## 离线复核与打包说明
 
-运行 `python -E -S -B -X utf8 verify.py`（仅用 Python 标准库）。相对于原始脚本，本归档副本**仅将 `Suite 5` 的非证明性蒙特卡罗诊断样本数从 `40000` 调整为 `10000`** 以保证单机在 `150s` 内复跑完成；`2K_cert <= 6.7573404`、`L_cert`、`J_cert`、`Part B1`、`Suite 2b`、`Suite 4` 全部认证计算 **100% 保持原样未改**。
+运行 `python -E -S -B -X utf8 verify.py`（仅用 Python 标准库）。相对于原始脚本，本归档副本**仅将 `Suite 5` 的非证明性蒙特卡罗诊断样本数从 `40000` 调整为 `10000`**，并将末尾依赖硬件速度的墙钟时间断言改为提示输出（便于不同核数机器与 CI 跨平台复现）；`2K_cert <= 6.7573404`、`L_cert`、`J_cert`、`Part B1`、`Suite 2b`、`Suite 4` 全部认证计算 **100% 保持原样未改**。
 
-配套的 Lean 4.36.0 形式化（WZS `Lemma 5.1`、六标记 Buchstab 望远镜代数、`Real.log(1/b_cert)` 泰勒界与有理阈值桥 `log_inv_b_ip5_lt` / `chen_2H_ip5_certified_bridge`）见 `lean_nap/` 中的 `NonHarmonicObstructionsAndChenMilestone.lean`。
+配套的 Lean 4.36.0 形式化（WZS `Lemma 5.1`、六标记 Buchstab 望远镜代数、`Real.log(1/b_cert)` 泰勒界与有理阈值桥 `log_inv_b_ip5_lt` / `chen_2H_ip5_certified_bridge`）见 [lean/nap/](../../lean/nap/README.md) 中的 [NonHarmonicObstructionsAndChenMilestone.lean](../../lean/nap/NapIntegerParity/NonHarmonicObstructionsAndChenMilestone.lean)。

@@ -26,4 +26,4 @@
 
 ## 离线复核
 
-运行 `python -E -S -B -X utf8 verify.py`（仅用 Python 标准库），依次执行 `B22Separated` 有理指数/Buchstab/$U=5$ 四环与实偶诊断、Schatten-$2k$ 谱与迹分解、`GL_2` 新形式与度-2 指数、以及三轴非调和障碍全部断言。配套的 Lean 4.36.0 形式化见 `lean_nap/` 的 `U4BeurlingAndDeskObstructions.lean`、`SV68GL2AndAngularBounds.lean` 与 `NonHarmonicObstructionsAndChenMilestone.lean`。
+运行 `python -E -S -B -X utf8 verify.py`（仅用 Python 标准库），依次执行 `B22Separated` 有理指数/Buchstab/$U=5$ 四环与实偶诊断、Schatten-$2k$ 谱与迹分解、`GL_2` 新形式与度-2 指数、以及三轴非调和障碍全部断言。配套的 Lean 4.36.0 形式化见 [lean/nap/](../../lean/nap/README.md) 的 [U4BeurlingAndDeskObstructions.lean](../../lean/nap/NapIntegerParity/U4BeurlingAndDeskObstructions.lean)、[SV68GL2AndAngularBounds.lean](../../lean/nap/NapIntegerParity/SV68GL2AndAngularBounds.lean) 与 [NonHarmonicObstructionsAndChenMilestone.lean](../../lean/nap/NapIntegerParity/NonHarmonicObstructionsAndChenMilestone.lean)。

@@ -65,7 +65,8 @@ ALIASES = [
 GROUPS = [*ALIASES, *research.GROUPS]
 STOP = set("一个 有人 之前 这个 我们 能不 不能 还有 已经 这个 时候 一下 什么 有没 没有 做过 怎么 一路 新版 老版 那套 关于 有没有 有用 有无 能否 能把 还是 附近 同时 最后 问题 证明 方法 推出 研究 讨论 有的 是否 如果 the and for can has with this".split())
 TOKEN = re.compile(r"[一-鿿]+|[a-z]{2,}(?:-\d+)?|\d{4}\.\d{4,5}(?:v\d+)?|\d+(?:\.\d+)?(?:/\d+|\+\d+(?:\.\d+)?)|#\d+|\d{3,}|[μλζνωθπ]")
-KINDS = ("总账", "笔记", "反例", "文献", "增量", "研究台", "讨论", "原文", "题录")
+KINDS = ("总账", "成果", "反例", "笔记", "文献", "增量", "研究台", "脑洞", "讨论", "原文", "题录")
+LOCAL_KINDS = ("成果", "反例", "笔记", "文献", "脑洞")
 CLEAN = re.compile(r"[\x00-\x1f\x7f-\x9f]+")
 URL = re.compile(r"https?://[^\s<)>\]，。；、]+")
 
@@ -100,15 +101,24 @@ def features(query):
     return terms
 
 
-def documents(records, updates):
+def documents(records, updates, include_archive=False):
     """Always read the current project tree, even on machines without a snapshot."""
     for key, row in records.items():
         yield "总账", key, key + " " + row["idea"], " ".join(row[s] for s in ("status", "reason", "evidence"))
     for area in research.SECTIONS:
-        kind = {"references": "文献", "obstructions": "反例"}.get(area, "笔记")
-        for path, data in research.documents(ROOT / area):
+        for path, data in research.documents(ROOT / area, include_archive=include_archive):
             if Path(path).name == "README.md" and not (area == "studies" and path.count("/") == 2):
                 continue
+            if area == "studies":
+                kind = "成果"
+            elif area == "references":
+                kind = "文献"
+            elif area == "obstructions":
+                kind = "反例"
+            elif path.startswith("notes/ideas/"):
+                kind = "脑洞"
+            else:
+                kind = "笔记"
             s = data.decode("utf-8-sig")
             yield kind, path, s.split("\n", 1)[0].lstrip("# "), s
     for name in research.ROOT_DOCS:
@@ -270,7 +280,7 @@ def rank(query, rows, limit):
             snippet = CLEAN.sub(" ", s[pos:pos+185])
             items.append((score(combined)+0.35*score(head), key, dict(
                 title=CLEAN.sub(" ", title)[:140], source=key, start=line, match=sorted(combined),
-                excerpt=snippet, links=URL.findall(s) if kind in ("文献", "笔记", "反例") else [])))
+                excerpt=snippet, links=URL.findall(s) if kind in LOCAL_KINDS else [])))
         # One result slot per thread / paper, but preserve exact reply and page URLs.
         groups = {}
         for _, key, row in sorted(items, key=lambda x: (-x[0], x[1])):
@@ -291,7 +301,7 @@ def connect_sources(result, records):
     for key, record in records.items():
         for path in record["refs"]:
             reverse[path].append(key)
-    for kind in ("文献", "笔记", "反例"):
+    for kind in LOCAL_KINDS:
         for row in result["results"].get(kind, []):
             path = row["source"]
             row["records"] = reverse[path]
@@ -314,11 +324,11 @@ def connect_sources(result, records):
                             path=path, line=n, replies=[u for u in links if "/discussions/" in u]))
 
 
-def lookup(query, records, limit, repo_only=False):
+def lookup(query, records, limit, repo_only=False, include_archive=False):
     warnings = []
     bases = [] if repo_only else public_snapshots()
     _, updates, index, _ = daily.load()
-    rows = chain(documents(records, updates), snapshot_rows(bases, warnings))
+    rows = chain(documents(records, updates, include_archive=include_archive), snapshot_rows(bases, warnings))
     result = rank(query, rows, limit)
     if not repo_only:
         for kind in ("讨论", "原文", "题录"):
@@ -350,7 +360,7 @@ def display(result):
     for kind in KINDS:
         for row in result["results"].get(kind, []):
             print(f"\n[{kind}] {row['title']}")
-            if kind in ("笔记", "文献", "反例"):
+            if kind in LOCAL_KINDS:
                 print(row["source"], f"段落起始行 {row['start']}", *row["records"])
             elif kind == "增量":
                 print(row["event"], row["depth"], row["card"])

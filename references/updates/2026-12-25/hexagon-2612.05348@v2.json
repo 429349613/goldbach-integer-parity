@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-25",
+  "who": "429349613",
+  "id": "hexagon:2612.05348@v2",
+  "url": "https://hexagonmath.org/2612.05348v2",
+  "aliases": {},
+  "title": "Binary Goldbach exceptional set E(Y) << Y^(573/5000) under RH and GRH (Hexagon 2612.05348v2)",
+  "authors": "Michal Wronski",
+  "published": "2026-12-22",
+  "depth": "statement",
+  "card": "references/20261225-nap-近期四篇预印本原文复核与研究台奇偶抓虫.md",
+  "scope": "在已证 RH+GRH 下研究二元哥德巴赫例外集 E(Y)，非逐偶数 1+1；摘要与核心 TeX 核对，v2 Lean 入口仍含 3 条显式假设 A,B,C。",
+  "delta": "将例外集指数从 v1 的 0.1169 压至 573/5000=0.1146（二次 CS + 第二次 Poisson 平均 + 对偶 Kuznetsov 六阶矩）。",
+  "impact": {
+    "IP-14": "仅改进例外集指数，不触及逐偶数 1+1 奇偶障碍，且 v2 Lean 入口尚带 3 条显式假设。"
+  },
+  "event": "entry",
+  "previous": null
+}

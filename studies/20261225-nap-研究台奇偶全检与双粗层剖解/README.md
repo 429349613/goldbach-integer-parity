@@ -27,4 +27,4 @@
 
 ## 离线复核
 
-运行 `python -E -S -B -X utf8 verify.py`（仅用 Python 标准库），合并复跑研究台体检、`[W_f, W_f]` 变分/有限偶数基准，以及 `SV-66/67/68` 与 `IP-25` 全部断言。相关 Lean 4.36.0 形式化见 `lean_nap/` 中的 `U4BeurlingAndDeskObstructions.lean` 与 `SV68GL2AndAngularBounds.lean`。
+运行 `python -E -S -B -X utf8 verify.py`（仅用 Python 标准库），合并复跑研究台体检、`[W_f, W_f]` 变分/有限偶数基准，以及 `SV-66/67/68` 与 `IP-25` 全部断言。相关 Lean 4.36.0 形式化见 [lean/nap/](../../lean/nap/README.md) 中的 [U4BeurlingAndDeskObstructions.lean](../../lean/nap/NapIntegerParity/U4BeurlingAndDeskObstructions.lean) 与 [SV68GL2AndAngularBounds.lean](../../lean/nap/NapIntegerParity/SV68GL2AndAngularBounds.lean)。

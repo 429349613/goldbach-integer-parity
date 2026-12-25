@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-25",
+  "who": "429349613",
+  "id": "hexagon:2612.07146@v1",
+  "url": "https://hexagonmath.org/2612.07146v1",
+  "aliases": {},
+  "title": "Unsigned {0,1} prime-product bipartite three-step path test (Hexagon 2612.07146v1)",
+  "authors": "yong Li",
+  "published": "2026-12-24",
+  "depth": "reproduced",
+  "card": "references/20261225-nap-近期四篇预印本原文复核与研究台奇偶抓虫.md",
+  "scope": "无号 {0,1} 素数乘积二部图三步路径测试 A D_e^-1 A^T D_d^-1 A；原文 TeX 核对与 N=200004 零重叠合数图复算，未审。",
+  "delta": "证明互不相交 Z-粗糙合数反射图可饱和该无号测试（g_*≈0.43907），与有号 B22 Schatten-2k 障碍及 IP-20 互补。",
+  "impact": {
+    "IP-27": "与 B22 有号 Schatten-2k 障碍互补，不破固定 N 奇偶。"
+  },
+  "event": "entry",
+  "previous": null
+}

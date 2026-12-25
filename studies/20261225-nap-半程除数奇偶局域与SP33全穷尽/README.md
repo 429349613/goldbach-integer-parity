@@ -28,4 +28,4 @@ $$
 
 运行 `python -E -S -B -X utf8 verify.py`（仅用 Python 标准库，无网络、无外部文件读写），覆盖 7 套核验：精确有理多边形面积与缺口为 0、`thm:DI12` 顶点余量与独立自由因子界、135,001 个整数上的五支/四支双射零误差、$2 \parallel X$ 与 $4 \mid X$ 零频密度、5 个真实偶数的目标 A 剖析、锐阈值诊断与双/三素硬墙构造。
 
-本专题配套的 Lean 4.36.0 形式化（45 条定理）见 `lean_nap/` 中的 `ZZExhaustionAndParityLoc.lean`（标准基础依赖，无外部假设）。所有渐近结论的解析输入与适用条件以正文推导为准；**未证明整数 $1+1$ 哥德巴赫猜想**。
+本专题配套的 Lean 4.36.0 形式化（45 条定理）见 [lean/nap/](../../lean/nap/README.md) 中的 [ZZExhaustionAndParityLoc.lean](../../lean/nap/NapIntegerParity/ZZExhaustionAndParityLoc.lean)（标准基础依赖，无外部假设）。所有渐近结论的解析输入与适用条件以正文推导为准；**未证明整数 $1+1$ 哥德巴赫猜想**。

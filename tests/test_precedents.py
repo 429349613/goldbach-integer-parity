@@ -112,6 +112,16 @@ class Precedents(unittest.TestCase):
         results = lookup("短区间里能找到一个素数，就能把区间里几乎所有偶数都能写成两个素数之和的指数也往下降吗？")
         self.assertTrue(any("SV-28" in s["records"] for s in results["笔记"]))
 
+    def test_buckets_separate_studies_notes_and_ideas(self):
+        _, records = search.research.read_ledger()
+        res = search.lookup("六标记 陈氏 2H 素数对", records, 3, repo_only=True)
+        self.assertIn("成果", res["results"])
+        self.assertTrue(any("20261225-nap-六标记陈氏上筛与超2H里程碑" in r["source"] for r in res["results"]["成果"]))
+        self.assertTrue(all(not r["source"].startswith("notes/ideas/") for r in res["results"].get("笔记", [])))
+        self.assertTrue(all(not r["source"].startswith("notes/ideas/archive/") for r in res["results"].get("脑洞", [])))
+        with_arch = search.lookup("斯科罗霍德 哈里森 莱曼 排队", records, 3, repo_only=True, include_archive=True)
+        self.assertTrue(any(r["source"].startswith("notes/ideas/archive/") for r in with_arch["results"].get("脑洞", [])))
+
 
 if __name__ == "__main__":
     unittest.main()

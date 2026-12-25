@@ -191,6 +191,36 @@ class ResearchTests(unittest.TestCase):
         self.save()
         self.cli("check", ok=False)
 
+    def test_archive_isolation_scopes_and_tier_ranking(self):
+        study = self.root / "studies" / "demo" / "README.md"
+        study.parent.mkdir(parents=True)
+        study.write_text("# 成果\n测试唯一词 alphaomega。", encoding="utf-8")
+        idea = self.root / "notes" / "ideas" / "20261225-alice-活跃设想.md"
+        idea.parent.mkdir(parents=True)
+        idea.write_text("# 脑洞\n测试唯一词 alphaomega。", encoding="utf-8")
+        archived = self.root / "notes" / "ideas" / "archive" / "20261225-alice-归档设想.md"
+        archived.parent.mkdir(parents=True)
+        archived.write_text("# 归档\n测试唯一词 alphaomega 以及 archiveonly。", encoding="utf-8")
+
+        hits = self.cli("search", "alphaomega", "--scope", "docs")
+        self.assertEqual([r["path"] for r in hits["results"]], [
+            "studies/demo/README.md",
+            "notes/ideas/20261225-alice-活跃设想.md",
+        ])
+        self.assertEqual(self.cli("search", "archiveonly")["total"], 0)
+        with_arch = self.cli("search", "archiveonly", "--include-archive")
+        self.assertEqual([r["path"] for r in with_arch["results"]], [
+            "notes/ideas/archive/20261225-alice-归档设想.md",
+        ])
+        self.assertEqual(
+            [r["path"] for r in self.cli("search", "alphaomega", "--scope", "studies")["results"]],
+            ["studies/demo/README.md"],
+        )
+        self.assertEqual(
+            [r["path"] for r in self.cli("search", "alphaomega", "--scope", "ideas")["results"]],
+            ["notes/ideas/20261225-alice-活跃设想.md"],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
