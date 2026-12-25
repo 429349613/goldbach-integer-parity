@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
 Pure-stdlib verification & adversarial audit suite for the unconditional
-B22Separated Type-I breakthroughs (Theorems 1A, 1B, 2A/2B/2C, 3, 4 and
-repairs R1-R6).
+B22Separated Type-I breakthroughs (Theorems 1A, 1B, 2A/2B/2C, 3, 3W, 4,
+repairs R1-R6, white-box fixes W1-W3, and hostile-referee patches P1-P4).
 
 Runs under `python -E -S -B -X utf8 verify.py` with zero external dependencies.
 """
 from fractions import Fraction as F
+import cmath
 import math
 import random
 
@@ -46,7 +47,7 @@ def di12_terms(C, D, N_di, R, S, A_num=F(1), theta=THETA):
 
 
 def suite1_theorems():
-    print("[1/7] Exact rational verification of Theorems 1A, 1B, 2A/2B/2C, 3, 4...")
+    print("[1/8] Exact rational verification of Theorems 1A, 1B, 2A/2B/2C, 3, 4...")
 
     def thm1a_elem(a, b):
         c3 = F(5, 16) + a / 3 - b
@@ -125,7 +126,7 @@ def suite1_theorems():
 
 
 def suite2_kill_tests():
-    print("[2/7] Kill-test audits K1-K4 (DI12 after CS, wall boxes, GRH+LS, Double Type-II)...")
+    print("[2/8] Kill-test audits K1-K4 (DI12 after CS, wall boxes, GRH+LS, Double Type-II)...")
     for a, b, d0 in ((F(1, 4), F(1, 3), F(1, 10)), (F(1, 3), F(1, 3), F(2, 15))):
         Rp, Sd, Bp, H = 1 - a, d0, b, b + d0 - a
         T_di = 2 * (Rp + Sd + 2 * Bp) - 2 * (Bp + H)
@@ -148,7 +149,7 @@ def suite2_kill_tests():
 
 
 def suite3_dual_lp_monotonicity_and_consumers():
-    print("[3/7] Prop 5.2 dual LP (153/256), 3588 sub-scale checks, consumer walls & Dickman bound...")
+    print("[3/8] Prop 5.2 dual LP (153/256), 3588 sub-scale checks, consumer walls & Dickman bound...")
     c1, c2, c3 = F(7, 8), F(3, 8), F(1, 8)
     assert -c1 + 2 * c2 + c3 == 0 and c1 + c3 == 1 and c2 + 5 * c3 == 1 and 2 * c2 + 2 * c3 == 1
     assert c2 * 1 + c3 * (2 - THETA) == F(153, 256) < F(2, 3)
@@ -208,7 +209,7 @@ def suite3_dual_lp_monotonicity_and_consumers():
 
 
 def suite4_real_integer_identities_and_repairs():
-    print("[4/7] Real-integer identities: non-squarefree g (R3), t != 0 Perron, primorial tail, smoothing L^2, merged vars...")
+    print("[4/8] Real-integer identities: non-squarefree g (R3), t != 0 Perron, primorial tail, smoothing L^2, merged vars...")
     Nmax = 6000
     mu = [0] * (Nmax + 1)
     mu[1] = 1
@@ -354,7 +355,7 @@ def suite4_real_integer_identities_and_repairs():
 
 
 def suite5_theorem1_2d_grid_and_gcd():
-    print("[5/7] Theorem 1A independent 2D (eta1, eta2) grid & m=0 Ramanujan gcd sum...")
+    print("[5/8] Theorem 1A independent 2D (eta1, eta2) grid & m=0 Ramanujan gcd sum...")
 
     def thm1a_formula(a, b):
         c3 = F(5, 16) + a / 3 - b
@@ -399,7 +400,7 @@ def suite5_theorem1_2d_grid_and_gcd():
 
 
 def suite6_theorem3_2factor_and_adversarial_dichotomy():
-    print("[6/7] Theorem 3 doubly well-factorable (d3=0) check & 43,600 adversarial subset-sum attacks...")
+    print("[6/8] Theorem 3 doubly well-factorable (d3=0) check & 43,600 adversarial subset-sum attacks...")
     a_cross = F(221, 864)
     checked_2f = 0
     for k in range(50):
@@ -457,7 +458,7 @@ def suite6_theorem3_2factor_and_adversarial_dichotomy():
 
 
 def suite7_gluing_strip():
-    print("[7/7] Gluing strip 0 <= beta - alpha <= eps_*(eta0) across [1/4, 1/3 - eta0]...")
+    print("[7/8] Gluing strip 0 <= beta - alpha <= eps_*(eta0) across [1/4, 1/3 - eta0]...")
     for eta0 in (F(1, 100), F(1, 1000)):
         gamma = eta0 / 10
         a, b = F(1, 3) - eta0, F(1, 3) - eta0 + gamma
@@ -477,6 +478,236 @@ def suite7_gluing_strip():
     print("  PASS")
 
 
+def suite8_whitebox_exact_tr_and_hostile_patches():
+    print("[8/8] Theorem 3W white-box exact TR (1/3,1/3), closed triangle, fixes W1-W3 & patches P1-P4...")
+    # A. Exact TR (1/3, 1/3), closed diagonal [1/4, 1/3], and full closed triangle
+    exp4_tr2, imp4_tr2 = prop52_all_gaps(F(1, 3), F(1, 3), F(25, 128), F(53, 768))
+    assert F(25, 128) + F(53, 768) == F(203, 768)
+    assert F(203, 768) - F(1, 6) == F(25, 256)
+    assert exp4_tr2 == (F(0), F(0), F(0), F(525, 4096)) and all(g > 0 for g in imp4_tr2)
+
+    exp4_tru, imp4_tru = prop52_all_gaps(F(1, 3), F(1, 3), F(107, 480), F(0))
+    assert F(107, 480) - F(1, 6) == F(9, 160)
+    assert exp4_tru[0] == 0 and exp4_tru[1] == F(53, 480) and exp4_tru[2] == 0 and exp4_tru[3] > 0
+    assert all(g > 0 for g in imp4_tru)
+
+    min_2wf_margin = F(10)
+    for i in range(25):
+        a = F(1, 4) + F(1, 12) * F(i, 24)
+        # Closed diagonal checks (d1 = 0):
+        b_un = F(57, 160) - F(2, 5) * a
+        assert b_un - (F(1, 2) - a) >= F(1, 160)
+        e4_d, i4_d = prop52_all_gaps(a, a, F(25, 128), F(103, 256) - a)
+        assert e4_d[:3] == (F(0), F(0), F(0)) and e4_d[3] == F(525, 4096) and all(g > 0 for g in i4_d)
+        for j in range(i, 25):
+            b = F(1, 4) + F(1, 12) * F(j, 24)
+            # 3-factor uniform across closed triangle:
+            e4_t, i4_t = prop52_all_gaps(b, b, F(25, 128), F(103, 256) - b)
+            assert e4_t[:3] == (F(0), F(0), F(0)) and all(g > 0 for g in i4_t)
+            # 2-factor global min margin over [T3]:
+            best_2wf = max(F(57, 160) + F(3, 5) * b - a, F(153, 256) - b)
+            margin = best_2wf - (F(1, 2) - a)
+            if margin < min_2wf_margin:
+                min_2wf_margin = margin
+            e4_m1, i4_m1 = prop52_all_gaps(b, b, F(57, 160) - F(2, 5) * b, F(0))
+            e4_m2, i4_m2 = prop52_all_gaps(b, a, F(25, 128), F(103, 256) - b)
+            assert all(g >= 0 for g in e4_m1) and all(g > 0 for g in i4_m1)
+            assert all(g >= 0 for g in e4_m2) and all(g > 0 for g in i4_m2)
+    b_star = F(629, 2048)
+    assert F(3, 5) * b_star - F(23, 160) == F(25, 256) - (b_star - F(1, 4)) == F(83, 2048)
+    assert min_2wf_margin >= F(83, 2048)
+
+    # B. Strict sub-exponential scale hierarchy & P4 uniform D1 = max(1, B/(AR))
+    eta, gamma_R, c1 = 0.03, 0.06, 1.0 / 6.0
+    exps = [0.0, eta, gamma_R, float(THETA), 1.0 - eta, 1.0]
+    assert exps == sorted(exps) and len(set(exps)) == len(exps)
+    L_as = 1e300
+    logL = math.log(L_as)
+    log_R = L_as ** gamma_R
+    log_y0 = c1 * log_R
+    log_z0 = L_as ** eta
+    log_G0 = 240.0 * (logL ** 2)
+    assert log_G0 < log_z0 < log_y0 < log_R
+    assert log_R - log_G0 - 3.0 * log_y0 - math.log(2.0) > 1000.0 * logL  # P4 gap N_var/(Q1*D) >> L^C
+    assert log_y0 / log_z0 > 1000.0 * logL
+
+    # C. W1: FouvryDecomposition redundant even when gcd(n1, r2) > 1
+    rng = random.Random(2026122501)
+    noncoprime_ok = 0
+    for _ in range(40000):
+        q, d = rng.randint(2, 30), rng.randint(1, 6)
+        r1f, s1f, r2f, s2f = rng.randint(1, 18), rng.randint(1, 18), rng.randint(1, 18), rng.randint(1, 18)
+        r1, r2 = r1f * s1f, r2f * s2f
+        n1 = rng.randint(10, 100)
+        n2 = n1 + rng.choice((-3, -2, -1, 1, 2, 3)) * q * d
+        if n2 <= 0:
+            continue
+        a, h = rng.randint(1000, 30000), rng.choice((-7, -3, -1, 1, 3, 7))
+        if (
+            math.gcd(q * d, a) != 1
+            or math.gcd(r1, a * r2) != 1
+            or math.gcd(r2, a * q * d * r1) != 1
+            or math.gcd(n1, n2 * q * d * r1) != 1
+            or math.gcd(n2, n1 * q * d * r2) != 1
+            or math.gcd(n1, r2) == 1
+        ):
+            continue
+        assert math.gcd(n1 * r2, q * d * r1) == 1
+        assert math.gcd(n2 * r1f, n1 * r2) == 1
+        lhs = F(a * h * pow(n1 * r2, -1, q * d * r1), q * d * r1) + F(a * h * pow(n2 * q * d * r1, -1, r2), r2)
+        rhs = F(a * h * (n1 - n2) * pow(n2 * q * d * r1, -1, n1 * r2), n1 * r2) + F(a * h, q * d * r1 * r2 * n1)
+        assert (lhs - rhs).denominator == 1
+        noncoprime_ok += 1
+    assert noncoprime_ok >= 50
+
+    # D. W2: Lemma 4.3 blowup vs Lemma 5.1 divisor-bounded CS
+    for C_fix in (10, 50, 500):
+        assert any((1.0 - eta) * (2.0 ** (1 + A)) > A * C_fix + 100.0 for A in range(1, 40))
+    N_cs, d_cs, F_max = 120, 2, 10
+    tau = [0] * (2 * N_cs + 1)
+    for i in range(1, 2 * N_cs + 1):
+        for j in range(i, 2 * N_cs + 1, i):
+            tau[j] += 1
+    exact_cs = amgm_ub = 0
+    for f_v in range(1, F_max + 1):
+        mod = d_cs * f_v
+        for n1 in range(N_cs + 1, 2 * N_cs + 1):
+            cnt = 0
+            for n2 in range(N_cs + 1, 2 * N_cs + 1):
+                if n1 != n2 and (n1 - n2) % mod == 0:
+                    exact_cs += (tau[n1] ** 2) * (tau[n2] ** 2)
+                    cnt += 1
+            amgm_ub += (tau[n1] ** 4) * cnt
+    assert 0 < exact_cs <= amgm_ub
+
+    # E. W3 & P1: Lemma 4.6 & Lemma 4.7 Bezout bug (|e(Phi)-1|=2.0), 5D Abel identity, 1D Bezout & (ah, n1) sum
+    assert abs(abs(cmath.exp(2j * math.pi * 0.5) - 1.0) - 2.0) < 1e-12
+    # 5D discrete Abel identity
+    dims = (3, 3, 2, 2, 2)
+    F_arr, W_arr = {}, {}
+    for x0 in range(dims[0]):
+        for x1 in range(dims[1]):
+            for x2 in range(dims[2]):
+                for x3 in range(dims[3]):
+                    for x4 in range(dims[4]):
+                        pt = (x0, x1, x2, x3, x4)
+                        F_arr[pt] = complex(rng.gauss(0, 1), rng.gauss(0, 1))
+                        W_arr[pt] = cmath.exp(2j * math.pi * (500.0 * (1 + x4) / ((10 + x0) * (8 + x1) * (7 + x2) * (20 + x3))))
+    direct_5d = sum(W_arr[pt] * F_arr[pt] for pt in F_arr)
+
+    def delta_I(I_list, pt):
+        if not I_list:
+            return W_arr[pt]
+        i0, rest = I_list[0], I_list[1:]
+        p2 = list(pt)
+        p2[i0] += 1
+        return delta_I(rest, tuple(p2)) - delta_I(rest, pt)
+
+    abel_5d = 0j
+    for mask in range(32):
+        I_list = [k for k in range(5) if (mask >> k) & 1]
+        sgn = -1 if (len(I_list) % 2 == 1) else 1
+        ranges = [range(dims[k] - 1) if k in I_list else [dims[k] - 1] for k in range(5)]
+        for t0 in ranges[0]:
+            for t1 in ranges[1]:
+                for t2 in ranges[2]:
+                    for t3 in ranges[3]:
+                        for t4 in ranges[4]:
+                            t_pt = (t0, t1, t2, t3, t4)
+                            pref = sum(F_arr[pt] for pt in F_arr if all(pt[k] <= t_pt[k] for k in range(5)))
+                            abel_5d += sgn * delta_I(I_list, t_pt) * pref
+    assert abs(direct_5d - abel_5d) < 1e-11
+    # P1: 1D Bezout & sum_{n1~N} gcd(a*h, n1) <= 2*N*tau(a*h)
+    ok_1d = 0
+    for _ in range(500):
+        n1, m = rng.randint(10, 80), rng.randint(10, 80)
+        if math.gcd(n1, m) != 1:
+            continue
+        a_v, h_v = rng.randint(1000, 9000), rng.randint(-15, 15)
+        assert (F(a_v * h_v * pow(n1, -1, m), m) - (F(-a_v * h_v * pow(m, -1, n1), n1) + F(a_v * h_v, n1 * m))).denominator == 1
+        ok_1d += 1
+    assert ok_1d > 100
+    for ah in (2 * 3 * 5 * 7 * 11 * 13 * 6, 2 * 3 * 5 * 7 * 11 * 13 * 30):
+        tmp, tau_ah, p = ah, 1, 2
+        while p * p <= tmp:
+            if tmp % p == 0:
+                e = 0
+                while tmp % p == 0:
+                    tmp //= p
+                    e += 1
+                tau_ah *= (e + 1)
+            p += 1
+        if tmp > 1:
+            tau_ah *= 2
+        assert sum(math.gcd(ah, n1) for n1 in range(301, 601)) <= 600 * tau_ah
+
+    # F. P2: Exact Euler factor H(w,s,chi)==1, sharp Perron failure vs smooth Perron + Siegel repulsion
+    s_c, w_c = complex(0.05, 17.3), complex(2.1, -4.5)
+    for p in (2, 3, 5, 101):
+        X_c = cmath.exp(2j * math.pi * 0.37) * (p ** (-w_c))
+        series_p = 1.0 + sum((1.0 - p ** (-s_c)) * (X_c ** k) for k in range(1, 60))
+        closed_p = (1.0 - (p ** (-s_c)) * X_c) / (1.0 - X_c)
+        assert abs(series_p - closed_p) < 1e-13
+    # Sharp Perron blowup 1.5^{(L/3)/L^0.03} >> exp(0.05*L^0.03)
+    for L_t in (1e4, 1e6, 1e10):
+        assert math.log(1.5) * ((L_t / 3.0) / (L_t ** eta)) > 100.0 * (0.05 * (L_t ** eta))
+    # Smooth Perron transition width & Siegel repulsion at L = 1e300
+    sigma_1 = 0.05 * (L_as ** (-eta))
+    one_minus_beta1 = 1e-2 * (L_as ** (-0.01))
+    assert one_minus_beta1 > 100.0 * sigma_1
+    log_T0_half = 0.025 * (L_as ** eta)
+    assert 500.0 * logL < log_T0_half < 0.01 * L_as
+    assert (L_as / 4.0) * sigma_1 - log_T0_half > 1000.0 * logL
+
+    # G. P3: Exact L0 = lcm(g, h0) = g*h1 1-to-1 GCD bijection on non-squarefree X
+    def smooth_rough_7(n):
+        sm, r = 1, n
+        for p in (2, 3, 5, 7):
+            while r % p == 0:
+                sm *= p
+                r //= p
+        return sm, r
+
+    bijection_sols = 0
+    for X_val in (2 * 3 * 5 * 7 * 11, 2**3 * 3**2 * 5 * 13):
+        orig_set, mapped_set = set(), set()
+        for a_v in range(1, 25):
+            for d_v in range(1, 16):
+                ad = a_v * d_v
+                for b_v in range(1, 35):
+                    g = math.gcd(b_v, X_val)
+                    if smooth_rough_7(g)[1] != 1:
+                        continue
+                    b_sm, b_rough = smooth_rough_7(b_v // g)
+                    g1 = math.gcd(ad, g)
+                    X1, q_mod1 = X_val // g, ad // g1
+                    h1 = math.gcd(q_mod1, X1)
+                    if smooth_rough_7(h1)[1] != 1:
+                        continue
+                    for q_v in range(1, X_val // b_v + 1):
+                        rem = X_val - b_v * q_v
+                        if rem <= 0 or rem % ad != 0:
+                            continue
+                        m_v = rem // ad
+                        orig_set.add((a_v, d_v, m_v, b_v, q_v))
+                        g2 = g // g1
+                        assert g * h1 == math.lcm(g, math.gcd(ad, X_val))
+                        assert q_v % h1 == 0 and m_v % g2 == 0
+                        m_new = (b_sm * q_v) // h1
+                        q_mod, X_p = q_mod1 // h1, X1 // h1
+                        assert math.gcd(q_mod, X_p) == 1
+                        assert q_mod * (m_v // g2) + b_rough * m_new == X_p
+                        q_rec = (m_new * h1) // b_sm
+                        b_rec = g * b_sm * b_rough
+                        m_rec = g2 * ((X_p - b_rough * m_new) // q_mod)
+                        assert (q_rec, b_rec, m_rec) == (q_v, b_v, m_v)
+                        mapped_set.add((a_v, d_v, m_rec, b_rec, q_rec))
+        assert orig_set == mapped_set
+        bijection_sols += len(orig_set)
+    assert bijection_sols > 500
+    print(f"  PASS (TR 2wf=203/768, unfact=107/480, min2wf=+83/2048, noncoprime={noncoprime_ok}, L0-bijection={bijection_sols})")
+
+
 if __name__ == "__main__":
     suite1_theorems()
     suite2_kill_tests()
@@ -485,4 +716,5 @@ if __name__ == "__main__":
     suite5_theorem1_2d_grid_and_gcd()
     suite6_theorem3_2factor_and_adversarial_dichotomy()
     suite7_gluing_strip()
-    print("B22Separated unconditional Type-I verification passed (7/7 suites, 0 errors).")
+    suite8_whitebox_exact_tr_and_hostile_patches()
+    print("B22Separated unconditional Type-I verification passed (8/8 suites, 0 errors).")

@@ -31,13 +31,13 @@
 ## 活跃脑洞索引（自动生成）
 
 <!-- AUTO-INDEX:START -->
-当前活跃 **62** 篇（`open` 55 · `adopted` 2 · `parked` 5 · `killed` 0；`A` 层 51 · `B` 层 11 · `C` 层 0），历史耦合矩阵归档 **282** 篇（见 [archive/README.md](archive/README.md)）。
+当前活跃 **65** 篇（`open` 55 · `adopted` 2 · `parked` 7 · `killed` 1；`A` 层 54 · `B` 层 11 · `C` 层 0），历史耦合矩阵归档 **282** 篇（见 [archive/README.md](archive/README.md)）。
 
 | 状态 | 层级 | 目标 | 作者 | 脚本 | 脑洞 |
 |---|---|---|---|---|---|
-| `open` | `A` | `SP-32/ZL-37` | `429349613` | 有 | [乘性圆Hadamard对角消去与奇偶扭转稳定性](20261225-429349613-乘性圆Hadamard对角消去与奇偶扭转稳定性.md) |
-| `open` | `A` | `ML-23/SV-57` | `429349613` | 有 | [光滑商带号扩展图谱隙与逐偶数反射Chowla](20261225-429349613-光滑商带号扩展图谱隙与逐偶数反射Chowla.md) |
-| `open` | `A` | `AL-04/ED-03` | `429349613` | 有 | [哥德巴赫Frey椭圆曲线与2Selmer确定性刚性](20261225-429349613-哥德巴赫Frey椭圆曲线与2Selmer确定性刚性.md) |
+| `open` | `A` | `SV-57/SV-58/B22` | `429349613` | 有 | [光滑Lambda2克洛斯特曼莫比乌斯超临界恒等式](20261225-429349613-光滑Lambda2克洛斯特曼莫比乌斯超临界恒等式.md) |
+| `open` | `A` | `SV-62/IP-28` | `429349613` | 有 | [对数分解算术Gibbs配分函数与四幂单调性](20261225-429349613-对数分解算术Gibbs配分函数与四幂单调性.md) |
+| `open` | `A` | `SV-57/IP-28` | `429349613` | 有 | [平方根光滑纤维谱测度与无莫比乌斯纯合数对偶](20261225-429349613-平方根光滑纤维谱测度与无莫比乌斯纯合数对偶.md) |
 | `open` | `A` | `L-goldbach-b22-separated-short-factor-residual` | `mars102574-max` | — | [B22光滑巴尔班韦霍筛权与GrahamFord二阶矩](20261225-mars102574-max-B22光滑巴尔班韦霍筛权与GrahamFord二阶矩.md) |
 | `open` | `A` | `L-goldbach-b22-separated-short-factor-residual` | `mars102574-max` | — | [B22双频覆盖对偶与拉马努金精确消去扩弧](20261225-mars102574-max-B22双频覆盖对偶与拉马努金精确消去扩弧.md) |
 | `open` | `A` | `L-goldbach-b22-separated-short-factor-residual` | `mars102574-max` | 有 | [B22带号克洛斯特曼全圆大筛与GPY正交残差](20261225-mars102574-max-B22带号克洛斯特曼全圆大筛与GPY正交残差.md) |
@@ -92,11 +92,14 @@
 | `open` | `B` | `IP-19/IP-22` | `mars102574-max` | — | [精确有理Farkas对偶l1稳健标度与IP19极小增行](20261224-mars102574-max-精确有理Farkas对偶l1稳健标度与IP19极小增行.md) |
 | `adopted` | `A` | `L-goldbach-b22-separated-short-factor-residual` | `mars102574-max` | 有 | [B22五截断逐除数四环与四截断双环结节障碍](20261225-mars102574-max-B22五截断逐除数四环与四截断双环结节障碍.md) |
 | `adopted` | `A` | `L-goldbach-frontier-type2-b2-b2` | `mars102574-max` | — | [B22单侧除数四环障碍与长素数色散临界线](20261224-mars102574-max-B22单侧除数四环障碍与长素数色散临界线.md) |
+| `parked` | `A` | `ML-23/SV-57` | `429349613` | 有 | [光滑商带号扩展图谱隙与逐偶数反射Chowla](20261225-429349613-光滑商带号扩展图谱隙与逐偶数反射Chowla.md) |
+| `parked` | `A` | `AL-04/ED-03` | `429349613` | 有 | [哥德巴赫Frey椭圆曲线与2Selmer确定性刚性](20261225-429349613-哥德巴赫Frey椭圆曲线与2Selmer确定性刚性.md) |
 | `parked` | `A` | `L-goldbach-rough-fifth-two-positive-weights-semiprime-null` | `mars102574-max` | — | [五次根三因子精细上界与单标记带号余量预算](20261224-mars102574-max-五次根三因子精细上界与单标记带号余量预算.md) |
 | `parked` | `A` | `L-goldbach-rough-fifth-two-positive-weights-semiprime-null` | `mars102574-max` | — | [五次根单素斜坡标记与连续截点三因子亏损](20261224-mars102574-max-五次根单素斜坡标记与连续截点三因子亏损.md) |
 | `parked` | `A` | `L-goldbach-li-liu-hypothesis-c` | `mars102574-max` | — | [半素因子矩阵扣局部筛后的四阶谱范数](20261224-mars102574-max-半素因子矩阵扣局部筛后的四阶谱范数.md) |
 | `parked` | `A` | `L-goldbach-packet-capped-signed-floor` | `mars102574-max` | — | [反射正交Y单侧削峰与磨光四次二次对角分离](20261224-mars102574-max-反射正交Y单侧削峰与磨光四次二次对角分离.md) |
 | `parked` | `A` | `L-goldbach-dyadic-cell-reflected-cancellation` | `mars102574-max` | — | [奇特征反射分块对角精确性与光滑Mellin零点剪切](20261224-mars102574-max-奇特征反射分块对角精确性与光滑Mellin零点剪切.md) |
+| `killed` | `A` | `SP-32/ZL-37` | `429349613` | 有 | [乘性圆Hadamard对角消去与奇偶扭转稳定性](20261225-429349613-乘性圆Hadamard对角消去与奇偶扭转稳定性.md) |
 <!-- AUTO-INDEX:END -->
 
 [前沿作战图](../../FRONTIER.md) · [历史归档](archive/README.md) · [反例库](../../obstructions/README.md) · [成果与复算](../../studies/README.md) · [文献库](../../references/README.md)
