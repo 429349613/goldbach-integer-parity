@@ -272,10 +272,32 @@ def with_archive(text):
     return {**text, **extra}
 
 
+def related_obstructions(key, records):
+    """Return sorted IP-* obstruction/errata IDs whose ledger entry cites `key`."""
+    pat = re.compile(rf"(?<![A-Z0-9-]){re.escape(key)}(?![A-Z0-9-])")
+    hits = []
+    for cid, row in records.items():
+        if cid == key or not cid.startswith("IP-"):
+            continue
+        if pat.search(row["idea"]) or pat.search(row["reason"]):
+            hits.append(cid)
+    return sorted(hits)
+
+
+def ref_ledger_map(records):
+    """Map repository-relative doc paths (and study dirs) to current ledger IDs."""
+    by_path = {}
+    for cid, row in records.items():
+        for ref in row["refs"]:
+            by_path.setdefault(ref, []).append(cid)
+    return by_path
+
+
 def search(text, records, terms, scope, limit):
     terms = [normalize(term) for term in terms]
     if not all(terms):
         raise ValueError("关键词不能为空")
+    by_path = ref_ledger_map(records)
     # Short Latin abbreviations must not match inside e.g. "alpha" or "number".
     def pattern(term):
         parts = []
@@ -303,8 +325,17 @@ def search(text, records, terms, scope, limit):
         hit = {"kind": kind, "title": title}
         if kind == "records":
             hit.update(id=key, status=records[key]["status"])
+            rel = related_obstructions(key, records)
+            if rel:
+                hit["related_obstructions"] = rel
         else:
             hit["path"] = key
+            cids = by_path.get(key)
+            if cids:
+                hit["ledger_ids"] = sorted(set(cids))
+                rel = sorted({obs for cid in cids for obs in related_obstructions(cid, records)})
+                if rel:
+                    hit["related_obstructions"] = rel
         for n, (line, folded) in enumerate(lines, 1):
             offsets = [m.start() for q in queries if (m := q.search(folded))]
             if offsets:
@@ -328,6 +359,8 @@ def display(command, result):
         print(result["id"], result["idea"])
         for field, label in (("status", "状态"), ("reason", "依据"), ("evidence", "证据")):
             print(f"{label}　{result[field]}")
+        if result.get("related_obstructions"):
+            print("关联勘误/障碍　" + ", ".join(result["related_obstructions"]))
         for ref in result["refs"]:
             print("  ", ref)
     elif command == "search":
@@ -336,11 +369,15 @@ def display(command, result):
             print("可以试试更短的关键词，或减少需要同时匹配的条件（AND）。")
             print("查相近思路和公开快照可运行 research.py prior 加上原问题。")
         for hit in result["results"]:
+            rel_tag = ""
+            if hit.get("related_obstructions"):
+                rel_tag = f" [勘误/障碍: {', '.join(hit['related_obstructions'])}]"
             if "id" in hit:
-                print(f"{hit['id']} [{hit['status']}] {hit['title']}")
+                print(f"{hit['id']} [{hit['status']}] {hit['title']}{rel_tag}")
             else:
                 line = f"#{hit['line']}" if "line" in hit else ""
-                print(hit["path"] + line)
+                lid_tag = f" [总账: {', '.join(hit['ledger_ids'])}]" if hit.get("ledger_ids") else ""
+                print(hit["path"] + line + lid_tag + rel_tag)
             if "snippet" in hit and hit["snippet"] != hit["title"]:
                 print("  ", hit["snippet"])
     elif command == "stats":
@@ -405,7 +442,10 @@ def main():
             key = args.id.strip().upper()
             if key not in records:
                 raise ValueError(f"无此记录 {key}")
-            result = records[key]
+            result = dict(records[key])
+            rel = related_obstructions(key, records)
+            if rel:
+                result["related_obstructions"] = rel
         else:
             if args.command == "search" and args.limit < 1:
                 raise ValueError("--limit 应为正数")

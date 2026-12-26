@@ -221,6 +221,18 @@ class ResearchTests(unittest.TestCase):
             ["notes/ideas/20261225-alice-活跃设想.md"],
         )
 
+    def test_errata_cross_links_in_show_and_search(self):
+        self.rows.append(dict(
+            id="IP-37", idea="SP-31 勘误", status="障碍", evidence="复算",
+            reason="修正 SP-31 的误差条件", refs=[],
+        ))
+        self.save()
+        shown = self.cli("show", "SP-31")
+        self.assertEqual(shown["related_obstructions"], ["IP-37"])
+        hits = self.cli("search", "刘维尔", "--scope", "docs")["results"]
+        self.assertEqual(hits[0]["ledger_ids"], ["SP-31"])
+        self.assertEqual(hits[0]["related_obstructions"], ["IP-37"])
+
 
 if __name__ == "__main__":
     unittest.main()

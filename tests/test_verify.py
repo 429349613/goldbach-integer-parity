@@ -39,12 +39,15 @@ class Verification(unittest.TestCase):
             ("tools/spectral", "check_free_weights.py"),
             ("tools/spectral", "check_signed_groups.py"),
             ("tools/spectral", "check_flip_rigidity_barriers.py"),
+            ("tools/spectral", "check_adjacent_reflection_linear_floor.py"),
             ("tools/models", "check_frey_selmer_key.py"),
             ("tools/models", "check_mult_circle_hadamard.py"),
             ("tools/models", "check_signed_expander_key.py"),
         ):
             self.assertIn((folder, name), scripts)
         self.assertTrue(any(folder.startswith("studies/") for folder, script in scripts))
+        for folder, name in verify.EXTRA_FAST_CHECKS:
+            self.assertTrue((ROOT / folder / name).is_file())
 
 
 if __name__ == "__main__":

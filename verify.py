@@ -110,6 +110,16 @@ def discovered_checks(root):
             yield script.parent.relative_to(root).as_posix(), script.name
 
 
+EXTRA_FAST_CHECKS = (
+    ("tools/models", "verify_lagrangian_frey_selmer.py"),
+    ("tools/models", "test_boolean_diagnostic.py"),
+)
+EXTRA_STUDY_CHECKS = (
+    ("studies/20261212-429349613-固定和的反射约束与平衡卷积", "arc_control.py"),
+    ("studies/20261212-429349613-粗糙集合的熵与标签互补", "replay_swaps.py"),
+)
+
+
 def audit():
     """Read-only collaboration hygiene summary (non-fatal advisory report)."""
     from tools import ideas_index
@@ -121,6 +131,28 @@ def audit():
     active, archived = ideas_index.scan()
     open_by_author = Counter(r["author"] for r in active if r["status"] == "open")
     wip_over = [(a, c) for a, c in sorted(open_by_author.items()) if c > ideas_index.WIP_SOFT_LIMIT]
+
+    # Cross-check open ideas against obstruction cards (detect stale open ideas)
+    obs_docs = {
+        p.name: p.read_text(encoding="utf-8-sig")
+        for p in sorted((ROOT / "obstructions").glob("*.md"))
+        if p.name != "README.md" and p.is_file() and not is_link(p)
+    }
+    stale_open = []
+    for r in active:
+        if r["status"] != "open":
+            continue
+        gid = r["gid"]
+        name = r["name"]
+        cited_by = [oname for oname, txt in obs_docs.items() if (gid and gid in txt) or (name in txt)]
+        if cited_by:
+            stale_open.append((r["path"], cited_by))
+
+    # Measure ledger-referenced Python script reproduction coverage
+    auto_scripts = {f"{folder}/{script}" for folder, script in discovered_checks(ROOT)}
+    auto_scripts.update(f"{folder}/{script}" for folder, script in (*EXTRA_FAST_CHECKS, *EXTRA_STUDY_CHECKS))
+    ledger_py = sorted({ref for ref in ledger_refs if ref.endswith(".py")})
+    covered_py = [ref for ref in ledger_py if ref in auto_scripts]
 
     long_log_lines = []
     log_path = ROOT / "RESEARCH_LOG.md"
@@ -138,6 +170,10 @@ def audit():
     print(f"Open ideas by author: {dict(sorted(open_by_author.items()))}", flush=True)
     for author, count in wip_over:
         print(f"  [WIP advisory] {author}: {count} open ideas (soft limit {ideas_index.WIP_SOFT_LIMIT})", flush=True)
+    print(f"Open ideas cited in obstructions/: {len(stale_open)}", flush=True)
+    for ipath, cited in stale_open:
+        print(f"  [stale open idea] {ipath} <- {', '.join(cited)}", flush=True)
+    print(f"Ledger .py reproduction coverage: {len(covered_py)}/{len(ledger_py)} scripts auto-run", flush=True)
     print(f"RESEARCH_LOG.md lines > {LOG_LINE_WARN_BYTES} bytes: {len(long_log_lines)}", flush=True)
     for lineno, nbytes in long_log_lines:
         print(f"  [long log line] RESEARCH_LOG.md:{lineno} ({nbytes} bytes)", flush=True)
@@ -148,13 +184,15 @@ def reproduce_fast():
     run(".", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py")
     run(".", "theory.py", "check")
     run("certificates", "-m", "unittest", "discover")
+    for folder, script in EXTRA_FAST_CHECKS:
+        run(folder, script)
 
 
 def reproduce_studies():
     for folder, script in discovered_checks(ROOT):
         run(folder, script, timeout=SLOW_TIMEOUTS.get(folder, 180))
-    run("studies/20261212-429349613-固定和的反射约束与平衡卷积", "arc_control.py")
-    run("studies/20261212-429349613-粗糙集合的熵与标签互补", "replay_swaps.py")
+    for folder, script in EXTRA_STUDY_CHECKS:
+        run(folder, script)
 
 
 def reproduce():
