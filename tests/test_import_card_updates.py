@@ -18,7 +18,8 @@ class ImportCardUpdatesTests(unittest.TestCase):
             "https://www.goldbach.tech/api/v1/tasks/L-goldbach-b22-separated-short-factor-residual、"
             "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/8014#discussioncomment-20685130、"
             "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/11283、"
-            "https://github.com/429349613/goldbach-integer-parity/commit/221274e"
+            "https://github.com/429349613/goldbach-integer-parity/commit/221274e、"
+            "https://github.com/429349613/goldbach-integer-parity/blob/4d1b317/README.md"
         )
         found = imp.extract_keys(sample, day_str="2026-12-25")
         self.assertEqual(found["hexagon:2612.07344@v1"], "https://hexagonmath.org/2612.07344v1")
@@ -31,6 +32,7 @@ class ImportCardUpdatesTests(unittest.TestCase):
         self.assertIn("forum:8014@20685130", found)
         self.assertIn("forum:11283@2026-12-25", found)
         self.assertIn("github:429349613/goldbach-integer-parity@221274e", found)
+        self.assertIn("github:429349613/goldbach-integer-parity@4d1b317", found)
 
     def test_live_nap_card_skips_recorded_and_provides_context(self):
         card = ROOT / "references" / "20261225-nap-近期四篇预印本原文复核与研究台奇偶抓虫.md"

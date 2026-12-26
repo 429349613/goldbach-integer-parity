@@ -27,23 +27,50 @@ def _is_link_info(info) -> bool:
     )
 
 
+def is_link(path: Path) -> bool:
+    """Return True if *path* itself is a symlink or Windows reparse point."""
+    return _is_link_info(path.lstat())
+
+
 def ordinary_path(path: Path, root: Path | None = None) -> bool:
     """Allow missing output paths, but reject links inside the checked root.
 
     When *root* is supplied, only components strictly below *root* are inspected
     so OS-level ancestor symlinks (e.g. macOS ``/var -> /private/var`` or a repo
     cloned inside a symlinked/junctioned workspace) do not trigger false failures.
-    Avoids ``Path.resolve()`` so Windows 8.3 short paths remain accepted.
+    Avoids ``Path.resolve()`` on checked subcomponents so Windows 8.3 short paths
+    remain accepted while internal links are still caught.
     """
     if ".." in path.parts:
         return False
     abs_path = path.absolute()
     if root is not None:
         abs_root = root.absolute()
-        if not abs_path.is_relative_to(abs_root):
+        base = None
+        if abs_path.is_relative_to(abs_root):
+            base = abs_root
+        else:
+            try:
+                resolved_root = abs_root.resolve()
+            except OSError:
+                return False
+            for anc in (abs_path, *abs_path.parents):
+                try:
+                    info = anc.lstat()
+                except FileNotFoundError:
+                    continue
+                if _is_link_info(info):
+                    continue
+                try:
+                    if anc.resolve() == resolved_root:
+                        base = anc
+                        break
+                except OSError:
+                    continue
+        if base is None:
             return False
-        cur = abs_root
-        for part in abs_path.relative_to(abs_root).parts:
+        cur = base
+        for part in abs_path.relative_to(base).parts:
             cur = cur / part
             try:
                 info = cur.lstat()

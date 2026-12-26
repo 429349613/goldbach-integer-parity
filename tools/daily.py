@@ -10,10 +10,10 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).absolute().parents[1]
 if __package__:
-    from .archive_rules import GID_PATTERN, ordinary_path, valid_login
+    from .archive_rules import GID_PATTERN, is_link, ordinary_path, valid_login
 else:  # Standalone script, including python -I.
     sys.path.insert(0, str(ROOT / "tools"))
-    from archive_rules import GID_PATTERN, ordinary_path, valid_login
+    from archive_rules import GID_PATTERN, is_link, ordinary_path, valid_login
 
 PLACEHOLDER = re.compile(r"^(?:TODO|TBD|FIXME)(?:\b|[:：\s-])|^(?:待填|待补|占位)", re.I)
 
@@ -41,8 +41,21 @@ def checked(path, root=None):
     return path
 
 
-def read(path):
-    raw = sys.stdin.buffer.read() if path == "-" else checked(Path(path)).read_bytes()
+def read(path, *, allow_external=False):
+    if path == "-":
+        raw = sys.stdin.buffer.read()
+    else:
+        p = Path(path)
+        if allow_external:
+            require(not is_link(p), f"草稿文件不能是链接 {path}")
+            # A repo-local junction may redirect a draft outside the repository.
+            if p.absolute().is_relative_to(ROOT) or p.resolve().is_relative_to(ROOT.resolve()):
+                raw = checked(p).read_bytes()
+            else:
+                require(p.is_file(), f"草稿文件不存在或非普通文件 {path}")
+                raw = p.read_bytes()
+        else:
+            raw = checked(p).read_bytes()
     return json.loads(raw.decode("utf-8-sig"), object_pairs_hook=fields)
 
 
@@ -271,7 +284,7 @@ def main():
     try:
         extra = None
         if args.cmd == "add":
-            extra = read(args.file)
+            extra = read(args.file, allow_external=True)
             require(isinstance(extra, dict), "须提供一份 JSON 对象")
         elif args.cmd == "receipt":
             extra = {k: vars(args)[k] for k in sorted(RECEIPT)}

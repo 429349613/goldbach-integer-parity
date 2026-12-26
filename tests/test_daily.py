@@ -169,6 +169,37 @@ class DailyTests(unittest.TestCase):
         self.add(impact={"SV-99": "经 BOM 账本核对", "g-bom-ok": "经 BOM 脑洞核对"})
         self.assertIn("来源版本 1", self.cli("check"))
 
+    def test_add_accepts_external_draft_file(self):
+        with tempfile.TemporaryDirectory() as external_dir:
+            draft = Path(external_dir) / "draft.json"
+            draft.write_text(json.dumps(self.row, ensure_ascii=False) + "\n", encoding="utf-8")
+            out = self.cli("add", str(draft))
+            self.assertIn("references/updates/", out)
+            self.assertIn("来源版本 1", self.cli("check"))
+
+    def test_add_rejects_repo_link_to_external_draft(self):
+        external = tempfile.TemporaryDirectory()
+        self.addCleanup(external.cleanup)
+        draft = Path(external.name) / "draft.json"
+        draft.write_text(json.dumps(self.row), encoding="utf-8")
+        linked_dir = self.root / "outbound"
+        self.link_directory(linked_dir, draft.parent)
+        self.assertIn("链接", self.cli("add", str(linked_dir / draft.name), ok=False))
+        self.assertFalse(list(self.folder.iterdir()))
+
+    def test_add_rejects_redirected_draft_inside_repo_and_handles_resolved_root(self):
+        other = self.root / "other"
+        other.mkdir()
+        draft = other / "draft.json"
+        draft.write_text(json.dumps(self.row, ensure_ascii=False) + "\n", encoding="utf-8")
+        linked_dir = self.root / "linked"
+        self.link_directory(linked_dir, other)
+        self.assertIn("链接", self.cli("add", str(linked_dir / "draft.json"), ok=False))
+        sys.path.insert(0, str(SCRIPT.parent))
+        from archive_rules import ordinary_path
+        self.assertTrue(ordinary_path(self.root / "notes" / "ideas" / "g-test.md", self.root.resolve()))
+        self.assertFalse(ordinary_path(linked_dir / "draft.json", self.root.resolve()))
+
 
 if __name__ == "__main__":
     unittest.main()

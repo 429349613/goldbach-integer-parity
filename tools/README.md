@@ -4,7 +4,7 @@
 
 每个脚本只支持其中明确规定的模型、参数和输入。有限实验不能推出所有偶数都有素数表示。
 
-在仓库根运行 `python -B -X utf8 verify.py --reproduce` 可自动发现 `studies/*/verify.py` 和 `tools/spectral/check_*.py`。这些入口只用标准库、无参数、离线运行。资料快照不参与公开复算，只有本机已保存相应快照时才可使用 [intake.py](intake.py)。
+在仓库根运行 `python -B -X utf8 verify.py --reproduce` 可自动发现 `studies/*/verify.py`、`tools/spectral/check_*.py` 和 `tools/models/check_*.py`。这些入口只用标准库、无参数、离线运行。资料快照不参与公开复算，只有本机已保存相应快照时才可使用 [intake.py](intake.py)。
 
 ## 开题查重
 
@@ -49,14 +49,16 @@ python -I -B tools/identity_search.py --root 6 --measure log --holdout 42926 999
 ## 逐偶数研究与资料包
 
 - [脑洞元数据与自动索引](ideas_index.py)校验活跃 `notes/ideas/` 的四行元数据与全库 `g-id` 引用，支持 `list --status open --tier A`、`build` 和 `stats`（WIP 预警）。
-- [文献卡增量提取](import_card_updates.py)从 `references/*.md` 自动识别 `arXiv / hexagon / zenodo / forum` 来源键并去重生成 `daily.py add` 草稿。
+- [文献卡增量提取](import_card_updates.py)从 `references/*.md` 自动识别 `arXiv / hexagon / zenodo / desk / forum / github` 六站来源键并去重生成带上下文的 `daily.py add` 草稿。
 - [增量计划](increment.py)与[每日记录](daily.py)处理查新，见[分站接续](../references/updates/README.md)。
 
+- [check_flip_rigidity_barriers.py](spectral/check_flip_rigidity_barriers.py) 复算固定偶数反射的翻转刚性与多项式屏障。
 - [check_signed_groups.py](spectral/check_signed_groups.py) 复算两端集合反演、四格重叠、交集符号及坏模。
 - [check_free_weights.py](spectral/check_free_weights.py) 核对自由改权的 CRT 计数、跨层消去、局部 Gram 及反向估计常数。
 - [check_halfweight_transfer.py](spectral/check_halfweight_transfer.py) 检查真素数源重配、三因子分层与截点恒等式。
 - [check_cofactor_band.py](spectral/check_cofactor_band.py) 检查双端余因子的离散支撑、频率展开和重配分离。
 - [check_parity_scout.py](spectral/check_parity_scout.py) 核验正权四点证书、平移反例、二次剩余联合行及重新配重。见 [IP-22](../notes/sieve/20261224-429349613-联合二次剩余检验对零素数对模型的排除范围.md)。
+- [check_frey_selmer_key.py](models/check_frey_selmer_key.py)、[check_mult_circle_hadamard.py](models/check_mult_circle_hadamard.py)、[check_signed_expander_key.py](models/check_signed_expander_key.py) 分别核验 Frey 2-Selmer、乘性圆 Hadamard 对角消去与光滑商带号扩展图谱隙的有限模型。
 - [log_cofactor_check.py](log_cofactor_check.py) 以有理区间和逐点乘积比核验[条件筛的常数与有限恒等式](../notes/sieve/20261224-429349613-固定偶数大素因子检测所需的半素数加权上界.md)。
 - [forum_checks.py](forum_checks.py) 对[四组公开讨论](../references/20261224-429349613-研究台公开讨论中的整数二元哥德巴赫线索.md)做局部复算。
 - [intake.py](intake.py) 按关键词只读查询本机资料包。新增 `papers` 逐页查找反射逆定理相关原文，输出版本、页码和来源。命令见[资料地图](../references/20261224-429349613-整数二元哥德巴赫资料地图与增量.md)。
