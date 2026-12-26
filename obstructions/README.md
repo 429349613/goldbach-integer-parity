@@ -2,6 +2,11 @@
 
 每个反例都有条件。若要使用一条排除结论，先比对统计量、变量范围、归一化和允许的误差。改变这些条件时应重新检查反例。
 
+- [IP-45　代数张量、`SL₂` 交比、Witt 进位、切片秩、Heath-Brown 无平方欧拉积与广义维数 `PD(κ)` 奇偶壁垒](20261226-nap-代数张量SL2Witt切片秩与广义维数奇偶壁垒.md) · [标准库复算](../tools/spectral/check_algebraic_tensor_pdkappa_barriers.py)
+- [IP-44　Siegel 零点悖论、Fujii–GUE 显式公式、Maier Regime IV、Rényi/TV 相变与 GMC 反例壁垒](20261226-nap-Siegel零点悖论与FujiiGUE及双侧反常壁垒.md) · [标准库复算](../tools/spectral/check_siegel_gue_regime4_gmc_barriers.py)
+- [IP-43　Sarnak 零熵子移位、Cayley 扩张与 Bonnet–Myers 曲率、素数 Hankel/Nehari 及高阶 Gowers $U^s$ 壁垒](20261226-nap-Sarnak零熵子移位与BonnetMyers及Hankel壁垒.md) · [标准库复算](../tools/spectral/check_sarnak_ricci_hankel_us_barriers.py)
+- [IP-42　Harman 二型临界、Vaughan 次弧 $L^1$ 裂隙、双向孪生分离与 $\delta$-断层 $\chi_M$ 锁壁垒](20261226-nap-Harman二型临界与VaughanL1及双向孪生分离壁垒.md) · [标准库复算](../tools/spectral/check_harman_vaughan_twin_delta_barriers.py)
+- [IP-41　单侧 `2x+5y<4` 与 `5/4` 锁、Machine-C 十分之一地板、Putinar 非负塌缩与 SoS`<2`、带号测度率一及 Linnik `K=3` 证伪壁垒](20261226-nap-双边单侧五比四与Putinar及符号测度率一壁垒.md) · [标准库复算](../tools/spectral/check_bilateral_putinar_rate1_barriers.py)
 - [非回溯谱与白化盒的两个有限反例](20261226-429349613-非回溯谱与白化盒判据的有限反例.md) · [标准库复算](../certificates/finite/ideas/check.py)
 - [IP-40　相邻反射短除数 1/4 不连续、全邻域 1/8 线性预测地板与单点谱隙边界](20261226-429349613-相邻反射短除数不连续与线性预测地板及单点谱隙边界.md)
 - [IP-39　对称删点、相位与第 11 至 25 轮反例](20261226-429349613-第11至25轮新永久强锁与十类证死路线防火墙.md) · [有限权反审](20261226-429349613-有限权谱反例逐项反审.md)
