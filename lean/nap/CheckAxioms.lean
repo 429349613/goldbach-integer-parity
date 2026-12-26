@@ -3,7 +3,7 @@ import NapIntegerParity
 /-!
 # Complete Axiom Audit for `NapIntegerParity` (Author: nap)
 
-Prints `#print axioms` for EVERY public theorem in both modules.
+Prints `#print axioms` for EVERY public theorem across all 11 modules.
 -/
 
 -- Module 1: ZZExhaustionAndParityLoc
@@ -130,3 +130,335 @@ Prints `#print axioms` for EVERY public theorem in both modules.
 #print axioms NapIntegerParity.chen_milestone_rational_bridge
 #print axioms NapIntegerParity.log_inv_b_ip5_lt
 #print axioms NapIntegerParity.chen_2H_ip5_certified_bridge
+
+-- Module 5: Sprint2RigidityAndObstructions
+#print axioms NapIntegerParity.ip25_plus_quadratic_collapse_general
+#print axioms NapIntegerParity.ip25_plus_quadratic_to_linear_boolean
+#print axioms NapIntegerParity.ip25_plus_vector_collapse_boolean
+#print axioms NapIntegerParity.ip25_plus_zero_goldbach_lock
+#print axioms NapIntegerParity.ip25_plus_pigeonhole_domination
+#print axioms NapIntegerParity.ip25_plus_pigeonhole_domination_strict
+#print axioms NapIntegerParity.ip25_plus_weighted_fiber_zero_lock
+#print axioms NapIntegerParity.rigidity_threshold_unified
+#print axioms NapIntegerParity.rigidity_threshold_alpha_one
+#print axioms NapIntegerParity.rigidity_threshold_ip28_rational_values
+#print axioms NapIntegerParity.rigidity_boolean_threshold_iff
+#print axioms NapIntegerParity.rigidity_boolean_forbids_zero_goldbach
+#print axioms NapIntegerParity.rigidity_boolean_grh_half_iff
+#print axioms NapIntegerParity.circularity_metatheorem_c4
+#print axioms NapIntegerParity.bipartite_c4_nondegenerate
+#print axioms NapIntegerParity.quad_prod_intersection_prime_iff
+#print axioms NapIntegerParity.quad_prod_intersection_implies_goldbach
+#print axioms NapIntegerParity.goldbachCount_le_add_two_sdiff
+#print axioms NapIntegerParity.goldbachCount_abs_sub_le_two_symmDiff
+#print axioms NapIntegerParity.offDiagMultEnergy_mono
+#print axioms NapIntegerParity.offDiagMultEnergy_primes_eq_zero
+#print axioms NapIntegerParity.adelSet_properties
+#print axioms NapIntegerParity.dual_torus_exponent_minus
+#print axioms NapIntegerParity.dual_torus_exponent_plus
+#print axioms NapIntegerParity.coprime_totient_eq_mul_pred_iff
+#print axioms NapIntegerParity.coprime_totient_le_mul_pred
+#print axioms NapIntegerParity.sv59_w_evil_sub_w_minus_eq_sq
+#print axioms NapIntegerParity.sv59_w_minus_le_w_evil
+#print axioms NapIntegerParity.sv59_parity_sum_and_gap
+#print axioms NapIntegerParity.sv59_universal_ratio_le_one
+#print axioms NapIntegerParity.asym_pminus_dominance_numerator
+#print axioms NapIntegerParity.asym_pminus_strictly_beats_2d_selberg
+#print axioms NapIntegerParity.asym_pminus_lichtman_plateau
+#print axioms NapIntegerParity.sv62_limit_realizations
+#print axioms NapIntegerParity.sv62_finite_sum_parity_realization
+#print axioms NapIntegerParity.sv62_finite_sum_wminus_and_wplus
+
+-- Module 6: Sprint2Sp33AndSieveBounds
+#print axioms NapIntegerParity.super_universal_reciprocity_j1_eq
+#print axioms NapIntegerParity.super_universal_reciprocity_mod_q1q2
+#print axioms NapIntegerParity.super_universal_reciprocity_j2_eq
+#print axioms NapIntegerParity.super_universal_reciprocity_mod_q1q2'
+#print axioms NapIntegerParity.super_universal_reciprocity_rat_mod_one
+#print axioms NapIntegerParity.exp_hdi4_uv_cancellation
+#print axioms NapIntegerParity.exp_hdi4_nonneg_of_ge_quarter
+#print axioms NapIntegerParity.exp_hyb_a2b4_branches
+#print axioms NapIntegerParity.oldform_L0_invariance_and_decay
+#print axioms NapIntegerParity.sp33_diagonal_record_hierarchy
+#print axioms NapIntegerParity.sp33_area_record_hierarchy
+#print axioms NapIntegerParity.area_ip7_hdi
+#print axioms NapIntegerParity.area_pure_hdi4
+#print axioms NapIntegerParity.area_full_uncond
+#print axioms NapIntegerParity.area_ram_ceil
+#print axioms NapIntegerParity.verts_ip7_hdi_boundaries
+#print axioms NapIntegerParity.verts_pure_hdi4_and_ram_boundaries
+#print axioms NapIntegerParity.verts_full_uncond_boundaries
+#print axioms NapIntegerParity.omega_sym_subset_hdi_c
+#print axioms NapIntegerParity.omega_two_prime_ceil_satisfies_ram_comp
+#print axioms NapIntegerParity.comp_greedy_two_prime_gap
+#print axioms NapIntegerParity.comp_greedy_three_plus_prime_gap
+#print axioms NapIntegerParity.comp_greedy_general_rough_gap
+#print axioms NapIntegerParity.comp_greedy_prefix_overflow_gt_L1
+#print axioms NapIntegerParity.comp_greedy_trichotomy_coverage
+#print axioms NapIntegerParity.comp_greedy_double_wall_at_three_sevenths
+#print axioms NapIntegerParity.sv69_subsumption_exact
+#print axioms NapIntegerParity.b22_complementary_arc_deficits
+#print axioms NapIntegerParity.b22_complementary_arc_deficit_pos
+#print axioms NapIntegerParity.b22_explicit_pair_negative_exponents
+#print axioms NapIntegerParity.fS3_factorization_and_values
+#print axioms NapIntegerParity.s3_single_prime_chebotarev_moments
+#print axioms NapIntegerParity.s3_chebotarev_layer_expectation
+#print axioms NapIntegerParity.s3_chebotarev_expectation_values
+#print axioms NapIntegerParity.s3_mod3_collapse_iff
+-- companion studies flagship additions (Module 6, Sections 5–7)
+#print axioms NapIntegerParity.exp_hdi4_afe_uv_cancellation
+#print axioms NapIntegerParity.hdi4_afe_oldform_dominance_and_g_decay
+#print axioms NapIntegerParity.selberg1965_afe_margins
+#print axioms NapIntegerParity.area_hdi4_afe
+#print axioms NapIntegerParity.verts_hdi4_afe_boundaries
+#print axioms NapIntegerParity.omega_full_subset_hdi4_afe
+#print axioms NapIntegerParity.hdi4_afe_record_supremacy_chain
+#print axioms NapIntegerParity.bilateral_hdi4_afe_ybes_and_deficit
+#print axioms NapIntegerParity.bilateral_2p_deficits_at_three_sevenths
+#print axioms NapIntegerParity.wing_vaughan_type2_embedding_and_tau4_wall
+#print axioms NapIntegerParity.beurling_thm13_power_saving_exponent
+#print axioms NapIntegerParity.beurling_semiprime_shadow_m2_card
+#print axioms NapIntegerParity.maynard_tao_reflected_parity_ceiling
+#print axioms NapIntegerParity.sv66_seven_prime_sign_flip
+#print axioms NapIntegerParity.b22_mellin_repaired_exponents
+#print axioms NapIntegerParity.b22_supersession_ratios_and_gpy_energy
+#print axioms NapIntegerParity.ip23_g6_exact_integral_and_c6
+#print axioms NapIntegerParity.sv68_step1_ratio_ceiling
+#print axioms NapIntegerParity.ip19_semiprime_gap_and_three_prime_zero
+
+-- Module 7: FrontierAndSharpWalls (Section 1: SP-33 Frontier & Higher-Rank Voronoi Walls)
+#print axioms NapIntegerParity.hdi4_afe_dual_window_threshold
+#print axioms NapIntegerParity.hdi4_afe_dual_upper_triangle_in_record
+#print axioms NapIntegerParity.sliver_delta_upper_bounds_and_dual_miss
+#print axioms NapIntegerParity.sliver_area_and_vertices_exact
+#print axioms NapIntegerParity.cond_L5_L6_polygons_and_sliver_fractions
+#print axioms NapIntegerParity.subconvexity_and_moment_thresholds_on_sliver
+#print axioms NapIntegerParity.sliver_vaughan_and_gl3_w4_collision
+#print axioms NapIntegerParity.gl3_voronoi_fkm15_and_balanced_tau3_ceilings
+#print axioms NapIntegerParity.gl3_voronoi_fixed_shift_tau3_deficits_at_three_sevenths
+#print axioms NapIntegerParity.shifted_tau3_star_tau3_dfi_delta_wall
+#print axioms NapIntegerParity.wing_tau4_k0_k1_deficits
+#print axioms NapIntegerParity.wing_tau4_k2_kms_2r_moment_wall
+#print axioms NapIntegerParity.wing_tau4_k3_k4_gl3_gl4_voronoi_deficits
+#print axioms NapIntegerParity.kms_sum_product_zero_collision_multiplicity
+-- Module 7 (Section 2: Post-RH/GRH Explicit-Formula & Nyquist Obstructions)
+#print axioms NapIntegerParity.hermitian_modN_parseval_odd_excess
+#print axioms NapIntegerParity.finset_signed_energy_even_odd_split
+#print axioms NapIntegerParity.hermitian_conspiracy_fraction_and_hadamard_split
+#print axioms NapIntegerParity.gue_form_factor_vanishing_ge_one
+#print axioms NapIntegerParity.nyquist_quarter_alternating_sum_split
+#print axioms NapIntegerParity.nyquist_quarter_point_minorant_collapse
+#print axioms NapIntegerParity.nyquist_quarter_nonneg_kernel_half_leakage
+#print axioms NapIntegerParity.nyquist_quarter_abstract_even_odd_collapse_and_leakage
+#print axioms NapIntegerParity.relative_l2_perturbation_and_conspiracy_identities
+-- Module 7 (Section 3: H_D^perp Fourier, Bilinear & IP-30 / IP-31 Sharpenings)
+#print axioms NapIntegerParity.circle_six_term_cancellation_budget
+#print axioms NapIntegerParity.adel_fourier_pythagorean_orthogonality
+#print axioms NapIntegerParity.neg_tilt_prime_fourier_identity
+#print axioms NapIntegerParity.shifted_composite_mem_adel_iff
+#print axioms NapIntegerParity.shifted_composite_bilinear_zero_error
+#print axioms NapIntegerParity.neg_tilt_upper_shifted_composite_scaling
+#print axioms NapIntegerParity.adel_mirror_character_pigeonhole_lower_bound
+#print axioms NapIntegerParity.selberg_holder_upper_half_phase_transition
+#print axioms NapIntegerParity.selberg_holder_linfty_lower_bound
+#print axioms NapIntegerParity.boolean_subprime_density_cliff
+#print axioms NapIntegerParity.reflection_graph_edge_noise_and_dirichlet_tautology
+#print axioms NapIntegerParity.minimal_hdperp_anticoherence_threshold
+
+-- Module 8: DistributionAndRegime2 (Section 1: Sparse-Voronoi Distribution & Chen Knock-On)
+#print axioms NapIntegerParity.peak_new_eq
+#print axioms NapIntegerParity.mu_new_eq
+#print axioms NapIntegerParity.v_new_crossover_and_anchors
+#print axioms NapIntegerParity.v_new_and_w_new_slope_identities
+#print axioms NapIntegerParity.u_new_branch_dominance_and_admissibility
+#print axioms NapIntegerParity.lichtman_c2_lt_c1
+#print axioms NapIntegerParity.engine_saturation_five_eighths
+#print axioms NapIntegerParity.fixed_level_zero_watt_peaks
+#print axioms NapIntegerParity.sparse_voronoi_naive_refutation_and_oldform_break
+#print axioms NapIntegerParity.repaired_voronoi_fourth_moment_threshold
+#print axioms NapIntegerParity.ils_gram_schmidt_and_level_rp_weight_identities
+#print axioms NapIntegerParity.hecke_squaring_l2_cauchy_schwarz
+#print axioms NapIntegerParity.chen_knockon_certified_bounds
+-- Module 8 (Section 2: B22Separated Smooth Regime II q-vdC & Ceilings C1-C4)
+#print axioms NapIntegerParity.b22_qvdc_beats_bc18_and_dfi97_corners
+#print axioms NapIntegerParity.b22_qvdc_closed_triangle_dominance
+#print axioms NapIntegerParity.b22_crt_and_reciprocity_mod_one
+#print axioms NapIntegerParity.b22_ceiling_c1_single_sided
+#print axioms NapIntegerParity.b22_ceiling_c2_one_step_holder
+#print axioms NapIntegerParity.b22_ceiling_c2_iterated_cs_dual_lp
+#print axioms NapIntegerParity.b22_ceiling_c3_bipartite_schatten_trilinear
+#print axioms NapIntegerParity.b22_ceiling_c4_four_tensor_window
+#print axioms NapIntegerParity.b22_two_step_qvdc_saturation
+#print axioms NapIntegerParity.b22_regime1_vs_regime2_parity_contrast
+#print axioms NapIntegerParity.b22_divisor_collapse_q0_one_identity
+-- Module 8 (Section 3: CFZ 2-Swap Algebraic Telescoping & Euler Factors)
+#print axioms NapIntegerParity.cfz_local_euler_factor_identity
+#print axioms NapIntegerParity.cfz_swap_euler_algebra
+#print axioms NapIntegerParity.cfz_swap_local_factor_p2
+#print axioms NapIntegerParity.cfz_prime_power_b0_plus_b1
+#print axioms NapIntegerParity.cfz_prime_power_higher_term
+#print axioms NapIntegerParity.cfz_prime_power_telescoping_odd_p
+#print axioms NapIntegerParity.cfz_prime_power_telescoping_p2
+#print axioms NapIntegerParity.cfz_residue_local_factors_at_zero
+#print axioms NapIntegerParity.cfz_parity_impostor_collapse_and_wminus_kill
+-- Module 8 (Section 4: Sharp Variational L^infty & Boolean Sub-Prime Cliffs in H_{N^theta}^perp)
+#print axioms NapIntegerParity.hdperp_rescaling_isomorphism
+#print axioms NapIntegerParity.hdperp_selberg_lower_bounds
+#print axioms NapIntegerParity.hdperp_selberg_finite_sum_two_sided_bound
+#print axioms NapIntegerParity.hdperp_zero_gap_at_full_eh
+#print axioms NapIntegerParity.hdperp_shared_critical_buchstab_switch
+#print axioms NapIntegerParity.hdperp_rough_witness_rescaling_exact
+#print axioms NapIntegerParity.hdperp_a_quarter_probability_bounds
+#print axioms NapIntegerParity.hdperp_a_u_sel_deterministic_witness
+#print axioms NapIntegerParity.hdperp_signed_le_nonnegative_dual
+#print axioms NapIntegerParity.hdperp_dual_ratio_strict_separation
+#print axioms NapIntegerParity.hdperp_bounded_density_affine_bijection
+
+-- Module 9: QuadrilinearAndBuchstabSelberg (Section 1: B22Separated 1/12 & 1/6 Records & C5-A/C5-B)
+#print axioms NapIntegerParity.b22_hyperbola_reciprocal_energy_identity
+#print axioms NapIntegerParity.b22_fixed_h_record_closed_triangle
+#print axioms NapIntegerParity.b22_fixed_h_record_corners_and_minkowski
+#print axioms NapIntegerParity.b22_hsum_record_saturates_c1_triangle
+#print axioms NapIntegerParity.b22_hsum_and_j4_gcd_decay_algebra
+#print axioms NapIntegerParity.b22_general_qvdc_p_adic_exponents
+#print axioms NapIntegerParity.b22_q1_outer_cs_diagonal_wall
+#print axioms NapIntegerParity.b22_q1_double_kloosterman_ceilings
+#print axioms NapIntegerParity.b22_q2_determinant_tn_and_bh_deficits
+#print axioms NapIntegerParity.b22_q2_x14_spectral_dispersion_deficits
+#print axioms NapIntegerParity.b22_ceiling_c5a_five_var_fractional
+#print axioms NapIntegerParity.b22_ceiling_c5a_five_var_integer_subsets
+#print axioms NapIntegerParity.b22_ceiling_c5b_smooth_h_bernoulli_window
+#print axioms NapIntegerParity.b22_sparse_physical_matrix_and_master_hierarchy
+-- Module 9 (Section 2: Dark-Matter H_D^perp Mirror, Hurwitz-Kronecker & Puncture Trace Law)
+#print axioms NapIntegerParity.involution_pythagorean_mirror_decomposition
+#print axioms NapIntegerParity.orthogonal_projection_mirror_split
+#print axioms NapIntegerParity.delta_p_reflection_mirror_decomposition
+#print axioms NapIntegerParity.odd_n_parity_closure_cancellation
+#print axioms NapIntegerParity.hurwitz_kronecker_gamma02_divisor_split
+#print axioms NapIntegerParity.hurwitz_kronecker_gamma02_exact_values
+#print axioms NapIntegerParity.zero_diagonal_trace_puncture_identity
+#print axioms NapIntegerParity.multi_pair_rademacher_trace_law
+#print axioms NapIntegerParity.puncture_blindness_cauchy_schwarz_cliff
+#print axioms NapIntegerParity.gl2_sato_tate_catalan_and_divisor_lock
+#print axioms NapIntegerParity.adel_bulk_thinning_swamping_and_overshoot
+#print axioms NapIntegerParity.minor_arc_lp_interpolation_and_exponents
+-- Module 9 (Section 3: Sign-Changing Buchstab-Selberg Sieve in H_{N^theta}^perp)
+#print axioms NapIntegerParity.selberg_peano_finite_difference_and_filter_eq
+#print axioms NapIntegerParity.selberg_p3_positive_measure_zero_locus
+#print axioms NapIntegerParity.selberg_universal_additive_decomposition
+#print axioms NapIntegerParity.selberg_b0_vanishing_r0_and_r2
+#print axioms NapIntegerParity.selberg_r1_exact_classification
+#print axioms NapIntegerParity.billingsley_sieve_ratio_identities
+#print axioms NapIntegerParity.first_order_selberg_breaking_criteria
+#print axioms NapIntegerParity.first_order_theta_thresholds_and_small_theta_wall
+#print axioms NapIntegerParity.zero_bonferroni_min_inequality
+#print axioms NapIntegerParity.certified_grh_selberg_breaking_bounds
+#print axioms NapIntegerParity.exact_transfer_bound_two_sided
+#print axioms NapIntegerParity.multiplicative_liouville_sieve_kernel_locks
+#print axioms NapIntegerParity.degree_one_linear_sieve_odd_parity_vanishing
+#print axioms NapIntegerParity.degree_one_linear_sieve_p4_nonpos
+
+-- Module 10: BHKMAndGRHSqueeze (Section 1: BHKM 6th-Moment x DI82 Thm 6 Distribution Engine)
+#print axioms NapIntegerParity.bhkm_eight_thirteenths_progression_ladder
+#print axioms NapIntegerParity.bhkm_critical_face_linear_system_and_eight_thirteenths
+#print axioms NapIntegerParity.bhkm_pure_selberg_exceptional_cancellation
+#print axioms NapIntegerParity.bhkm_alpha_uniformity_and_midshift_391_632
+#print axioms NapIntegerParity.bhkm_di82_thm6_pure_selberg_admissibility
+#print axioms NapIntegerParity.bhkm_m_decay_and_sixfold_hecke_cs_weight
+#print axioms NapIntegerParity.bhkm_gelbart_jacquet_g10_oldform_cancellation
+#print axioms NapIntegerParity.bhkm_squarefree_oldform_bijection_and_inverse_hecke
+#print axioms NapIntegerParity.bhkm_hard_k_and_ps_pure_selberg_bounds
+#print axioms NapIntegerParity.bhkm_v_new2_main_concavity_and_dominance
+#print axioms NapIntegerParity.bhkm_v_new2_rev_extension_and_refutation
+#print axioms NapIntegerParity.bhkm_u_new2_admissibility_and_lichtman_criterion
+#print axioms NapIntegerParity.bhkm_w_new2_dominates_w_lich
+#print axioms NapIntegerParity.bhkm_sixth_moment_ceiling_one_twentyfourth
+#print axioms NapIntegerParity.bhkm_hol_eis_strict_margins
+#print axioms NapIntegerParity.bhkm_slope_seven_twelfths_antiderivative_kink
+#print axioms NapIntegerParity.bhkm_level1b_two_thirty_three_over_384_system
+#print axioms NapIntegerParity.bhkm_repaired_lemma11_pure_selberg_boundary
+-- Module 10 (Section 2: Certified 8/13 Chen / 2K / D_{1,2} / 1.00 U Central Milestone)
+#print axioms NapIntegerParity.chen_8_13_twoK_shatters_flat_three_fifths
+#print axioms NapIntegerParity.chen_8_13_d12_exceeds_two_point_two_three
+#print axioms NapIntegerParity.chen_8_13_unbalanced_b_cert_log_bridge
+#print axioms NapIntegerParity.chen_8_13_central_smashes_one_U
+#print axioms NapIntegerParity.chen_8_13_rho_one_fifth_and_beta_quarter_admissibility
+#print axioms NapIntegerParity.chen_balanced_flat_five_eighths_obstruction
+#print axioms NapIntegerParity.chen_8_13_balanced_semiprime_upper_bound
+#print axioms NapIntegerParity.pure_smooth_eta_interpolation_kink
+#print axioms NapIntegerParity.chen_five_eighths_engine_saturation_identities
+#print axioms NapIntegerParity.chen_central_convex_kkt_barriers_vs_eight_thirteenths
+-- Module 10 (Section 3: Proved-GRH Variational Squeeze, 2-Prime Z_0-Annihilation & LR Hybrid)
+#print axioms NapIntegerParity.grh_half_h_tri_bounds_and_orthogonality
+#print axioms NapIntegerParity.grh_half_v_star_and_v_lin_global_all_k_bounds
+#print axioms NapIntegerParity.grh_half_five_line_eight_fifths_theorem
+#print axioms NapIntegerParity.grh_half_power_saving_truncation_and_two_thirds_threshold
+#print axioms NapIntegerParity.grh_half_truncated_adversary_all_k_bounds
+#print axioms NapIntegerParity.grh_half_h_square_orthogonality_identities
+#print axioms NapIntegerParity.grh_half_poly4_h2_profile_and_k36_bounds
+#print axioms NapIntegerParity.grh_half_poly4_stratum_bounds_and_squeeze
+#print axioms NapIntegerParity.grh_two_prime_z0_annihilation_r0
+#print axioms NapIntegerParity.grh_two_prime_z0_annihilation_r1
+#print axioms NapIntegerParity.grh_two_prime_z0_annihilation_r2
+#print axioms NapIntegerParity.grh_two_prime_zero_tail_ratio_exceeds_seven
+#print axioms NapIntegerParity.grh_combined_1p2p_certified_and_small_theta_breaks
+#print axioms NapIntegerParity.liouville_rough_hybrid_theorem
+#print axioms NapIntegerParity.liouville_rough_v_theta_all_k_bounds
+#print axioms NapIntegerParity.grh_pure_omega_l6_exact_primal_and_decay
+#print axioms NapIntegerParity.grh_phase_diagram_four_regime_transitions
+
+-- Module 11: MultiBetaSP33AndMaster14Adv (Section 1: Multi-Beta, Tier 4 8/21 & Twin-Prime Chen)
+#print axioms NapIntegerParity.multibeta_five_term_holder_unity_and_weights
+#print axioms NapIntegerParity.multibeta_m_decay_repair_and_counterexample
+#print axioms NapIntegerParity.multibeta_non_even_L10_interpolation_loss
+#print axioms NapIntegerParity.multibeta_alpha_cancellation_and_non_oscillatory
+#print axioms NapIntegerParity.multibeta_exact_crossing_roots_and_tier_peaks
+#print axioms NapIntegerParity.multibeta_strict_rational_hierarchy_and_gap_closures
+#print axioms NapIntegerParity.multibeta_tier4_upgraded_eight_twentyfirsts_and_e_dominance
+#print axioms NapIntegerParity.multibeta_fixed_a_v_pasc_and_v_bhkm_ks_dominance
+#print axioms NapIntegerParity.multibeta_slope_three_halves_antiderivative_crossover
+#print axioms NapIntegerParity.twin_chen_bfi_four_sevenths_guards_and_beta_star
+#print axioms NapIntegerParity.twin_chen_twoK_beats_flat_eight_thirteenths
+#print axioms NapIntegerParity.twin_chen_d12_exceeds_two_point_four_one_five
+#print axioms NapIntegerParity.twin_chen_unbalanced_b_cert_log_bridge
+#print axioms NapIntegerParity.twin_chen_central_sixth_root_and_kkt_capture
+#print axioms NapIntegerParity.multibeta_pure_selberg_tier1_lock_at_alpha_zero
+#print axioms NapIntegerParity.multibeta_hecke_eigenbasis_product_identity_coprime
+-- Module 11 (Section 2: Unconditional Zero-KS SP-33 BHKM6 431/31668)
+#print axioms NapIntegerParity.sp33_bhkm6_holder_and_rho_division_free_split
+#print axioms NapIntegerParity.sp33_bhkm6_linear_form_and_window_threshold
+#print axioms NapIntegerParity.sp33_bhkm6_dual_window_subsumption
+#print axioms NapIntegerParity.sp33_bhkm6_pure_selberg_test_function_positivity
+#print axioms NapIntegerParity.sp33_bhkm6_repaired_oldform_volume_and_ell2_cancellation
+#print axioms NapIntegerParity.sp33_bhkm6_repaired_small_V_pinch_decay
+#print axioms NapIntegerParity.sp33_bhkm6_repaired_noncoprime_super_universal_reciprocity
+#print axioms NapIntegerParity.sp33_bhkm6_polygon_5b_and_comp_greedy_exact
+#print axioms NapIntegerParity.sp33_bhkm6_union_area_431_31668_and_sliver_40_87087
+#print axioms NapIntegerParity.sp33_bhkm6_new_sliver_defining_boundaries_and_bounds
+#print axioms NapIntegerParity.sp33_bhkm6_unconditional_region_subsumes_hdi4_afe
+#print axioms NapIntegerParity.sp33_bhkm6_unconditional_record_supremacy_chain
+-- Module 11 (Section 3: Anti-Template Obstructions & Odd-N Reversals)
+#print axioms NapIntegerParity.dihedral_noncommuting_mod_involutions
+#print axioms NapIntegerParity.shifted_modulus_zero_wraparound_plus_and_minus
+#print axioms NapIntegerParity.odd_n_shifted_modulus_prime_collapse
+#print axioms NapIntegerParity.principal_shift_mirror_character_identity
+#print axioms NapIntegerParity.odd_n_plus_one_polynomial_and_energy_identity
+#print axioms NapIntegerParity.hankel_rank1_antidiagonal_perturbation_ratio
+#print axioms NapIntegerParity.real_quadratic_local_euler_constants_and_odd_n_reversal
+#print axioms NapIntegerParity.titchmarsh_local_2adic_threefold_odd_n_reversal
+#print axioms NapIntegerParity.titchmarsh_f_flip_zero_error_identity
+#print axioms NapIntegerParity.cubic_twin_goldbach_odd_n_vanishing_and_trivariate_parity
+#print axioms NapIntegerParity.quadratic_weyl_mirror_and_same_sign_mirror_identity
+-- Module 11 (Section 4: Non-Ansatz Lower Bounds, Composite Immunity & Master 14x14 / Split-14x17)
+#print axioms NapIntegerParity.universal_non_ansatz_prime_subset_lower_bound
+#print axioms NapIntegerParity.universal_non_ansatz_two_prime_buchstab_selberg_sharpening
+#print axioms NapIntegerParity.universal_composite_swapping_immunity_algebra
+#print axioms NapIntegerParity.master14_truth_matrix_definitions_and_row_survival_counts
+#print axioms NapIntegerParity.master14_unique_and_bottleneck_killers
+#print axioms NapIntegerParity.master14_no_killing_set_of_size_le_two
+#print axioms NapIntegerParity.master14_exact_size_three_classification
+#print axioms NapIntegerParity.master14_adark_2mir_destroys_a3_a10_a13
+#print axioms NapIntegerParity.split14x17_four_disjoint_bottleneck_killers
+#print axioms NapIntegerParity.split14x17_no_killing_set_of_size_le_three
+#print axioms NapIntegerParity.split14x17_exact_size_four_classification_all_24
+#print axioms NapIntegerParity.split14x17_nonlinear_probes_are_pure_density_proxies
