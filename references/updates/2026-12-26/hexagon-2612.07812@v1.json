@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "who": "mars102574-max",
+  "id": "hexagon:2612.07812@v1",
+  "url": "https://hexagonmath.org/2612.07812v1",
+  "aliases": {},
+  "title": "The Binary Goldbach Asymptotic from One-Sided Bounds for Increasing Prime Pairs",
+  "authors": "Yueer Yang",
+  "published": "2026-12-25",
+  "depth": "abstract",
+  "card": "references/20261226-mars102574-max-六站年末增量核读与研究台新等价题面.md",
+  "scope": "核对摘要与题录；混合署名未审预印本，假设受限单侧 Martin 均匀性（递增仿射素数对上界，误差 O(Ch/log^3 h + 1)）。",
+  "delta": "在强于经典筛法的递增素数对单侧上界假设下条件推出二元哥德巴赫渐近式。",
+  "impact": {
+    "general": "属条件归约，单侧素数对上界前提未证，不破固定偶数奇偶壁垒。"
+  },
+  "event": "entry",
+  "previous": null
+}

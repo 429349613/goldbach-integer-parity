@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-26",
+  "who": "mars102574-max",
+  "site": "github",
+  "outcome": "found",
+  "query": "[window eeba36a450ed2b4b 2026-12-24..2026-12-26] 北京时间 2026-12-24 00:00 至 2026-12-26 18:42。核 QSSXHH(9仓/0动)、Visio-Vanitas(46个人仓无新推、buchstab-switching#48)、OurGoldbachProofs/anon-manuscript(8分支，main新增129提交 2a81c1c5..33e7017d，确认MainAssembly.lean未改自72e7a75e)、finite-field-twin-primes-goldbach(1分支无12-24后新提交)及组织35仓。",
+  "hits": [
+    "github:ourgoldbachproofs/anon-manuscript@33e7017d0d168fd010ef76b09c446bdbcda75120",
+    "github:ourgoldbachproofs/anon-manuscript@72e7a75ef9008aa757c7e4e369fee6a5dff1bbd5",
+    "github:ourgoldbachproofs/anon-manuscript@80d65afb4f32eaec8ed993f01960fd0ca3f058f3",
+    "github:ourgoldbachproofs/finite-field-twin-primes-goldbach@ccb4f4160929102332f1be715db558f71ec56f77"
+  ]
+}

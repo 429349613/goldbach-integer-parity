@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "who": "mars102574-max",
+  "id": "hexagon:2612.07831@v1",
+  "url": "https://hexagonmath.org/2612.07831v1",
+  "aliases": {},
+  "title": "Poisson Frequencies in a Signed Sieve for Binary Goldbach",
+  "authors": "Muhamad Wakid",
+  "published": "2026-12-25",
+  "depth": "statement",
+  "card": "references/20261226-429349613-移位素数限制与筛法引文的版本勘误.md",
+  "scope": "核对第 3 页定理 1.3、推论 1.4、第 16 页定理 6.1 与第 31 页式 (12.3)；AI 生成未审预印本，依赖 Re s > 7/8 无零半平面与零点密度，固定偶数 N。",
+  "delta": "按 ab+cd=N 的 Poisson 频率 k 给出稀疏模态与小 k<N^κ 幂次节省，但留下带号总余量 B=limsup E_N^o/X_N <= 0.330 未证。",
+  "impact": {
+    "SV-66": "延续 2612.07344v1 的带号余项分解，核心总余量门槛 B<=0.330 明确未证，不破固定 N 奇偶障碍。"
+  },
+  "event": "entry",
+  "previous": null
+}
