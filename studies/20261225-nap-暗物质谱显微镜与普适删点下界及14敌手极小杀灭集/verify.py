@@ -1,22 +1,16 @@
 #!/usr/bin/env python3
 """
-IP-36 Standalone Verification Suite:
-Dark-Matter Spectral Microscope, Anti-Template Obstructions (Mod-(N+/-1) Dihedral
-Involutions, Prime Reciprocal Polynomial P_A(z) Mahler/Roots/Hankel, Real Quadratic
-L(1, chi_{4mn})), Universal Non-Ansatz Prime-Subset Lower Bound (delta >= rho*theta/4
-& > rho*12.509% + Exact Finite-Scale LP), Universal Composite-Swapping Immunity
-(A_dark^{bal} & A_dark^{2-mir}), Three Non-Linear Probes (Titchmarsh, Twin-Goldbach,
-Gowers U^3-Mirror), and Exhaustive Master 14x14 (2^{14}) & Split-14x17 (2^{17})
-Minimal Killing-Set Theorems.
+IP-36. Fixed-support diagnostics for the integer binary Goldbach problem.
 
-Honest Parity Notice:
-  Fixed-even integer binary Goldbach (1+1) remains OPEN. Perturbative closure against
-  ALL Boolean subsets A subset [1, N-1] (prime-supported or composite-swapping) is
-  proved conditionally on r_P(N) > 0, leaving one exact non-comparative dark-matter gap.
+This module checks finite identities, tests numerical models and solves covering
+problems for explicitly specified matrices. Neither the transfer of sampled
+values to true shifted primes nor the pointwise 1+1 statement is proved here.
+The exact deletion LP certificates are in certificates/finite/ip36/check.py.
 
 Author: nap
-License: Public Research Artifact (Zero-PII, pure Python 3 stdlib, offline)
-Run:     py -3 -E -S -B -X utf8 verify.py
+2026-12-26 revision: 429349613
+License: Public Research Artifact (pure Python standard library, offline)
+Run: py -3.14 -I -B -X utf8 verify.py
 """
 
 import cmath
@@ -24,10 +18,26 @@ import math
 import random
 import time
 from collections import defaultdict
+from fractions import Fraction
+
+if not __debug__:
+    raise RuntimeError("Enable assertions (do not use -O).")
+
+
+def cube_root_floor(n):
+    """An integer cutoff, including equality at perfect cubes."""
+    lo, hi = 0, n + 1
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if mid ** 3 <= n:
+            lo = mid
+        else:
+            hi = mid
+    return lo
 
 
 # =============================================================================
-# PART A: Shared Arithmetic, FFT, Selberg Sieve, Universal Bounds, A_dark,
+# PART A: Shared arithmetic, FFT, Selberg sieve, conditional bounds, A_dark,
 #         Non-Linear Probes, and Exhaustive Master 14x14 & Split-14x17 Cover
 # =============================================================================
 EULER_GAMMA = 0.577215664901532860606512090082402431
@@ -128,7 +138,7 @@ def titchmarsh_constant(N, spf):
 
 
 def singular_series_cubic(N, shift_2h, primes):
-    """Exact Hardy-Littlewood cubic singular series S_3(N; 2h) for (p, p+2h, N-p)."""
+    """Cubic Hardy-Littlewood local product truncated at primes <= 2000."""
     prod = 1.0
     for q in primes:
         if q > 2000:
@@ -192,8 +202,8 @@ def fft_radix2(a, invert=False):
     return a
 
 
-def autoconv_exact(vec):
-    """Exact real autoconvolution r(x) = sum_{a+b=x} vec[a]*vec[b] via radix-2 FFT."""
+def autoconv_fft(vec):
+    """Floating point linear autoconvolution via zero-padded radix-2 FFT."""
     n = len(vec)
     M = 1
     while M < 2 * n:
@@ -208,7 +218,7 @@ def autoconv_exact(vec):
 
 def build_exact_selberg_weights(N, z, spf, mu):
     """
-    Build exact finite-N optimal Selberg upper-bound sieve weights lambda_d (d <= z, sqf, (d,N)=1)
+    Build finite-N Selberg sieve weights in floating point (d <= z, squarefree, (d,N)=1),
     minimizing sum_{d1,d2<=z} lam_{d1} lam_{d2} / phi([d1,d2]) subject to lam_1 = 1.
     Returns (G_z, lam_dict, c_dict) where:
       W_Sel(m) = (sum_{d|m, d<=z} lam_d)^2 = sum_{d|m, d<=z^2} c_d.
@@ -252,7 +262,7 @@ def build_exact_selberg_weights(N, z, spf, mu):
 
 
 def eval_selberg_weight(m, z, lam_d, spf):
-    """Evaluate W_Sel(m) = (sum_{d|m, d<=z} lam_d)^2 exactly."""
+    """Evaluate W_Sel(m) = (sum_{d|m, d<=z} lam_d)^2 with floating coefficients."""
     if m <= 0:
         return 0.0
     facs = [p for p, _ in factorize_int(m, spf) if p <= z and p in lam_d]
@@ -311,11 +321,11 @@ def build_base_models(N, is_p, spf, lam, seed=20261225):
 
 
 # =============================================================================
-# SECTION 1: STRIKE 1 — Universal Non-Ansatz Bound + 2P-BS + Exact Finite LP
+# SECTION 1: Numerical Selberg diagnostics, sampled 2P-BS model, finite LP search
 # =============================================================================
 
 def omega_buchstab(u):
-    """Exact Buchstab function omega(u) on [1, 8] via step-by-step Simpson ODE."""
+    """Numerical Buchstab function by trapezoid steps and linear interpolation."""
     if u < 1.0:
         return 0.0
     if u <= 2.0:
@@ -366,11 +376,11 @@ def lambda_sel_cont(parts, z):
     return res
 
 
-def certified_2p_two_sided_delta(theta=0.50, grid_scale=1.0):
+def grid_2p_two_sided_delta(theta=0.50, grid_scale=1.0):
     """
-    100% deterministic (zero Monte Carlo!) certified two-sided deletion lower bound
-    delta >= (1/2 - e*B_2 + D_2(e)) / (2/theta - e*B_2) from pure 2-prime Buchstab-Selberg Phi_2
-    concentrated near the exact Z_0-annihilation fiber u1, u2 -> (z/2)+.
+    Grid estimate of (1/2 - e B_2 + D_2(e)) / (2/theta - e B_2) for the
+    specified two-prime kernel. Midpoint sums carry no rigorous error enclosure.
+    This expression models a proposed deletion bound, not an arithmetic conclusion.
     """
     z = 0.5 * theta
     u2_min, u2_max, s2_max = 0.1255, 0.148, 0.290
@@ -639,7 +649,7 @@ def lambda_sel_int(parts, z_int):
 def ewens_all_r_2p_two_sided_delta(L=400, theta=0.50, n_samples=32000, seed=20261225):
     """
     Importance-sampled all-r Ewens_L(1) evaluation of 2-prime Buchstab-Selberg
-    two-sided deletion cliff delta_2 > 12.509% (2-prime Buchstab-Selberg Z_0-annihilation).
+    model. Its sample improvement is a diagnostic, not a confidence bound.
     """
     rng = random.Random(seed)
     r = int(round(theta * L))
@@ -735,7 +745,7 @@ def ewens_all_r_2p_two_sided_delta(L=400, theta=0.50, n_samples=32000, seed=2026
 
 def solve_finite_prime_deletion_lp(N, is_p, spf, mu, mode="sqf", tol_scale=0.0):
     r"""
-    Exact Lagrangian dual lower bound + primal greedy-balanced Boolean upper bound
+    Search in floating point for dual witnesses and greedy Boolean candidates
     for minimum deletion fraction delta = |P_N \ A| / pi(N) subject to:
       - A <= P_N, r_A(N) = 0
       - |E_Delta(N; d, N)| <= eps_d for d in D
@@ -783,7 +793,7 @@ def solve_finite_prime_deletion_lp(N, is_p, spf, mu, mode="sqf", tol_scale=0.0):
 
     def eval_dual(u):
         """
-        Exact rigorous lower bound g(u) <= opt(LP) and subgradient sg[mi].
+        Evaluate g(u) and a supergradient numerically. Exact arithmetic is separate.
         w_i = 1 - sum_mi u[mi] * (1_{d|(N-p_i)} - (1/phi(d)) * 1_{(p_i,d)=1}).
         """
         base = 1.0 + sum(u[mi] / phis[mi] for mi in range(m_mod))
@@ -826,7 +836,7 @@ def solve_finite_prime_deletion_lp(N, is_p, spf, mu, mode="sqf", tol_scale=0.0):
         for mi in range(m_mod):
             val -= abs(u[mi]) * eps[mi]
 
-        # Exact subgradient of g(u): sg[mi] = -sum_i a_{d,i} x_i - eps[mi] * sgn(u[mi])
+        # Supergradient of g(u), with an approximate zero test at kinks.
         sum_x = sum(x)
         sg = [0.0] * m_mod
         for mi in range(m_mod):
@@ -847,7 +857,7 @@ def solve_finite_prime_deletion_lp(N, is_p, spf, mu, mode="sqf", tol_scale=0.0):
             sg[mi] = g_i
         return val, sg, x
 
-    # 1. Exact Selberg Dual Witness u_Sel (only uses d <= z^2 in c_dict!)
+    # 1. Selberg dual candidate u_Sel (only uses d <= z^2 in c_dict!)
     mod_to_idx = {d: mi for mi, d in enumerate(moduli)}
     u_sel = [0.0] * m_mod
     for L, cL in c_dict.items():
@@ -856,7 +866,7 @@ def solve_finite_prime_deletion_lp(N, is_p, spf, mu, mode="sqf", tol_scale=0.0):
     sel_val, _, _ = eval_dual(u_sel)
     delta_sel = sel_val / pi_N
 
-    # 2. Subgradient + Momentum Ascent from u_sel (plus zero start) to certify tight LP Dual LB
+    # 2. Supergradient ascent from the better of the Selberg and zero candidates.
     best_val = max(sel_val, len(G_pairs) + (1.0 if has_mid else 0.0))
     best_u = list(u_sel) if sel_val >= best_val - 1e-12 else [0.0] * m_mod
     u = list(best_u)
@@ -878,7 +888,7 @@ def solve_finite_prime_deletion_lp(N, is_p, spf, mu, mode="sqf", tol_scale=0.0):
         for mi in range(m_mod):
             u[mi] += lr * sg[mi]
 
-    # Coordinate refinement pass on best_u (exact 1D golden/bisection boosts dual sharply!)
+    # Local coordinate refinement on four step sizes. No optimality claim.
     u = list(best_u)
     for step_sz in (0.25, 0.08, 0.02, 0.005):
         improved = True
@@ -899,7 +909,7 @@ def solve_finite_prime_deletion_lp(N, is_p, spf, mu, mode="sqf", tol_scale=0.0):
                         break
                 u[mi] = cur
 
-    # Re-verify best_u rigorously (both at tol_scale and at Bool's achieved residual!)
+    # Re-evaluate the best dual candidate at the same tolerance.
     cert_val, _, _ = eval_dual(best_u)
     delta_lp_lb = cert_val / pi_N
     # Note: for any x_bool with |a_d . x_bool| <= max_res_bool, weak duality gives
@@ -951,7 +961,7 @@ def solve_finite_prime_deletion_lp(N, is_p, spf, mu, mode="sqf", tol_scale=0.0):
             pen_j += wt * (res[mi] + dj) ** 2
         add_del(i if pen_i <= pen_j else j)
 
-    # Greedily add non-Goldbach prime deletions until all |res[mi]| <= max(eps[mi], 1.5)
+    # A positive tolerance is used as given. For a zero tolerance, target 1 in the search.
     target_tol = [max(eps[mi], 1.0 if tol_scale == 0.0 else eps[mi]) for mi in range(m_mod)]
     avail = set(non_G)
     while True:
@@ -986,10 +996,19 @@ def solve_finite_prime_deletion_lp(N, is_p, spf, mu, mode="sqf", tol_scale=0.0):
         add_del(best_i)
         avail.remove(best_i)
 
-    # Verify r_A(N) == 0 on Boolean primal
+    # Recompute coverage and the residual directly from the final Boolean set.
     for i, j in G_pairs:
         assert x_bool[i] + x_bool[j] >= 1
-    max_res_bool = max((abs(res[mi]) for mi in range(m_mod)), default=0.0)
+    if has_mid:
+        assert x_bool[mid_i] == 1
+    assert sum(x_bool) == sum_x
+    exact_res = [
+        Fraction(sum(x_bool[i] for i in hits_by_mod[j])) -
+        Fraction(sum_x - sum(x_bool[i] for i in noncop_by_mod[j]), phis[j])
+        for j in range(m_mod)
+    ]
+    assert all(abs(float(v) - r) < 1e-8 for v, r in zip(exact_res, res))
+    max_res_bool = float(max(map(abs, exact_res), default=0))
     delta_bool = sum_x / pi_N
     return {
         "pi_N": pi_N,
@@ -1010,11 +1029,11 @@ def solve_finite_prime_deletion_lp(N, is_p, spf, mu, mode="sqf", tol_scale=0.0):
 def run_adark_strike1(primes, spf, mu, is_p):
     t0 = time.perf_counter()
     print("=" * 92)
-    print("STRIKE 1: UNIVERSAL NON-ANSATZ PERTURBATIVE PRIME-SUBSET LOWER BOUND + EXACT FINITE LP")
+    print("STRIKE 1: SELBERG DIAGNOSTICS, MODEL EXTRAPOLATION AND LP WITNESS SEARCH")
     print("=" * 92)
 
-    # [1A] Exact Selberg Euler-product G_N(z) * S(N) / log(z) -> 1 & 2P-BS Certified Bound
-    print("\n[1A] Exact Selberg Constant G_N(z) ~ log(z)/S(N) & 2-Prime Buchstab-Selberg Certification:")
+    # [1A] A numerical slope and two distinct kernels. No transfer is implemented.
+    print("\n[1A] Finite Selberg slopes and two-prime Buchstab-Selberg models:")
     for N in (1000, 2310, 5000, 10000):
         S_N = singular_series_goldbach(N, spf)
         gz_vals = {}
@@ -1033,25 +1052,29 @@ def run_adark_strike1(primes, spf, mu, is_p):
               f"z=2000:{gz_vals[2000]*S_N/math.log(2000):.4f} | z=8000:{gz_vals[8000]*S_N/math.log(8000):.4f} | "
               f"slope(500..8000)={slope:.5f}")
 
-    # Deterministic 2-prime Buchstab-Selberg two-sided delta > 12.500% + All-r Ewens_400 > 12.509%
+    # Ratio criterion, deterministic quadrature, and a separate sampled model.
     I012 = 1.0 + 0.5 + (math.pi ** 2 / 12.0 - 0.75)
     exp_g = math.exp(EULER_GAMMA)
     rat_zt = I012 / (exp_g - I012)
     assert rat_zt > 7.537 > 7.0
-    d2_cert, e_cert, B2_c, _ = certified_2p_two_sided_delta(0.50, grid_scale=1.0)
-    d2_cert_ref, _, _, _ = certified_2p_two_sided_delta(0.50, grid_scale=1.25)
-    assert d2_cert > 0.125000 and abs(d2_cert - d2_cert_ref) < 2e-5
-    sel_ew, d2_ew, e_ew, B_ew, B0_ew, A_ew = ewens_all_r_2p_two_sided_delta(L=400, theta=0.50, n_samples=32000)
-    d2_cont_ew = 0.125 + (d2_ew - sel_ew)
-    assert d2_cont_ew > 0.12509
-    print(f"  Zero-Tail 2P-BS ratio B_+/B_0 >= {rat_zt:.4f} > 7.0000 (proves delta > rho*12.500% deterministically!)")
-    print(f"  Deterministic Zero-MC 2P-BS Certified (pure Phi_2): delta_2 >= {100*d2_cert:.5f}% "
-          f"(refined: {100*d2_cert_ref:.5f}%, e={e_cert}, B2={B2_c:.4f})")
-    print(f"  All-r Ewens_400 2P-BS (B_+/B_0={(B_ew-B0_ew)/max(1e-9,B0_ew):.1f}): "
-          f"Sel={100*sel_ew:.4f}% -> {100*d2_ew:.4f}% (lift +{100*(d2_ew-sel_ew):.4f}% => continuum {100*d2_cont_ew:.4f}% > 12.509%!)")
+    grid, e_grid, B2, _ = grid_2p_two_sided_delta(0.50, grid_scale=1.0)
+    refined, _, _, _ = grid_2p_two_sided_delta(0.50, grid_scale=1.25)
+    assert grid > 0.125 and abs(grid - refined) < 2e-5
+    assert 0.125 < refined < 0.12509 and grid < 0.12509
+    sel_ew, d2_ew, e_ew, B_ew, B0_ew, _ = ewens_all_r_2p_two_sided_delta(
+        L=400, theta=0.50, n_samples=32000, seed=20261225)
+    extrapolated = 0.125 + (d2_ew - sel_ew)
+    # Regression for this sample only. It cannot certify any limiting constant.
+    assert extrapolated > 0.12509
+    print(f"  Ratio expression = {rat_zt:.10f} > 7, a conditional strict-beat test.")
+    print(f"  Grid estimate {100*grid:.10f}% (refined {100*refined:.10f}%, e={e_grid}, B2={B2:.8f}).")
+    print(f"  Ewens_400 (32000 samples, seed=20261225): B+/B0 ~ {(B_ew-B0_ew)/B0_ew:.2f}, e={e_ew}.")
+    print(f"  Sample {100*sel_ew:.5f}% -> {100*d2_ew:.5f}%; extrapolation {100*extrapolated:.7f}%."
+          " No rigorous continuum or prime-error bound.")
 
-    # [1B] Finite-Scale Exact LP + Selberg Dual Witness on Real Primes P_N
-    print("\n[1B] Finite-Scale Exact LP & Selberg Dual Witness Audit on Real Primes P_N (theta = 1/2):")
+    # [1B] Numerical search is retained for comparison with independent certificates.
+    print("\n[1B] Search estimates: zero tolerance uses squarefree rows, positive tolerances use prime rows.")
+    print("     For exact optima run certificates/finite/ip36/check.py. Bool is a greedy witness.")
     print(f"  {'N':>5s} {'pi':>4s} {'r_P':>4s} {'rho':>5s} {'S(N)':>5s} {'rho/8':>6s} | "
           f"{'raw_del':>7s} {'Sel_LB':>7s} {'LP_LB(0)':>8s} | "
           f"{'LP(.15sN)':>9s} {'Bool(.15)':>9s} {'LP(.5sN)':>8s} {'LP(1sN)':>7s} {'m_sqf':>5s}")
@@ -1081,13 +1104,10 @@ def run_adark_strike1(primes, spf, mu, is_p):
 
 def build_adark_family(N, primes, is_p, spf, mu, lam, seed=20261225):
     """
-    Construct the 3 Boolean exact-PNT-density zero-Goldbach semiprime-swapping adversaries:
-      1. A_dark^{bal,rand}: deletes K0 Goldbach primes, adds K0 random ultra-balanced semiprimes
-                            p1*p2 with p1 in [sqrt(N)/L, sqrt(N)], L = max(3.2, log(N)).
-      2. A_dark^{bal,mir}:  mirror-rebalanced ultra-balanced semiprime swap (capped per p1,
-                            maximizing Selberg W_Sel(N-b) & avoiding small mirror classes b==N mod ell).
-      3. A_dark^{mir-bal}:  mirror-balanced dual: adds K0 composites b (coprime to small primes <= 5)
-                            whose REFLECTION N - b = q1*q2 is an ultra-balanced semiprime!
+    Construct finite Boolean examples with the same cardinality as P_N and
+    no pair at the sampled N. Two variants add balanced semiprimes with
+    p1 >= sqrt(N)/log(N)^1.20. A third adds 2*p, with a possible 4*p fallback,
+    selecting rough odd parts of N-b. These are not existence or AP theorems.
     """
     rng = random.Random(seed + 997 * N)
     M = N // 2
@@ -1190,10 +1210,8 @@ def build_adark_family(N, primes, is_p, spf, mu, lam, seed=20261225):
     for b in B_mir:
         f_bal_mir[b] = 1.0
 
-    # Variant 3: A_dark^{2-mir} (mirror-balanced parity-divisor dual: adds K_need even semiprimes
-    # b = 2*p < N whose reflection N - 2*p has odd part either prime > z or ultra-balanced semiprime
-    # q1*q2 with q1 > z! Passes A3, A13, A13', A5_red, W_Sel, AND ALL A10 (ell nmid N);
-    # killed ONLY by A4, A5_prin (at q=2!), A6, and A9 Sidon W2.1!)
+    # Variant 3: choose b=2p with a rough odd part of N-b. The assertions below
+    # test a low-modulus signed sum; they do not check a uniform A5 or A10 bound.
     mir_cands = []
     for p in primes:
         b = 2 * p
@@ -1287,7 +1305,7 @@ def build_adark_family(N, primes, is_p, spf, mu, lam, seed=20261225):
 
 
 def max_nonprinc_char_diff(f_adv, f_true, N, primes):
-    """Exact max_{ell <= sqrt(N), ell prime, chi != chi_0 mod ell} |S_adv(chi) - S_true(chi)| / sqrt(N)."""
+    """Numerical peak over prime ell <= sqrt(N) and nonprincipal characters."""
     D_lim = int(math.isqrt(N))
     # Collect nonzero differences diff[n] = f_adv[n] - f_true[n]
     nz = [(n, f_adv[n] - f_true[n]) for n in range(1, N) if abs(f_adv[n] - f_true[n]) > 1e-12]
@@ -1296,9 +1314,9 @@ def max_nonprinc_char_diff(f_adv, f_true, N, primes):
     sN = math.sqrt(N)
     max_val = 0.0
     worst_q = 0
-    # Check prime moduli q <= min(D_lim, 61) exactly via discrete log / direct roots
+    # All prime moduli up to the declared cutoff. Values use floating-point roots.
     for q in primes:
-        if q > min(D_lim, 61):
+        if q > D_lim:
             break
         if q == 2:
             continue
@@ -1382,7 +1400,7 @@ def sidon_audit(vec, N, is_p, spf, exact_e4=True):
                     by_p1[p1] += 1
     e4_big_lb = sum(4 * c * (c - 1) for c in by_p1.values())  # 8 * C(c, 2) ordered quadruples
 
-    # 3. Full exact E_x^{off}(A) for N <= 10000
+    # 3. Full E_x^{off}(A) only when exact_e4 is requested by the caller.
     e4_exact = None
     if exact_e4:
         prod_cnt = defaultdict(int)
@@ -1401,10 +1419,10 @@ def sidon_audit(vec, N, is_p, spf, exact_e4=True):
 def run_adark_strike2(primes, spf, mu, lam, is_p):
     t0 = time.perf_counter()
     print("\n" + "=" * 92)
-    print("STRIKE 2: 13TH ADVERSARY A_dark^{bal}(N) & MIRROR-BALANCED DUAL — BRUTAL 14-AXIOM + SELBERG AUDIT")
+    print("STRIKE 2: FINITE COMPOSITE SWAPS, PRINCIPAL COUNTS AND SELBERG RESIDUALS")
     print("=" * 92)
 
-    print("\n[2A] Full 14-Axiom + Selberg Witness + Sidon W2.1 Audit across N in {1000, 2310, 10000, 30000}:")
+    print("\n[2A] Sampled diagnostics at N in {1000, 2310, 10000, 30000}:")
     for N in (1000, 2310, 10000, 30000):
         fam, meta = build_adark_family(N, primes, is_p, spf, mu, lam)
         f_t = fam["TRUE"]
@@ -1415,12 +1433,12 @@ def run_adark_strike2(primes, spf, mu, lam, is_p):
         lam_d = meta["lam_d"]
         p1_lo = meta["p1_lo"]
 
-        # Exact P_P L4 norm for A13 check
-        l4_true = sum(v * v for v in autoconv_exact(f_t)) ** 0.25
+        # Numerical L4 norm via FFT autoconvolution.
+        l4_true = sum(v * v for v in autoconv_fft(f_t)) ** 0.25
 
         print(f"\n  --- Target N = {N} (pi={pi_N}, K0={meta['K_need']}, p1 in [{p1_lo}, {D_lim}], "
               f"|S_bal|={meta['S_bal_cnt']}, z={z}) ---")
-        print(f"      Selberg Capacity Ceiling: Term1(D_del)={meta['term1_del']:.2f} vs "
+        print(f"      Selberg sample: Term1(D_del)={meta['term1_del']:.2f} vs "
               f"TOTAL S_bal W_Sel={meta['cap_Sbal']:.2f} (ratio={meta['cap_Sbal']/meta['term1_del']:.3f}, "
               f"mean W_Sel on S_bal={meta['cap_Sbal']/meta['S_bal_cnt']:.4f})")
         print(f"      {'Model':<14s} | {'||D||2/||P||2':>13s} {'L4/T':>6s} | "
@@ -1431,7 +1449,7 @@ def run_adark_strike2(primes, spf, mu, lam, is_p):
         for name in ("TRUE", "A_del", "A_dark_rand", "A_dark_mir", "A_dark_2mir"):
             f = fam[name]
             d_l2 = math.sqrt(sum((f_t[n] - f[n]) ** 2 for n in range(1, N))) / math.sqrt(pi_N)
-            l4_f = sum(v * v for v in autoconv_exact(f)) ** 0.25
+            l4_f = sum(v * v for v in autoconv_fft(f)) ** 0.25
 
             # Principal AP audit: counts #{n in A : p | n} for primes p <= sqrt(N)
             prin_below_lo = 0
@@ -1474,7 +1492,7 @@ def run_adark_strike2(primes, spf, mu, lam, is_p):
             max_chi, _ = max_nonprinc_char_diff(f, f_t, N, primes)
             in_AA, e4_ex, e4_big = sidon_audit(f, N, is_p, spf, exact_e4=(N <= 2500))
 
-            # Assertions verifying Theorem 2.1 structural facts
+            # Structural checks on these finite examples only.
             if name in ("A_dark_rand", "A_dark_mir"):
                 assert prin_below_lo <= 1, f"{name} leaked prime < p1_lo: {prin_below_lo}"
                 assert l1_prin_below <= meta["K_need"]  # only deleted Goldbach primes < p1_lo
@@ -1484,14 +1502,31 @@ def run_adark_strike2(primes, spf, mu, lam, is_p):
                 tiny_del = sum(1 for p in meta["D_del"] if (N - p) <= z or p <= z)
                 assert abs(ws_diff) <= tiny_del + 1e-9, f"A_dark_2mir failed Selberg O(pi(z)): {ws_diff} vs {tiny_del}"
                 assert abs(sum_c_low) <= 2.0 * tiny_del + 2.0, f"A_dark_2mir leaked C_ell<=z: {sum_c_low}"
+                # Compute individual differences up to sqrt(N), including the
+                # range omitted by the low signed aggregate. Each is rational.
+                def delta_c(ell):
+                    def centered(xs):
+                        hits = sum((N - x) % ell == 0 for x in xs)
+                        return hits - Fraction(sum(x % ell != 0 for x in xs), ell - 1)
+                    return centered(meta["B_mirbal"]) - centered(meta["D_del"])
+                diffs = {ell: delta_c(ell) for ell in primes if ell <= D_lim and N % ell}
+                assert abs(float(sum(dc for ell, dc in diffs.items() if ell <= z)) - sum_c_low) < 1e-10
+                upper = [ell for ell, dc in diffs.items() if ell > z and dc]
+                assert len(upper) == {1000: 8, 2310: 7, 10000: 19, 30000: 32}[N]
+                if N == 10000:
+                    assert diffs[23] == 10 and sum_c_low == 0
+                four_p = sum(b % 4 == 0 for b in meta["B_mirbal"])
+                assert four_p == 0
+                print(f"      2-mir: {four_p} fallback 4p, {len(upper)} nonzero C differences above z,"
+                      f" peak |delta C|={max(map(abs, diffs.values()))}. No uniform A10 test.")
 
             e4_str = f"{e4_big:9d}" if e4_ex is None else f"{e4_big:4d}({e4_ex})"
             print(f"      {name:<14s} | {d_l2:13.4f} {l4_f/l4_true:6.3f} | "
                   f"{prin_below_lo:7d} {max_prin/sN:7.3f} {l1_prin_all/meta['K_need']:8.3f} | "
                   f"{ws_diff:+8.2f} {max_chi:6.3f} {sum_c_low:+7.1f} | {in_AA:5d} {e4_str:>9s}")
 
-    # [2B] Asymptotic Scaling Check of Theorem 2.1 Capacity Ratio up to N = 100,000
-    print("\n[2B] Theorem 2.1 Asymptotic Capacity Ceiling Check (S_bal(N; log N) Selberg & z-Rough Capacity vs K0):")
+    # [2B] Numerical scale comparison, without a lower bound for K0.
+    print("\n[2B] Finite capacity ratios S_bal(N; log N) vs K0, not asymptotic bounds:")
     print(f"  {'N':>7s} | {'K0':>5s} | {'|S_bal|':>7s} {'Theory':>7s} | {'RoughComp/K0':>12s} {'All_W/K0':>9s} {'16*ll/log':>10s}")
     print("  " + "-" * 74)
     for N in (5000, 10000, 30000, 60000, 100000):
@@ -1539,7 +1574,7 @@ def gowers_u3_and_mirror(vec, N):
     Exact sparse computation of:
       1. Unnormalized Gowers U^3 sum U3(A) = sum_h E_+(Delta_h A) = sum_{x,h1,h2,h3} prod A(x+w.h)
       2. Reflection-coupled U^3-mirror sum U3_mir(A; N) = sum_h sum_s r_{Delta_h A}(s) * r_{Delta_h(R_N A)}(s)
-      3. Exact reflection slice s = N - h inside U3_mir (measuring kappa_refl = O(1/N)!)
+      3. Slice s = N - h and its fraction of this sum (not a general operator concentration).
     """
     nz = [n for n in range(1, N) if vec[n] != 0.0]
     m = len(nz)
@@ -1556,7 +1591,7 @@ def gowers_u3_and_mirror(vec, N):
     u3_mir_total = 0.0
     u3_mir_slice = 0.0
 
-    # Precompute r_{Delta_h A}(s) for each h; note r_{Delta_h(R_N A)}(s) == r_{Delta_{-h} A}(2N - s - 2h)!
+    # Delta_h(R_N A)(x) = Delta_{-h}A(N-x), hence r_mirror(s) = r_{-h}(2N-s).
     r_by_h = {}
     for h, pts in by_h.items():
         rc = defaultdict(float)
@@ -1575,8 +1610,9 @@ def gowers_u3_and_mirror(vec, N):
         if not rc_neg:
             continue
         for s, val in rc.items():
-            # Partner sum in Delta_{-h} A is s' = 2N - s - 2h
-            v2 = rc_neg.get(2 * N - s - 2 * h, 0.0)
+            # Equivalently use the +h table at 2*N-s-2*h. Do not shift twice.
+            v2 = rc_neg.get(2 * N - s, 0.0)
+            assert v2 == rc.get(2 * N - s - 2 * h, 0.0)
             if v2 != 0.0:
                 u3_mir_total += val * v2
                 if s == N - h:
@@ -1585,15 +1621,54 @@ def gowers_u3_and_mirror(vec, N):
     kappa_u3 = u3_mir_slice / max(1e-12, u3_mir_total)
     return u3_total, u3_mir_total, u3_mir_slice, kappa_u3
 
+def check_reflection_boundaries(is_p, spf, lam, tau):
+    """Direct pair enumeration on the reflected vector, including the midpoint."""
+    for n in range(4, 21):
+        f = [int(b) for b in is_p[:n]]
+        ref = [0] + f[:0:-1]
 
+        def pairs(vec, h):
+            delta = [(x, vec[x] * vec[x+h]) for x in range(1, n) if 1 <= x+h < n]
+            sums = defaultdict(int)
+            for x, a in delta:
+                for y, b in delta:
+                    sums[x+y] += a*b
+            return sums
+
+        truth = cut = 0
+        for h in range(1-n, n):
+            r, q = pairs(f, h), pairs(ref, h)
+            truth += sum(v * q[s] for s, v in r.items())
+            cut += r[n-h] * q[n-h]
+        assert gowers_u3_and_mirror(f, n)[1:3] == (truth, cut)
+        if n in (8, 9):
+            assert truth == {8: 24, 9: 32}[n]
+
+    # For N=10 the middle prime 5 is deleted in both flip outcomes. Even the
+    # off-diagonal part of R_8 loses the two ordered pairs (3,5) and (5,3).
+    outcomes = {}
+    for seed in range(32):
+        models, _ = build_base_models(10, is_p, spf, lam, seed)
+        a, b = models["TRUE"], models["f_flip"]
+        outcomes[b[3]] = sum(a[x]*a[8-x] - b[x]*b[8-x] for x in range(1, 8) if x != 4)
+        assert sum((a[x] - b[x]) * tau[10-x] for x in range(1, 10)) == 2
+    assert outcomes == {0: 2, 2: 2}
+    for k in (32, 64, 128):
+        n = 2**k
+        assert 2*k**6 < n-1
+        center = Fraction(1, k**2)
+        norm_sq = center**2 + (1-center)**2 / k**6
+        assert center**2 / norm_sq > Fraction(99, 100)
+    print("  Direct mirror sums N=4..20, midpoint correction N=10, and mass-one weight bounds checked.")
 def run_adark_strike3(primes, spf, mu, lam, tau, is_p):
     t0 = time.perf_counter()
     print("\n" + "=" * 92)
-    print("STRIKE 3: THREE NON-LINEAR PRIME-SPECIFIC PROBES BEYOND LINEAR H_D (+ ODD-N LITMUS TEST)")
+    print("STRIKE 3: THREE NONLINEAR DIAGNOSTICS AND ODD-N CONTROLS")
     print("=" * 92)
 
     # Build full battery on N in {1000, 1001, 2310, 2311, 10000, 10001}
     targets = (1000, 1001, 2310, 2311, 10000, 10001)
+    check_reflection_boundaries(is_p, spf, lam, tau)
 
     # ---- [3A] Shifted-Divisor / Titchmarsh Prime-Pair Functional ----
     print("\n[3A] Titchmarsh Shifted-Divisor T_div(A; N) = sum A(n)*d(N-n) & Paired T_div^{(2)}:")
@@ -1612,7 +1687,7 @@ def run_adark_strike3(primes, spf, mu, lam, tau, is_p):
         g_frac = g_contrib / T_p
 
         # Paired T_div^{(2)} on R_z (z = N^{1/3}) for bivariate w_- and w_evil
-        z_rz = int(round(N ** (1.0 / 3.0)))
+        z_rz = cube_root_floor(N)
         t2_rz_T, t2_rz_wm, t2_rz_wev = 0.0, 0.0, 0.0
         for m in range(2, N - 1):
             n = N - m
@@ -1625,6 +1700,10 @@ def run_adark_strike3(primes, spf, mu, lam, tau, is_p):
                 t2_rz_wev += (1.0 + pm * lam[n]) * (1.0 + lam[m] * pn) * w_div
 
         if N % 2 == 0:
+            expected_t = {1000: (10,13,213,260), 2310: (4568,5305,4792,5305),
+                          10000: (2012,2373,103,113)}
+            a, b, c, d = expected_t[N]
+            assert b * t2_rz_wm == a * t2_rz_T and d * t2_rz_wev == c * t2_rz_T
             tdiv_even_cache[N] = T_p
             fam, _ = build_adark_family(N, primes, is_p, spf, mu, lam)
             ratios = {}
@@ -1686,7 +1765,7 @@ def run_adark_strike3(primes, spf, mu, lam, tau, is_p):
                     max_u = max(max_u, abs(sum(vec[n] * vec[n + h2] * vec[N - n] for n in range(1, N - h2))))
             assert max_u == 0.0
             # Bivariate w_-, w_evil AND trivariate w_3 = 1 + lam(a)*lam(b)*lam(c) on R_z (z = N^{1/3})
-            z_rz = int(round(N ** (1.0 / 3.0)))
+            z_rz = cube_root_floor(N)
             g6_T, g6_wm, g6_wev, g6_w3 = 0.0, 0.0, 0.0, 0.0
             for n in range(2, N - 6):
                 m = N - n
@@ -1698,6 +1777,11 @@ def run_adark_strike3(primes, spf, mu, lam, tau, is_p):
                     pm = 1.0 if is_p[m] else 0.0
                     g6_wev += (1.0 + pn * lam[m]) * (1.0 + lam[n] * pm)
                     g6_w3 += (1.0 + lam[n] * lam[a2] * lam[m])  # EXACT 0 on all prime triples!
+            expected_g6 = {1000: ((23,29), (49,58), (32,29)),
+                           2310: ((41,52), (43,52), (51,52)),
+                           10000: ((110,117), (79,78), (110,117))}
+            for value, (num, den) in zip((g6_wm, g6_wev, g6_w3), expected_g6[N]):
+                assert value * den == num * g6_T
             # Uncoupled Gallagher pi_2(A; 6) ratios
             r_adel = sum(base_m["A_del"][n] * base_m["A_del"][n + 6] for n in range(1, N - 6)) / pi2_6
             r_flp = sum(base_m["f_flip"][n] * base_m["f_flip"][n + 6] for n in range(1, N - 6)) / pi2_6
@@ -1710,23 +1794,26 @@ def run_adark_strike3(primes, spf, mu, lam, tau, is_p):
     # ---- [3C] Additive Energy E_+(A), Exact Gowers U^3 & U^3-Mirror, Quadratic-Phase Weyl ----
     print("\n[3C] Additive Energy E_+(A), Exact Gowers U^3 & Reflection-Coupled U^3-Mirror:")
     print(f"  {'N':>5s} {'Par':>4s} | {'E_+(P)':>11s} {'r^2/E_+':>8s} {'kap_H':>7s} | "
-          f"{'E+: Adel/flp/Ad/Aq':>21s} | {'U3_mir(P)':>11s} {'kap_U3':>7s} {'U3m: Adel/flp/Ad/Aq':>21s}")
+          f"{'E+: Adel/flp/Ad/Aq':>21s} | {'U3_mir(P)':>11s} {'slice/U3':>7s} {'U3m: Adel/flp/Ad/Aq':>21s}")
     print("  " + "-" * 116)
     ep_even_cache = {}
     u3m_even_cache = {}
     for N in targets:
         base_m, _ = build_base_models(N, is_p, spf, lam)
         f_t = base_m["TRUE"]
-        r_t = autoconv_exact(f_t)
+        r_t = autoconv_fft(f_t)
         ep_t = sum(v * v for v in r_t)
         punc = (r_t[N] ** 2) / ep_t
-        # Exact autoconvolution Hankel Hilbert-Schmidt reflection concentration kappa_refl(T_A)
+        # Numerical autoconvolution Hankel Hilbert-Schmidt reflection concentration kappa_refl(T_A)
         h_frob2 = sum((N - 1 - abs(x - N)) * (r_t[x] ** 2) for x in range(2, 2 * N - 1))
         kap_h = ((N - 1) * (r_t[N] ** 2)) / h_frob2
 
         do_u3 = (N <= 2500)
         if do_u3:
-            u3_t, u3m_t, _, kap_u3 = gowers_u3_and_mirror(f_t, N)
+            u3_t, u3m_t, mirror_slice, kap_u3 = gowers_u3_and_mirror(f_t, N)
+            expected = {1000: (5434588,36704), 1001: (5361712,0),
+                        2310: (100689688,1786260), 2311: (54588600,6)}
+            assert (u3m_t, mirror_slice) == expected[N]
         else:
             u3_t, u3m_t, kap_u3 = 0.0, 0.0, 0.0
 
@@ -1734,13 +1821,15 @@ def run_adark_strike3(primes, spf, mu, lam, tau, is_p):
             assert abs(ep_t - ep_even_cache[N - 1]) < 1e-6  # Exact P_{N+1} == P_N!
             if do_u3:
                 rat_odd = u3m_t / u3m_even_cache[N - 1]
-                assert rat_odd > 0.70, f"U3_mir odd-N check failed: {rat_odd}"
-                u3_str = f"{u3m_t:11.0f} {kap_u3:7.5f}  ODD/EVEN={rat_odd:.4f} (FAIL)"
+                # The old >0.70 regression used a second shift in the negative-h table.
+                assert round(rat_odd, 6) == {1001: 0.986590, 2311: 0.542147}[N]
+                u3_str = f"{u3m_t:11.0f} {kap_u3:7.5f}  ODD/EVEN={rat_odd:.6f}"
             else:
                 u3_str = "       (N=10001 E_+ IDENTICAL TO 10000!)   "
             print(f"  {N:5d} ODD! | {ep_t:11.0f} {punc:8.6f} {kap_h:7.5f} | "
                   f"  IDENTICAL TO EVEN!  | {u3_str}")
         else:
+            assert abs(ep_t - {1000: 1163832, 2310: 8871919, 10000: 340876453}[N]) < 1e-5
             ep_even_cache[N] = ep_t
             fam, _ = build_adark_family(N, primes, is_p, spf, mu, lam)
             e_r = {}
@@ -1750,7 +1839,7 @@ def run_adark_strike3(primes, spf, mu, lam, tau, is_p):
                 ("Ad", fam["A_dark_mir"]),
                 ("Aq", base_m["A_quarter"]),
             ):
-                rv = autoconv_exact(vec)
+                rv = autoconv_fft(vec)
                 e_r[k] = sum(v * v for v in rv) / ep_t
             # Verify two-sided bracketing A_del < TRUE < f_flip!
             assert e_r["Adel"] < 1.0 < e_r["flp"]
@@ -1763,7 +1852,8 @@ def run_adark_strike3(primes, spf, mu, lam, tau, is_p):
                     ("Ad", fam["A_dark_mir"]),
                     ("Aq", base_m["A_quarter"]),
                 ):
-                    _, um_v, _, _ = gowers_u3_and_mirror(vec, N)
+                    _, um_v, cut_v, _ = gowers_u3_and_mirror(vec, N)
+                    assert cut_v == 0
                     um_r[k] = um_v / u3m_t
                 assert um_r["Adel"] < 1.0 < um_r["flp"]
                 u3_str = (f"{u3m_t:11.0f} {kap_u3:7.5f} "
@@ -1780,8 +1870,7 @@ def run_adark_strike3(primes, spf, mu, lam, tau, is_p):
     base_q, _ = build_base_models(N_q, is_p, spf, lam)
     fam_q, _ = build_adark_family(N_q, primes, is_p, spf, mu, lam)
     # Exact quadratic additive energy E_+^{(2)}(A) = sum_{a^2+b^2=c^2+d^2} A(a)A(b)A(c)A(d)
-    # and exact Weyl identity on prime modulus M_p = 1000003? Even cleaner: direct sparse sum on a^2+b^2
-    # PLUS exact Major-arc (a/q, q <= 16) vs full Parseval integral on M_2(A; N) = r_A(N)!
+    # Direct sparse sums on a^2+b^2.
     def quad_energy(vec):
         nz = [(n, vec[n]) for n in range(1, N_q) if vec[n] != 0.0]
         cnt = defaultdict(float)
@@ -1795,10 +1884,8 @@ def run_adark_strike3(primes, spf, mu, lam, tau, is_p):
                 cnt[a2 + b * b] += 2.0 * va * vb
         return sum(v * v for v in cnt.values())
 
-    # Exact discrete Parseval for M_2(A; N) on Q_grid = 2^10 major-ish sample vs exact identity
-    # Verify exact quadratic Gauss major-arc share for q <= 16 (Farey arcs of width 1/(q*N_q))
-    # Direct exact identity: int_0^1 W_2(A; alpha) conj(W_2(R_N A; alpha)) d alpha == r_A(N)
-    # Compute exact integral on major arcs |alpha - a/q| <= 1/(100*q^2) for q <= 12 via Gauss-Legendre
+    # The full signed integral is r_A(N), since x^2=(N-y)^2 forces x=N-y.
+    # Use reduced arcs q <= 8 with half-width 1/(2*N^2) throughout.
     def eval_W2_pair(vec, alpha):
         re1 = im1 = re2 = im2 = 0.0
         twopi = 2.0 * math.pi * alpha
@@ -1819,7 +1906,23 @@ def run_adark_strike3(primes, spf, mu, lam, tau, is_p):
     qe_ad = quad_energy(fam_q["A_dark_mir"]) / qe_t
     qe_aq = quad_energy(base_q["A_quarter"]) / qe_t
     assert qe_adel < 1.0 < qe_flp
-    # Compute exact major-arc (q <= 8, |alpha - a/q| <= 1/(20000)) integral of M_2(A; N) via 5-pt midpoint
+    # Integrate each frequency analytically and compare to the four-midpoint estimate.
+    # c_q(t) = sum_{d|gcd(t,q)} d mu(q/d) is periodic modulo q.
+    period = math.lcm(*range(1, 9))
+    coefficients = [
+        sum(d * mu[q // d] for q in range(1, 9) for d in range(1, q+1) if q % d == 0 and t % d == 0)
+        for t in range(period)
+    ]
+    rad = 1 / (2*N_q*N_q)
+
+    def integrate_arcs(vec):
+        support = [(i, v) for i, v in enumerate(vec) if v]
+        def kernel(t):
+            factor = math.sin(2 * math.pi * rad * t) / (math.pi * t) if t else 2 * rad
+            return coefficients[t % period] * factor
+        return math.fsum(a*b*kernel(i*i - (N_q-j)**2) for i,a in support for j,b in support)
+
+    full_vals = {}
     maj_vals = {}
     for k, vec in (
         ("TRUE", base_q["TRUE"]),
@@ -1828,7 +1931,7 @@ def run_adark_strike3(primes, spf, mu, lam, tau, is_p):
         ("A_dark_mir", fam_q["A_dark_mir"]),
     ):
         acc = 0.0
-        rad = 1.0 / (2.0 * N_q * N_q)
+        full_vals[k] = sum(vec[i]*vec[N_q-i] for i in range(1, N_q))
         for q in range(1, 9):
             for a in range(q):
                 if math.gcd(a, q) != 1:
@@ -1838,26 +1941,31 @@ def run_adark_strike3(primes, spf, mu, lam, tau, is_p):
                 h = (2.0 * rad) / 4.0
                 for j in range(4):
                     acc += h * eval_W2_pair(vec, ctr - rad + (j + 0.5) * h)
-        maj_vals[k] = acc
+        maj_vals[k] = integrate_arcs(vec)
+        if k == "TRUE":
+            assert abs(acc - 0.24341444498) < 1e-8
+            assert abs(maj_vals[k] - 0.24071130848) < 1e-8
+        assert abs(acc - maj_vals[k]) < 0.01
+    assert full_vals["TRUE"] == 56 and all(v == 0 for k, v in full_vals.items() if k != "TRUE")
     print(f"\n  [3C-Quad] Quadratic-Phase Weyl Audit (N={N_q}):")
     print(f"    E_+^(2)(a^2+b^2=c^2+d^2): TRUE={qe_t:.0f} (IDENTICAL at N=1001!) | "
           f"A_del={qe_adel:.3f}, f_flip={qe_flp:.3f}, A_dark_mir={qe_ad:.3f}, A_quarter={qe_aq:.3f}")
-    print(f"    M_2(A; N) == r_A(N) Major-Arc (q<=8) share: TRUE={maj_vals['TRUE']:.3f}/56, "
-          f"A_del={maj_vals['A_del']:.3f}/0, f_flip={maj_vals['f_flip']:.3f}/0, A_dark_mir={maj_vals['A_dark_mir']:.3f}/0 "
-          f"(>99% of signal & cancellation lives on minor quadratic arcs!)")
+    print("    Signed integrals, q<=8, radius 1/(2N^2):")
+    for name, value in maj_vals.items():
+        print(f"      {name}: arcs={value:.8f}, full={full_vals[name]:.0f}")
+    print(f"    TRUE signed ratio {100*maj_vals['TRUE']/full_vals['TRUE']:.6f}% (not an energy share)")
 
     print(f"[STRIKE 3 PASSED in {time.perf_counter()-t0:.2f}s]")
 
 
 # =============================================================================
-# SECTION 4: STRIKE 4 — Master 13x17 & Split-14x19 Minimal Killing-Set Theorem
+# SECTION 4: STRIKE 4 — master 14x14 and intrinsic 14x17 set covers
 # =============================================================================
 
 def solve_exact_minimal_hitting_sets(matrix, col_indices, col_names, label):
     """
-    100% exhaustive inclusion-minimal killing-set solver over ALL 2^k subsets.
-    Automatically skips zero-kill inert columns (which mathematically cannot belong to
-    any inclusion-minimal hitting set) so even k=19 executes in < 0.02s with 0 error!
+    Enumerate active columns first, then independently test the full power set
+    including inert columns. The input is a fixed classification table.
     """
     n_adv = len(matrix)
     full_mask = (1 << n_adv) - 1
@@ -1899,7 +2007,27 @@ def solve_exact_minimal_hitting_sets(matrix, col_indices, col_names, label):
                     min_size = sz
                 if sz == min_size:
                     min_sets.append(sub)
-
+    # Independent full-mask enumeration. A minimal cover loses coverage on
+    # removing any one of its columns. This rule needs no previous minima.
+    covered = [0] * (1 << len(col_indices))
+    unpruned = set()
+    for mask in range(1, len(covered)):
+        bit = mask & -mask
+        covered[mask] = covered[mask ^ bit] | kill_masks[bit.bit_length() - 1]
+        if covered[mask] == full_mask and all(
+            covered[mask ^ (1 << j)] != full_mask
+            for j in range(len(col_indices)) if mask & (1 << j)
+        ):
+            unpruned.add(mask)
+    restored = {
+        sum(1 << active_pos[j] for j in range(n_act) if (m >> j) & 1)
+        for m in all_minimal
+    }
+    assert restored == unpruned and len(restored) == len(all_minimal)
+    physical = {
+        tuple(sorted(col_indices[j] for j in range(len(col_indices)) if m & (1 << j)))
+        for m in restored
+    }
     print(f"\n  [{label}] Exhaustive over 2^{len(col_indices)} = {1<<len(col_indices)} subsets "
           f"({n_act} active, {len(inert_names)} inert):")
     print(f"    Inert (kill 0/{n_adv}): {', '.join(inert_names)}")
@@ -1908,18 +2036,18 @@ def solve_exact_minimal_hitting_sets(matrix, col_indices, col_names, label):
     for sub in all_minimal:
         names = [col_names[col_indices[active_pos[b]]] for b in range(n_act) if (sub >> b) & 1]
         print(f"      size {len(names)}: {{ {', '.join(names)} }}")
-    return min_size, len(min_sets), len(all_minimal), all_minimal
+    return min_size, len(min_sets), len(all_minimal), physical
 
 
 def run_adark_strike4():
     t0 = time.perf_counter()
     print("\n" + "=" * 92)
-    print("STRIKE 4: MASTER 13x17 & SPLIT-14x19 AXIOMATIC CLASSIFICATION & MINIMAL KILLING-SET THEOREM")
+    print("STRIKE 4: FIXED CLASSIFICATION TABLES, INCLUDING 14x14 AND 14x17 SUBSET COVERS")
     print("=" * 92)
 
-    # Columns (20 total to support both unified A5 and split A5_prin / A5_red / A5_prin_L1,
+    # 21 columns before restriction, supporting both unified and split A5
     # and both non-tautological A16_gal and tautological A16_twinG):
-    # Note: Uniform-in-N A11 (prime N+1) is inert (all True); A13 is comparative minor-arc L^p,
+    # Note: The model for A11 (prime N+1) is inert (all True); A13 is comparative minor-arc L^p,
     # and we also test intrinsic A13' separately.
     col_specs = [
         "A1(Univ)",          # 0
@@ -1945,8 +2073,9 @@ def run_adark_strike4():
         "A16g(Gallag_pi2)",  # 20 (Non-tautological uncoupled Gallagher pi_2(A; 6))
     ]
 
-    # Value True = SURVIVES axiom, False = KILLED by axiom
-    # Check each of the 14 adversaries carefully:
+    # These Boolean labels are inputs to the finite set-cover calculation.
+    # A matrix entry is not derived here from an asymptotic estimate.
+    # True = survives in the input table, False = covered by the column.
     # Columns:         0     1     2     3     4     5     6     7     8     9    10    11    12    13    14    15    16    17    18    19    20
     #                 A1    A2    A3    A4    A5    A6    A7    A8    A9   A10   A11   A12   A13   A14   A15  A16*   A17  A5pr  A5rd  A5L1  A16g
     matrix_14 = [
@@ -1967,8 +2096,8 @@ def run_adark_strike4():
     ]
     assert all(len(r) == len(col_specs) for _, r in matrix_14)
 
-    # Print full 14 x 21 Truth Matrix
-    print("\n[4A] Master 14-Adversary Truth Matrix (. = Survives, K = Killed):")
+    # Print the full 14 x 21 input matrix before the choice of columns.
+    print("\n[4A] Master 14-Adversary Input Matrix (. = Survives, K = Killed):")
     short = ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14",
              "A15", "A16*", "A17", "5pr", "5rd", "5L1", "16g"]
     hdr = f"  {'Adversary':<15s}| " + " ".join(f"{s:>4s}" for s in short)
@@ -2001,9 +2130,10 @@ def run_adark_strike4():
 
     # Scenario 4a: 14 Adversaries (+A_dark^{2-mir}) x A1..A14 (Uniform-in-N, Comp A13)
     # A_dark^{2-mir} BREAKS {A3, A10, A13}! Only {A3, A5, A13} and {A3, A6, A13} survive!
-    ms4a, mc4a, _, _ = solve_exact_minimal_hitting_sets(
+    ms4a, mc4a, _, covers4 = solve_exact_minimal_hitting_sets(
         matrix_14, list(range(14)), col_specs, "14 Adv (+A_dark^{2-mir}) x A1..A14 (Uniform-in-N, Comp A13)")
     assert ms4a == 3 and mc4a == 2
+    assert covers4 == {(2, 4, 12), (2, 5, 12), (2, 3, 9, 12), (2, 8, 9, 12)}
 
     # Scenario 4b: 14 Adversaries (+A_dark^{2-mir}) x A1..A17 NON-TAUTOLOGICAL (Unified A5)
     ms4b, mc4b, _, _ = solve_exact_minimal_hitting_sets(
@@ -2013,14 +2143,19 @@ def run_adark_strike4():
     # Scenario 5: 14 Adversaries x Purely Intrinsic (no A4, no A6, SPLIT A5_prin / A5_red / A5_prinL1, Non-Taut)
     # Columns: A1, A2, A3, A7, A8, A9, A10, A11, A12, A13', A14, A15, A17, A5_prin, A5_red, A5_prinL1, A16g
     split_cols = [0, 1, 2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 20]
-    ms5, mc5, _, _ = solve_exact_minimal_hitting_sets(
-        mat_14_intr, split_cols, col_specs, "14 Adv x INTRINSIC SPLIT-A5 (no A4, no A6, Non-Taut)")
-    assert ms5 == 4
+    labels = list(col_specs)
+    labels[12] = "A13'(intrinsic)"
+    ms5, mc5, _, covers5 = solve_exact_minimal_hitting_sets(
+        mat_14_intr, split_cols, labels, "14 Adv x INTRINSIC SPLIT-A5 (no A4, no A6, Non-Taut)")
+    assert ms5 == 4 and mc5 == 24
+    assert covers5 == {tuple(sorted((2, p, r, z)))
+                      for p in (8, 17, 19) for r in (9, 18) for z in (12, 14, 16, 20)}
+    assert (2, 8, 9, 12) in covers5  # A3, A9, A10, A13' omit both split A5 columns.
 
     # Scenario 6: 13 Adversaries x Purely Intrinsic (no A4, Unified A5, A1..A14 only)
     intr_13_cols = [0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
     ms6, mc6, _, _ = solve_exact_minimal_hitting_sets(
-        mat_13_intr, intr_13_cols, col_specs, "13 Adv x Purely Intrinsic A13' (no A4, Unified A5, A1..A14)")
+        mat_13_intr, intr_13_cols, labels, "13 Adv x Purely Intrinsic A13' (no A4, Unified A5, A1..A14)")
     assert ms6 == 3 and mc6 == 2
 
     print(f"\n[STRIKE 4 PASSED in {time.perf_counter()-t0:.2f}s]")
@@ -2033,7 +2168,7 @@ _BLUESTEIN_CACHE = {}
 
 
 def dft_arbitrary(x, invert=False):
-    """Exact O(n log n) DFT for arbitrary length n via Bluestein chirp-z."""
+    """Floating-point O(n log n) DFT for arbitrary length n via Bluestein chirp-z."""
     n = len(x)
     if n <= 1:
         return [complex(v) for v in x]
@@ -2110,7 +2245,7 @@ def primitive_root_prime_power(p, e):
 
 class ModMCharEngine:
     """
-    Reusable exact fast Dirichlet character transform on (Z/MZ)^* for any M >= 3.
+    Numerical fast Dirichlet character transform on (Z/MZ)^* for any M >= 3.
     Precomputes CRT discrete-log map, parities chi(-1), and exact conductors q_chi | M.
     """
 
@@ -2265,9 +2400,9 @@ def build_models(N, is_p, spf, lam, seed=20261225):
     Build TRUE and univariate zero-Goldbach adversaries on [0..N-1]:
       - TRUE: 1_P on [2, N-1]
       - A_del: IP-31 minimal random Goldbach-pair deletion sub-prime set
-      - A_quarter: EH-optimal 25%-deletion Liouville-coupled sub-prime set
+      - A_quarter: Nominal quarter-deletion Liouville-coupled sub-prime set
       - A_U_Sel: deterministic one-sided {q in P_U : lam(N-q) = +1}
-      - A_rough_2: unconditional sub-25% rough two-sided sub-prime set
+      - A_rough_2: rough two-sided sub-prime set
       - local_neg_tilt: IP-30 Enemy E**(local-neg-tilt) (short-bin mod-3 balanced)
       - f_flip: IP-28 random {0,1,2} prime reflection flip
       - S_alpha: IP-31 Q_cut-rough Boolean set
@@ -2480,7 +2615,7 @@ def run_anti_strike1(spf, is_p, lam):
         for sgn, M in ((+1, N + 1), (-1, N - 1)):
             # Verify (tau_0 o R_N)(x) == (x + sgn) mod M for all x in Z/MZ
             ok = True
-            for x in range(min(M, 200)):
+            for x in range(M):
                 rn = (N - x) % M
                 comp = (-rn) % M
                 if comp != (x + sgn) % M:
@@ -2494,7 +2629,7 @@ def run_anti_strike1(spf, is_p, lam):
         print(f"  N={N:5d} ({'EVEN' if N%2==0 else 'ODD '}): N+1={N+1:5d}={fp_str:14s} (phi={euler_phi(N+1,spf):5d}) | "
               f"N-1={N-1:5d}={fm_str:14s} (phi={euler_phi(N-1,spf):5d}) | <tau_0,R_N>=D_M OK")
 
-    # 1B. Exact Orthogonality + Conductor-Shell Decomposition mod (N+1) and mod (N-1)
+    # 1B. Orthogonality identity and signed conductor-shell terms for M = N + 1.
     print("\n[1B] Shifted-Modulus Jacobi-Mirror Functional J_{N+1}(A; N) Conductor-Shell X-Ray:")
     print(f"  {'N':>5s} {'Par':>4s} {'Model':>14s} | {'r_exact':>7s} {'r_cop':>7s} {'J_tot':>8s} {'err':>8s} | "
           f"{'q=1':>8s} {'1<q<=sN':>8s} {'q>sN':>8s} | {'%>sN_can':>8s}")
@@ -2551,21 +2686,19 @@ def run_anti_strike1(spf, is_p, lam):
                 max_ortho_err = err
             assert err < 1e-8, f"Orthogonality failed at N={N}, {name}: err={err}"
 
-            # Fraction of cancellation (or signal beyond q=1) living in q > sqrt(N)
-            low_sum = j_q1 + j_med
-            if name != "TRUE" and abs(low_sum) > 1e-6:
-                hi_frac = abs(j_hi) / (abs(j_med) + abs(j_hi) + 1e-15) * 100.0
-                # Actually compute cancellation share: -j_hi / j_q1
-                can_share = (-j_hi / j_q1) * 100.0 if abs(j_q1) > 1e-6 else 0.0
+            # Signed ratio, not a fraction of positive energy. A cancellation
+            # ratio above 100% means the intermediate term has the opposite sign.
+            if name == "TRUE":
+                denom, numer = r_cop, j_hi
             else:
-                can_share = (j_hi / max(1e-9, r_cop)) * 100.0 if r_cop > 0 else 0.0
-
+                denom, numer = j_q1, -j_hi
+            share = f"{100*numer/denom:.2f}%" if abs(denom) > 1e-6 else "n/a"
             print(f"  {N:5d} {'EVEN' if N%2==0 else 'ODD ':>4s} {name:>14s} | {r_ex:7.1f} {r_cop:7.1f} {j_tot:8.2f} {err:8.1e} | "
-                  f"{j_q1:8.2f} {j_med:8.2f} {j_hi:8.2f} | {can_share:7.2f}%")
+                  f"{j_q1:8.2f} {j_med:8.2f} {j_hi:8.2f} | {share:>8s}")
             s1_summary[(N, name)] = (r_ex, r_cop, j_q1, j_med, j_hi)
 
         # Also check bivariate w_- and w_evil on z-rough R_z for even N (and odd control)
-        z = int(N ** (1.0 / 3.0))
+        z = cube_root_floor(N)
         rz = [1.0 if (2 <= n < N and spf[n] > z) else 0.0 for n in range(N)]
         lrz = [lam[n] * rz[n] for n in range(N)]
         prz = [1.0 if (2 <= n < N and is_p[n] and spf[n] > z) else 0.0 for n in range(N)]
@@ -2614,9 +2747,15 @@ def run_anti_strike1(spf, is_p, lam):
             assert err_b < 1e-8
             print(f"  {N:5d} {'EVEN' if N%2==0 else 'ODD ':>4s} {bname:>14s} | {'---':>7s} {r_cop_b:7.1f} {jtot:8.2f} {err_b:8.1e} | "
                   f"{jq1:8.2f} {jmed:8.2f} {jhi:8.2f} | {'biv':>8s}")
+    for n, bounds in ((1000, (84.83, 100.18)), (2310, (100.0, 100.0)), (10000, (98.46, 99.67))):
+        ratios = [-100*high/q1 for (m, name), (_, _, q1, _, high) in s1_summary.items()
+                  if m == n and name != "TRUE"]
+        assert len(ratios) == 6
+        assert (round(min(ratios), 2), round(max(ratios), 2)) == bounds
+        print(f"  N={n}: signed cancellation ratios -J_hi/J_1 run from {min(ratios):.2f}% to {max(ratios):.2f}%.")
 
-    # 1C. Also verify exact orthogonality for M = N - 1 and expose exact S^{+1}(chi_0 mod q) = mirror-char leak!
-    print("\n[1C] Exact M = N-1 Orthogonality + Exact Mirror-Character Identity S^{+1}(chi_0 mod q) = (q-2)/(q-1)*|A|_1 - C_q(A; N):")
+    # 1C. M=N-1 uses unshifted and -1 shifted vectors. C_q uses unit mass.
+    print("\n[1C] M=N-1 orthogonality and a principal shift identity with mass restricted to units:")
     for N in (1000, 2310, 10000):
         models, _ = build_models(N, is_p, spf, lam)
         Mm = N - 1
@@ -2644,15 +2783,17 @@ def run_anti_strike1(spf, is_p, lam):
     print(f"  Exact Mod-(N+1) Principal-Shift = Mirror-Character Leak Identity at N=1000, q=7 | (N+1)=1001:")
     for name in ("TRUE", "f_bool", "A_del", "A_quarter", "local_neg_tilt", "f_flip"):
         f = models[name]
-        # Exclude n=q (only prime divisible by q) for clean identity
+        # Both sums exclude every multiple of q, including any inserted composites.
         l1 = sum(f[n] for n in range(2, N) if n % q != 0)
         s_shift_chi0 = sum(f[n] for n in range(2, N) if n % q != 0 and (n + 1) % q != 0)
         cnt_mirror = sum(f[n] for n in range(2, N) if n % q == (N % q))
         c_q = cnt_mirror - l1 / (q - 1)
         rhs = (q - 2) / (q - 1) * l1 - c_q
         assert abs(s_shift_chi0 - rhs) < 1e-10
+        if name == "TRUE":
+            assert sum(f) - l1 == 1 and f[q] == 1
         comp_div_q = sum(f[n] for n in range(2, N) if n % q == 0 and n != q)
-        print(f"    {name:>14s}: S^+1(chi0_7)={s_shift_chi0:6.2f}, (q-2)/(q-1)|A|-C_7={rhs:6.2f}, "
+        print(f"    {name:>14s}: S^+1(chi0_7)={s_shift_chi0:6.2f}, (q-2)/(q-1)*unit_mass-C_7={rhs:6.2f}, "
               f"C_7={c_q:+7.2f}, comp(7|n)={comp_div_q:4.1f}")
 
     print(f"\n[STRIKE 1 DONE in {time.perf_counter()-t0:.2f}s | max orthogonality err = {max_ortho_err:.2e}]")
@@ -2675,7 +2816,7 @@ def eval_poly_fft(coeffs, M_fft):
 
 
 def poly_norms_and_mahler(coeffs, M_fft):
-    """Compute exact unit-circle L1, L2, L4, Linf norms and Mahler measure log M(P_A)."""
+    """Sample unit-circle L1, L2, L4, Linf norms and Mahler measure log M(P_A)."""
     vals = eval_poly_fft(coeffs, M_fft)
     mags = [abs(v) for v in vals]
     invM = 1.0 / M_fft
@@ -2690,7 +2831,7 @@ def poly_norms_and_mahler(coeffs, M_fft):
 
 def aberth_ehrlich_roots(coeffs, max_iter=80, tol=1e-11):
     """
-    Exact overflow-proof Aberth-Ehrlich complex root finder for Q(z) = sum c_j z^j
+    Numerical Aberth-Ehrlich complex root finder for Q(z) = sum c_j z^j
     with c_0 != 0 and c_d != 0 (strips leading/trailing zeros first).
     """
     # Strip trailing zero at z=0 and leading zeros
@@ -2768,7 +2909,7 @@ def erdos_turan_discrepancy(angles):
 
 def argument_principle_winding(coeffs, radius, M_fft=8192, n_sectors=16):
     """
-    Compute exact total interior zero count (via Cauchy phase winding on |z| = radius)
+    Estimate the total interior zero count (via Cauchy phase winding on |z| = radius)
     and per-sector phase winding share across n_sectors angular bins.
     """
     # Scale coeffs by radius^k; strip leading z^{k0} so winding counts non-zero roots
@@ -2817,7 +2958,7 @@ def argument_principle_winding(coeffs, radius, M_fft=8192, n_sectors=16):
 
 def hankel_spectral_norm(vec, n_dim, n_iter=35):
     """
-    Exact top singular value (= operator norm) of symmetric n_dim x n_dim Hankel matrix
+    Estimate the top singular value (= operator norm) of symmetric n_dim x n_dim Hankel matrix
     (H)_{i,j} = vec[i + j + 2] for 0 <= i, j < n_dim (representing 1 <= r, c <= n_dim,
     entry A(r + c) with A(k)=0 if k >= len(vec)), using O(n log n) FFT matvec power iteration.
     """
@@ -2873,7 +3014,7 @@ def run_anti_strike2(spf, is_p, lam):
     print("=" * 88)
 
     # 2A. Exact Odd-N Polynomial Identity + Mahler Measure & Littlewood L^1, L^2, L^4, L^inf Norms
-    print("\n[2A] Exact Unit-Circle Littlewood Norms (L1, L2, L4, Linf) & Mahler Measure log M(P_A):")
+    print("\n[2A] Sampled Unit-Circle Littlewood Norms (L1, L2, L4, Linf) & Mahler Measure log M(P_A):")
     print(f"  {'N':>5s} {'Model':>14s} | {'L1':>7s} {'L2':>7s} {'L4':>7s} {'Linf':>7s} {'logM':>8s} | "
           f"{'dL2/L2':>8s} {'dlogM':>8s} {'||P_D||2':>8s}")
     print("  " + "-" * 96)
@@ -2908,8 +3049,8 @@ def run_anti_strike2(spf, is_p, lam):
                   f"{rel_l2:+7.2f}% {dlogm:+8.4f} {d_l2:8.3f}")
         print("  " + "-" * 96)
 
-    # 2B. Exact All-Roots Aberth-Ehrlich on N = 200 + Argument Principle Winding on N = 200, 400
-    print("\n[2B] Exact Complex Roots (Aberth-Ehrlich, N=200) & Argument Principle Sector Winding (N=200, 400):")
+    # 2B. Numerical Aberth-Ehrlich on N = 200 + Argument Principle Winding on N = 200, 400
+    print("\n[2B] Numerical Complex Roots (Aberth-Ehrlich, N=200) & Argument Principle Sector Winding (N=200, 400):")
     models200, _ = build_models(200, is_p, spf, lam)
     for name in ("TRUE", "A_del", "f_flip"):
         f = models200[name]
@@ -2945,8 +3086,8 @@ def run_anti_strike2(spf, is_p, lam):
             print(f"    N={N:3d} {name:>7s} (deg={deg:3d}): Z(|z|<0.97)={z_in:6.2f}, Z(|z|<1.03)={z_out:6.2f}, "
                   f"Annulus={n_ann:6.2f} ({n_ann/deg*100:5.1f}%) | max_16sec_dev={max_sec_dev:.4f}")
 
-    # 2C. Exact Hankel Matrix H_A and Autoconvolution Hankel Matrix H_{r_A} Spectra
-    print("\n[2C] Exact Hankel Operator Norm ||H_A||_op, Perturbation ||H_P - H_A||_op & Autoconvolution Anti-Diagonal H_{r_A}:")
+    # 2C. Numerical Hankel Matrix H_A and Autoconvolution Hankel Matrix H_{r_A} Spectra
+    print("\n[2C] Estimated Hankel Operator Norm ||H_A||_op, Perturbation ||H_P - H_A||_op & Autoconvolution Anti-Diagonal H_{r_A}:")
     print(f"  {'N':>5s} {'Model':>14s} | {'||H_A||_op':>10s} {'||H_D||_op':>10s} {'rel_H':>8s} | "
           f"{'||Hr_D||_op/||Hr||':>18s} {'||Hr_D||_F/||Hr||_F':>19s}")
     print("  " + "-" * 96)
@@ -2979,12 +3120,17 @@ def run_anti_strike2(spf, is_p, lam):
             return math.sqrt(tot)
 
         frob_rt = hankel_frob(r_t)
-        # Pure rank-1 N-th anti-diagonal puncture: r_punc = r_t except r_punc[N] = 0
+        # A single anti-diagonal is a scalar times the full reversal matrix.
         r_punc_diff = [0.0] * (2 * N - 1)
         r_punc_diff[N] = r_t[N]
         op_punc = hankel_spectral_norm(r_punc_diff, N - 1, n_iter=10)  # exact = r_t[N]!
         assert abs(op_punc - r_t[N]) / max(1.0, r_t[N]) < 1e-4
-        frob_punc = hankel_frob(r_punc_diff)  # exact = sqrt(N-1) * r_t[N]
+        frob_punc = hankel_frob(r_punc_diff)
+        assert abs(frob_punc - math.sqrt(N-1)*r_t[N]) < 1e-8
+        assert abs(r_t[N] - sum(f_t[i]*f_t[N-i] for i in range(1, N))) < 1e-8
+        if N == 2310:
+            assert round(r_t[N]) == 228 and round(100*op_punc/op_rt, 3) == 0.293
+            print("  N=2310 anti-diagonal matrix rank=2309; reported ratio is ||perturbation||/||original||.")
         print(f"  {N:5d} {'TRUE':>14s} | {op_t:10.3f} {'0.000':>10s} {'0.00%':>8s} | "
               f"{'pure-R_N: ' + f'{op_punc/op_rt*100:.3f}%':>18s} {'pure-R_N: ' + f'{frob_punc/frob_rt*100:.3f}%':>19s}")
 
@@ -3004,14 +3150,14 @@ def run_anti_strike2(spf, is_p, lam):
 
 
 # =============================================================================
-# SECTION 4: STRIKE 3 — Real Quadratic Fields Q(sqrt(p(N-p))): Exact L(1, chi_{4mn})
+# SECTION 4: STRIKE 3 — Real Quadratic Fields Q(sqrt(p(N-p))): Truncated L(1, chi_{4mn})
 # =============================================================================
 
 _EULER_GAMMA = 0.5772156649015328606
 
 
 def e1_exact(x):
-    """Exact exponential integral E_1(x) = int_x^inf e^{-t}/t dt to < 1e-15."""
+    """Numerical exponential integral E_1(x) = int_x^inf e^{-t}/t dt to < 1e-15."""
     if x > 36.0:
         return 0.0
     if x <= 2.0:
@@ -3129,7 +3275,7 @@ def squarefree_kernel_and_f(m, n, spf):
 
 def l1_real_quad_primitive(D0, spf, e1_fn, cutoff_mult=2.35):
     """
-    Exact Lavrik/Cohen evaluation of L(1, chi_{D0}) for even fundamental discriminant D0 > 1:
+    Truncated Lavrik/Cohen evaluation of L(1, chi_{D0}) for positive fundamental discriminant D0 > 1:
       L(1, chi_{D0}) = sum_{n>=1} chi_{D0}(n) * [erfc(n*sqrt(pi/D0))/n + E1(pi*n^2/D0)/sqrt(D0)]
     Uses linear spf sieve to propagate chi_{D0}(n) in O(n_max) with only O(n_max/log n_max) Kronecker calls!
     """
@@ -3162,7 +3308,7 @@ def l1_real_quad_primitive(D0, spf, e1_fn, cutoff_mult=2.35):
 
 def rq_local_constants(N, primes):
     """
-    Exact theoretical local-Euler-product constants C_RQ(N) (prime/rough pairs)
+    Truncated (p <= 5000) local-Euler-product constants C_RQ(N) (prime/rough pairs)
     and C_RQ_all(N) (all integer pairs 1 <= m < N/2) from Theorem 3.1.
     """
     c_prime = 1.0
@@ -3187,7 +3333,7 @@ def rq_local_constants(N, primes):
 def run_anti_strike3(primes, spf, is_p, lam):
     t0 = time.perf_counter()
     print("\n" + "=" * 88)
-    print("STRIKE 3: REAL QUADRATIC FIELDS Q(sqrt(p(N-p))) — EXACT L(1, chi_{4mn}) AUDIT")
+    print("STRIKE 3: REAL QUADRATIC FIELDS Q(sqrt(p(N-p))) — TRUNCATED L(1, chi_{4mn}) EVALUATION")
     print("=" * 88)
 
     e1_fast = FastE1Table()
@@ -3220,7 +3366,7 @@ def run_anti_strike3(primes, spf, is_p, lam):
         if err > max_l1_err:
             max_l1_err = err
     assert max_l1_err < 1e-9, f"L(1, chi) benchmark failed: max_err={max_l1_err}"
-    print(f"\n[3A] Exact Lavrik L(1, chi_D0) Benchmark (8 classical real quadratic fields, h=1): "
+    print(f"\n[3A] Numerical Lavrik L(1, chi_D0) Benchmark (8 classical real quadratic fields, h=1): "
           f"max err = {max_l1_err:.2e} | FastE1 err = {max_e1_err:.2e} OK")
 
     # Cross-check one real Goldbach pair at N=1000 against direct truncated Euler product (p <= 4000)
@@ -3239,7 +3385,10 @@ def run_anti_strike3(primes, spf, is_p, lam):
         ep /= (1.0 - kr / p)
     print(f"  Cross-check pair (3, 997) at N=1000 (D0={D0_chk}): Lavrik={l1_lav:.6f} vs EulerProd(p<=4000)={ep:.6f} "
           f"(diff={abs(l1_lav-ep):.4f})")
-
+    cut_short = l1_real_quad_primitive(D0_chk, spf, e1_fast, cutoff_mult=2.25)
+    cut_long = l1_real_quad_primitive(D0_chk, spf, e1_fast, cutoff_mult=6.5)
+    assert D0_chk == 11964 and 1.9e-5 < abs(cut_short - cut_long) < 2.1e-5
+    print(f"  D0={D0_chk}: changing cutoff 2.25 -> 6.5 changes L by {abs(cut_short-cut_long):.3g}.")
     # 3B. Full Evaluation across Even & Odd N in {1000, 1001, 2310, 2311}
     print("\n[3B] Real Quadratic Goldbach Sum L_RQ(A; N) = sum_{1<=m<N/2, mn!=sq} A(m)A(N-m) L(1, chi_{4m(N-m)}):")
     print(f"  {'N':>5s} {'Par':>4s} | {'All_L_RQ':>9s} {'All_mean':>8s} {'C_all':>7s} | "
@@ -3247,10 +3396,11 @@ def run_anti_strike3(primes, spf, is_p, lam):
     print("  " + "-" * 112)
 
     l1_cache = {}
+    measured = {}
     for N in (1000, 1001, 2310, 2311):
         models, meta = build_models(N, is_p, spf, lam)
         half = (N - 1) // 2  # strict 1 <= m < N/2
-        z = int(N ** (1.0 / 3.0))
+        z = cube_root_floor(N)
         c_p_th, c_all_th = rq_local_constants(N, primes)
 
         all_sum = 0.0
@@ -3272,7 +3422,7 @@ def run_anti_strike3(primes, spf, is_p, lam):
             if D0 == 1:
                 continue  # m*n is a perfect square, pole excluded
             if D0 not in l1_cache:
-                l1_cache[D0] = l1_real_quad_primitive(D0, spf, e1_fast, cutoff_mult=2.25)
+                l1_cache[D0] = l1_real_quad_primitive(D0, spf, e1_fast, cutoff_mult=6.5)
             val = l1_cache[D0]
             for p in fp:
                 val *= (1.0 - kronecker_prime(D0, p) / p)
@@ -3310,13 +3460,17 @@ def run_anti_strike3(primes, spf, is_p, lam):
 
         all_mean = all_sum / max(1, all_cnt)
         p_mean = p_sum / p_cnt if p_cnt > 0 else 0.0
+        measured[N] = all_sum, p_sum
         u_str = f"{max_univ:.1f}" if N % 2 == 0 else " --- "
         print(f"  {N:5d} {'EVEN' if N%2==0 else 'ODD ':>4s} | {all_sum:9.2f} {all_mean:8.4f} {c_all_th:7.4f} | "
               f"{p_sum:8.2f} {p_mean:7.4f} {c_p_th:7.4f} | {rz_t:8.2f} {rz_wm:8.2f} {rz_wev:8.2f} | {u_str:>5s}")
         print(f"        Regulator sum sum sqrt(mn)*L1 (=h*log(eps)): All={all_reg_sum:10.1f}, Primes={p_reg_sum:8.1f} "
               f"({p_reg_sum/all_reg_sum*100:5.2f}%) | All w_-/T={all_wm/all_sum:.4f}, w_evil/T={all_wev/all_sum:.4f}"
               + (f" | Rz w_-/T={rz_wm/rz_t:.4f}, w_evil/T={rz_wev/rz_t:.4f}" if rz_t > 0 else " | Rz=0 (odd N)"))
-
+    all_ratio = measured[2311][0]/measured[2310][0]
+    prime_ratio = measured[2311][1]/measured[2310][1]
+    assert 1.47 < all_ratio < 1.48 and 0 < prime_ratio < 0.02
+    print(f"  2311/2310: nonsquare-product sums {all_ratio:.6f}, prime-pair sums {prime_ratio:.6f}.")
     print(f"\n[STRIKE 3 DONE in {time.perf_counter()-t0:.2f}s | cached {len(l1_cache)} distinct D0]")
 
 
@@ -3328,7 +3482,7 @@ def run_anti_strike3(primes, spf, is_p, lam):
 def run_anti_strike4(spf, is_p, lam):
     t0 = time.perf_counter()
     print("\n" + "=" * 88)
-    print("STRIKE 4: MASTER 12-ADVERSARY x 14-AXIOM CLASSIFICATION & MINIMAL KILLING-SET THEOREM")
+    print("STRIKE 4: COVERS OF THE SUPPLIED 12-ADVERSARY x 14-AXIOM TABLE")
     print("=" * 88)
 
     # 4A. Empirical Diagnostic Verification of the 12 Adversaries at N = 10000 (and N = 2310)
@@ -3390,7 +3544,7 @@ def run_anti_strike4(spf, is_p, lam):
     print(f"  {'f_V (demo)':>14s} | {'NO ':>4s} {0:5d} {sum(f_V_demo)/pi_N:6.3f} | "
           f"  (max={fv_max:.2f})     | {fv_l2:13.4f} | {conv_at(f_V_demo, N-2)/r_t_neigh:8.4f}")
 
-    # 4B. Complete 12 x 14 Axiom-vs-Adversary Truth Matrix
+    # 4B. Complete 12 x 14 Axiom-vs-Adversary Input Matrix
     # Convention: True = Adversary SURVIVES (passes) the axiom; False = Adversary is KILLED (violates) the axiom.
     axioms = [
         ("A1",  "Univariate",            True),   # (code, name, is_intrinsic)
@@ -3409,7 +3563,7 @@ def run_anti_strike4(spf, is_p, lam):
         ("A14", "Odd-N consistency",     True),
     ]
 
-    # Rows: 12 adversaries in exact canonical order from mandate
+    # Rows: 12 adversaries in fixed order for this classification
     # Value True = SURVIVES axiom, False = KILLED by axiom
     # Hostile self-audit note on Row 6 (S_alpha): pure non-principal mirror-char C_ell (A10) cancels
     # on S_alpha (verified empirically at N=10000: C_7/sN=+0.018, C_11/sN=-0.004!) because multiples of
@@ -3433,7 +3587,7 @@ def run_anti_strike4(spf, is_p, lam):
     assert len(matrix) == 12
     assert all(len(row) == 14 for _, row in matrix)
 
-    print("\n[4B] Complete 12 x 14 Axiom-vs-Adversary Truth Matrix (. = Survives, K = Killed):")
+    print("\n[4B] Complete 12 x 14 Axiom-vs-Adversary Input Matrix (. = Survives, K = Killed):")
     hdr = "  " + f"{'Adversary':<16s}| " + " ".join(f"{a[0]:>3s}" for a in axioms) + " | Surv"
     print(hdr)
     print("  " + "-" * (len(hdr) - 2))
@@ -3488,7 +3642,7 @@ def run_anti_strike4(spf, is_p, lam):
             print(f"      size {len(names)}: {{ {', '.join(names)} }}")
         return min_size, min_sets, all_minimal
 
-    # Case 1: Full 14 axioms with comparative A13 (||P_P - P_A||_{L^p} = o(||P_P||_{L^p}), composite N+1)
+    # Case 1: Full 14 columns with comparative A13 (||P_P - P_A||_{L^p} = o(||P_P||_{L^p}), composite N+1)
     ms1, sets1, min1 = solve_minimal_killing_sets(matrix, range(14), "Case 1: All 14 Axioms (comparative A13, composite N+1)")
     assert ms1 == 3 and len(sets1) == 4 and len(min1) == 4
 
@@ -3511,28 +3665,23 @@ def run_anti_strike4(spf, is_p, lam):
 
     # Case 4: What happens if you drop A3 (Boolean) OR drop A13 (Minor-arc L^p / Full PNT density)?
     # Check unique-killer bottlenecks!
-    print("\n  [4C] Unique-Killer Bottleneck Proof (Machine-Verified):")
+    print("\n  [4C] Single-column covers within the input table:")
     for i, (nm, row) in enumerate(matrix_prime_np1):
         killers = [axioms[c][0] for c in range(14) if not row[c]]
         if len(killers) == 1:
             print(f"    BOTTLENECK: {nm:<16s} survives 13/14 axioms — KILLED UNIQUELY BY {killers[0]} ({axioms[int(killers[0][1:])-1][1]})!")
     # Check zero-kill axioms (kill 0 of the 12)
     zero_kill = [f"{axioms[c][0]}({axioms[c][1]})" for c in range(14) if all(row[c] for _, row in matrix_prime_np1)]
-    print(f"    INERT AXIOMS (kill 0/12 uniformly in N): {', '.join(zero_kill)}")
+    print(f"    INERT AXIOMS (kill 0/12 in this table): {', '.join(zero_kill)}")
 
-    # Verify the 13th-Adversary abstract dark-matter gap:
-    # A hypothetical non-comparative A_dark passing ALL 14 axioms still has eta_mir = -S(N)/log(N) in H_D^perp!
-    print("    13TH-ADVERSARY NON-COMPARATIVE GAP: {A3, A13, A5/A6/A10} kills all 12 constructed")
-    print("      perturbative adversaries ONLY because A_del/A_quarter/A_U_Sel perturb P_N assuming r_P(N)>0;")
-    print("      an intrinsic non-comparative {0,1} gap remains: coupling Boolean primality directly to")
-    print("      kappa_refl = Omega(1) inside the q_chi > sqrt(N) / minor-arc dark-matter shell.")
+    print("    Cover counts are conditional on the input labels. No classification of all possible sets follows.")
 
     print(f"\n[STRIKE 4 DONE in {time.perf_counter()-t0:.2f}s]")
 
 def main():
     t_all = time.perf_counter()
     print("=" * 90)
-    print("IP-36 — DARK-MATTER MICROSCOPE, UNIVERSAL DELETION BOUND & 14-ADVERSARY KILLING SETS")
+    print("IP-36 — FINITE MIRROR TESTS, DELETION MODELS AND GIVEN ADVERSARY TABLES")
     print("=" * 90)
     primes, spf, mu, lam, tau, is_p = sieve_all(105000)
 
@@ -3542,7 +3691,7 @@ def main():
     run_anti_strike3(primes, spf, is_p, lam)
     run_anti_strike4(spf, is_p, lam)
 
-    # Part II: Universal Prime-Subset Bound, A_dark^{bal}/A_dark^{2-mir} Immunity, 3 Non-Linear Probes, 14x14 & Split-14x17
+    # Part II: finite deletion diagnostics, Boolean examples, nonlinear probes and covers.
     run_adark_strike1(primes, spf, mu, is_p)
     run_adark_strike2(primes, spf, mu, lam, is_p)
     run_adark_strike3(primes, spf, mu, lam, tau, is_p)
@@ -3550,7 +3699,7 @@ def main():
 
     elapsed = time.perf_counter() - t_all
     print("\n" + "=" * 90)
-    print(f"IP-36 ALL 8/8 STRIKES VERIFIED & PASSED IN {elapsed:.2f}s (Integer 1+1 remains OPEN)")
+    print(f"IP-36 ALL 8/8 STRIKES VERIFIED & PASSED IN {elapsed:.2f}s (finite checks; 1+1 remains open)")
     print("=" * 90)
 
 

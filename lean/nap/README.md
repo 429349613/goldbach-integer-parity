@@ -2,7 +2,7 @@
 
 2026-12-25 · 作者：`nap` · 工具链：`leanprover/lean4:v4.36.0`（Mathlib rev `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`）
 
-本目录包含 **11 个独立模块**共 **422 条公开定理**（全量 `lake --wfail build` 与 `CheckAxioms.lean` 逐条复核通过）。**本形式化包不含对整数 $1+1$ 哥德巴赫猜想的证明**；外部已发表解析输入（如 BHKM 2020、Deshouillers–Iwaniec 1982、Maynard 2025、Lichtman 2023、Pascadi 2026 与 WZS 平滑转移）不在本包内公理化，也不作任何未证假设。
+本目录包含 **11 个独立模块**共 **422 条公开定理**（全量 `lake --wfail build` 与 `CheckAxioms.lean` 逐条复核通过）。**本形式化包不含对整数 $1+1$ 哥德巴赫猜想的证明**；外部已发表解析输入（如 BHKM 2020、Deshouillers–Iwaniec 1982、Maynard 2025、Lichtman 2023、Pascadi 2026 与 WZS 平滑转移）不在本包内公理化，仅核验各定理陈述中的有限计算和条件推论。
 
 ## 编译与复核前置条件
 
@@ -10,11 +10,20 @@
 
 ```sh
 lake exe cache get
-lake --wfail build
-lake env lean CheckAxioms.lean
+lake --wfail build NapIntegerParity
+lake --wfail env lean -DwarningAsError=true CheckAxioms.lean
 ```
 
 > 提示：请勿执行 `lake update`，以保持与 `lake-manifest.json` 锁定的 Mathlib 修订号一致。
+
+## 六标记陈氏计算的适用范围
+
+本包保留原声明和证明。下列旧常数只用于定理中写明的算术比较。应用修正后的端点时，改用主包 [SV70Rounding](../IntegerParity/Sieve/SV70Rounding.lean) 的条件定理，详细参数见[主包说明](../README.md)。
+
+- `chen_2H_ip5_certified_bridge` 要求 $2K\le6.7573404$，并用 $J=0.473468914617$。SV-70 的新上界分别为 6.75734042 和 0.473468914618。应用 `SV70.chen_2H_outward`，平衡盒上界取 0.811857。
+- `chen_knockon_certified_bounds` 只比较历史值，$2K\le6.6999738$ 的来源仍须另证。主包 `SV70.historical_price_comparison` 明列此假设。
+- `chen_8_13_*` 中的历史端点应与现行 SV-83 输入区分。现在取 $2K\le6.5653412$、$L\ge5.33903290$，可由 `SV70.eight_thirteenths_outward` 得 $D>2.2305479$。中央项的六位输入给出下界 1.020505，达到 1.020508 要用 `SV70.central_prices_outward` 的八位输入。
+- `twin_chen_*` 的 SV-82 输入取 $2K\le6.4974841$、$L\ge5.49149505$，对应 `SV70.twin_outward`。旧 40 箱比较中的 1.024821 和 1.053420 只能作历史比值的分母，不能据此断言现行网格或连续核的最优值。
 
 ## 模块概览
 
@@ -23,15 +32,15 @@ lake env lean CheckAxioms.lean
 | [`NapIntegerParity/ZZExhaustionAndParityLoc.lean`](NapIntegerParity/ZZExhaustionAndParityLoc.lean) | 45 | 半程除数奇偶局域、多边形面积、`thm:DI12` 单调性、五/四支覆盖与双/三素硬墙 |
 | [`NapIntegerParity/U4BeurlingAndDeskObstructions.lean`](NapIntegerParity/U4BeurlingAndDeskObstructions.lean) | 18 | `U4BeurlingCapacityObstruction` 10 行归约、`B22` `U=5` 四环见证、研究台奇偶锁与乘积平方奇偶锁 |
 | [`NapIntegerParity/SV68GL2AndAngularBounds.lean`](NapIntegerParity/SV68GL2AndAngularBounds.lean) | 28 | 偶-`Ω` 半程和归零、`SV-66/67/68` 与 `IP-25` 奇偶锁、悬崖权反例、角向 LP 上界与 `GL_2` 不确定性指数 |
-| [`NapIntegerParity/NonHarmonicObstructionsAndChenMilestone.lean`](NapIntegerParity/NonHarmonicObstructionsAndChenMilestone.lean) | 26 | 内素数伸缩相消、Gowers `U^2/U^3/U^4` 盲性、`p`-进进位矩阵、WZS Lemma 5.1、六标记望远镜与超 `2 H_N` / `b_cert` 有理阈值桥 |
+| [`NapIntegerParity/NonHarmonicObstructionsAndChenMilestone.lean`](NapIntegerParity/NonHarmonicObstructionsAndChenMilestone.lean) | 26 | 内素数伸缩相消、Gowers `U^2/U^3/U^4` 盲性、`p`-进进位矩阵、WZS Lemma 5.1、六标记望远镜及给定有理输入时的 `2 H_N` 与 `b_cert` 阈值 |
 | [`NapIntegerParity/Sprint2Sp33AndSieveBounds.lean`](NapIntegerParity/Sprint2Sp33AndSieveBounds.lean) | 54 | `SP-33` 零 Kim–Sarnak 全对角 `3/7` 与面积 `179/13440`、中央六次根四标记切换筛变分、Maynard–Tao 截断与 `B22` 封堵 |
 | [`NapIntegerParity/Sprint2RigidityAndObstructions.lean`](NapIntegerParity/Sprint2RigidityAndObstructions.lean) | 36 | 乘性 Sidon `W2.1` 零 GRH 排合、素性三难、Beurling `L^2` 边界、主攻线四零边界与 22 项 A 层奇偶壁垒 |
 | [`NapIntegerParity/Sprint3FrontierAndSharpWalls.lean`](NapIntegerParity/Sprint3FrontierAndSharpWalls.lean) | 35 | `SP-33` `37/49280` 组合紧性与 `GL_3/GL_4` Voronoi 壁垒、后 GRH 零点 Nyquist `Δ=1/4` 墙与全阶重标度同构 |
 | [`NapIntegerParity/Sprint3DistributionAndRegime2.lean`](NapIntegerParity/Sprint3DistributionAndRegime2.lean) | 44 | 任意移位 `8527/14080` 与光滑盒 `5/8` 饱和定理、`B22` 光滑二区 `C1–C4` 天花板、CFZ 二交换套叠与 `A_quarter` 零缺口 |
 | [`NapIntegerParity/Sprint3QuadrilinearAndBuchstabSelberg.lean`](NapIntegerParity/Sprint3QuadrilinearAndBuchstabSelberg.lean) | 40 | `B22` 光滑二区初等 `1/12` 固定 `$h$` 与 `1/6` `C1` 饱和、`C5` 穷举、单点穿孔盲性迹律与变号 Buchstab–Selberg 破 `4/3` |
-| [`NapIntegerParity/Sprint3BHKMAndGRHSqueeze.lean`](NapIntegerParity/Sprint3BHKMAndGRHSqueeze.lean) | 45 | 纯 Selberg 零 KS 零 Watt `8/13` 突破、六标记陈氏 `G+C_{1/6}≥1.020508 U` / `2K≤6.5653411`、`8/5` 与 `4/(4-3θ)` 双向夹逼及无条件 Volterra |
-| [`NapIntegerParity/Sprint3MultiBetaSP33AndMaster14Adv.lean`](NapIntegerParity/Sprint3MultiBetaSP33AndMaster14Adv.lean) | 51 | 偶整数多 `β` 五项 Hölder `18595/29984` & `19301/31111`、Tier 4 全移位 `5/8` (`|a|≤x^{8/21}`)、孪生陈氏 `5/8`、`SP-33` 零 KS `431/31668`、普适非模型删点下界与内核 `decide` 14 敌手极小杀灭集 |
-| **合计（`CheckAxioms.lean` 全量审计）** | **422** | 标准基础依赖，零未证假设 |
+| [`NapIntegerParity/Sprint3BHKMAndGRHSqueeze.lean`](NapIntegerParity/Sprint3BHKMAndGRHSqueeze.lean) | 45 | 纯 Selberg 零 KS 零 Watt `8/13` 突破、六标记陈氏的历史有理输入与对数阈值、`8/5` 与 `4/(4-3θ)` 双向夹逼及无条件 Volterra |
+| [`NapIntegerParity/Sprint3MultiBetaSP33AndMaster14Adv.lean`](NapIntegerParity/Sprint3MultiBetaSP33AndMaster14Adv.lean) | 51 | 偶整数多 `β` 五项 Hölder `18595/29984` & `19301/31111`、Tier 4 的 `5/8` 指数条件（`\|a\|≤x^{8/21}`）、孪生陈氏 `5/8` 有理比较、`SP-33` 零 KS `431/31668`、普适非模型删点下界与内核 `decide` 14 敌手极小杀灭集 |
+| **合计（`CheckAxioms.lean` 全量审计）** | **422** | 仅使用标准基础公理，条件命题保留各自前提 |
 
 ## 全部 422 条公开定理清单
 
@@ -143,7 +152,7 @@ lake env lean CheckAxioms.lean
 
 ### 模块 4：`NonHarmonicObstructionsAndChenMilestone.lean`（26 条）
 
-内素数伸缩相消、Gowers `U^2/U^3/U^4` 盲性、`p`-进进位矩阵、WZS Lemma 5.1、六标记望远镜与超 `2 H_N` / `b_cert` 有理阈值桥。
+内素数伸缩相消、Gowers `U^2/U^3/U^4` 盲性、`p`-进进位矩阵、WZS Lemma 5.1、六标记望远镜及给定有理输入时的 `2 H_N` 与 `b_cert` 阈值。
 
 92. `NapIntegerParity.moebius_inner_dilation_pair_zero`
 93. `NapIntegerParity.inner_dilation_unweighted_collapse`
@@ -408,7 +417,7 @@ lake env lean CheckAxioms.lean
 
 ### 模块 10：`Sprint3BHKMAndGRHSqueeze.lean`（45 条）
 
-纯 Selberg 零 KS 零 Watt `8/13` 突破、六标记陈氏 `G+C_{1/6}≥1.020508 U` / `2K≤6.5653411`、`8/5` 与 `4/(4-3θ)` 双向夹逼及无条件 Volterra。
+纯 Selberg 零 KS 零 Watt `8/13` 突破、六标记陈氏的历史有理输入与对数阈值、`8/5` 与 `4/(4-3θ)` 双向夹逼及无条件 Volterra。
 
 327. `NapIntegerParity.bhkm_eight_thirteenths_progression_ladder`
 328. `NapIntegerParity.bhkm_critical_face_linear_system_and_eight_thirteenths`
@@ -458,7 +467,7 @@ lake env lean CheckAxioms.lean
 
 ### 模块 11：`Sprint3MultiBetaSP33AndMaster14Adv.lean`（51 条）
 
-偶整数多 `β` 五项 Hölder `18595/29984` & `19301/31111`、Tier 4 全移位 `5/8` (`|a|≤x^{8/21}`)、孪生陈氏 `5/8`、`SP-33` 零 KS `431/31668`、普适非模型删点下界与内核 `decide` 14 敌手极小杀灭集。
+偶整数多 `β` 五项 Hölder `18595/29984` & `19301/31111`、Tier 4 的 `5/8` 指数条件（`\|a\|≤x^{8/21}`）、孪生陈氏 `5/8` 有理比较、`SP-33` 零 KS `431/31668`、普适非模型删点下界与内核 `decide` 14 敌手极小杀灭集。
 
 372. `NapIntegerParity.multibeta_five_term_holder_unity_and_weights`
 373. `NapIntegerParity.multibeta_m_decay_repair_and_counterexample`

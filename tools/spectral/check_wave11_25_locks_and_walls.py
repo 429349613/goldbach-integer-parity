@@ -1,8 +1,11 @@
 """IP-39. Offline finite checks only, Python 3.12+ standard library."""
 
+if not __debug__:
+    raise RuntimeError("Assertions are required for these certificates.")
+
 
 def early_obstructions():
-    """Finite witnesses for seven early obstructions. 429349613, Python 3.12+."""
+    """Eight early obstructions in six groups, by 429349613."""
 
     from collections import Counter
     from fractions import Fraction as F
@@ -180,7 +183,7 @@ def early_obstructions():
         check_split()
         check_warti()
         check_occgb()
-        print("Early obstructions: seven finite witness families passed", flush=True)
+        print("Early obstructions: eight sections in six finite check groups passed", flush=True)
 
     main()
 
@@ -188,7 +191,7 @@ def early_obstructions():
 def later_obstructions():
     """Counterexamples and finite identities for the late obstruction card."""
     from fractions import Fraction as Q
-    from math import gcd, log, exp
+    from math import gcd, log, exp, isqrt
     from cmath import exp as ce
     from math import tau
     from collections import Counter
@@ -264,6 +267,14 @@ def later_obstructions():
 
 
     def transforms():
+        # The unit restriction may prevent all wrap even when M < N-1.
+        for k in (1, 5, 7, 11, 19, 101):
+            p, w = 3, 2*k
+            M, N = p*w, p*w+4
+            assert gcd(p, w*N) == 1 and M < N-1
+            allowed = {a for a in range(1, N) if gcd(a, M) == 1}
+            assert not any(t-a in allowed for a in allowed for t in (N-M, N+M))
+            assert any(N-a in allowed for a in allowed)
         for n in (50,70):
             for p in (7,11,13):
                 M=6*p
@@ -300,6 +311,22 @@ def later_obstructions():
             for l in (1,2,4,8,16):
                 a,b=haar(q,l)
                 assert a==b
+        # PHI: the sign is unchanged for equal exponent parity, not just primes.
+        def sign(m):
+            value = 1
+            for p in range(2, isqrt(m)+1):
+                while m % p == 0:
+                    value = -value
+                    m //= p
+            return -value if m > 1 else value
+
+        for a in range(1, 7):
+            for b in range(1, 7):
+                for k, ell in ((1, 1), (5, 7), (9, 11)):
+                    actual = 1 - sign(k*3**a)*sign(ell*5**b)
+                    predicted = 1 - sign(k)*sign(ell)
+                    assert (actual == predicted) == ((a+b) % 2 == 0)
+        assert 1-sign(4)*sign(16) == 0
         # PHI-DFLOW: compare primitive local geometric sums at positive real exponents.
         for p in (3,5,7,11,101):
             a,b=Q(1,p*p),Q(1,p**3)
@@ -307,6 +334,7 @@ def later_obstructions():
             lhs=1+k*sum((-a)**i+(-b)**i for i in range(1,31))
             rhs=1-k*(a/(1+a)+b/(1+b))
             assert abs(lhs-rhs)<3*a**31
+            assert 1-k*a/(1+a) == (1-a/(p-2))/(1+a)
         for z in (31,61,127):
             primes=[k for k in range(2,z+1) if all(k%d for d in range(2,k))]
             N=1
@@ -318,7 +346,7 @@ def later_obstructions():
             for v in range(1,65):
                 if gcd(u,v)==1:
                     assert (u+v)*pow(v,-1,u)%u==1
-        print('JMRN, PWTA, drift, Haar, character bias, PHI and W8 checks passed', flush=True)
+        print('JMRN no-wrap, PWTA, drift, Haar, character bias, PHI exponent parity and W8 passed', flush=True)
 
     stability()
     transforms()
@@ -421,8 +449,12 @@ def spectral_and_deletion():
         low = 16*min(values)/pi_hi**3-err
         high = 16*max(values)/pi**3+err
         assert Fraction(92108295, 10**8) < low < high < Fraction(92108296, 10**8)
-        print(f"HDST ST probabilities in ({float(lo):.11f}, {float(hi):.11f}), "
-              f"({float(low):.11f}, {float(high):.11f}) [rounded endpoints]", flush=True)
+        def endpoint(x, upper=False):
+            s = 10**11
+            z = -((-x*s)//1) if upper else (x*s)//1
+            return f"{z//s}.{z%s:011d}"
+        print(f"HDST ST probabilities within [{endpoint(lo)}, {endpoint(hi, True)}], "
+              f"[{endpoint(low)}, {endpoint(high, True)}] (outward bounds)", flush=True)
 
 
     def _hdst_mul(bounds, other):
@@ -620,7 +652,7 @@ def spectral_and_deletion():
             for k in (weights if n == 420 else (12,24)):
                 basis = _hdst_basis(k, n, f, g, e4, e6)
                 coeff, mul, trace = _hdst_hecke(k, basis)
-                sqfree_l = sqfree_p = 0
+                sqfree_l = sqfree_l_hi = sqfree_p = sqfree_p_hi = 0
                 sl = sh = pl = ph = al = ah = pos = total = 0
                 for a,b,r,s in pairs:
                     if s == 2:
@@ -645,7 +677,9 @@ def spectral_and_deletion():
                         ph += 2*high
                         if s == 4:
                             sqfree_l += 2*lo
+                            sqfree_l_hi += 2*hi
                             sqfree_p += 2*low
+                            sqfree_p_hi += 2*high
                 unit = _HDST_UNIT
                 assert sl > 0 and pl > 0 and al > 0
                 assert max(sh-sl, ph-pl, ah-al)*10**6 < unit
@@ -659,7 +693,10 @@ def spectral_and_deletion():
                     assert values[:2] == expected[weights.index(k)]
                 else:
                     assert values == {12: (73007,90547,42913), 24: (19596,25644,12178)}[k]
-                print(f"HDST k={k} L,P,adv (cents)={values} positive mixed={pos}/{total}", flush=True)
+                squarefree = (cents(sqfree_l, sqfree_l_hi), cents(sqfree_p, sqfree_p_hi))
+                assert max(sqfree_l_hi-sqfree_l, sqfree_p_hi-sqfree_p)*10**6 < unit
+                print(f"HDST k={k} L,P,adv (cents)={values} positive mixed={pos}/{total} "
+                      f"squarefree L,P (cents)={squarefree}", flush=True)
 
 
     def check_hdst():
@@ -826,22 +863,56 @@ def spectral_and_deletion():
         def rows(x):
             return [-sum(x[n-a*b] for a in u) for b in (7,11)]
         assert rows(base) == [0,0] and rows(multi) == [-2,-2]
-        # Test both formal coordinates log 13, log 17 and their sum.
-        v = (13,17,21,25)
-        for x,y in ((1,0),(0,1),(1,1)):
-            beta = [0]*n
-            beta[13],beta[17] = x,y
+        def beta_symbols(vs, cutoff):
+            # Each prime-power divisor above the cutoff contributes log p.
+            # Retain primes as formal labels and include the divisor d=v.
+            out = [()] * n
+            for v in vs:
+                terms = []
+                for d in range(cutoff+1, v+1):
+                    if v % d:
+                        continue
+                    p = next(i for i in range(2, d+1) if d % i == 0)
+                    rest = d
+                    while rest % p == 0:
+                        rest //= p
+                    if rest == 1:
+                        terms.append(p)
+                out[v] = tuple(terms)
+            return out
+
+        old_block = (13, 17, 21, 25)
+        old = beta_symbols(old_block, 7)
+        shifted = shift(old)
+        assert [old[b] for b in old_block] == [(13,), (17,), (), (5,)]
+        assert {b for b in range(n) if shifted[b] and b not in old_block} == {33}
+        assert shifted[33] == (5,)
+        # Half the initial inner product has one term log(5) log(17).
+        assert [(i, j) for b in old_block for i in old[b] for j in shifted[b]] == [(5, 17)]
+
+        v = (13, 25, 21, 33)
+        labels = beta_symbols(v, 11)
+        assert [labels[b] for b in v] == [(13,), (5,), (), ()]
+        assert {b for b, terms in enumerate(shift(labels)) if terms} == {21, 33}
+        indices = {n-a*b for b in v for a in u}
+        assert len(indices) == 8 and min(indices) > 0
+        # Polarization checks all quadratic identities for log(13), log(5).
+        for weights in ({13: 1, 5: 0}, {13: 0, 5: 1}, {13: 1, 5: 1}):
+            beta = [sum(weights[p] for p in terms) for terms in labels]
             twist = shift(beta)
-            spectrum(beta,twist)
+            spectrum(beta, twist)
             signal = [0]*n
             for b in v:
                 for a in u:
                     signal[n-a*b] = -twist[b]
-            target2 = [-sum(signal[n-a*b] for a in u) for b in v]
-            assert target2 == [2*twist[b] for b in v]
-            assert sum(beta[b]*t for b,t in zip(v,target2)) == 0
-            assert sum(twist[b]*t for b,t in zip(v,target2)) == 2*(x*x+y*y)
-        print("Tier 3/4: exact cyclic autocorrelations, protected grid and row contrast", flush=True)
+            target = [0]*n
+            for b in v:
+                target[b] = -sum(signal[n-a*b] for a in u)
+            assert target == [2*t for t in twist]
+            assert sum(z*t for z,t in zip(beta, target)) == 0
+            assert sum(z*t for z,t in zip(twist, target)) == 2*sum(z*z for z in beta)
+        print("Tier 3/4: exact autocorrelations, protected grid and row contrast. "
+              "V=7 fails at 25 and 33. V=11 on (13,25,21,33) passes.", flush=True)
 
 
     def check_hdst_locks():

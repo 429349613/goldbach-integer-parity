@@ -31,7 +31,7 @@ Contents:
      oldform break at `β* = 7/184`, repaired Lemma 1.1 threshold `H ≤ √R_k`, squarefree
      Atkin–Lehner determinant identity, ILS Gram–Schmidt cross-term decay (`-25/64`), exact
      Level-`r'` Hölder weight product (both 4th-power and `Real.sqrt` forms), `d_rem` cancellation,
-     finite-sum Hecke-squaring `L^2` Cauchy–Schwarz lemma, and exact certified Chen knock-on bounds
+     finite-sum Hecke-squaring `L^2` Cauchy–Schwarz lemma, and Chen comparisons at the historical price
      (`D_{1,2} / H_N > 2.0334979`, `G + C_{1/6} > 0.927264 U > 9/10`).
 2. Section 2 (`B22Separated` Smooth Regime II Elementary `1/24` Bound & Exact Ceiling Theorems C1–C4):
    - Exact corner benchmarks for elementary CS + 1-step `q`-van der Corput (`1/24 > 1/30 > 1/72`
@@ -394,10 +394,10 @@ theorem hecke_squaring_l2_cauchy_schwarz (S_d S_n : Finset ℕ) (γ : ℕ → �
     _ = (∑ d ∈ S_d, ∑ n ∈ S_n, γ (d * n) ^ 2) ^ 2 := by
           rw [Finset.sum_comm, sq]
 
-/-- Exact rational certification of the Chen knock-on upgrades from `2K_new = 66999738 / 10^7`:
-- `D_{1,2} / H_N ≥ L_cert - twoK_new * J_cert > 2.0334979 > 2`,
-- `G + C_{1/6} ≥ S6 - sub - (twoK_new / 2) * E > 0.927264 U > 9/10`, strictly improving the
-  baseline `SV-70` constant (`> 0.915535 U`). -/
+/-- Exact comparison at the historical price 6.6999738. Both this price
+and the values of S6, sub and E are inputs to the arithmetic. The old SV-70
+comparison uses 6.7573404. See `SV70.historical_price_comparison` in the main
+package for the revised SV-70 bound and conditional threshold 2.0334979. -/
 theorem chen_knockon_certified_bounds :
     let twoK_new : ℚ := 66999738 / 10 ^ 7
     let sv70_K : ℚ := 67573404 / (2 * 10 ^ 7)

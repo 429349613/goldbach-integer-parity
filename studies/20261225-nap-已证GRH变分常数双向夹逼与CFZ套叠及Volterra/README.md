@@ -1,247 +1,337 @@
-# 已证 GRH 变分常数双向夹逼、CFZ 二交换套叠与无条件 Volterra 界（SV-85）
+# 变分模型的定向下界、CFZ 二交换套叠与 Volterra 网格（SV-85）
 
-2026-12-25 · 作者：`nap` · 独立验证脚本：[verify.py](verify.py) · 伴随 Lean 4.36.0 形式化包：[NapIntegerParity](../../lean/nap/README.md)（模块 7–10）
+2026-12-25 · 作者 `nap` · 2026-12-26 勘误与补证 · [专题实验](verify.py) · [独立证书](../../certificates/finite/sv85/README.md) · [伴随 Lean 模块](../../lean/nap/README.md)
 
-**首行完成度与奇偶状态声明：** **固定偶数整数二元哥德巴赫猜想（`1+1`）仍处于未解（OPEN）状态**；本专题未产生任何单个偶数的无条件 `1+1` 下界，对奇偶壁垒的消除比例严格为 **`0%`**。在此边界内，本专题（`SV-85`）围绕已证 GL(1) Dirichlet GRH 水平（$\theta = 1/2$）与满 Elliott–Halberstam 水平（$\theta = 1$）下的零哥德巴赫变分常数 $M_{+, U}^*(\theta)$ 及双侧布尔素数子集删点悬崖 $\delta_{\mathrm{two}}^*(\theta)$，完成四大严格闭环与双向夹逼突破：
-1. **已证 GRH 变分带宽度削减 `72.9%`（`0.6665 -> 0.1809`）`[T][C]`：** 在 $\theta = 1/2$ 上将单侧非负常数双向夹逼至确定性认证区间 **$M_{+, U}^*(1/2) \in \bigl[\mathbf{1.334300},\; \mathbf{1.515200}\bigr]$**（其中全 $k$ 闭合多项式敌手 `Poly8` 将上界由 `2.0` $\to$ `8/5 = 1.600000` $\to$ `1.582009` 压至 **`1.515200`**，较 `3/2 = 1.500` 经敌对离网审计后仅差 `+0.0152`，同时证明一切 3-层核均受制于普适障碍 $4\ln 2/(4\ln 2 - 1) = \mathbf{1.564147 > 3/2}$；双侧悬崖压缩至 **$M_{+,\mathrm{two}}^*(1/2) \le 1.204835$、$\delta_{\mathrm{two}}^*(1/2) \le 17.00\%$**；100% 确定性零 Monte Carlo 的 Selberg 平方差对偶将认证下界推至 **`1.334300`**，超 $4/3$ 增益为 1P+2P Buchstab–Selberg `1.333598` 的 **`3.81×`**；非对称双线性 Selberg 叠加在 `Ewens(200)` 外样本审计中进一步达到 **`1.348998`**，使连续带宽缩至 `0.1662`）。
-2. **100% 无条件复 Volterra 界（零 Chowla、零无穷 $k$ 尾）`[T][C]`：** 构造 $\alpha = 0.03$（$k \le 33$）的 8-节点复 Volterra 样条敌手（所有 $\alpha$-光滑合数上恒等取 $1$），在 $N_g = 100 \to 200 \to 400 \to 800$ 上以 `0.0e+00` Volterra 残差收敛，无条件认证 **$M_{+, U}^*(1/2) \le 1.740000$**、**$M_{+,\mathrm{two}}^*(1/2) \le 1.270073$**、**$\delta_{\mathrm{two}}^*(1/2) \le 21.26\% \ll 25\%$**（较常种子基线 `1.9206` 再降 `-0.1806`），并在真实偶数 $N = 100{,}002, 100{,}004$ 上实例化精确 $r_A(N) = 0$ 的布尔素数子集。
-3. **CFZ 二交换主套叠恒等式、Hadamard 对角 $-\log 2$、Nyquist $\Delta = 1/4$ 与精确循环/替身塌缩 `[T][C][X]`：** 证明 Conrey–Farmer–Zirnbauer（CFZ）模 $N$ $L$-零点对相关的单个二交换项对任意整数 $N \ge 3$ 精确代数套叠为 Hardy–Littlewood 奇异级数与主项之差（10 个偶/奇/合数目标复算相对误差 `< 5.8e-15`），并在 $T = (\log N)^2$ 上以精确极点分离提取 Hadamard 对角 $-\log 2$ 与非对角 $\mathcal{O}_{\mathrm{par}}$；同时证明其误差量级并非障碍，真正壁垒在于二交换配方与固定偶数 `1+1` 精确循环等价，且在 `f_flip^rand`（[IP-28](../../obstructions/20261225-429349613-全素数翻转替身与复合保真对权奇偶壁垒.md)）、`f_bool^{mod N}`（[IP-29](../../obstructions/20261225-429349613-乘性圆扭转与光滑商扩展图及Frey计数壁垒.md)）与 $w_-$ 下精确塌缩。
-4. **精确重标度同构、满 EH 零缺口闭合与修正 $\theta \in [1/2, 2/3)$ 曲线 `[T][C]`：** 证明非负 $L^\infty$ 变分极值与布尔删点悬崖间的精确同构 $\delta^*(D) \equiv 1 - 1/M_+^*(D)$，在满 EH $\theta = 1$ 处以确定性 **`A_U_Sel(N)`** 与严格布尔 **`A_quarter(N)`** 实现零缺口闭合（$M_{+, U}^*(1) = 2 \iff \delta_U^*(1) = 1/2$，$M_{+,\mathrm{two}}^*(1) = 4/3 \iff \delta_{\mathrm{two}}^*(1) = 1/4$），证伪朴素双侧 $\theta/2$ 猜测并锐化 `IP-34` 与 [IP-30](../../obstructions/20261225-429349613-上半区间替换替身必然三角与正交残差壁垒.md)；同时给出与 Lean 模块 10（`Sprint3BHKMAndGRHSqueeze.lean`）逐点一致的 $\theta \in [1/2, 2/3)$ 精确双支上界曲线 $4/(4-3\theta)$ 与 $4/(9(2-3\theta)^2+2)$。
+**固定偶数的整数二元哥德巴赫猜想仍未解决。** 目前缺少将这里的层积分、镜面约束或 CFZ 比值猜想配方转为同一个固定偶数上的真素数相关估计的证明。原稿以 $\theta=1/2$ 和满 Elliott–Halberstam 水平 $\theta=1$ 为比较标尺。[已核验的 RH 与 Dirichlet GRH](../../references/20261212-429349613-RH与狄利克雷GRH的Lean定理及引用范围.md) 只在各自的零点定理范围内使用，不能由此取得 CFZ 一致误差、移位素数上的 Liouville 相消、其他自守族的 GRH 或满 EH。
 
-> **2026 学术基线与认识论标签 `[N]`：** 经典黎曼猜想（RH）与 GL(1) Dirichlet 广义黎曼猜想（GRH）已由 Alpöge（2026 年 11 月）完成 Lean 4 形式化证明并通过 Lean FRO 机械验真（传统期刊同行评审进行中）；整数 $\mathbb{Z}$ 上 $N$-平均普通 Chowla 猜想已由 `openai/math` Family 007（$k=2$）与 `Vlado-V/ordinary-chowla`（固定移位）给出预印本与 Lean 形式化。上述进展均未解决固定偶数二元 `1+1`，而分布水平 $\theta = 1/2$ 已成为明确基准，$M_{+, U}^*(1/2)$ 精确刻画仅凭已证 GL(1) GRH 所剩余的最锐奇偶壁垒。标签：`[T]` 严格证明定理 / 精确代数或解析恒等式 · `[C]` 纯 Python 3 标准库离线复算（保守取整） · `[X]` 已证奇偶/循环/结构障碍或证伪路线 · `[N]` 学术基线或锐剩余开放缺口。
+| 问题 | 本次可核验的结论 | 仍缺的步骤 |
+|---|---|---|
+| §1 CFZ 二交换 | 指定配方的局部套叠成立。去主特征后，单位对角系数为 $-1/\varphi(N)$ | 一致误差、截断围道到真相关的转移，及任何逆向等价 |
+| §2 删点 | 13 组有限 LP 已用有理数核验。$N=2008,D=30$ 的双侧分数删率为 $11/45$ | 同误差的布尔化和满 EH 端点 |
+| §3 上界候选 | `Poly8` 分片公式在有限正实分割上的上确界为 $6209621/4098500$。Volterra 的 $1.740000$ 是候选值 | 完整保矩、连续极值和真素数转移 |
+| §4 下界 | 在指定层强度下，保持三次式平方差矩且一部层为零的非负权，其上确界范数 **严格大于 $1.334324314145994120$** | 另一条 1P+2P 网格的 $1.333598$ 与双线性抽样的 $1.348998$ 均缺单侧误差界 |
 
----
+原稿的 $[1.3343,1.5152]$ 和带宽收窄 $72.9\%$ 留作 §5 的历史数值对照。两端的证明对象不同，不能合成已证区间。
 
-## 0. 符号与约定
+## 0. 记号与模型
 
-| 符号 | 含义 / 约定 | 对应章节 |
-| :--- | :--- | :---: |
-| $N$, $\varphi(N)$, $\varphi^*(d)$ | 目标整数（$N \ge 3$）、Euler 函数与模 $d$ 本原特征个数（$\sum_{d\mid N}\varphi^*(d) = \varphi(N)$） | §1–§2 |
-| $\mathcal{R}_{\mathrm{par}}(\alpha,\beta; N)$, $A_d^{\mathrm{swap}}(s)$ | 奇偶扭转模 $N$ 对数导数平均 $\frac{1}{\varphi(N)}\sum_{\chi\neq\chi_0}\chi(-1)\frac{L'}{L}(\frac{1}{2}+\alpha,\chi)\frac{L'}{L}(\frac{1}{2}+\beta,\overline{\chi})$；CFZ 二交换 Euler 因子 $\prod_{p\nmid d}(1 - \frac{(1-p^{-s})^2}{(p-1)^2})$ | §1 |
-| $\mathfrak{S}(n)$, $\mathfrak{S}^{\mathrm{cop}}(n)$, $C_2$ | Hardy–Littlewood 奇异级数（偶数 $2 C_2 \prod_{p\mid n, p>2}\frac{p-1}{p-2}$，奇数 $0$）；孪生素数常数 $C_2 = \prod_{p>2}(1-(p-1)^{-2})$ | §1 |
-| $\mathcal{D}_{\mathrm{par}}(N)$, $\mathcal{O}_{\mathrm{par}}(N)$ | 模 $N$ $L$-零点对和的 Hadamard 对角项（$\rho_1=\rho_2$）与非对角项（$\rho_1\neq\rho_2$） | §1 |
-| $\mathrm{PD}(1)$, $P_k$, $\Omega(\mathbf{x})$ | Poisson–Dirichlet(1) / Billingsley 划分测度（$\sum x_i = 1$，$P_1 = \{(1)\}$ 强度为 $1$）；$k$-部层与素因子重数；$\lambda(\mathbf{x}) := (-1)^{\Omega(\mathbf{x})}$ | §2–§5 |
-| $\mathcal{V}_\theta$, $\mathcal{V}_\theta^\perp$ | 分布水平 $\theta$ 的除子指示空间 $\operatorname{span}\{\mathbf{1}_{\sigma(S)\le\theta}\}$ 及其正交补（已证 GRH 为 $\theta = 1/2$，满 EH 为 $\theta = 1$） | §2–§5 |
-| $M_{+, U}^*(\theta)$, $M_{\pm, U}^*(\theta)$ | 单侧非负 / 带号零哥德巴赫敌手 $f \in 1 + \mathcal{V}_\theta^\perp$（$f(P_1)=0$）的极小 $L^\infty$ 上界；$\delta_U^*(\theta) = 1 - 1/M_{+, U}^*(\theta)$ | §2–§5 |
-| $M_{+,\mathrm{two}}^*(\theta)$, $\delta_{\mathrm{two}}^*(\theta)$ | 双侧对称敌手极小上界（精确传递 $M_{+,\mathrm{two}}^* \le \frac{2M_{+,U}^*}{M_{+,U}^*+1}$）与布尔素数子集极小删点比例（$\delta_{\mathrm{two}}^* = 1 - 1/M_{+,\mathrm{two}}^*$） | §2–§5 |
-| $\omega(u)$, $\alpha_*$, $R_\alpha$ | Buchstab 函数（$[1,2]$ 上 $1/u$，$(u\omega)' = \omega(u-1)$）；公共临界指数 $\omega(1/\alpha_*) = 2\alpha_*$（$\alpha_* \approx 0.280438$）；$\alpha$-粗糙集 $\{P^-(\mathbf{x})>\alpha\}$ | §2–§5 |
-| $T_{<a}$, $Q_{<1/2}$, $\Omega_k^{\mathrm{in}}$ | 开内 $k$-单纯形 $\{(x_1,\dots,x_k) \in (0, a)^k : \sum x_i = 1\}$（$k=3,4$ 与一般 $k$） | §3 |
-| $W_{\mathrm{Mob}}^{(1/2)}$, $V_{\mathrm{exact}}^{(2)}$ | 带号 Möbius 奇偶权 $\sum_{\sigma(S)\le 1/2}(-1)^{|S|}(1-2\sigma(S))$；1 行套叠二次筛权 $1 - 2\sum_{x_i\le 1/2} x_i + \sum_{i<j} w_{1/2}(x_i+x_j) c_2^*(x_i,x_j)$ | §3 |
-| $\Lambda_P^{(z)}$, $W_{\mathrm{Sel}}^{(2z)}$, $Z_0$ | 光滑 Selberg 因子 $\sum_{\sigma(S)<z}(-1)^{|S|}P(\sigma(S)/z)$（$P(1)=0$）；Selberg 平方权 $(\Lambda_{\mathrm{lin}}^{(z)})^2$ 及其零点集 $Z_0$ | §4 |
-| `Ewens(L)`, $\mathcal{C}_\ell$ | 离散整数划分 Poisson–Dirichlet 模型；素数 $\ell \nmid N$ 处镜面特征偏差泛函 | §2–§4 |
+取整数 $N\ge3$，哥德巴赫问题取偶数。$\varphi^*(d)$ 为模 $d$ 本原特征数，$\sum_{d\mid N}\varphi^*(d)=\varphi(N)$。记 $C_2=\prod_{p>2}(1-(p-1)^{-2})$，$\mathfrak S(n)$ 在奇数为零，在偶数为 $2C_2\prod_{p\mid n,\ p>2}(p-1)/(p-2)$。脚本对 $kN$ 使用的 $\mathfrak S^{\rm cop}(kN)$ 主因子与 $\mathfrak S(kN)$ 相同，约定模 $N$ 的单位支撑，删去非单位素数幂的误差须另计。
 
----
+对有限正实分割 $\mathbf x=(x_1,\ldots,x_k)$，令 $\sum x_i=1$，$P_k$ 为 $k$ 部层，$\sigma(S)=\sum_{i\in S}x_i$，$\lambda(\mathbf x)=(-1)^k$。对称函数按以下强度积分，$\delta$ 表示消去末坐标。
 
-## 一、CFZ 二交换主套叠恒等式、Hadamard 对角 $-\log 2$、Nyquist $\Delta = 1/4$ 与精确循环塌缩 `[T][C][X]`
-
-### 1.1 定理 1.1（CFZ 二交换 $\leftrightarrow$ Hardy–Littlewood 主套叠与极点分离定理 `[T][C]`）
-
-对模 $d \mid N$（$d > 1$）本原特征按奇偶性 $\mathfrak{a} \in \{0, 1\}$（$\chi(-1) = (-1)^\mathfrak{a}$）应用 Conrey–Farmer–Zirnbauer（2008）/ Conrey–Snaith（2007）比值猜想配方并取 $\left.\partial_\alpha\partial_\beta\right|_{\gamma=\alpha,\delta=\beta}$ 后，0-交换对角项 $T_{11}''(s; d)$ 与 $\mathfrak{a}$ 无关并在偶奇差中完全消去，100% 信号集中在奇偶加权二交换和 $\mathcal{R}_{\mathrm{par}}^{\mathrm{CFZ},(2,2)}(\alpha,\beta; N)$（$s := \alpha + \beta$）：
-
-> **定理 1.1 `[T]`：** 对**任意**整数 $N \ge 3$（偶/奇、素/合、任意素幂分解）及非极点 $(\alpha,\beta)\in\mathbb{C}^2$：
-> 1. **精确全局代数套叠恒等式：** 通过 Legendre 倍角公式与 Euler 反射消去全部 $2, \pi$ 与三角因子，并按素幂 $p^a \parallel N$ 对 $b = 0, \dots, a$ 精确逐项套叠，恒有：
->    $$
->    \mathcal{R}_{\mathrm{par}}^{\mathrm{CFZ},(2,2)}(\alpha, \beta; N) \;\equiv\; B\!\left(\tfrac{1}{2}-\alpha, \tfrac{1}{2}-\beta\right) \left[\sum_{k=1}^{\infty} \frac{\mathfrak{S}^{\mathrm{cop}}(kN)}{(kN)^{\alpha+\beta}} \;-\; \frac{1}{\varphi(N)}\sum_{k=1}^{\infty}\frac{\mathfrak{S}(k)}{k^{\alpha+\beta}}\right].
->    $$
-> 2. **对数高度 $T = (\log N)^2$ 精确围道求值：** 对任意支于 $[0, N]$ 的光滑单侧窗 $W_2$（在 $[0, N-2H]$ 恒为 $1$，$H = N/T$，零模 $N$ 回绕）与 $0 < \delta < 1/2$，双围道积分 $I_{+,+}^{\mathrm{CFZ}}(N)$ 精确等于 $\mathfrak{S}^{\mathrm{cop}}(N)(W_2*W_2)(N) - \frac{1}{\varphi(N)}\sum_{k=1}^{2N-1}\mathfrak{S}(k)(W_2*W_2)(k) = (\mathfrak{S}^{\mathrm{cop}}(N) - \frac{N}{\varphi(N)})N + O(\frac{N\log N}{T})$，同步复现偶 $N$（正主项）与奇 $N$（零主项）。
-> 3. **精确极点分离（Hadamard 对角 $-\log 2$ vs 非对角 $\mathcal{O}_{\mathrm{par}}$）：** 对**任意** $N \ge 3$（无论奇偶），$\operatorname{Res}_{s=0}\sum_{k\ge 1}\mathfrak{S}^{\mathrm{cop}}(kN)(kN)^{-s} = \zeta(0) = -\frac{1}{2}$ 普适不变。将 $\Re\beta$ 跨过 $\alpha+\beta=0$ 单极点移至 $-\delta'$，即得精确分解 $I_{+,+}^{\mathrm{CFZ}}(N) = \mathcal{D}_{\mathrm{par}}^{\mathrm{CFZ}}(N) + \mathcal{O}_{\mathrm{par}}^{\mathrm{CFZ}}(N)$：
->    $$
->    \mathcal{D}_{\mathrm{par}}^{\mathrm{CFZ}}(N) = -(\log 2)\!\left(1 - \frac{1}{\varphi(N)}\right)N + O\!\left(\frac{N}{T}\right), \qquad \mathcal{O}_{\mathrm{par}}^{\mathrm{CFZ}}(N) = \left(\mathfrak{S}^{\mathrm{cop}}(N) - \frac{N}{\varphi(N)} + \log 2\right)N + O\!\left(\frac{N\log N}{T}\right).
->    $$
-
-**复算与真实零点核验 `[C]`：**
-- **代数套叠（`verify.py` Part A1）：** 素幂套叠（$p \in \{2,3,5,7,13\}, a \in \{1,2,3\}$）最大误差 **`2.68e-16`**；完整主恒等式在 10 个目标 $N \in \{13, 26, 29, 58, 1001, 1002, 2004, 4002, 9724, 10004\}$、复数点 $(\alpha,\beta)=(0.17+0.63i, 0.21-0.41i)$ 上最大相对误差 **`5.73e-15`**；Hadamard 对角积分 $\frac{1}{4}\int_{-\infty}^\infty \frac{dt}{(1/4+t^2)\cosh(\pi t)} = 0.69314718055989$ 吻合 $\log 2$ 至 **`5.60e-14`**。
-- **直接二维围道与极点分离（Part A2）：** 奇数 `1001`（`CFZ++/N = -1.3336` vs `HL_W2/N = -1.3317`，`D_shift/N = -0.6833` vs `D_res/N = -0.6777`，`O_cfz/N = -0.6504 < 0`）、偶数 `1002`（`-0.3467` vs `-0.3456`，`O_cfz/N = +0.3322 > 0`）及 [IP-29](../../obstructions/20261225-429349613-乘性圆扭转与光滑商扩展图及Frey计数壁垒.md) 负非对角偶数 `9724`（`-0.8115` vs `-0.8058`，`O_cfz/N = -0.1299 < 0`）均以 `< 1.5% N` 精确咬合。在 `q = 13, 29` 的 `1,200` 个真实计算 Dirichlet $L(s,\chi)$ 零点上，同一组零点对奇数 $N=q$ 与偶数 $N=2q$ 产生精确 $2\times$ 奇偶盲线性对角 $\mathcal{D}_{\mathrm{par}}$ 与相反符号非对角 $\mathcal{O}_{\mathrm{par}}$（$q=13$: `-0.520` vs `+1.790`；$q=29$: `-2.003` vs `+0.450`）。纯 GUE 因冻结 $A_d^{\mathrm{swap}}(s)\equiv 1$ 而只见奇偶盲的 $-\log 2$，全部 $\Theta(N)$ 奇异级数信号均载于 $A_d^{\mathrm{swap}}(s)$ 之中。
-
-### 1.2 Nyquist $\Delta = 1/4$ 塌缩墙与定理 1.2（精确循环等价与替身塌缩 `[T][X][C]`）
-
-- **Nyquist $\Delta = 1/4$ 交替求和塌缩（锐化 `IP-34`，形式化于 Lean 模块 7 `Sprint3FrontierAndSharpWalls.lean`）：** 对任意频带限于 $[-\frac{1}{2}, \frac{1}{2}]$（单因子半宽 $\Delta = \frac{1}{4}$）且满足 $\widehat{F}(\pm\frac{1}{2}) = 0$ 的核 $F$，Poisson 交替和归零 $\sum_{k\in\mathbb{Z}}(-1)^k F(k) = 0 \implies E = O$，从而：（i）对任意点下界核（$F(k) \le 0$ 对一切 $k \neq 0$）强迫总和 $E + O = 2O \le 0$ 彻底塌缩；（ii）对任意非负核（$F \ge 0$）强迫 $F(0) \le E = O$，即邻点泄漏占比恒满足 **$\ge 50\%$**（`verify.py` Part A3 在 $C^2$ B-样条核 $F_4(n) = (\frac{\sin(\pi n/4)}{\pi n/4})^4$ 上核验 $|E - O| = 3.42\times 10^{-9}$、泄漏 `62.50% >= 50%`，并在锐极值 Fejér 核上核验精确 `50.0%` 边界）。
-
-> **定理 1.2（CFZ 条件充分性 vs 精确循环与替身塌缩 `[T][X]`）：**
-> 1. **误差项大小并非障碍：** 若能在 $\Re\alpha = \Re\beta = \frac{1}{\log N}$、$|\Im\alpha|, |\Im\beta| \le (\log N)^2$ 上证明 $\mathcal{R}_{\mathrm{par}} = \mathcal{R}_{\mathrm{par}}^{\mathrm{CFZ}} + o((\log\log N)^{-2})$（远弱于经典 CFZ 的 $O(N^{-1/2+\varepsilon})$），即严格蕴含所有充分大偶数的 Hardy–Littlewood 渐近式 $G^{\mathrm{cop}}(N) \sim \mathfrak{S}^{\mathrm{cop}}(N)N$。
-> 2. **精确循环 / 交换等价障碍：** 由模 $N$ 特征正交，$\chi(-1)$ 扭转精确杀死 $m=n$ 对角项，100% 的 $\mathcal{R}_{\mathrm{par}}$ 均为纯非对角移位相关 $m+n=kN$。CFZ 二交换配方将分母展开为 $\sum \mu(h)\mu(k)\cdots$ 并猜想性地丢弃全部 $nh \neq mk$ 移位卷积——这直接预设了 $\mu\otimes\mu$ 与 $1\otimes 1$ 间零奇偶共谋；故将 CFZ 误差证至 $o((\log\log N)^{-2})$ 与证明固定偶数 `1+1` 严格等价。
-> 3. **精确替身塌缩（Part A3 核验）：** 在 $N \in \{1002, 2004, 4002\}$ 上，以 [IP-28](../../obstructions/20261225-429349613-全素数翻转替身与复合保真对权奇偶壁垒.md) 的 $f_{\mathrm{flip}}^{\mathrm{rand}}$ 或 [IP-29](../../obstructions/20261225-429349613-乘性圆扭转与光滑商扩展图及Frey计数壁垒.md) 的 $f_{\mathrm{bool}}^{\mathrm{mod}\,N}$ 替换 $\Lambda$，使 $\mathcal{R}_{\mathrm{par}}[f]$ 对**所有** $(\alpha,\beta)\in\mathbb{C}^2$ 恒等塌缩至主项 $-\frac{1}{\varphi(N)}D_f(\chi_0)D_f(\chi_0)$（相对误差 `< 1e-14`，与奇数 $N$ 完全不可分辨），而 Selberg 奇偶对权 $w_- = 1 - \lambda\otimes\lambda$ 100% 消灭素数对、仅余素数幂残差（误差 `< 1e-12`）。
-
----
-
-## 二、精确重标度同构、有号/无号 LP 分离与满 EH 零缺口闭合 `[T][C][X]`
-
-### 2.1 定理 2.1（精确重标度同构、双侧 $\theta/2$ 证伪与满 EH 零缺口 `[T]`）
-
-设分布水平 $D = N^\theta/(\log N)^B$（$\theta \in (0, 1]$）。将非负零哥猜权 $f \in [0, M]$ 缩放为 $\tilde{f} = f/M \in [0, 1]$ 并作独立 Bernoulli 布尔化（配对中保留 1 个素数，Hoeffding 误差 $O(\sqrt{\pi(N; d, N)\log N})$），在单侧（$A_L = P_L$ 冻结）与双侧（$A \subseteq \mathbb{P}_N$）情形均建立精确双射（锐化 `IP-34` 与 [IP-30](../../obstructions/20261225-429349613-上半区间替换替身必然三角与正交残差壁垒.md)，形式化于 Lean 模块 7–8）：
 $$
-\delta_U^*(D) \;\equiv\; 1 - \frac{1}{M_{+, U}^*(D)}, \qquad\qquad \delta_{\mathrm{two}}^*(D) \;\equiv\; 1 - \frac{1}{M_{+,\mathrm{two}}^*(D)}.
-$$
-由此对一切 $\theta \in (0, 1]$（转折点为公共 Buchstab 根 $\alpha_* \approx 0.280438$，满足 $\omega(1/\alpha_*) = 2\alpha_*$）：
-- **单侧（$A_L = P_L$ 冻结）：** $\frac{2}{2-\theta} - o(1) \le M_{\pm, U}^*(\theta) \le M_{+, U}^*(\theta) \le \min\bigl(2,\, \frac{\omega(1/\theta)}{\omega(1/\theta)-\theta}\bigr) + o(1)$，$\frac{\theta}{2} - o(1) \le \delta_U^*(\theta) \le \min\bigl(\frac{1}{2},\, \frac{\theta}{\omega(1/\theta)}\bigr) + o(1)$。**满 EH $\theta = 1$ 处精确零缺口闭合**：$M_{+, U}^*(1) = 2 \iff \delta_U^*(1) = \frac{1}{2}$，由确定性布尔集 **`A_U_Sel(N)`** $:= P_L \cup \{q \in P_U : \lambda(N-q) = +1\}$ 精确见证。
-- **双侧（$A \subseteq \mathbb{P}_N$，证伪朴素 $\delta_{\mathrm{two}} \ge \frac{\theta}{2}$ 猜测！）：**
-  $$
-  \frac{4}{4-\theta} - o(1) \le M_{\pm,\mathrm{two}}^*(\theta) \le M_{+,\mathrm{two}}^*(\theta) \le \min\!\left(\frac{4}{3},\; \frac{2\omega(1/\theta)}{2\omega(1/\theta)-\theta}\right) + o(1), \qquad \frac{\theta}{4} - o(1) \le \delta_{\mathrm{two}}^*(\theta) \le \min\!\left(\frac{1}{4},\; \frac{\theta}{2\omega(1/\theta)}\right) + o(1).
-  $$
-  下界 $\frac{\theta}{4}$ **不可**收紧为 $\frac{\theta}{2}$：**在满 EH $\theta = 1$ 处 $\delta_{\mathrm{two}}^*(1) = \frac{1}{4}$ 已精确零缺口闭合**（对应 $M_{+,\mathrm{two}}^*(1) = \frac{4}{3}$），由严格布尔 Liouville 耦合敌手 **`A_quarter(N)`** 精确见证：每对哥德巴赫素数等概率留 1 个，非哥德巴赫素数在 $\lambda(N-p)=+1$ 时以概率 $1$ 保留、在 $\lambda(N-p)=-1$ 时以概率 $1/2$ 保留，从而对全体 $p\in\mathbb{P}_N$ 统一满足 $\mathbb{P}(p\in A_{\mathrm{quarter}}) \equiv \frac{3}{4} + \frac{1}{4}\lambda(N-p)$，仅删去 `25%` 素数（为 `A_half` 删点量的一半）即抹平直至满 EH 的全部镜面特征泄漏（并与 [IP-36](../20261225-nap-暗物质谱显微镜与普适删点下界及14敌手极小杀灭集/README.md) 零 Billingsley 拟设的普适删点下界 $\delta \ge \rho\theta/4 - o(1)$ 精确咬合）。对于 $\theta < \alpha_*$，无条件粗糙见证 **`A_rough_2`** 严格低于 `25%` 且零 Chowla 依赖。
-
-### 2.2 定理 2.2（强 LP 对偶、有号/无号严格分离与满 EH 实素数核验 `[T][C]`）
-
-由强线性规划对偶，对任意有限 $(N, D)$（及 Billingsley 极限 `Ewens(L)`）：
-$$
-M_{\pm, U}^*(D) = \sup_{W \in \mathcal{V}_D}\frac{\sum_{P_U} W(N-q)}{\sum_{P_U^{\mathrm{nonG}}} |W(N-q)|} \;\le\; M_{+, U}^*(D) = \sup_{W \in \mathcal{V}_D}\frac{\sum_{P_U} W(N-q)}{\sum_{P_U^{\mathrm{nonG}}} W^+(N-q)}.
-$$
-在所有非负筛权 $W \ge 0$ 上二者退化为相同的 Selberg $\Lambda^2$ 上界 $\frac{2}{2-\theta}$；一旦最优对偶权在光滑合数上取负（$W^- \neq 0$），$W^-$ 在 $M_{+, U}^*$ 分母中归零而在 $M_{\pm, U}^*$ 分母中受罚，导致**严格相分离 $M_{+, U}^* > M_{\pm, U}^*$**。`verify.py` Part A4 核验：
-- **有限 $N$ 强对偶（误差 `< 1e-3`）：** $N = 1002, D = 20$ 上 $M_{+, U}^* = +\infty$（`minW_nn < 0`）而 $M_{\pm, U}^* = 3.6000$；$N = 2008$（$3 \nmid N$）双侧精确 LP 在 $D = 30$（12 条精确无平方 AP 约束）给出 **`M_2_nn = 1.3235 < 4/3`**、**`del_2* = 0.2444 < 1/4`**，直接证否双侧 $\theta/2$。
-- **真实偶数 $N = 100{,}002$ 布尔敌手镜面特征审计（`r_A(N) == 0` 全部严格成立）：** `A_del` 仅删 `14.84%` 但在 $\ell=5$ 爆发至 `max/sqN = 1.526`；`A_quarter` 删 `24.87%`（距理论 $\frac{1}{4}$ 仅 `0.13%`）并将 $\ell=5$ 压低 **`7.1×`** 至 `0.216`（$\ell=11$ 仅 `0.145`）；确定性 `A_U_Sel` 删上半 `50.17%` / 全域 `23.32%`（$\ell=5$: `0.277`）；无条件 `A_rough_2(z=5)` 仅删 `19.81% < 25%` 并将 $\ell=5$ 压至 `0.061`（随即在 $z$ 之上的 $\ell=11$ 泄漏至 `0.641`）。
-
----
-
-## 三、已证 GRH（$\theta = 1/2$）上界突破：从 5 行 `8/5` 与 `1.582009` 到 `Poly8`（`<= 1.515200`）与 100% 无条件 Volterra（`<= 1.740000`）`[T][C][X]`
-
-### 3.1 纯-$\Omega$ 塌缩障碍与 5 行 `8/5` / 4-层 `1.582009` 闭式多项式 `[T][C][X]`
-
-- **纯-$\Omega$ 塌缩障碍（Part B1 `[X]`）：** 在 `Ewens(L)` 上限制 $f(\mathbf{x}) = c_{\Omega(\mathbf{x})} \ge 0$（仅依赖素因子个数），最优天花板随 $L = 6 \to 10 \to 14 \to 20 \to 24 \to 30$ 塌缩回纯 Liouville `2`（$M_\Omega(L) = 1.9355 \to 1.9230 \to 1.9286 \to 1.9871 \to 1.9955 \to \mathbf{1.9978} \to 2$），证明**部大小几何（part-size geometry）**是突破 $M = 2$ 的必要条件。同时敌对全 $k$ 审计证伪了截断 Euler 积 Möbius（在 $(\frac{1}{2}-\varepsilon,\varepsilon,\dots,\varepsilon)$ 上发散至 $\pm\infty$）、阻尼 $r^{\Omega(m)}$（被 Selberg 除数积精确抵消）、粗网格阶梯 LP（离网尖刺至 `3.086`）与高斯/`tanh` 基（离网振荡）。
-- **定理 3.1（5 行 3-层 `8/5`、精确 4-层 `1.582009` 与 Liouville–Rough 混合 `[T]`，Part B2）：**
-  1. **5 行 3-层闭式敌手 $h_\triangle$（$M = \mathbf{8/5 = 1.600000}$）：** 置 $h_\triangle(1) = -1$、$h_\triangle(1-u, u) = 12u^2(1-u)$（$u\le 1/2$）、$h_\triangle(x_1,x_2,x_3) = -24x_1 x_2 x_3$（$T_{<1/2}$）、其余层为 $0$，配 $V^*(\mathbf{x}) = 1 - \sum_{x_i\le 1/2} 8x_i^2(1-x_i) \in [-1,1]$（或 $V_{\mathrm{lin}}(\mathbf{x}) = 1 - 2\sum_{x_i\le 1/2} x_i$）。因 $h_\triangle \in \mathcal{V}_{1/2}^\perp$ 无条件精确正交，混合 $f_{\mathrm{GRH}}^{(3)} = \frac{3}{5}(1+\lambda V^*) + \frac{2}{5}(1+h_\triangle)$ 在**全部层 $k = 1,2,\dots,\infty$** 上满足 $f \in [0, 8/5]$，即得 $M_{+, U}^*(1/2) \le \mathbf{8/5}$、$M_{+,\mathrm{two}}^*(1/2) \le \mathbf{16/13}$、$\delta_{\mathrm{two}}^*(1/2) \le \mathbf{18.75\% \ll 25\%}$。
-  2. **4-层闭式敌手 $h_\square$（$M \le \mathbf{1.582009}$）：** 叠加零素权 4-层正交核 $36 h_\square \in \mathcal{V}_{1/2}^\perp$（$Q_{<1/2}$ 上 $+36 x_1 x_2 x_3 x_4$、$P_3\setminus T_{<1/2}$ 上 $-18 u_1 u_2 s(1-s)$、$P_2$ 上 $-\frac{3}{2}u(1-u)(2u^2+2u-1)$），解析极值 $u^* = \frac{24-\sqrt{306}}{18}$ 给出精确闭式 $K_{36} = \frac{-49 + 17\sqrt{34}}{18} = 2.785241\dots$，全 $k$ 认证 $M_{+, U}^*(1/2) \le \mathbf{1.582009}$、$M_{+,\mathrm{two}}^* \le \mathbf{1.225409}$、$\delta_{\mathrm{two}}^* \le \mathbf{18.39\%}$。
-  3. **Liouville–Rough 混合定理（$\theta \in (0, 1/2)$）：** $V_\theta(\mathbf{x}) = 1 - \sum_{x_i \in (\theta, 1-\theta]} x_i$ 在全部 $\theta$-粗糙合数上恒等为 $0$，与粗糙核混合立得 **$M_{+, U}^*(\theta) \le 1 + \frac{\theta}{\omega(1/\theta)}$**，在 Buchstab 转折点 $\alpha_*$ 处（纯粗糙与纯 Liouville 均为 `2.000`）一步降至精确 **`3/2 = 1.500000`**（Part B2 实测 `1.499999`）。
-
-### 3.2 定理 3.2（带号 Möbius 奇偶恒等式与 3-层普适障碍 `1.564147 > 3/2` `[T][X][C]`）
-
-> **定理 3.2 `[T]`：** 定义带号 Möbius 奇偶筛权 $W_{\mathrm{Mob}}^{(1/2)}(\mathbf{x}) := \sum_{\sigma(S)\le 1/2}(-1)^{|S|}(1 - 2\sigma(S)) \in \mathcal{V}_{1/2}$。则：
-> 1. 对所有**奇数** $k \ge 3$（配对 $S \leftrightarrow \mathbf{x}\setminus S$）及所有外层 $P_k \setminus \Omega_k^{\mathrm{in}}$（$k \ge 3$），恒有 $W_{\mathrm{Mob}}^{(1/2)}(\mathbf{x}) \equiv 0$；在 $P_1$ 上取 $1$，在 $P_2 = (1-u, u)$ 上取 $2u$，在 $Q_{<1/2}$（$x_1\ge x_2\ge x_3\ge x_4$）上恒负：$-4x_4$（若 $x_1+x_4 < 1/2$）或 $-2(1-2x_1)$（若 $x_1+x_4 \ge 1/2$）。
-> 2. **3-层普适下限壁垒：** 对**任意** 3-层正交核 $h \in \mathcal{V}_{1/2}^\perp$（$h(1)=-1$，$k \ge 4$ 恒为 $0$，甚至允许 $H_2(u)$ 变号），$\mathbb{E}[W_{\mathrm{Mob}}^{(1/2)} h] = 0$ 强制 $2\int_0^{1/2}\frac{H_2(u)}{1-u}\,du = 1$，从而：
->    $$
->    K \ge \frac{1}{2\ln 2 - 1} = \mathbf{2.588699\dots} \implies M = 2 - \frac{2}{K+2} \ge \frac{4\ln 2}{4\ln 2 - 1} = \mathbf{1.564147\dots > \frac{3}{2}}.
->    $$
-> 3. **4-层逃逸机制：** 引入 $h_4$ 后守恒律变为 $2\int_0^{1/2}\frac{H_2(u)}{1-u}\,du = 1 + \mathbb{E}_{Q_{<1/2}}[|W_{\mathrm{Mob}}^{(1/2)}|\,h_4]$，故 **$Q_{<1/2}$ 上的负质量 $h_4 < 0$** 是击穿 `1.564147` 墙的唯一结构杠杆。
-
-### 3.3 定理 3.3（1 行套叠二次筛权 $V_{\mathrm{exact}}^{(2)}$、精确 5-层核 $h_\pentagon$ 与全 $k$ `Poly8` `<= 1.515200` `[T][C]`）
-
-线性权 $V_{\mathrm{lin}}$ 在 $Q_{<1/2}$ 上恒为 $-1$（使 $f_V = 0$ 锁死 $h_4 \ge -1$）。以下 **1 行证明的二次筛权**在全部 $k = 1..\infty$ 上解除该限制：
-
-> **定理 3.3（1 行套叠二次筛权 $V_{\mathrm{exact}}^{(2)} \in \mathcal{V}_{1/2}$ `[T]`）：** 置 $c_2^*(x,y) := 2xy(\frac{1}{1-x}+\frac{1}{1-y}) \ge 0$ 与中点截断 $w_{1/2}(s) := \mathbf{1}_{s<1/2} + \frac{1}{2}\mathbf{1}_{s=1/2}$，定义
-> $$
-> V_{\mathrm{exact}}^{(2)}(\mathbf{x}) \;:=\; 1 - 2\sum_{x_i\le 1/2} x_i + \sum_{\substack{i<j \\ x_i,x_j\le 1/2}} w_{1/2}(x_i+x_j)\,c_2^*(x_i,x_j) \;\in\; \mathcal{V}_{1/2}.
-> $$
-> 记 $S = \sum_{x_i\le 1/2} x_i \le 1$，立有下界 $V_{\mathrm{exact}}^{(2)} \ge 1-2S \ge -1$；丢弃 $w_{1/2}\le 1$ 后，配对和满足 $\sum_{i<j} 2x_ix_j(\frac{1}{1-x_i}+\frac{1}{1-x_j}) = \sum_{x_i\le 1/2} \frac{2x_i(S-x_i)}{1-x_i} \le 2S$，立得 $V_{\mathrm{exact}}^{(2)} \in [-1, 1]$ 对**一切 $k \ge 1$** 恒成立！且在 $Q_{<1/2}$ 中心点将 $f_V(\frac{1}{4},\frac{1}{4},\frac{1}{4},\frac{1}{4})$ 由 `0.0000` 抬升至精确 **`1.000000`**。
-
-进一步地，构造精确闭式 5-层核 $h_\pentagon$（$\psi_5 \equiv 1$，$h_\pentagon(1) = -1/7680$，Part C1 核验 $S=\emptyset$ 与 $W_{\mathrm{Mob}}$ 残差均为 `2.71e-20`），并将 $V_{\mathrm{exact}}^{(2)}$ 与 $T_{<1/2}, Q_{<1/2}$ 上 $\le 8$ 次中心对称多项式经割平面 LP 与安全凸混合（$\eta = 0.035, K_0 = 2.0985$）耦合得 `f_Poly8_safe`：
-- **精确正交与 75,000 点敌对全层审计（Part C1）：** 10 点 Gauss–Legendre（对 $\le 19$ 次多项式代数精确）核验 $S=\emptyset$ 守恒残差 **`-1.80e-14`**；新种子 75,000 点敌对审计（含 $Q_{<1/2}$ 50,000 点、$T_{<1/2}$ 15,000 点、$P_3\setminus T$ 3,000 点、$P_2$ 1,003 点及 $k\in\{5,6,7,10,20,40\}$ 6,000 点）全层落于 **`[+0.00438, 1.515096]`**，严格保守认证：
-  $$
-  M_{+, U}^*(1/2) \;\le\; \mathbf{1.515200}\;\;(\delta_U^* \le 34.00\%), \qquad M_{+,\mathrm{two}}^*(1/2) \;\le\; \mathbf{1.204835}\;\;(\delta_{\mathrm{two}}^* \le \mathbf{17.00\%}).
-  $$
-- **诚实局限说明 `[X]`：** 该界将 `1.582009` 与 `3/2 = 1.500` 间的剩余距离削去 `81.5%`，但因 $h_4 = x_1x_2x_3x_4\psi_4$ 在 $Q_{<1/2}$ 边界面 $x_i\to 0$ 上归零，离 `< 3/2` 仍差 `+0.0152`。同时有限 $L$ 精确 `Ewens(L)` LP 给出单调下降参考序列 $L = 6 \to 8 \to 10 \to 12$：`1.935490 -> 1.828579 -> 1.736774 -> 1.663795`。
-
-### 3.4 定理 3.4（100% 无条件复 Volterra 样条 `<= 1.740000` 与实素数布尔实例化 `[T][C]`）
-
-前述多项式敌手转移至真实整数时需依赖移位素数 Liouville 相消。为**100% 无条件（零 Chowla、零 EH、零无穷 $k$ 尾）**击穿 `M = 2` 与 `25%` 悬崖，固定粗糙截断 $\alpha \in (0, 1-\theta)$ 与复剖面 $g:[\alpha, 1-\theta]\to\mathbb{C}$，由 Volterra 方程 $R M_g(R) = g(R) + \int_\alpha^{R-\alpha} g(t)M_g(R-t)\,dt$ 唯一延拓 $g(R) = -\int_\alpha^{\min(1-\theta, R-\alpha)} M_g(s)g(R-s)\,ds$ 至 $(1-\theta, 1]$，令 $h_g(\mathbf{x}) = \Re\bigl(A\prod_i g(x_i)\bigr)$（$A = -(1+i\beta)/g(1)$）。因 $M_g \equiv 0$ 恒立于 $[1-\theta, 1]$，且所有 $\alpha$-光滑整数上 $f = 1 + h_g \equiv 1$（仅支于有限重数 $k \le \lfloor 1/\alpha\rfloor$），$h_g \in \mathcal{V}_\theta^\perp$ **100% 无条件成立**！
-
-在 $\alpha = 0.03$（$k \le 33$）上取 8-节点分段线性复样条（$\beta = -0.5930$），`verify.py` Part C2 核验完整网格收敛：
-
-| 网格 $N_g$ | $|g(1)|$ | Volterra 残差 | $1 + \max P_2$ | $1 + \mathrm{DP}(k \ge 6)$ | 精确 $k\le 5$ / 40k 审计 |
-| ---: | ---: | ---: | ---: | ---: | :--- |
-| `100` | `1.562576` | `0.0e+00` | `1.726709` | `1.661332` | 精确 $M \le 1.726709$（$f_{\min} = 0.2984$） |
-| `200` | `1.541897` | `0.0e+00` | `1.733774` | `1.670209` | 精确 $M \le 1.733774$（$f_{\min} = 0.2946$） |
-| `400` | `1.534768` | `0.0e+00` | `1.736233` | `1.673323` | 精确 $k\le 4$ + $\mathrm{DP}(k\ge 5)$ 收敛 |
-| `800` | `1.531966` | `0.0e+00` | `1.737207` | `1.674555` | 40,000 点 $P_5 \in [0.7150, 1.737064]$ |
-
-保守取整高于连续外推值（`~1.7378`）即得 **100% 无条件认证上界**：
-$$
-M_{+, U}^*(1/2) \;\le\; \mathbf{1.740000}\;\;(\delta_U^* \le 42.53\%), \qquad M_{+,\mathrm{two}}^*(1/2) \;\le\; \mathbf{1.270073}\;\;(\delta_{\mathrm{two}}^* \le \mathbf{21.26\% \ll 25\%}).
+d\mu_1=\sum_{k\ge1}\frac1{k!}\delta\!\left(1-\sum_{i=1}^k x_i\right)\prod_{i=1}^k\frac{dx_i}{x_i}.
 $$
 
-**真实偶数 $N = 100{,}002, 100{,}004$ 布尔素数子集实例化（Part C2，精确 $r_A(N) = 0$，`C_\ell / (\max_\chi/\sqrt{N})`）：**
+$P_1=\{(1)\}$ 的质量为 1，二部层总质量已发散。普通 Poisson–Dirichlet(1) 概率几乎处处有无穷多部，不能在其上照搬这一单部质量或 $(-1)^k$。`Ewens(L)` 表示有限整数划分抽样，本文不假定这些模型可以互换。
 
-| 目标 $N$ | 敌手模型 | $\delta_{\mathrm{tot}}$ | $\delta_U$ | $\ell = 5$ | $\ell = 7 / 11$ | $\ell = 13$ | $\ell = 17$ |
-| ---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `100,004` ($3 \nmid N$) | `A_del`（朴素） | `6.54%` | `7.40%` | `-208.9 / 0.751` | `-129.2 / 0.436` ($\ell=7$) | `-58.7 / 0.258` | `-44.7 / 0.232` |
-| `100,004` ($3 \nmid N$) | `A_quarter` | `25.30%` | `24.80%` | `+20.6 / 0.198` | `-34.0 / 0.196` ($\ell=7$) | `+24.8 / 0.313` | `+22.7 / 0.228` |
-| `100,004` ($3 \nmid N$) | **`A_Volt_8k(unc)`** | **`21.86%`** | **`21.64%`** | **`+2.4 / 0.192`** | **`-10.9 / 0.120`** ($\ell=7$) | **`-21.8 / 0.281`** | **`-1.9 / 0.175`** |
-| `100,004` ($3 \nmid N$) | **`A_Poly8`** | **`17.83%`** | **`17.31%`** | **`-6.2 / 0.128`** | **`-34.6 / 0.215`** ($\ell=7$) | **`+10.9 / 0.288`** | **`-15.7 / 0.221`** |
-| `100,002` ($6 \mid N$) | **`A_Volt_8k(unc)`** | **`22.23%`** | `22.65%` | `-122.1 / 0.493` | `-89.2 / 0.544` ($\ell=11$) | `-71.6 / 0.339` | `-44.8 / 0.403` |
-| `100,002` ($6 \mid N$) | **`A_Poly8`** | **`18.68%`** | `20.05%` | `-216.2 / 0.766` | `-119.8 / 0.510` ($\ell=11$) | `-78.3 / 0.329` | `-71.6 / 0.400` |
+有限情形 $\mathcal V_D$ 为指定除子行张成的空间。层模型的 $\mathcal V_\theta$ 只作为标记总和不超过 $\theta$ 的测试权记号，须指明组合及可积性。对可积测试权 $W$，称 $f$ 保持该矩是指 $\int fW\,d\mu_1=\int W\,d\mu_1$。单侧非负及带号模型分别取 $0\le f\le M$ 或 $|f|\le M$，要求 $f(P_1)=0$，记所给约束下 $M$ 的下确界为 $M^*_{+,U},M^*_{\pm,U}$。双侧配对和分数删率见 §2。不同测试族的最优值不作等同。
 
-*诚实有限-$N$ 诊断（Part B2）：* 在 $N = 100{,}004$（$3 \nmid N$）上，无条件 `A_Volt_8k(unc)`（删 `21.86%`）与 `A_Poly8`（删 `17.83%`）在全部镜面素数上均处于纯 $\sqrt{N}$ 随机噪声水平（`0.12–0.29`）；在 $N = 100{,}002$（$6 \mid N$）上 $\ell=5$ 的有限尺残余经分量拆解确认纯粹源于 $f_V$ 的经典 Pólya–Liouville $k=4/5$ 有限尺偏置（$(N-p)/5 \le 20{,}000$ 且无因子 $2,3$ 时 $7^5 = 16{,}807$ 刚起步；$1+h_\triangle$ 本身在两目标上均干净：`mean = 0.9864/0.9956`, `C_5 = -78.9/-37.8`）。
+记 $\omega$ 为 Buchstab 函数，在 $[1,2]$ 为 $1/u$，在 $u>2$ 满足 $(u\omega(u))'=\omega(u-1)$。下文用 $T_{<1/2},Q_{<1/2}$ 表示三、四部中每部都严格小于 $1/2$ 的区域。
 
----
+## 一、CFZ 配方与中心化的移位和
 
-## 四、已证 GRH（$\theta = 1/2$）下界突破：2-素 $Z_0$-湮灭、零 MC Selberg 平方差（`>= 1.334300`）与非对称双线性 Selberg（`1.348998`）`[T][C][X]`
+### 1.1 特征正交和二交换项
 
-### 4.1 定理 4.1（2-素 Buchstab–Selberg $Z_0$-湮灭与全四道悬崖击穿 `[T][C]`）
+令 $s=\alpha+\beta$，沿用原稿的非主特征平均
 
-考察 $\mathcal{V}_\theta$ 中的 2-素 Buchstab–Selberg 扰动 $\Phi_2(m) = \sum_{p_1<p_2\le N^z,\, N^z<p_1p_2\le N^{s_{\max}}}\phi_2(\frac{\log p_1}{\log N},\frac{\log p_2}{\log N}) W_{\mathrm{Sel}}^{(D/(p_1p_2))}(\frac{m}{p_1p_2})$。取 $u_1, u_2 \to (z/2)^+$（内层 $z_{\mathrm{in}} \to (z/2)^-$），将划分记作 $\{u_1, u_2\} \cup \mathbf{a} \cup \mathbf{b} \cup \mathbf{c}$（$|\mathbf{a}|=r$ 落于 $(0, z_{\mathrm{in}}]$，$|\mathbf{b}|=s$ 落于 $(z_{\mathrm{in}}, z]$）：
-
-> **定理 4.1（2-素 $Z_0$-湮灭与零 Monte Carlo 三悬崖证明 `[T]`，Part B3，形式化于 Lean 模块 10）：**
-> 1. 对**一切 $s \ge 0$** 及 $r \in \{0, 1, 2\}$，凡内 Selberg 权 $W_{\mathrm{Sel}}^{(2z_{\mathrm{in}})}(\mathbf{a}) > 0$，外层因子 $\Lambda_{\mathrm{Sel}}^{(2z)}$ 恒严格非零（$r=1$ 时 $\le -a_1/z < 0$；$r=2$ 时由 $\Delta_2(x) < 0$ 恒严格负；Part B3 实测 `zero_hits = 0`、`max(r=1) = -5.067e-3`、`max(r=2) = -3.889e-3`），故 $B_0(r=0)=B_0(r=1)=B_0(r=2) \equiv 0$。
-> 2. 即使将全部 $r \ge 3$ 尾部（仅占 `11.708%`）敌对性地归入零点集 $Z_0$，确定性零尾比仍满足：
->    $$
->    \frac{B_+}{B_0} \;\ge\; \frac{I_0 + I_1 + I_2}{e^\gamma - (I_0 + I_1 + I_2)} \;=\; \frac{\tfrac{3}{4} + \tfrac{\pi^2}{12}}{e^\gamma - \tfrac{3}{4} - \tfrac{\pi^2}{12}} \;=\; \mathbf{7.5380 \;>\; 7.0000 \;=\; \frac{4}{1/2} - 1},
->    $$
->    从而**零 Monte Carlo、零尾部近似地确定性证得三道 GRH 悬崖**——$M_{+, U}^*(1/2) > 4/3$、$M_{\pm, U}^*(1/2) > 4/3$ 与 $M_{+,\mathrm{two}}^*(1/2) > 8/7$——并将 $M_{+, U}^*(\theta) > \frac{2}{2-\theta}$ 确定性推扩至全部 $\theta \in [0.235, 1)$！
-> 3. **叠加 `1P+2P` 认证下界与全四道悬崖击穿（Part B3）：** 联合 1-素与 2-素扰动给出确定性下界 $M_{+, U}^*(1/2) \ge \mathbf{1.333598}$（`1.30×` 细网格 `1.333601`，差 `3.03e-6`）；全 $r$ `Ewens_400(1)` 上 $B_+/B_0 = \mathbf{73.2 \gg 15}$，在 $e_2 = 0.015$ 处同步击穿包括第四道悬崖 $M_{\pm,\mathrm{two}}^*(1/2) > 8/7$ 在内的**全部四道悬崖**（`1.144526 > 1.144492`），并将小 $\theta$ 破 Selberg 边界推低至 $\theta = \mathbf{0.05}$（`47.9 > 39.0`）。
-
-### 4.2 定理 4.2（100% 确定性零 MC Selberg 平方差下界 `>= 1.334300`，`3.81×` 增益 `[T][C]`）
-
-为摆脱 1P+2P 重数上限与重叠切分损失，引入**零 MC Selberg 平方差对偶权**：
 $$
-W(\mathbf{x}) \;:=\; \bigl(\Lambda_{\mathrm{lin}}^{(1/4)}(\mathbf{x})\bigr)^2 - c\,\bigl(\Lambda_P^{(1/4)}(\mathbf{x})\bigr)^2 \;\in\; \mathcal{V}_{1/2} \qquad (c > 0,\; P(1) = 0).
+\mathcal R_{\rm par}=\frac1{\varphi(N)}\sum_{\chi\ne\chi_0}
+\chi(-1)\frac{L'}{L}(1/2+\alpha,\chi)\frac{L'}{L}(1/2+\beta,\bar\chi).
 $$
-因 $W_1, W_2 \ge 0$ 仅依赖 $\le 1/4$ 的素因子，对任意无序 $r$-元组 $(a_1,\dots,a_r) \subset (0, 1/4]$ 对全部 $k = r+1,\dots,\infty$ 精确求和即得精确 Buchstab 密度 $\frac{4}{a_1\cdots a_r}\omega\bigl(4(1-\sum a_i)\bigr)$——**零重数损失、零重叠拆分、零 Monte Carlo**！截断非负积分 $D(c) = \mathbb{E}_{\mathrm{comp}}[\min(W_1, c W_2)] \ge \sum_{r=0}^5 D_r(c)$ 严格给出有效下界 $M_{+, U}^*(1/2) \ge \frac{4 - c\,\mathbb{E}[W_2]}{3 - \sum_{r=0}^5 D_r(c)}$（Part C3）：
-- 纯二次 $P(t) = (1-t)^2$（$c=0.04, \mathbb{E}[W_2]=16/3$）：`1.0x = 1.334174`，`1.35x = 1.334175`（`|diff| = 7.45e-7`）；
-- 优化三次 $P_{\mathrm{opt}}(t) = -0.17(1-t) + 1.37(1-t)^2 - 0.20(1-t)^3$（$c=0.04, \mathbb{E}[W_2]=5.534533$ 与 GL10 吻合 `< 1e-13`）：`1.0x = 1.334341`，`1.35x = 1.334349`（`|diff| = 7.40e-6`）；
-- **保守确定性认证下界：** **$M_{+, U}^*(1/2) \ge \mathbf{1.334300}$**（原始值 `1.334341`，超 $4/3$ 增益 `+0.001008` 为 1P+2P `1.333598` 的 **`3.81×`**！）。
 
-### 4.3 定理 4.3（非对称双线性 Selberg 期望不变性与 `Ewens(200)` 外样本发现 `[T][C][X]`）
+先在两列 Dirichlet 级数绝对收敛处展开。对单位 $m,n$，全特征正交给出的系数是 $1_{N\mid m+n}$，删掉主特征后为 $1_{N\mid m+n}-1/\varphi(N)$。非单位项为零。因为 $N>2$，单位对角 $m=n$ 的系数恒为 $-1/\varphi(N)$，例如 $N=4,m=n=3$ 给 $-1/2$。所以不能声称零交换对角全部消失。
 
-在带号 $M_{\pm, U}^*$ 下严格劣于对称 $\Lambda_{1/4}^2$ 的非对称双线性 Selberg 权 $\Lambda_{P_1}^{(z_1)}\Lambda_{\mathrm{lin}}^{(z_2)}$（$0 < z_1 \le z_2, z_1+z_2 = 1/2$），在**非负单侧 $M_{+, U}^*$** 上因分母只需控制正部 $W_+$（而非 $|W|$）而实现大幅跃升：
+**配方中的代数恒等式。** 依 Conrey–Farmer–Zirnbauer（2008）及 Conrey–Snaith（2007）的比值配方，单取脚本 A1 中的二交换表达式。记 $A_d(s)=\prod_{p\nmid d}(1-(1-p^{-s})^2/(p-1)^2)$，$\zeta_d(w)=\zeta(w)\prod_{p\mid d}(1-p^{-w})$。令
 
-> **定理 4.3（双线性 Selberg 期望不变性 `[T]`，Part C3）：** 对任意满足 $P_1(0)=1, P_1(1)=0$ 的光滑多项式 $P_1$ 与线性 $P_2(t)=1-t$，恒有
-> $$
-> \mathbb{E}\!\bigl[\Lambda_{P_1}^{(z_1)}\,\Lambda_{\mathrm{lin}}^{(z_2)}\bigr] \;=\; \int_0^{z_1} \frac{-P_1'(t/z_1)}{z_1}\cdot\frac{1}{z_2}\,dt \;=\; \frac{1}{z_2},
-> $$
-> 完全独立于 $P_1$（Part C3 核验最大误差 **`4.44e-16`**）。
-
-在 `Ewens(200)` 新种子外样本审计（60,000 样本、精确整数 DP，Part C3）中，11-项稀疏多尺度双线性 Selberg 叠加将配对 MC 下界较同一样本 Selberg（`1.326055`）抬升 **`+0.01445`** 至 `1.340509`，精确期望对偶值达 **`1.348998`**（超 $4/3$ 达 **`+0.0157`**；4 组独立种子 320,000 样本均值 `1.3520`）。*诚实负面审计 `[X]`：* 试图以粗糙 $L^2$ 包络 $\max(0,-ab)\le \frac{1}{4}(a-b)^2$ 在 $r\le 6$ 处作零 MC 认证仅得 `~1.324 < 4/3`（因 $L^2$ 质量泄漏至 $r \ge 7$）；确定性认证 `~1.35` 需在 $(0, 0.36]$ 上直接作精确 Buchstab $r$-元组分解。
-
----
-
-## 五、精确修正 $\theta \in [1/2, 2/3)$ 曲线、完整 `72.9%` 带宽收窄总表与锐剩余缺口 `[T][C][N]`
-
-### 5.1 精确修正 $\theta \in [1/2, 2/3)$ 双支上界曲线（匹配 Lean 模块 10 `[T]`）
-
-对任意 $a = 1 - \theta \in (1/3, 1/2]$，将 3-层截断核 $\tilde{h}_\triangle^{(a)}$ 与通用线性权 $V_{\mathrm{lin}}^{(a)}$ 以最优权重 $t^*(a) = \min\bigl(\frac{2(3a-1)}{3a+1},\, \frac{18(3a-1)^2}{9(3a-1)^2+2}\bigr)$ 混合，在全体 $k = 1..\infty$ 上给出精确无跳变单调递增双支上界（与 Lean 模块 10 `Sprint3BHKMAndGRHSqueeze.lean` 逐项一致，Part C4 误差 `< 1e-14`）：
 $$
-M_{+, U}^*(\theta) \;\le\; \begin{cases} \dfrac{4}{4 - 3\theta} = \dfrac{8}{5 - 6\varepsilon}, & \theta \in \Bigl[\tfrac{1}{2},\; \tfrac{17}{27}\Bigr] \quad (\varepsilon := \theta - \tfrac{1}{2}), \\[10pt] \dfrac{4}{9(2 - 3\theta)^2 + 2}, & \theta \in \Bigl[\tfrac{17}{27},\; \tfrac{2}{3}\Bigr), \end{cases}
+X_d(w,e)=(d/\pi)^{1/2-w}\frac{\Gamma((1-w+e)/2)}{\Gamma((w+e)/2)},\quad
+Y_d=\tfrac12\sum_{e=0,1}(-1)^eX_d(1/2+\alpha,e)X_d(1/2+\beta,e).
 $$
-两支在 $\theta = \frac{17}{27} \approx 0.629630$ 处精确交汇于 $\frac{36}{19} \approx \mathbf{1.894737}$，在全部 $\theta \in [1/2, 2/3)$ 上严格击穿纯 Liouville `2`。而在 $\theta \le 1/2$ 一侧，解 $1 + \theta/\omega(1/\theta) = 1.515200$ 将 Liouville–Rough 混合与多项式敌手的转折点压低至 **$\theta^* = 0.288936$**，使 `Poly8` 在整个区间 $[0.2889, 0.5000]$ 上主导。
 
-### 5.2 已证 GRH（$\theta = 1/2$）变分带完整收窄进程（认证带宽总削减 `72.9%` `[T][C]`）
+下面的等式把**指定配方**写成 Euler 因子之和，并保留主特征扣项。
 
-| 阶段 | 认证 / 连续下界 $M_{+, U}^*$ | 条件上界 $M_{+, U}^*$ | 带宽 | 无条件上界 $M_{+, U}^*$ | 双侧 $M_{+,\mathrm{two}}^*$（条件 / 无条件） | 双侧 $\delta_{\mathrm{two}}^*$（条件 / 无条件） |
-| :--- | ---: | ---: | ---: | ---: | :---: | :---: |
-| 经典（Selberg / Liouville） | `1.333333` (`4/3`) | `2.000000` | `0.6667` | `2.000000` | `1.3333 / 1.3333` | `25.00% / 25.00%` |
-| 单素 Buchstab–Selberg 基线 | `1.333523` | `2.000000` | `0.6665` | `2.000000` | `1.3333 / 1.3333` | `25.00% / 25.00%` |
-| `Poly4` + 2-素 BS 阶段 | `1.333598` | `1.582009` | `0.2484` | `1.920600` | `1.2254 / 1.3152` | `18.39% / 23.97%` |
-| **`SV-85` 终版（确定性认证）** | **`1.334300`** | **`1.515200`** | **`0.1809`** | **`1.740000`** | **`1.2048 / 1.2701`** | **`17.00% / 21.26%`** |
-| **`SV-85` 终版（连续双线性\*）** | **`1.348998`** | **`1.515200`** | **`0.1662`** | **`1.740000`** | **`1.2048 / 1.2701`** | **`17.00% / 21.26%`** |
+$$
+\begin{aligned}
+\mathcal R_{\rm par}^{(2,2)}
+&=\sum_{\substack{d\mid N\\d>1}}\frac{\varphi^*(d)}{\varphi(N)}
+Y_d\left(\frac d{\varphi(d)}\right)^2\zeta_d(1-s)\zeta_d(1+s)A_d(s)\\
+&=B(1/2-\alpha,1/2-\beta)
+  \left(F_N(s)-\frac{F_1(s)}{\varphi(N)}\right),\\
+F_N(s)&=\sum_{j\ge1}\mathfrak S(jN)(jN)^{-s}\quad(\Re s>1).
+\end{aligned}
+$$
 
-*\*注：“确定性认证”为 100% 零 Monte Carlo 数值积分；“连续双线性”为 `Ewens(200)` 外样本 60,000 次精确整数 DP 审计。总认证带宽较基线 `0.6665` 缩减 **`-72.9%`**（较 `Poly4 + 2P-BS` 的 `0.2484` 再缩减 **`-27.2%`**）。*
+由 Gamma 倍角、反射公式与 zeta 函数方程，$Y_d\zeta(1-s)=d^{-s}B(1/2-\alpha,1/2-\beta)\zeta(s)$。对 $p^a\parallel N$ 写 $x=p^{-s}$。除去公共 Beta 因子，$p^b\parallel d$ 时的局部因子为
 
-### 5.3 锐剩余开放缺口 `[N]`
+$$
+L_0=\frac{p(p-2+x)}{(p-1)^2(1-x)},\qquad
+L_b=\left(\frac{p}{p-1}\right)^2\frac{x^b-x^{b-1}/p}{1-x}\quad(b\ge1).
+$$
 
-1. **变分常数精确收敛：** 确定性零 MC 认证 `~1.35` 级多尺度双线性 Selberg 下界（绕开松弛 $L^2$ 包络），以及引入非归零边界面核耦合 $k = 5, 6$ 层以真正跨过 $M_{+, U}^*(1/2) < 3/2$。
-2. **通向固定偶数 `1+1` 的根本边界：** 即使将 $M_{+, U}^*(1/2)$ 精确求值，其正性界 $[1.3343, 1.5152]$ 本身即严格证明：**任何**纯 $\mathcal{V}_{1/2}$-线性筛（哪怕允许任意变号权并输入已证 GL(1) Dirichlet GRH）均无法独自跨越奇偶壁垒；真正通往固定偶数整数 `1+1` 的道路必须建立超越 $\mathcal{V}_{1/2}$ 的非比较性暗物质耦合机制（与 [IP-36](../20261225-nap-暗物质谱显微镜与普适删点下界及14敌手极小杀灭集/README.md) 极小杀灭集定理所定位的单一剩余鸿沟完全汇合）。
+先合并 $L_0+(p-2)L_1$，再用 $\varphi^*(p^b)=(p-1)^2p^{b-2}$ 对 $b\ge2$ 逐项消去，得 $\sum_{b=0}^a\varphi^*(p^b)L_b=\varphi(p^a)\frac p{p-1}\frac{x^a}{1-x}$。此式也含 $p=2$。乘开后去掉 $d=1$，即得上式。
 
----
+非绝对收敛处需用延拓。事实上 $F_N=\zeta(s)\zeta(1+s)A_N(s)\prod_{p^a\parallel N}[\frac p{p-1}p^{-as}(1-p^{-1-s})]$，其中 $A_N$ 在 $\Re s>-1/2$ 局部一致绝对收敛。故 $\operatorname{Res}_{s=0}F_N=\zeta(0)=-1/2$。例如 $\alpha=\beta=1/4$ 时，$F_1$ 的原级数仅看偶数项就发散。
 
-## 六、离线复算与关联形式化 `[C]`
+### 1.2 围道、零点和替身的证据范围
 
-在本目录运行纯 Python 3 标准库离线脚本（无外部依赖、无网络、无外写文件）：
+取 $T=(\log N)^2,\ H=N/T$。原先比较的一侧窗卷积为
 
-```bash
-py -3 -E -S -B -X utf8 verify.py
-```
+$$
+\mathfrak S(N)(W_2*W_2)(N)-
+\frac1{\varphi(N)}\sum_{j=1}^{2N-1}\mathfrak S(j)(W_2*W_2)(j).
+$$
 
-脚本总耗时约 **`~28.5s`**（Part A `~4.3s`、Part B `~3.9s`、Part C `~20.3s`），以显式断言一次性完成全部三大部分复算：
-- **Part A：** CFZ 二交换主套叠（10 目标 `< 5.8e-15`）、Hadamard $-\log 2$（`5.60e-14`）、二维围道分离、Nyquist $\Delta = 1/4$ 塌缩与替身 X 光、精确重标度同构、有号/无号 LP 强对偶与满 EH `A_quarter`/`A_U_Sel` 零缺口审计；
-- **Part B：** 纯-$\Omega$ 塌缩（$L \le 30 \to 1.9978$）、5 行 `8/5` 与 4-层 `1.582009` 全 $k$ 核验、Liouville–Rough 混合 `3/2`、Pólya 有限尺诊断、2-素 $Z_0$-湮灭（$B_+/B_0 \ge 7.5380 > 7$）、1P+2P `1.333598` 与 `Ewens_400` 全四道悬崖及小 $\theta \to 0.05$ 击穿；
-- **Part C：** 带号 Möbius 恒等式与 3-层障碍 `1.564147`、$V_{\mathrm{exact}}^{(2)}$ 全 $k$、$h_\pentagon$、`Poly8`（75,000 点敌对审计 `<= 1.515200`）、100% 无条件 8-节点复 Volterra（$N_g = 100 \dots 800$, `<= 1.740000`）与 $N = 100{,}002, 100{,}004$ 实素数布尔实例化、零 MC Selberg 平方差（`>= 1.334300`）、双线性期望不变性（`4.44e-16`）与 `Ewens(200)` `1.348998`、修正 `[1/2, 2/3)` 曲线及 `-72.9%` 带宽总表。
+中心化主表达式 $(\mathfrak S(N)-N/\varphi(N))N$ 在奇数时有 $-N^2/\varphi(N)$，在 $N=2^a$ 时系数 $2C_2-2<0$。若另有完整的 Mellin 反演、移线和截断误差估计，原候选分解的两项分别为 $-(\log2)(1-1/\varphi(N))N$ 和 $(\mathfrak S(N)-N/\varphi(N)+\log2)N$，还需计入相应误差。有限高度的围道等式、任意光滑窗和真实 Hadamard 零点对上的同一分解均未在此证明。
 
-相关代数恒等式、Nyquist $\Delta = 1/4$ 塌缩、CFZ 二交换套叠、重标度同构、5 行 `8/5`、`4/(4-3\theta)` 双支曲线、`1.582009` 精确根式与 2-素 $Z_0$-湮灭已同步形式化于伴随 Lean 4.36.0 包 [NapIntegerParity](../../lean/nap/README.md) 模块 7–10（`Sprint3FrontierAndSharpWalls.lean`、`Sprint3DistributionAndRegime2.lean`、`Sprint3QuadrilinearAndBuchstabSelberg.lean`、`Sprint3BHKMAndGRHSqueeze.lean`）。**本专题未证明整数 `1+1` 哥德巴赫猜想。**
+- A1 在 $(\alpha,\beta)=(0.17+0.63i,0.21-0.41i)$ 和十个目标上比较截断于素数 8000 的两个表达式，最大相对差约 $5.73\times10^{-15}$。素幂因子在 $p=2,3,5,7,13$、$a=1,2,3$ 的误差约 $2.68\times10^{-16}$。另算 $\frac14\int_\mathbb R[(1/4+t^2)\cosh(\pi t)]^{-1}dt$ 与 $\log2$ 相差约 $5.60\times10^{-14}$。
+- A2 用指定的分段 $C^1$ 窗、素数上限 200、两组截断高度与求积步长，容差 $0.018N$。$N=1001,1002,9724$ 的正侧围道值除以 $N$ 依次约为 $-1.3336,-0.3467,-0.8115$，卷积对照为 $-1.3317,-0.3456,-0.8058$，均相差不到 $0.015$。原稿另述 $q=13,29$ 的 1,200 个零点没有附原始表或生成入口，本稿不据此断言零点统计规律。
+- A3 的交替和要求 Poisson 求和适用且和式收敛。若 $\widehat F$ 支持于 $[-1/2,1/2]$ 并在端点为零，则 $\sum_k(-1)^kF(k)=0$。偶项和 $E$ 等于奇项和 $O$。若 $F(k)\le0$ 对所有 $k\ne0$，则 $E+O=2O\le0$。若 $F\ge0$ 且总和为正，则 $F(0)\le E$，非零点占比至少 $1/2$。$\Delta=1/4$ 的 B 样条示例给 $62.50\%$，Fejér 示例的有限截断给 $49.997\%$，无限和的极值为 $50\%$。
+- 在 $N=1002,2004,4002$ 上，[IP-28](../../obstructions/20261225-429349613-全素数翻转替身与复合保真对权奇偶壁垒.md) 翻转权和 [IP-29](../../obstructions/20261225-429349613-乘性圆扭转与光滑商扩展图及Frey计数壁垒.md) 模 $N$ 布尔权都逐一避开 $m,N-m$ 的同时非零。有限 Dirichlet 多项式的移位项因此对所有复参数消失，仍有主特征扣项。$w_-=1-\lambda\otimes\lambda$ 消灭素数对，在 $\Lambda$ 支撑上只可能留下含高次素数幂的项。
+
+原设想需要在 $\Re\alpha=\Re\beta=1/\log N$、虚部绝对值至多 $T$ 上取得 $o((\log\log N)^{-2})$ 的一致配方误差，还须验证选窗和截断等配套估计。即使这些输入可推出固定偶数 Hardy–Littlewood 渐近式，单凭存在一对素数也无法在此反推复参数区域的误差。撤回与 `1+1` 严格等价的表述。
+
+## 二、分数重标度与布尔删点
+
+### 2.1 可逆的步骤与取整缺口
+
+单侧固定下半素数，变量在上半素数 $P_U$，令 $N-q$ 为素数时 $f(q)=0$。双侧对每个不同素数对 $p+q=N$ 要求 $f(p)+f(q)\le M$，其余非中点变量各不超过 $M$。中点若为素数必须删除，以下 LP 的原支撑排除中点。两种模型都取非负变量，要求各除子行与全支撑计数相同，包含总量行。
+
+缩放 $x=f/M$ 后，每个行和成为原来的 $1/M$，分数删率为 $\delta_{\rm frac}=1-1/M$。反之，在相同比例的行约束下可缩放回去。若各单点独立保留、同一素数对按两个边际概率选至多一端且不同对独立，则保留集避开表示，行和只在**期望**上保持。要得到某个确定集合，必须另给允许偏差和所有行的联合误差预算。若 $N=2p$ 且 $p$ 为素数，则 $p$ 的保留概率必须为零。
+
+原稿比较的单侧、双侧标尺如下，$\theta\in(0,1]$。分母为零时不用该粗糙支。
+
+| 模型 | Selberg 比较量 | Liouville 或粗糙候选 | 对应的分数删率 |
+|---|---|---|---|
+| 单侧 | $2/(2-\theta)$ | $\min(2,\omega(1/\theta)/(\omega(1/\theta)-\theta))$ | $\min(1/2,\theta/\omega(1/\theta))$ |
+| 双侧 | $4/(4-\theta)$ | $\min(4/3,2\omega(1/\theta)/(2\omega(1/\theta)-\theta))$ | $\min(1/4,\theta/(2\omega(1/\theta)))$ |
+
+对正参数 $M$，变换 $M_2=2M/(M+1)$ 给 $1-1/M_2=(1-1/M)/2$。在单侧候选可按同一组行延拓到双侧、保留概率 $(1+f/M)/2$ 且每对两端都满足 $f=0$ 时，配对两端各留一半即可实现这些边际。单有上半区的约束不能保证该延拓。$\omega(1/\alpha_*)=2\alpha_*$ 的网格根约为 $0.280438$。
+
+在 $\theta=1$ 代入得到 $2\mapsto1/2$、$4/3\mapsto1/4$ 的分数关系。`A_U_Sel` 保留下半并在上半选 $\lambda(N-q)=+1$。`A_quarter` 对每个不同素数对等概率取一端，其余非中点素数在 $\lambda(N-p)=+1$ 时全留，在 $\lambda(N-p)=-1$ 时以概率 $1/2$ 留下。故仅在非中点有边际概率 $3/4+\lambda(N-p)/4$。删点均值仍依赖 Liouville 和。对 $D=N^\theta/(\log N)^B$ 的全部镜面行缺统一误差控制，满 EH 取等和布尔删率 $\theta/2$ 的反驳均撤回。对应问题见 [IP-34](../20261225-nap-乘性Sidon指数刚性与素性三难及Beurling边界/README.md)、[IP-30](../../obstructions/20261225-429349613-上半区间替换替身必然三角与正交残差壁垒.md) 与 [IP-36](../20261225-nap-暗物质谱显微镜与普适删点下界及14敌手极小杀灭集/README.md)。
+
+### 2.2 有限 LP 与实素数例
+
+在上述有限单侧支撑上，令 $P_U^{\rm nonG}$ 为允许取非零权的素数。对 $\mathcal V_D$ 中的行组合 $W$，按有限线性规划对偶有
+
+$$
+M^*_{\pm,U}=\sup_W\frac{\sum_{q\in P_U}W(N-q)}{\sum_{q\in P_U^{\rm nonG}}|W(N-q)|}
+\le M^*_{+,U}=\sup_W\frac{\sum_{q\in P_U}W(N-q)}{\sum_{q\in P_U^{\rm nonG}}W^+(N-q)}.
+$$
+
+取正分子，分母为零则记无穷。对非负 $W$ 两分母相同。某个 $W$ 有负部本身不保证两种最优值严格分离。这个有限对偶没有自动延拓到连续层。
+
+[13 组有理证书](../../certificates/finite/sv85/finite.py) 保留 $q\le D$、$(q,N)=1$ 的全部平方自由行。下表列出所有最优值，带号版本以 $|f|\le M$ 约束。
+
+| $N$ | $D$ | 单侧非负 | 单侧带号 |
+|---:|---:|---:|---:|
+| 1002 | 5 | $51/16$ | $51/16$ |
+| 1002 | 10 | $19/4$ | $51/16$ |
+| 1002 | 20 | 不可行 | $18/5$ |
+| 2008 | 10 | $17/10$ | $17/10$ |
+| 2008 | 15 | $25/11$ | $50/23$ |
+| 2008 | 25 | $19/5$ | $36/13$ |
+
+第 3 行的右端为 $(73,22,13,8,7,3,3)$，乘子 $(1,-1,-1,-1,-1,-1,-1)/17$ 与其配对为 1，对所有非负可用列非正。另算 $N=2008,D=30$ 的双侧 12 行，得 $M_2=45/34$，分数删率 $11/45$。支撑大小为 304，所需删点数为 $3344/45$，不可能由整数集精确实现。取 $D=N^\theta$ 时因 $30^{45}<2008^{22}$，该删率还大于 $\theta/2$。一个有限 $N$ 也不足以反驳含 $o(1)$ 的渐近界。
+
+A4 对 $N=4002,40014,100002$ 验证实际集合的布尔性及 $r_A(N)=0$。例如 $N=100002$ 时，`A_del` 删 $14.84\%$，$\ell=5$ 的非主特征峰值除以 $\sqrt N$ 为 $1.526$。`A_quarter` 删 $24.87\%$，该值为 $0.216$。`A_U_Sel` 删上半 $50.17\%$、全域 $23.32\%$，上半的该值为 $0.277$。`A_rough_2` 取 $z=5$ 时删 $19.81\%$，$\ell=5,11$ 分别为 $0.061,0.641$。这里按 $1_A-\mathrm{density}$ 缩放，§3.4 采用另一尺度并交叉检验。
+
+## 三、分片多项式与 Volterra 候选
+
+### 3.1 按部数及三、四部修正
+
+B1 限制 $f(\mathbf x)=c_{\Omega(\mathbf x)}\ge0$。在 `Ewens(L)` 的有限 LP 中，$L=6,10,14,20,24,30$ 的最优值近似为 $1.935486,1.923016,1.928595,1.987076,1.995461,1.997758$。最后几点接近 2，序列的极限和所有只依赖部数的构造是否受限仍待证明。原稿提及的截断 Euler 积、阻尼权、阶梯 LP 和高斯或双曲正切基等试探没有在这里给出统一排除定理。
+
+令 $h_\triangle(1)=-1$，二部时 $h_\triangle(1-u,u)=12u^2(1-u)$，$u\le1/2$，内三部为 $-24x_1x_2x_3$，其余为零。取 $C=0$ 或 $36$，加上 $C h_\square$，其中 $h_\square$ 在内四部取 $\prod x_i$，在两小部 $u,v$ 满足 $s=u+v<1/2$ 的三部取 $-uvs(1-s)/2$，二部取 $-u(1-u)(2u^2+2u-1)/24$，其余为零。记 $h=h_\triangle+C h_\square$，其二部值为 $H_2(u)$。
+
+令 $K=\max_{0<u\le1/2}H_2(u)/u$，$t=2/(K+2)$，$V=1-\frac2K\sum_{x_i\le1/2}H_2(x_i)$。考察 $f=(1-t)(1+\lambda V)+t(1+h)$。对这组**分片函数**有 $0\le f\le2-t$。事实上 $0\le H_2(u)\le Ku$，故 $|V|\le1$。一部为零，二部 $u<1/2$ 时两项消去给 $2-t$，等分点少 $tH_2(1/2)$。三部有 $f=t(1+\sum H_2(x_i)+h)$，求和仍限小部。由 $24x_1x_2x_3\le24/27$ 与 $18uvs(1-s)\le18/64$，得 $-1\le h\le0$，且 $t(1+K)=2-t$。内四部需 $C\prod x_i\le\sum H_2(x_i)$。当 $C=36$ 时 $H_2(u)\ge3u/4$，而 $36\prod x_i\le36/256$，故成立。其余层由 $|V|\le1$ 即得。
+
+- $C=0$ 时 $K=3$，$V=1-\sum_{x_i\le1/2}8x_i^2(1-x_i)$，上界 $8/5$。用 $V_{\rm lin}=1-2\sum_{x_i\le1/2}x_i$ 代替时，因 $12u^2(1-u)\le3u$，二部仍满足相同上界，其余层直接由定义检查。
+- $C=36$ 时，对 $(1-u)(12u-\tfrac32(2u^2+2u-1))$ 求导得最大点 $u_*=(24-\sqrt{306})/18$，$K_{36}=(-49+17\sqrt{34})/18=2.784787900687\ldots$。$M=2-t\approx1.5820086404$，变换后约 $1.2254092536$，安全上取为 $1.225410$，分数删率上取 $18.40\%$。
+- 另一路在 $0<\theta<1/2$ 取 $V_\theta=1-\sum_{\theta<x_i\le1-\theta}x_i$。每部都大于 $\theta$ 的多部划分上它为零。原混合公式 $1+\theta/\omega(1/\theta)$ 在 $\alpha_*$ 给 $3/2$。作为上界使用时仍须验证各项满足同一测试族。
+
+### 3.2 带号 Möbius 权限制的函数类
+
+记 $W_{\rm Mob}=\sum_S(-1)^{|S|}(1-2\sigma(S))_+$。奇数 $k\ge3$ 时，配对互补子集，和式化为完整一次差分的一半，故为零。若最大部至少 $1/2$ 且 $k\ge3$，只须对其余坐标做完整一次差分，仍为零。一部取 1，二部取 $2u$。内四部按 $x_1\ge x_2\ge x_3\ge x_4$ 排列，展开三个互补配对，得 $x_1+x_4<1/2$ 时为 $-4x_4$，否则为 $-2(1-2x_1)$。
+
+若 $h(1)=-1$，四部及以上为零，$\int W_{\rm Mob}h\,d\mu_1=0$，则 $2\int_0^{1/2} H_2(u)/(1-u)\,du=1$。凡 $H_2(u)\le Ku$，均有
+$$
+K\ge\frac1{2\log2-1},\qquad
+2-\frac2{K+2}\ge\frac{4\log2}{4\log2-1}\approx1.564147.
+$$
+最后一步限于用 $2-2/(K+2)$ 计价的混合方案。只多开第四层时，右端的 1 改为 $1+\int_{Q_{<1/2}}|W_{\rm Mob}|h_4\,d\mu_1$。在此框架下要降低该障碍，需第四层的带权积分为负。
+
+### 3.3 二次权和 Poly8 的有理值域
+
+设 $S=\sum_{x_i\le1/2}x_i$，$w(s)=1_{s<1/2}+\tfrac12 1_{s=1/2}$，定义
+$$
+V_{\rm exact}^{(2)}=1-2S+
+\sum_{i<j,\ x_i,x_j\le1/2} w(x_i+x_j)\,2x_ix_j
+\left(\frac1{1-x_i}+\frac1{1-x_j}\right).
+$$
+配对项非负，去掉 $w$ 后其和至多 $\sum_{x_i\le1/2}2x_i(S-x_i)/(1-x_i)\le2S$。故所有有限部数下 $|V_{\rm exact}^{(2)}|\le1$。四部中心的 $1+\lambda V_{\rm exact}^{(2)}=1$。另一个五部修正 $h_{\rm pentagon}$ 取 $\psi_5=1,h_{\rm pentagon}(1)=-1/7680$。C1 对空标记和 $W_{\rm Mob}$ 的两项残差绝对值约 $2.71\times10^{-20}$，没有检验全部约束。
+
+[Poly8 的公式及证明](../../certificates/finite/sv85/README.md) 将脚本的十进制系数解释为有理数，取 $\eta=7/200,\ t=2/(2+2.0985)$，严格按分片条件计算。10 组多项式经 87 个 Bernstein 叶片全部验证，二部 $u\to0^+$ 给上确界
+$$
+M_0=(1-\eta)(2-t)+8\eta/5=6209621/4098500=1.515096010735635\ldots .
+$$
+另证有限纠正项在空、一、二标记下的积分恒等式。包含 Liouville 的整权仍缺完整保矩与算术转移，不能把值域上界直接记作 $M^*_{+,U}$ 上界。若另满足 §2 的传递条件，$M_0$ 给出 $M_2=12419242/10308121$、分数删率 $2111121/12419242<17\%$。仅用旧上取值 $1.5152$ 则对应 $17.001056\%$ 左右，上取 $17.01\%$。
+
+C1 的另一次浮点检查实际保留内四部 26,834/50,000、内三部 3,757/15,000。加上 9 个固定点、外三部 3,000 点、二部 1,003 点及其他层 6,000 点，合计 40,603 点，样本极值约为 $0.00438,1.515094778$。旧输出的 $1.515096$ 混入了二部极限值。`Ewens(L)` 的 LP 在 $L=6,8,10,12$ 给 $1.935490,1.828579,1.736774,1.663795$，只作有限参照。
+
+### 3.4 Volterra 网格与实际素数子集
+
+取 $\alpha=0.03,\theta=1/2$，在 $[\alpha,1/2]$ 以八个节点分段线性插值幅度和相位，令 $g(x)=0$ 于 $x<\alpha$。原构造从
+$$
+R M_g(R)=g(R)+\int_\alpha^{R-\alpha}g(t)M_g(R-t)\,dt
+$$
+出发，试图令 $M_g=0$ 于 $(1/2,1]$，从而在右侧按
+$$
+g(R)=-\int_\alpha^{\min(1/2,R-\alpha)}M_g(s)g(R-s)\,ds
+$$
+延拓。取 $h_g=\Re(A\prod_i g(x_i))$，$A=-(1+i\beta)/g(1)$，$\beta=-0.5930$。只要某部严格小于 $\alpha$，就有 $1+h_g=1$，所以非平凡取值限于 $k\le33$。
+
+C2 用相同梯形和构造并核回右侧节点，四个网格在 $R>1/2$ 的离散残差均显示为零。半点处 $M_g$ 由左段计算，未被置零。表中最后一栏在同一网格上枚举列出的部数，对更高层用绝对值动态规划放大，记录浮点计算值。
+
+| $N_g$ | $\lvert g(1)\rvert$ | $\lvert M_g(1/2)\rvert$ | 二部最高值 | $1+\mathrm{DP}(k\ge6)$ | 枚举范围与合并区间 |
+|---:|---:|---:|---:|---:|---|
+| 100 | 1.562576 | 1.813484 | 1.726709 | 1.661332 | 2–5 部，$[0.2984,1.726709]$ |
+| 200 | 1.541897 | 1.823513 | 1.733774 | 1.670209 | 2–5 部，$[0.2946,1.733774]$ |
+| 400 | 1.534768 | 1.826040 | 1.736233 | 1.673323 | 2–4 部，$[0.2556,1.744441]$ |
+| 800 | 1.531966 | 1.826673 | 1.737207 | 1.674555 | 2–3 部，$[0.1532,1.846840]$ |
+
+800 网格的五部插值筛过 40,000 次提案，保留 20,846 次，样本范围约 $[0.7150,1.737064]$。较松的动态规划包络并不表明真实函数必超过 $1.74$。但以上各项也不能拼成连续上界。仍须控制节点间的卷积、半点约定、全层极值与算术转移。故保留 $1.740000$ 作为候选值。代入 §2 的变换得 $174/137\approx1.270073$，分数删率 $37/174\approx21.264368\%$，安全上取 $21.27\%$。
+
+**有限布尔实例。** 取 $N=100002,100004$，非中点素数支撑为 $P$。每个不同素数对随机留一端，非配对点按候选权插值并裁剪到指定范围后随机取舍，检验所有样例 $r_A(N)=0$。令 $b_a=\sum_{p\in P,\ p\equiv a\bmod\ell}(1-|P|1_A(p)/|A|)$，统一使用
+
+$$
+\mathcal C_\ell=b_{N\bmod\ell}-\frac1{\ell-1}\sum_{a=1}^{\ell-1}b_a .
+$$
+
+下列数对为 $\mathcal C_\ell$ 与非主特征峰值除以 $\sqrt N$。A4 的输入为 $1_A-|A|/|P|$，这组输入多乘 $-|P|/|A|$，程序在相同集合上核对符号及缩放。旧 C2 误将镜面类本身从总和内去掉，例如 $N=100004$ 的 `A_del` 在 $\ell=5$ 从 $-208.94$ 改为约 $-167.15$。
+
+| $N$ | 集合 | 总删率 | 上半删率 | $\ell=5$ | $\ell=7$ | $\ell=11$ | $\ell=13$ | $\ell=17$ | $\ell=19$ |
+|---:|---|---:|---:|---|---|---|---|---|---|
+| 100004 | `A_del` | 6.54% | 7.40% | −167.2/0.751 | −110.8/0.436 | −67.4/0.403 | −54.2/0.258 | −42.0/0.232 | −37.4/0.194 |
+| 100004 | `A_quarter` | 25.30% | 24.80% | +16.4/0.198 | −29.2/0.196 | −38.4/0.266 | +22.9/0.313 | +21.3/0.228 | +7.5/0.440 |
+| 100004 | `A_Volt_8k` | 21.86% | 21.64% | +1.9/0.192 | −9.3/0.120 | −14.8/0.245 | −20.1/0.281 | −1.8/0.175 | −10.2/0.256 |
+| 100004 | `A_Poly8` | 17.83% | 17.31% | −5.0/0.128 | −29.7/0.215 | −2.0/0.204 | +10.0/0.288 | −14.8/0.221 | +9.3/0.317 |
+| 100002 | `A_del` | 14.84% | 15.92% | −420.2/1.814 | — | −163.5/0.669 | −139.4/0.548 | −103.3/0.464 | −94.4/0.444 |
+| 100002 | `A_quarter` | 25.33% | 24.80% | −37.3/0.236 | — | −3.3/0.327 | −23.3/0.353 | −19.1/0.280 | −13.8/0.316 |
+| 100002 | `A_Volt_8k` | 22.23% | 22.65% | −97.6/0.493 | — | −81.1/0.544 | −66.1/0.339 | −42.2/0.403 | −22.5/0.211 |
+| 100002 | `A_Poly8` | 18.68% | 20.05% | −173.0/0.766 | — | −108.9/0.510 | −72.3/0.329 | −67.4/0.400 | −61.8/0.338 |
+
+略去 $\ell\mid N$。B2 单独看 $1+h_\triangle$ 在两目标上的均值约 $0.9864,0.9956$，按同样中心化的 $\mathcal C_5$ 约 $-63.1,-30.3$，$f_V$ 相应为 $-722.3,-92.4$。这只提示两种成分的有限偏差不同，不能据此唯一归因或外推到所有镜面模。
+
+## 四、Selberg 下界和双标记零集
+
+### 4.1 双标记扰动的开集反例
+
+记 $\Lambda_z(\mathbf x)=\sum_S(-1)^{|S|}(1-\sigma(S)/z)_+$。原两素扰动 $\Phi_2$ 对满足 $p_1<p_2\le N^z,\ N^z<p_1p_2\le N^{s_{\max}}$ 的标记，以 $\phi_2(u_1,u_2)$ 乘余部分割的内层 Selberg 平方权求和，其中 $u_i=\log p_i/\log N$。取 $z=1/4$，$z_{\rm in}=(1/2-u_1-u_2)/2$。其余小部按 $a_i\in(0,z_{\rm in}]$ 与 $b_i\in(z_{\rm in},z]$ 分类，部数分别为 $r,s$，大部记 $c_j>z$。外层因子是全划分的 $\Lambda_z$，内层是 $\Lambda_{z_{\rm in}}(\mathbf a)$。
+
+**严格非零断言失效。** 取 $u_1=0.1254,u_2=0.1256$，$r=0$，$b_1=0.249,c_1=0.5$。内平方为 1，外层 $1-(0.4984+0.4976+0.004)=0$。等标记 $u_i=0.1255$ 也取零。另在不等标记下取 $a_1=0.12445$，余部 $1-u_1-u_2-a_1$，外层 $-311/625>-2489/5000=-a_1/z$。单个等式点还不能说明正测度。
+
+**开集反例。** 下表各坐标单位均为 $10^{-5}$，每行总和为 1。两例都在程序的 $\phi_2>0$ 区域，满足 $0.1255<u_1<u_2<0.2,\ z<u_1+u_2<0.37$。
+
+| $(r,s)$ | 两标记 | $\mathbf a$ | $\mathbf b$ | 大部 | 内平方 |
+|---|---|---|---|---|---:|
+| $(2,2)$ | 12551, 12599 | 10, 12421 | 12480, 12490 | 37449 | $36/154380625$ |
+| $(1,5)$ | 12551, 12552 | 10 | 12481, 12482, 12483, 12484, 24957 | 无 | $400/619860609$ |
+
+令 $a=a_1$，将不含 $a$ 的子集 $S$ 与 $S\cup\{a\}$ 配对。[精确枚举](../../certificates/finite/sv85/check.py) 验证每对都满足 $\sigma(S)+a<z$ 或 $\sigma(S)>z$。前者贡献 $(-1)^{|S|}a/z$，后者贡献零。第一例中前者有空集、五个单点和四个二元组 $(u_1,a_2),(a_2,b_1),(a_2,b_2),(b_1,b_2)$。第二例有空集、七个单点和六个二元组。于是外层分别为 $(1-5+4)a/z$ 和 $(1-7+6)a/z$，恒为零。
+
+所有支撑不等式都有正余量，内平方连续且正，故在对应单纯形的相对开邻域上依然成立。按 §0 的强度，这些邻域有正质量。即使要求至少一大部，第一例依然适用。第二例只针对包含无大部层的口径。因此在计入这些邻域、权重正的固定参数积分中，不能删除相应的零集贡献。
+
+更一般地取 $q=z/2$，第一行可写为
+$$
+(q+51h,q+99h,10h,q-79h,q-20h,q-10h,3q-51h).
+$$
+对 $0<h\le10^{-4}$，所需仿射不等式在 $h=0$ 弱成立，在右端严格成立，故开集结构一直存在。原脚本 $\phi_2$ 的下截点另要求 $h\ge1/102000$，要严格落在其内部则取大于号。开集存在不保证其质量在 $h\to0$ 时有统一正下界。
+
+[Lean 模块 10](../../lean/nap/NapIntegerParity/Sprint3BHKMAndGRHSqueeze.lean) 的 `grh_two_prime_z0_annihilation_r0` 在严格超过阈值时才判负。`r1` 另要求等标记且各 $b>z/2$，`r2` 要求每个外标至少 $z/2+\delta$。这些局部命题和上述反例相容。
+
+**原数值的适用范围。** B3 固定等标记且要求有大余部，保留的 1,441 次抽样未击中零点。设 $I=3/4+\pi^2/12$，则 $I/(e^\gamma-I)\approx7.5379982961>7$，不能向上写成 $\ge7.5380$。用它下估 $B_+/B_0$ 还需控制真零集、尾项及极限，原推到 $\theta\in[0.235,1)$ 的论证撤回。1P+2P 两网格为 $1.333598,1.333601$，差约 $3.03\times10^{-6}$，没有单侧误差界。`Ewens(400)` 的 32,000 次提案给比值约 $73.2$，$e_2=0.015$ 时双侧带号比较为 $1.144526$ 对 $1.144492$。小 $\theta=0.05$ 样本比较为 $47.9$ 对 $39.0$。这些只说明所列抽样结果，不能同时证明单侧、双侧及带号模型的严格提升。
+
+### 4.2 三次式的单侧积分下界
+
+取 $z=1/4,c=1/25$，
+$$
+P(t)=-0.17(1-t)+1.37(1-t)^2-0.20(1-t)^3,\qquad
+\Lambda_P^{(z)}=\sum_{\sigma(S)<z}(-1)^{|S|}P(\sigma(S)/z).
+$$
+令 $W_1=\Lambda_z^2,\ W_2=(\Lambda_P^{(z)})^2,\ W=W_1-cW_2$。两个子集的并集总和至多 $2z$，平方差可按标记总和不超过 $1/2$ 展开。以下只要求保持 $W$ 这一个可积矩。
+
+**模型命题。** 在 §0 的 $\mu_1$ 上，若 $0\le f\le M$，$f(P_1)=0$ 且 $\int fW=\int W$，则
+$$
+M\ \ge\ \frac{11335856000000000000}{8495577784067641287}
+\ >\ 1.334324314145994120 .
+$$
+
+[归一化和定向积分的完整证明](../../certificates/finite/sv85/integral.md) 给出 $\int W_1=4$ 和 $\int W_2=4\int_0^1P'(t)^2dt=41509/7500$。令 $D=\int_{k\ge2}\min(W_1,cW_2)\,d\mu_1$。一部层上两个平方都为 1，因此
+$$
+\frac{708491}{187500}=\int fW\le M\int_{k\ge2} W_+\,d\mu_1=M(3-D),\qquad
+0\le D\le c(41509/7500-1)<3 .
+$$
+
+固定 $r$ 个排序后的小部 $a_i\le z$，对至少一个大部的各层求和，得密度 $4\omega(4(1-\sum a_i))/\prod a_i$，要求 $1-\sum a_i>z$。其中 $r=0$ 时须扣掉单部贡献 $c$。无大部层及 $r\ge6$ 的非负贡献直接舍去。对 $r=0,1$ 用正项展开和有理多项式积分，对 $r=2,\ldots,5$ 沿折面切为 150 个根单纯形，二分到 19,686 个叶片。逐片用三次 Bernstein 系数和非负仿射试函数作加权 Cauchy 不等式。对 $1/\omega$ 取上界，对叶片贡献向下取整。
+
+| 复算 | $D$ 的下界 | $M$ 的下界，向下取整 |
+|---|---:|---:|
+| [端点割线](../../certificates/finite/sv85/directed_integral.py) | 0.168137105355053681 | 1.334322602203671593 |
+| [独立极化与逐顶点凸插值](../../certificates/finite/sv85/review_integral.py) | 0.168140738644119571 | 1.334324314145994120 |
+
+第二套实现还按第一套的割线及取整规则重算，六层下界逐位一致。两次都超过原目标 $1.334300$ 所需的 $D\ge168211/1000725$。结论适用于上述非负模型，不给出带号、双侧、布尔或实际移位素数下界。
+
+C3 中点求积对纯二次 $P=(1-t)^2$、$\int W_2=16/3$ 给 $1.334174,1.334175$，对三次式给 $1.334341,1.334349$。两个网格的差不构成误差估计。原称超 $4/3$ 的增益为 $3.81$ 倍，取自 $1.334341$ 与 $1.333598$ 的网格对照。用旧标称值 $1.334300$ 则约 $3.65$ 倍。分母本身仍待认证。
+
+### 4.3 双线性 Selberg 期望与抽样
+
+取 $0<z_1\le z_2,\ z_1+z_2=1/2$，设多项式 $P_1(0)=1,\ P_1(1)=0$，$P_2(t)=1-t$。由同一[等距恒等式](../../certificates/finite/sv85/integral.md) 得
+$$
+\int\Lambda_{P_1}^{(z_1)}\Lambda_{\rm lin}^{(z_2)}\,d\mu_1
+=\int_0^{z_1}\frac{-P_1'(t/z_1)}{z_1z_2}\,dt=\frac1{z_2}.
+$$
+C3 选定参数的最大数值偏差约 $4.44\times10^{-16}$。这只固定期望，带号模型的分母要估绝对值，非负模型则要估正部。
+
+`Ewens(200)` 的 60,000 个外样本上，11 项稀疏多尺度叠加的配对值为 $1.340509$，同一样本的 Selberg 值为 $1.326055$。代入精确期望、保留抽样分母得到 $1.348998$，不构成连续下界。原稿另记四个种子共 320,000 次均值 $1.3520$，以及以 $\max(0,-ab)\le(a-b)^2/4$ 放大所得约 $1.324$。两项均未由此脚本复现。更强的定向积分仍待完成。
+
+## 五、双支参数和历史数值
+
+### 5.1 $\theta\in[1/2,2/3)$ 的参数曲线
+
+令 $a=1-\theta$，$d=3a-1$，原三层混合方案取 $t=\min(2d/(d+2),18d^2/(9d^2+2))$。解两支相等得 $d=1/9$，所以
+$$
+2-t=\begin{cases}
+4/(4-3\theta),&1/2\le\theta\le17/27,\\
+4/(9(2-3\theta)^2+2),&17/27\le\theta<2/3 .
+\end{cases}
+$$
+两支相接于 $36/19$，整个区间递增且小于 2。这个代数结论要用于变分上界，仍须相应候选权的可行性。在另一侧，解 $1+\theta/\omega(1/\theta)=1.515200$ 的网格根约为 $0.288936$，左端下取到 $0.2889$ 会越过交点。此根只对应原取整常数。
+
+### 5.2 旧带宽数字的复算口径
+
+| 原比较 | 左侧取值 | 右侧取值 | 差值 | 另一候选 |
+|---|---:|---:|---:|---:|
+| Selberg 与 Liouville 标尺 | $4/3$ | 2 | 0.6667 | 2 |
+| 1P-BS 基线 | 1.333523 | 2 | 0.6665 | 2 |
+| Poly4 与 1P+2P | 1.333598 | 1.582009 | 0.2484 | 1.920600 |
+| 三次式原目标 | 1.334300 | 1.515200 | 0.1809 | 1.740000 |
+| 双线性样本 | 1.348998 | 1.515200 | 0.1662 | 1.740000 |
+
+按原历史输入，$1-0.1809/(2-1.333523)\approx72.9\%$，$1-0.1809/(1.582009-1.333598)\approx27.2\%$。这些是表列数的算术对照。要建立已证带宽，必须先把上下界放在同一测度、测试族及误差要求下。
+
+### 5.3 仍待证明的步骤
+
+1. 核对含 $\lambda V$ 的整权能否保持全部所需矩，控制 Volterra 的连续误差及各层极值。多尺度双线性方案需对正部积分给出单侧界。
+2. 转向固定偶数前，需要同支撑的真素数分布与移位余项估计，布尔化还需联合误差预算。本文没有排除所有线性筛，也没有据模型常数给出整数 `1+1` 的推进比例。
+
+## 六、复算和形式化范围
+
+在本专题目录运行标准库脚本。第一条复算 A1–A4、B1–B3、C1–C4 的有限比较与反例。第二条重建全部精确 LP、Poly8 和两套定向积分，独立于第一条的数值结果。
+
+~~~powershell
+py -3.14 -I -B -X utf8 verify.py
+py -3.14 -I -B -X utf8 ../../certificates/finite/sv85/check.py
+~~~
+
+伴随 Lean 4.36.0 包 [NapIntegerParity](../../lean/nap/README.md) 的模块 7–10 涉及 Nyquist 奇偶分解、重标度、层权及双标记的局部不等式。按 [模块 7](../../lean/nap/NapIntegerParity/Sprint3FrontierAndSharpWalls.lean)、[模块 8](../../lean/nap/NapIntegerParity/Sprint3DistributionAndRegime2.lean)、[模块 9](../../lean/nap/NapIntegerParity/Sprint3QuadrilinearAndBuchstabSelberg.lean)、[模块 10](../../lean/nap/NapIntegerParity/Sprint3BHKMAndGRHSqueeze.lean) 的实际假设理解。它们不替代 §4.2 的积分证书、完整 CFZ 估计或算术转移证明。

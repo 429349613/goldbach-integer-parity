@@ -1,12 +1,8 @@
 #!/usr/bin/env python3
 """
-Pure-stdlib verification suite for IP-30:
-Refutation of naive upper-half P_3-swap Enemy E* (polynomial N^{+1/6}/(log N)^2
-blowup on chi_0^{(p)} and pure non-principal mirror characters C_l), exact N^{5/6}
-[0,1]-rigidity, the 3 true Lock-7 monsters Enemy E**(tilt-P3 / tilt-P2 / neg-tilt-prime),
-and Theorem 4 Hilbert orthogonal-residual barrier (N/(2 log N) >> K).
-
-Runs under `python -E -S -B -X utf8 tools/spectral/check_lock7_necessity_barrier.py`.
+Finite checks for IP-30. The lower bound from divisibility does not give
+a uniform upper bound on the peak. Character tests use the stated moduli only.
+The last suite computes constant-only residuals on the actual intervals.
 """
 import cmath
 import math
@@ -46,11 +42,10 @@ def build_swap_pk(N, k_target, spf, mu, omega, Omega, rng, coprime_only=True):
     U_lo = N // 2 + 1
     Q_del = [q for q in range(U_lo, N) if is_p(q) and is_p(N - q)]
     if N % 2 == 0 and is_p(N // 2):
-        # Include N/2 in edits only if needed; here focus strictly on upper half > N/2
-        pass
+        Q_del.insert(0, N // 2)  # Separate exceptional point, also counted in K.
     K = len(Q_del)
     cands = []
-    for c in range(U_lo, N):
+    for c in range(U_lo, N-1):  # N-c must be composite, not 1.
         if mu[c] != 0 and omega[c] == k_target and Omega[c] == k_target and not is_p(N - c):
             if (not coprime_only) or math.gcd(c, N) == 1:
                 cands.append(c)
@@ -62,6 +57,7 @@ def build_swap_pk(N, k_target, spf, mu, omega, Omega, rng, coprime_only=True):
         f[q] = 0.0
     for c in C_add:
         f[c] = 1.0
+    assert sum(f[m]*f[N-m] for m in range(1, N)) == 0
     return f, Q_del, C_add
 
 
@@ -82,25 +78,23 @@ def eval_defects(N, f, spf, mu, primes):
         for b in range(start, N, a):
             s += f[b]
         A1 += f[a] * s
-    # Peak D_p(f) for p < N^{1/3} and p < N^{1/2}
-    lim13 = int(N ** (1.0 / 3.0))
-    lim12 = int(math.isqrt(N))
+    # Peak D_p for p^3 <= N and p^2 <= N.
     max13 = max12 = 0.0
     for p in primes:
-        if p > lim12:
+        if p**2 > N:
             break
         start = ((U_lo + p - 1) // p) * p
         dp = abs(sum(f[b] for b in range(start, N, p)))
         if dp > max12:
             max12 = dp
-        if p <= lim13 and dp > max13:
+        if p**3 <= N and dp > max13:
             max13 = dp
     del_even = -sum(f[a] * ((-1) ** (N - a)) for a in range(2, L_hi + 1))
     return r_f, B_bool, M_mu, A1, max13, max12, del_even
 
 
 def suite1_exact_identities(primes, spf, mu, omega, Omega):
-    print("[1/3] Exact zero-error identities (A1=3K/2K, Thm 3 mirror-character C_l, Ramanujan)...")
+    print("[1/3] Downward divisibility, mirror averages and Ramanujan checks")
     rng = random.Random(20261225)
     for N in (128, 2018, 2310, 10000):
         f_true = [1.0 if (n >= 2 and spf[n] == n) else 0.0 for n in range(N)]
@@ -111,20 +105,23 @@ def suite1_exact_identities(primes, spf, mu, omega, Omega):
         cop_ok = N in (2018, 10000)
         f_p3, Q_del, C_add = build_swap_pk(N, 3, spf, mu, omega, Omega, rng, coprime_only=cop_ok)
         K = len(Q_del)
+        assert K == sum(f_true[p]*f_true[N-p] for p in range(2,N//2+1))
+        assert sum(f_p3) == sum(f_true) and f_p3[N//2] == 0
         _, _, _, A1_p3, _, _, _ = eval_defects(N, f_p3, spf, mu, primes)
         assert abs(A1_p3 - 3.0 * K) < 1e-9
 
         f_p2, Q_del2, C_add2 = build_swap_pk(N, 2, spf, mu, omega, Omega, rng, coprime_only=cop_ok)
         _, _, _, A1_p2, _, _, _ = eval_defects(N, f_p2, spf, mu, primes)
         assert abs(A1_p2 - 2.0 * len(Q_del2)) < 1e-9
+        assert sum(f_p2) == sum(f_true) and f_p2[N//2] == 0
 
         # Theorem 3 exact non-principal mirror-character identity C_l(delta; N) for primes l nmid N
-        U_lo = N // 2 + 1
+        U_lo = N // 2  # Include the exceptional deletion in this average.
         delta = [f_p3[n] - f_true[n] for n in range(N)]
         q_set = set(Q_del)
         sum_del = sum(delta[U_lo:N])
         tested_l = 0
-        for ell in (3, 5, 7, 11, 13, 17, 19):
+        for ell in (3, 5, 7, 11, 13, 17, 19) + ((1021,) if N == 2018 else ()):
             if N % ell == 0:
                 continue
             g = 2
@@ -136,19 +133,23 @@ def suite1_exact_identities(primes, spf, mu, omega, Omega):
                 dlog[cur] = e
                 cur = (cur * g) % ell
             c_lhs = 0j
+            support = [n for n in range(U_lo, N) if delta[n] and n % ell]
             for j in range(1, ell - 1):
-                chi_N_bar = cmath.exp(-2j * math.pi * j * dlog[N % ell] / (ell - 1))
+                chi_N_bar = cmath.exp(-2j * math.pi * ((j*dlog[N % ell]) % (ell-1)) / (ell - 1))
                 s_chi = 0j
-                for n in range(U_lo, N):
-                    if delta[n] != 0.0 and n % ell != 0:
-                        s_chi += delta[n] * cmath.exp(2j * math.pi * j * dlog[n % ell] / (ell - 1))
+                for n in support:
+                    phase = (j*dlog[n % ell]) % (ell-1)
+                    s_chi += delta[n] * cmath.exp(2j * math.pi * phase / (ell - 1))
                 c_lhs += chi_N_bar * s_chi
             c_lhs /= (ell - 1)
             N_l = sum(1 for c in C_add if (N - c) % ell == 0)
             M_l = sum(1 for c in C_add if c % ell == 0)
             ind_q = 1 if (N - ell) in q_set else 0
-            c_rhs = N_l + M_l / (ell - 1) - ind_q - sum_del / (ell - 1)
+            c_rhs = N_l - ind_q + (M_l - int(ell in q_set) - sum_del) / (ell - 1)
             assert abs(c_lhs - c_rhs) < 1e-11
+            if ell == 1021:
+                assert ell in q_set and c_rhs == -1/1020
+                print("  N=2018, ell=1021, corrected C_ell=-1/1020")
             tested_l += 1
         assert tested_l >= 3
 
@@ -161,18 +162,18 @@ def suite1_exact_identities(primes, spf, mu, omega, Omega):
             dp = sum(f_p3[n] for n in range(U_lo, N) if n % p == 0)
             ram_rhs = dp - sum_del / p
             assert abs(ram_lhs - ram_rhs) < 1e-10
-    print("  PASS")
+        print(f"  N={N} K={K} A1(P3,P2)={int(A1_p3)},{int(A1_p2)}, R=0, mirror primes={tested_l}")
 
 
-def suite2_necessity_triangle_and_odd_controls(primes, spf, mu, omega, Omega):
-    print("[2/3] Necessity Triangle (3 Enemy E** monsters) + odd controls {105, 1001}...")
+def suite2_partial_controls(primes, spf, mu, omega, Omega):
+    print("[2/3] Two partial substitutions, odd controls and a missing inventory")
     # Odd controls: DelEven strictly flips sign!
     for N_odd in (105, 1001):
         f_t = [1.0 if (n >= 2 and spf[n] == n) else 0.0 for n in range(N_odd)]
         _, B, M, A1, m13, m12, del_ev = eval_defects(N_odd, f_t, spf, mu, primes)
         assert B == 0.0 and M == 0.0 and A1 == 0.0 and m13 == 0.0 and m12 == 0.0 and del_ev < 0.0
 
-    # Construct the 3 Lock-7 monsters on N = 10000:
+    # A rough P2 sample and an untilted, uniformly boosted prime sample.
     N = 10000
     is_p = lambda x: x >= 2 and spf[x] == x
     U_lo = N // 2 + 1
@@ -180,12 +181,10 @@ def suite2_necessity_triangle_and_odd_controls(primes, spf, mu, omega, Omega):
     K = len(Q_del)
     P_U = [q for q in range(U_lo, N) if is_p(q)]
     P_U_nonG = [q for q in P_U if not is_p(N - q)]
-    lim13 = int(N ** (1.0 / 3.0))
-
-    # Monster 1: Enemy E**(tilt-P2) using ONLY semiprimes c=p1*p2 with p1 > N^{1/3} => D_p == 0 for ALL p <= N^{1/3}!
+    # The minimum prime factor is above the cube root.
     cands_p2_rough = [
-        c for c in range(U_lo, N)
-        if mu[c] != 0 and omega[c] == 2 and Omega[c] == 2 and spf[c] > lim13 and not is_p(N - c)
+        c for c in range(U_lo, N-1)
+        if mu[c] != 0 and omega[c] == Omega[c] == 2 and spf[c]**3 > N and not is_p(N - c)
     ]
     assert len(cands_p2_rough) >= K
     f_tilt_p2 = [1.0 if is_p(n) else 0.0 for n in range(N)]
@@ -196,7 +195,7 @@ def suite2_necessity_triangle_and_odd_controls(primes, spf, mu, omega, Omega):
     r2, B2, M2, A1_2, m13_2, m12_2, _ = eval_defects(N, f_tilt_p2, spf, mu, primes)
     assert r2 == 0.0 and B2 == 0.0 and m13_2 == 0.0 and M2 == 2.0 * K and A1_2 == 2.0 * K
 
-    # Monster 2: Enemy E**(neg-tilt-prime): 100% prime-supported, 0 Goldbach pairs, exact L^1, exact mu, exact A1=0!
+    # A constant boost does not implement a character tilt.
     boost = K / len(P_U_nonG)
     f_neg = [1.0 if is_p(n) else 0.0 for n in range(N)]
     for q in Q_del:
@@ -208,11 +207,20 @@ def suite2_necessity_triangle_and_odd_controls(primes, spf, mu, omega, Omega):
     cs_lb = K + (K * K) / len(P_U_nonG)
     # Note B_bool = sum |f^2 - f| = K*(0) + len(P_U_nonG)*((1+boost)^2 - (1+boost)) = K*(1 + boost) = cs_lb!
     assert abs(Bn - cs_lb) < 1e-9 and Bn > K
-    print(f"  PASS (N={N}, K={K}: tilt-P2 m13=0 & M_mu=2K={M2:.0f}; neg-tilt-prime A1=m12=M_mu=0 & B_bool={Bn:.1f}>K)")
+    c3 = sum((f_neg[q]-int(is_p(q))) * (int((q-N)%3==0) - int(q%3!=0)/2)
+             for q in range(U_lo, N))
+    assert c3 > 80
+    print(f"  N={N} K={K}, rough P2 M_mu={int(M2)}, uniform boost C3={c3:.6f}, B={Bn:.6f}")
+    n = 30030
+    need = sum(is_p(m) and is_p(n-m) for m in range(2, n//2+1))
+    pool = sum(bool(mu[x]) and Omega[x]==2 and spf[x]**3 > n and not is_p(n-x)
+               for x in range(n//2+1, n-1))
+    assert pool < need == 905
+    print(f"  N={n} rough P2 (composite reflection only) {pool} < {need}")
 
 
-def suite3_scaling_and_orthogonal_residual(primes, spf, mu, omega, Omega):
-    print("[3/3] P3/P2 +1/6 scaling & Theorem 4 Hilbert orthogonal residual ||f_L^perp||*||f_U^perp|| >> K...")
+def suite3_finite_peaks_and_means(primes, spf, mu, omega, Omega):
+    print("[3/3] Sample peaks and projection onto constants only")
     rng = random.Random(777)
     ratios = []
     for N in (2018, 10000, 20002):
@@ -223,22 +231,26 @@ def suite3_scaling_and_orthogonal_residual(primes, spf, mu, omega, Omega):
         K = len(Q_del)
         _, _, _, _, m13_p3, _, _ = eval_defects(N, f_p3, spf, mu, primes)
         _, _, _, _, _, m12_p2, _ = eval_defects(N, f_p2, spf, mu, primes)
-        # Theorem 4 Hilbert orthogonal residual energy vs K:
+        assert m13_p3 * sum(p**3 <= N for p in primes) >= K
+        assert m12_p2 * sum(p**2 <= N for p in primes) >= K
+        # The two intervals have lengths N//2 and N//2-1.
         pi_L = sum(1 for n in range(2, N // 2 + 1) if is_p(n))
         pi_U = sum(1 for n in range(U_lo, N) if is_p(n))
         # Exact ||f_L - mean||_2 * ||f_U - mean||_2
         mean_L = pi_L / (N / 2.0)
-        mean_U = pi_U / (N / 2.0)
+        mean_U = pi_U / (N // 2 - 1)
         res_energy = math.sqrt(pi_L * (1.0 - mean_L)) * math.sqrt(pi_U * (1.0 - mean_U))
         assert res_energy / K > 2.5
         ratios.append((N, m13_p3, m12_p2, res_energy / K))
-    assert ratios[-1][1] > ratios[-1][2]  # P3 peak outstrips P2 peak
-    print(f"  PASS (N={ratios[-1][0]}: P3_peak={ratios[-1][1]:.0f} > P2_peak={ratios[-1][2]:.0f}, ResEnergy/K={ratios[-1][3]:.2f})")
+    for n, p3, p2, ratio in ratios:
+        print(f"  N={n} P3_peak={p3:.0f} P2_peak={p2:.0f} constant-residual/K={ratio:.6f}")
 
 
 if __name__ == "__main__":
-    primes, spf, mu, omega, Omega = sieve_all(30005)
+    if not __debug__:
+        raise SystemExit("Assertions must be enabled")
+    primes, spf, mu, omega, Omega = sieve_all(30030)
     suite1_exact_identities(primes, spf, mu, omega, Omega)
-    suite2_necessity_triangle_and_odd_controls(primes, spf, mu, omega, Omega)
-    suite3_scaling_and_orthogonal_residual(primes, spf, mu, omega, Omega)
-    print("IP-30 Lock-7 necessity triangle & orthogonal residual barrier passed (3/3 suites, 0 errors).")
+    suite2_partial_controls(primes, spf, mu, omega, Omega)
+    suite3_finite_peaks_and_means(primes, spf, mu, omega, Omega)
+    print("IP-30 finite checks passed.")

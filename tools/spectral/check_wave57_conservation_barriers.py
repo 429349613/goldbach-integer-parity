@@ -1,20 +1,7 @@
 #!/usr/bin/env python3
 """
-Pure-stdlib verification suite for IP-31 (Wave 5-7 Discriminator-vs-Generator Conservation
-Laws & Universal No-Go Barriers):
-  1. Key A Gibbs 60-degree Parseval wall & exact instanton e^{4*gamma}*alpha^2*e^{-4/alpha}.
-  2. ICPG 3-line ZFC Universal Convexity No-Go (Thm M1.4: Holder_beta <= GM < Theta_y for delta<1/2)
-     & Key B I_{2,2}(N) w_- == 0 exact lock.
-  3. Higher-rank Kl_r (r>=4) Key C No-Go (4/(r+4) and q-VdC 11/(4(r+2))) & literal-beta=1
-     2-factor-a obstruction band y1 in [a/2, 3/10] (sharp cutoff at 0.31 killed by Prop 5.2).
-  4. Alpha SC-JHI exact 3-eigenvalue minimal polynomial (M_q^2-I)(M_q-I/(q-1))==0 (<1e-12),
-     Anti-Mobius-EH central value H_N(0)==S(N) (0 on odd, >4.69 on primorial 2310), &
-     G1-A exact Delta T_evil identity + top-corner constant 4*zeta'(2)-2*gamma*zeta(2) = -5.64916.
-  5. Gamma KFA Global Kummer-Frobenius-Artin rigidity: exact F_2 Kummer ranks on N=128, 105, 2310,
-     primorial 6.91x collapse (242 vs 35), and live external totally-split primes
-     ell_1=48,473,881 (certifying r_odd(128)>=6) & ell=9,257,329 (0 false positives on odd 105).
-
-Runs under `python -E -S -B -X utf8 tools/spectral/check_wave57_conservation_barriers.py`.
+Five finite checks for IP-31. No Stokes jump, family-wide GRH conclusion,
+least splitting prime estimate or unbounded conductor result is tested here.
 """
 from fractions import Fraction as F
 import cmath
@@ -50,15 +37,13 @@ def sieve(limit):
     return spf, is_p, mu, lam, omega_big
 
 
-def suite1_gibbs_nonresurgence_and_icpg_convexity(is_p, lam, omega_big):
-    print("[1/5] Gibbs 60-deg wall / instanton, ICPG ZFC Thm M1.4 convexity no-go, & I_{2,2} w_- lock...")
-    # 1A. Gibbs 60-deg angle (cos(3*pi/3) = -1) & instanton constant e^{4*gamma}
-    assert abs(math.cos(3.0 * (math.pi / 3.0)) + 1.0) < 1e-15
+def suite1_prefactor_and_means(lam, omega_big):
+    print("[1/5] Gibbs prefactor, two-level negative power means, I_{2,2}")
     c_inst = math.exp(4.0 * EULER_GAMMA)
-    assert abs(c_inst - 10.0629688) < 1e-5
-    # 1B. ICPG 3-line ZFC Universal Convexity No-Go: for any delta in (0, 1/2),
-    #     for a two-level distribution taking 1 on mass delta and (1/2) on mass 1-delta (GM < Theta_y = 1/sqrt(2)):
-    #     Holder_beta <= GM = 2^{-(1-delta)} < 2^{-1/2} = Theta_y whenever delta < 1/2!
+    assert 10.062972 < c_inst < 10.062974
+    # Positive powers have the opposite ordering. The density hypothesis is essential.
+    assert F(45,100) + F(55,200) == F(29,40) > 2**(-0.5)
+    assert 1/(1+math.log(2)) > 0.5
     theta_y = 2.0 ** (-0.5)
     for delta in (0.01, 0.1, 0.25, 0.49, 0.499):
         gm = 2.0 ** (-(1.0 - delta))
@@ -77,7 +62,7 @@ def suite1_gibbs_nonresurgence_and_icpg_convexity(is_p, lam, omega_big):
                 i22_true += 1
                 i22_wminus += 1 - lam[m] * lam[n]
         assert i22_true > 0 and i22_wminus == 0
-    print(f"  PASS (e^(4*gamma)={c_inst:.6f}; ICPG M_{{-beta}}<=GM<2^(-1/2) for all delta<1/2; I_{{2,2}}(w_-)==0)")
+    print(f"  e^(4 gamma)={c_inst:.6f}, M1(0.45)=0.725, negative orders below GM in samples, I22(w-)=0")
 
 
 def prop52_ok(u, A, B, C):
@@ -91,8 +76,8 @@ def prop52_ok(u, A, B, C):
     ))
 
 
-def suite2_klr_nogo_and_jamedge_band():
-    print("[2/5] Higher-rank Kl_r (r>=4) No-Go (incl. q-VdC) & literal-beta=1 2-factor-a band...")
+def suite2_klr_and_jamedge_band():
+    print("[2/5] Affine exponents and literal beta=1 two-factor gate")
     # 2A. Exact Kl_r ceilings: standard 4/(r+4), q-VdC strengthened 11/(4*(r+2))
     assert F(4, 3 + 4) == F(4, 7) > F(1, 2)
     for r in range(4, 9):
@@ -100,7 +85,7 @@ def suite2_klr_nogo_and_jamedge_band():
         assert F(11, 4 * (r + 2)) < F(1, 2)
     assert F(11, 4 * (4 + 2)) == F(11, 24)
 
-    # 2B. Literal beta=1 2-factor-a band y1 in [a/2, 3/10] vs sharp Prop 5.2 cutoff at y1=0.31
+    # 2B. Exact endpoint probes. The independent certificate solves all twelve branches.
     # For a = 1/2 + 1/1000, b = (1/5)^5 (u in {1/5, 2/5}), check all (A, B, C) assignments of (y1, a - y1, 0):
     a_val = F(1, 2) + F(1, 1000)
     def killed_by_p52(y1, b_u_list):
@@ -114,20 +99,22 @@ def suite2_klr_nogo_and_jamedge_band():
                 if prop52_ok(u, A, B, C):
                     return True
         return False
-    # All 4 additional surviving families beat Prop 5.2 (y1 <= 3/10), while y1 = 31/100 IS killed!
+    # Balanced points for three lists and both endpoints of the fifth-power window.
     assert not killed_by_p52(a_val / 2, [F(1, 5), F(2, 5)])
     assert not killed_by_p52(a_val / 2, [F(1, 4), F(1, 2)])
     assert not killed_by_p52(a_val / 2, [F(1, 6), F(1, 3), F(1, 2)])
     assert not killed_by_p52(F(30, 100), [F(1, 5), F(2, 5)])
     assert killed_by_p52(F(31, 100), [F(1, 5), F(2, 5)])
-    print("  PASS (Kl_4<=1/2, q-VdC Kl_4=11/24<1/2; beta=1 band y1<=0.30 survives, y1=0.31 killed by Prop 5.2)")
+    for j, expected in [(301, False), (302, True), (399, True), (400, False)]:
+        assert killed_by_p52(F(j, 1000), [F(1,5), F(2,5)]) == expected
+    print("  Kl4 <= 1/2, q-VdC bound 11/24. Strict .301 and .400 endpoints excluded, .302 accepted.")
 
 
-def suite3_alpha_sc_jhi_and_wevil_transparency(is_p, mu, lam):
-    print("[3/5] Alpha SC-JHI M_q 3-eigenvalue wall, Anti-Mobius-EH H_N(0), & w_evil transparency...")
+def suite3_matrix_and_weight(is_p, mu, lam):
+    print("[3/5] Jacobi matrix, singular series samples and finite w_evil identity")
     # 3A. Exact minimal polynomial (M_q^2 - I)(M_q - I/(q-1)) == 0 for non-principal Jacobi-Gauss matrix M_q
-    for q in (11, 17, 23):
-        N_val = 128 if q != 2 else 105
+    for q in (5, 7, 11, 17, 23):
+        N_val = 128
         # Find primitive root g mod q
         for g in range(2, q):
             if len({pow(g, k, q) for k in range(1, q)}) == q - 1:
@@ -158,7 +145,11 @@ def suite3_alpha_sc_jhi_and_wevil_transparency(is_p, mu, lam):
         tr_val = sum(M[r][r] for r in range(m_dim))
         assert max_poly_err < 1e-11 and max_herm_err < 1e-12 and abs(tr_val - 1.0 / (q - 1)) < 1e-11
 
-    # 3B. Anti-Mobius-EH central value H_N(0) == S(N) (exact 0 on odd N=105, 1001; >4.69 on primorial 2310)
+        frob2 = sum(abs(x)**2 for row in M for x in row)
+        target = F(q-3) + F(1, (q-1)**2)
+        assert abs(frob2-float(target)) < 1e-11 and frob2 < m_dim
+        print(f"  q={q} squared Frobenius={target}, annihilator error={max_poly_err:.2e}")
+    # 3B. Evaluate the singular series formula only.
     C2 = 0.6601618158468696
     def singular_series(N):
         if N % 2 == 1:
@@ -199,16 +190,18 @@ def suite3_alpha_sc_jhi_and_wevil_transparency(is_p, mu, lam):
                 e1 = m // a
                 if e1 >= 2:
                     w = math.log(e1) ** 2
-                    diff_direct += ((1 - lam[m] * lam[p]) - 1) * mu[a] * (-1) * w
+                    w_evil = (1 + int(is_p[m])*lam[p]) * (1 + int(is_p[p])*lam[m])
+                    diff_direct += (w_evil - 1) * mu[a] * mu[p] * w
                     diff_formula += -(mu[a] ** 2) * lam[e1] * w
     assert abs(diff_direct - diff_formula) < 1e-11 and abs(diff_direct) > 1.0
     # Top-corner constant 4*zeta'(2) - 2*gamma*zeta(2) = -5.64916... != 0
     zeta2 = (math.pi ** 2) / 6.0
-    M_tail = 20000
-    zeta2_prime = -(sum(math.log(n) / (n * n) for n in range(1, M_tail)) + (math.log(M_tail) + 1.0) / M_tail)
+    M_tail = 200000
+    zeta2_prime = -(math.fsum(math.log(n) / (n * n) for n in range(1, M_tail)) + (math.log(M_tail) + 1.0) / M_tail)
     top_const = 4.0 * zeta2_prime - 2.0 * EULER_GAMMA * zeta2
-    assert abs(top_const - (-5.649157)) < 1e-4
-    print(f"  PASS (M_q minpoly <1e-11; S(105)=0, S(2310)={singular_series(2310):.4f}; Delta T_evil err <1e-11, top={top_const:.5f})")
+    width = 4*math.log(M_tail)/M_tail**2
+    assert -5.649165 < top_const-width <= top_const < -5.649155
+    print(f"  S(105)=0 S(2310)={singular_series(2310):.5f} Delta={diff_direct:.7f} top={top_const:.8f}")
 
 
 def f2_rank(rows):
@@ -231,32 +224,11 @@ def legendre(a, p):
 
 
 def is_prime_det(n):
-    if n < 2:
-        return False
-    for p in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
-        if n == p:
-            return True
-        if n % p == 0:
-            return False
-    d, s = n - 1, 0
-    while d % 2 == 0:
-        d //= 2
-        s += 1
-    for a in (2, 3, 5, 7, 11, 13, 17):
-        x = pow(a, d, n)
-        if x in (1, n - 1):
-            continue
-        for _ in range(s - 1):
-            x = (x * x) % n
-            if x == n - 1:
-                break
-        else:
-            return False
-    return True
+    return n >= 2 and all(n % d for d in range(2, math.isqrt(n)+1))
 
 
 def suite4_gamma_kfa_conductor_wall(spf, is_p):
-    print("[4/5] Gamma KFA exact Kummer ranks, primorial 6.91x collapse & external Frobenius prime...")
+    print("[4/5] Kummer ranks over F2 and explicit Legendre witnesses")
     def sqfree_mask(n, p_to_bit):
         mask = 0
         x = n
@@ -315,25 +287,25 @@ def suite4_gamma_kfa_conductor_wall(spf, is_p):
     P105 = [p for p in range(3, 105) if is_p[p]]
     sig_105 = sum(legendre(105 - p, ell_105) for p in P105)
     assert len(P105) == 26 and sig_105 == 26
-    print("  PASS (Kummer ranks exact; primorial 2310 collapse 242/35=6.91x; ell=48473881 certifies r_odd(128)>=6, odd 105=0)")
+    print("  ranks at 2310: 242 and 35. N=128: signs 24/30. N=105: signs 26/26.")
 
 
-def suite5_conservation_law_summary():
-    print("[5/5] Discriminator-vs-Generator Conductor-Wall scaling check...")
-    # Verify pi(N/3) vs GL(1) GRH horizon on N=2018 & N=30030:
-    # pi(672) = 121 (log2 ell_min ~ 121 bits), far past GL(1) GRH log2(sqrt(N)*log^2 N) ~ 12 bits!
+def suite5_odd_prime_counts():
+    print("[5/5] Counts of small odd primes only")
     _, is_p_big, _, _, _ = sieve(10010)
     pi_672 = sum(1 for p in range(3, 2018 // 3 + 1) if is_p_big[p])
     pi_10010 = sum(1 for p in range(3, 30030 // 3 + 1) if is_p_big[p])
     assert pi_672 == 120 and pi_10010 == 1230
-    print(f"  PASS (Conductor Wall: log2 ell_min(N/3) >= {pi_672}b at N=2018, {pi_10010}b at N=30030)")
+    print(f"  odd primes up to 672: {pi_672}, up to 10010: {pi_10010}. No least-prime bound.")
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Assertions must be enabled")
     spf, is_p, mu, lam, omega_big = sieve(3000)
-    suite1_gibbs_nonresurgence_and_icpg_convexity(is_p, lam, omega_big)
-    suite2_klr_nogo_and_jamedge_band()
-    suite3_alpha_sc_jhi_and_wevil_transparency(is_p, mu, lam)
+    suite1_prefactor_and_means(lam, omega_big)
+    suite2_klr_and_jamedge_band()
+    suite3_matrix_and_weight(is_p, mu, lam)
     suite4_gamma_kfa_conductor_wall(spf, is_p)
-    suite5_conservation_law_summary()
-    print("\nALL 5 IP-31 CONSERVATION BARRIER SUITES PASSED.")
+    suite5_odd_prime_counts()
+    print("IP-31 finite checks passed.")

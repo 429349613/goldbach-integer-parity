@@ -1,30 +1,8 @@
-"""SV-88: Quarantined Tier II Preprint Results Verification Suite.
+"""SV-88. Finite checks, conditional Chen arithmetic and numerical diagnostics.
 
-Reproduces all key exact algebraic identities, outward-rounded arithmetic bounds,
-soundness checks, and mandatory parity adversary tests across the 7 sealed Tier II
-packages synthesized in SV-88 (Flagships #70, #64, #56, #28, #40, #46, #41):
-  - Suite 1: Prop 6.1-L6-ext ([0, 137/480], [0, 123/424] > 0.29), unmarked 2wf
-             (329/624, 287/540 > 0.53), p^e >= N^{1/M^2} mixed-smooth seal,
-             Rank k=2 Double-HB & dynamic transfer, and Clean AA vs Smooth witness.
-  - Suite 2: Directed-rounding sieve grids (0 silent clamps), RHO = 1/5 tail_q
-             soundness, cdiv(..., 3), 15,503-vector WZS Lemma 5.1, kmax = 11
-             Kronecker J, and outward 6-mark / WZS Chen & Selberg floor closure.
-  - Suite 3: 153/256 disjoint inner-box zero-switching (2K_{1+1} < 6.750,
-             2K_all <= 6.7537750, Track S b_0^* <= 0.3963403 & [0.47,0.50]),
-             I_z^+(A) convexity, and exact-Fraction SV-62 V8/W3 duals.
-  - Suite 4: SV-73 fixed-alpha Gibbs 8.03x leap, Bug #10 (n >= 2), Parseval E(c),
-             4,367-tuple W_bal^(12), 1974 HR Thm 11.1, w_- ceiling, & RG Leibniz.
-  - Suite 5: All-alpha G_N(alpha) crossing log 2 (Lemma 1.1 dichotomy, 1/sqrt(3)
-             closed form, W_1 === 0 on (1,3], true alpha_crit^(W2) = 2.57455,
-             3 retracted 129/232 counterexamples, & exact Fraction(0,1) T_3).
-  - Suite 6: CentralChen (W12_sel/W12_ext 247-tuple check, Lemma 2/3, 0.8416/0.8902)
-             & HYB3 (4-line hypercube, 133/150-vertex 4D polytope, Lemma 5,
-             6-vertex intact-B 2-mark K <= 3.4325042, K5 94/53, & N = 10^12 + 4).
-  - Suite 7: Unified mandatory adversary battery (w_-, w_+, w_evil, f_flip^rand,
-             2*sinh, odd N, primorials, & active re-optimization floors).
-
-Pure Python 3.12 stdlib only, argument-free, single-threaded, < 20 s, < 200 MB RAM.
-Note: Integer binary Goldbach (1+1) is NOT proved and w_- parity is NOT broken.
+The L6 distribution models, WZS/Lichtman transfers, K, L, J, and switching
+gains are inputs. Testing a finite grid does not prove the corresponding
+distribution theorem, a global optimum, or a binary Goldbach lower bound.
 """
 from __future__ import annotations
 
@@ -32,7 +10,15 @@ from array import array
 from fractions import Fraction as Q
 import math
 import sys
-import time
+from pathlib import Path
+from runpy import run_path
+
+if not __debug__:
+    raise RuntimeError("Run with assertions enabled.")
+
+CERT = Path(__file__).resolve().parents[2] / "certificates" / "finite" / "chen"
+GIBBS = run_path(str(CERT / "gibbs_repair.py"))
+SV70_TWO_K = GIBBS["SV70_TWO_K"]
 
 SCALE = 10 ** 14
 L_GRID = 10 ** 9
@@ -176,8 +162,7 @@ def liouville(n: int, spf: list[int]) -> int:
 
 
 # =============================================================================
-# SUITE 1: Prop 6.1-L6-ext, Unmarked 2wf (329/624, 287/540), Mixed-Smooth
-#          p^e >= N^{1/M^2}, Double-HB/Dynamic Transfer, & Clean AA Witness
+# SUITE 1: L6 exponent model, elementary packing and parameter witnesses
 # =============================================================================
 def f_I2_L6(B: Q, mode: str) -> Q:
     if mode == "gen":
@@ -222,16 +207,16 @@ def v_L6_ext(t: Q, mode: str) -> Q:
 
 
 def suite1_prop61_l6_and_transfer() -> None:
-    print("[Suite 1] Prop 6.1-L6-ext, 329/624 & 287/540, p^e >= N^{1/M^2}, Transfer, & Clean AA...")
-    # 1A. Exact Prop 5.2-L6 peaks & Farkas optimality
+    print("[Suite 1] L6 exponent curves and finite support checks")
+    # Input model. Its peaks exceed the T<3/5 cap in WZS v1, Section 3.3.
     peaks = {
         "gen": (Q(313, 512), Q(57, 256)),
         "sm": (Q(403, 656), Q(75, 328)),
         "aa": (Q(473, 768), Q(89, 384)),
     }
     for mode, (pk, t_pk) in peaks.items():
-        assert v_L6_ext(t_pk, mode) == pk
-        # Verify Slot 2 achieves pk - 2*eps across u in [1/12, 1/3]
+        assert v_L6_ext(t_pk, mode) == pk > Q(3, 5)
+        # Check four u-values and retain the strict inequalities.
         eps = Q(1, 100000)
         v = pk - 2 * eps
         for u in (Q(1, 12), Q(1, 6), Q(1, 4), Q(1, 3)):
@@ -257,7 +242,7 @@ def suite1_prop61_l6_and_transfer() -> None:
     assert (v2_gen - Q(1, 2)) / (Q(7, 13) - Q(1, 2)) == Q(17, 24)
     assert (v2_sm - Q(1, 2)) / (Q(7, 13) - Q(1, 2)) == Q(221, 270)
 
-    # 1C. TRUE Type-II intervals vs old inflated gap (u = 0.22 fails!), plus exact sharpness
+    # 1C. Pointwise parameter tests. These do not prove analytic admissibility.
     eps = Q(1, 100000)
     assert not check_prop52_L6(Q(22, 100), Q(22, 100) - eps, Q(329, 624) - Q(22, 100), Q(0), "gen")
     assert check_prop52_L6(Q(295, 1248) + eps, Q(295, 1248), Q(329, 624) - Q(295, 1248) - eps, Q(0), "gen")
@@ -278,10 +263,10 @@ def suite1_prop61_l6_and_transfer() -> None:
     assert not (Q(1, 12) < Q(85, 1024))  # K=12 fails at 313/512!
 
     # 1D. Sharpened mixed-smooth cutoff p^e >= N^{1/M^2} (Defect A-1 / CATCH-NEW-1)
-    # Reproduce old N^{1/M} failure on 47-smooth (M=10, R=3/4) vs N^{1/M^2} pass on mixed-smooth
-    def greedy_pack_overshoot(atoms: list[float], M: int, R: float) -> float:
-        m2 = int(math.floor((2.0 * R - 1.0) * M))
-        bins = [0.0] * M
+    # Exact exponent model. No claim about a particular integer factorization.
+    def greedy_pack_overshoot(atoms: list[Q], M: int, R: Q) -> Q:
+        m2 = int((2 * R - 1) * M)
+        bins = [Q(0)] * M
         for w in sorted(atoms, reverse=True):
             idx = min(range(M), key=bins.__getitem__)
             bins[idx] += w
@@ -289,31 +274,32 @@ def suite1_prop61_l6_and_transfer() -> None:
         total = sum(atoms)
         top_m2 = sum(bins[:m2])
         # Effective exponent 2*sum(top m2) + sum(rest) = total + top_m2 vs target 2*R*total
-        return (total + top_m2) - 2.0 * R * total
+        return (total + top_m2) - 2 * R * total
 
     # Old cutoff N^{1/M} (M=10, R=3/4): 15 equal atoms of 1/15 (< 1/10, so none in N_big)
     # pack as 5 bins of 2/15 + 5 bins of 1/15 -> top m2=5 bins give 10/15 = 2/3,
     # total + top_m2 = 5/3 vs target 3/2 => CONSTANT +1/6 overshoot!
-    old_atoms = [1.0 / 15.0] * 15
-    assert abs(greedy_pack_overshoot(old_atoms, 10, 0.75) - (1.0 / 6.0)) < 1e-12
+    old_atoms = [Q(1, 15)] * 15
+    assert greedy_pack_overshoot(old_atoms, 10, Q(3, 4)) == Q(1, 6)
     # Sharpened cutoff N^{1/M^2}: 200 small atoms (< 1/M^2 = 1/144) with M = 12, R = 3/4
     M_s = 12
-    small_atoms = [0.0049] * 100 + [0.0051] * 100  # all < 1/144 = 0.006944, sum = 1.0
-    ov = greedy_pack_overshoot(small_atoms, M_s, 0.75)
-    assert ov <= 1.0 / (2.0 * M_s) + 1e-12  # guaranteed <= m2/M^2 <= 1/(2M)
+    small_atoms = [Q("0.0049")] * 100 + [Q("0.0051")] * 100
+    ov = greedy_pack_overshoot(small_atoms, M_s, Q(3, 4))
+    assert ov <= Q(1, 4 * M_s)  # range <= 1/M^2, top-half excess <= 1/(4M)
 
-    # 1E. Clean AA vs Smooth S_{2,2} witness (3, 63, 55, 63)/128 (RedTeam #145R Bug #1)
-    # alpha = 33/64, beta = 59/64, B = r1 = 55/128 > 1/4 => Smooth beats AA!
-    B_w = Q(55, 128)
-    assert B_w > Q(1, 4) and f_I2_L6(B_w, "sm") == Q(0) < Q(7, 96) == f_I2_L6(B_w, "aa")
-    # Also verify Clean AA < Smooth ordering on 32^4 counts
-    assert 865552 < 866192 and 865888 < 866432
-    print("  [PASS] Suite 1: Prop 6.1-L6-ext ([0,137/480], [0,123/424]), 2wf (329/624, 287/540), p^e>=N^{1/M^2}, Double-HB, & Clean AA witness.")
+    # Separate two modeled regimes inside B<1/3. The old 55/128 comparison
+    # evaluated f only, outside the domain of the four-variable predicate.
+    assert not check_prop52_L6(Q(1, 4), Q(0), Q(55, 128), Q(0), "sm")
+    u, A, B, C = Q(23, 100), Q(43, 200), Q(3, 10), Q(0)
+    assert f_I2_L6(B, "sm") == Q(7, 160) < Q(7, 96) == f_I2_L6(B, "aa")
+    assert check_prop52_L6(u, A, B, C, "sm")
+    assert not check_prop52_L6(u, A, B, C, "aa")
+    print("  Exponent checks: 2wf=329/624 and 287/540; B=3/10 distinguishes the two predicates.")
 
 
 # =============================================================================
 # SUITE 2: Directed-Rounding Sieve Grids, RHO=1/5 tail_q, WZS 15,503 Vectors,
-#          kmax=11 Kronecker J, & Outward 6-Mark / Chen Closure (#70 & #64)
+#          and arithmetic using supplied K, L and J values
 # =============================================================================
 def build_sieve_grids(DEN: int = 400, MAX_S: int = 14):
     DH = 2 * DEN
@@ -397,42 +383,59 @@ def eulerian_table(nmax: int = 12) -> list[list[int]]:
 
 
 def suite2_grids_tailq_wzs_and_chen() -> tuple:
-    print("[Suite 2] Sound Sieve Grids (0 clamps), RHO=1/5 tail_q, WZS 15,503 Vectors, & Outward Chen...")
+    print("[Suite 2] Sieve grid, tail estimates, finite WZS vectors and given Chen inputs")
     grids = build_sieve_grids(DEN=1000, MAX_S=14)
     DH, N_g, bF_lo, bF_hi, bf_lo, bf_hi, F_lo, F_hi, f_lo, f_hi = grids
 
-    # 2A. Verify grid soundness, seed width, zero-clamp F_hi_r, & s^2*D(s) monotonicity
+    # 2A. Grid checks, seed width and sampled s^2*D(s) monotonicity.
     lim_norm = int(round(SCALE / (2.0 * E_GAMMA)))
     assert f_lo[N_g] < lim_norm < F_hi[N_g]
     for i in range(DH, N_g + 1):
         assert F_lo[i] <= F_hi[i] and f_lo[i] <= f_hi[i]
-    # Check Bug #2-1 seed repair at bf[4*DH + 1] against exact high-precision quadrature
+    # Numerical GL8 cross-check of the rational 64-cell seed.
     # Exact bf(4 + 1/DH) = ln(3) + int_3^{3+1/DH} bF(u)/u du, where bF(u) = 1 + int_2^{u-1} ln(t-1)/t dt
     h_step = 1.0 / DH
-    def bF_exact(u: float) -> float:
+    def bF_sample(u: float) -> float:
         return 1.0 + gl8_1d(lambda t: math.log(t - 1.0) / t, 2.0, u - 1.0, n=4)
-    bf_true = math.log(3.0) + gl8_1d(lambda u: bF_exact(u) / u, 3.0, 3.0 + h_step, n=4)
-    assert bf_lo[4 * DH + 1] / SCALE < bf_true < bf_hi[4 * DH + 1] / SCALE
+    bf_sample = math.log(3.0) + gl8_1d(lambda u: bF_sample(u) / u, 3.0, 3.0 + h_step, n=4)
+    assert bf_lo[4 * DH + 1] / SCALE < bf_sample < bf_hi[4 * DH + 1] / SCALE
     seed_w = (bf_hi[4 * DH + 1] - bf_lo[4 * DH + 1]) / SCALE
-    assert seed_w < 1e-10
+    assert Q(bf_hi[4 * DH + 1] - bf_lo[4 * DH + 1], SCALE) < Q(1, 10**12)
+    # Independent control of the part missed by integrating only 1/u.
+    # bf(4+h) - ln(3+h) = integral_0^h integral_0^t
+    # ln(1+y)/((2+y)(3+t)) dy dt. Use y/(1+h) <= ln(1+y) <= y.
+    h = Q(1, DH)
+    lbase, hbase = log_bounds_q(3 + h)
+    excess_lo = h**3 / (6 * (1+h) * (2+h) * (3+h))
+    excess_hi = h**3 / 36
+    seed_lo, seed_hi = (Q(arr[4 * DH + 1], SCALE) for arr in (bf_lo, bf_hi))
+    assert hbase < seed_lo < lbase + excess_lo <= hbase + excess_hi < seed_hi
+    print(f"  bf seed endpoints in units 1/{SCALE}: {seed_lo*SCALE}, {seed_hi*SCALE}")
 
-    # Verify (s^2 D(s))' = s(D(s) - D(s-1)) < 0 for s in [4, 7.5]
+    # Check D(s)<D(s-1) at 36 sampled tenths from 4 through 7.5.
     for s10 in range(40, 76):
         idx = (s10 * DH) // 10
         assert (F_hi[idx] - f_lo[idx]) < (F_lo[idx - DH] - f_hi[idx - DH])
 
-    # Zero-clamp F_hi_r(num, den) for 0 < s <= 3 (Live Bug #2 closed!)
-    clamps = 0
+    # Reject every query past the final node. Flooring the index alone
+    # would silently accept s just above the grid maximum.
     def F_hi_r(num: int, den: int) -> int:
-        assert num > 0 and den > 0
+        if num <= 0 or den <= 0 or num * DH > N_g * den:
+            raise ValueError("sieve parameter outside the table")
         if num <= 3 * den:
             return cdiv(SCALE * den, num)
-        idx = (num * DH) // den
-        return F_hi[idx] if idx <= N_g else F_hi[N_g]
+        return F_hi[(num * DH) // den]
 
-    assert F_hi_r(1, 2) == 2 * SCALE  # Exact 1/s = 2.0 at s = 0.5 (NOT clamped to 1.0!)
+    assert F_hi_r(1, 2) == 2 * SCALE
     assert F_hi_r(3, 1) == cdiv(SCALE, 3)
-    assert clamps == 0
+    for j in range(DH, N_g + 1):
+        assert F_hi_r(j, DH) == F_hi[j]
+    for num, den in [(0, 1), (1, 0), (2 * N_g + 1, 2 * DH), (15, 1)]:
+        try:
+            F_hi_r(num, den)
+        except ValueError:
+            continue
+        raise AssertionError("out-of-range query was not rejected")
 
     # 2B. RHO = 1/5 tail_q soundness (#64 exact 2-region split & #70 sharp corner BV mass)
     H1_Q = Q(1, 100)
@@ -449,28 +452,23 @@ def suite2_grids_tailq_wzs_and_chen() -> tuple:
     I_A = (200 * D10_hi * H1_Q / (c0_A * c0_A)) * (l20_hi * l20_hi + 2 * l20_hi + 2)
     I_B = 4 * (Q(89, 10) ** 2 * D89_hi * H1_Q / (c0_B * c0_B)) * l43_hi * l2_hi
     tail_q_2reg = I_A + I_B
-    assert float(I_A) < 7.60e-6 and float(I_B) < 1.02e-6 and float(tail_q_2reg) < 8.61e-6
+    assert I_A < Q("7.5835e-6") and I_B < Q("1.0078e-6")
+    assert tail_q_2reg < Q("8.5912e-6")
 
     # #70 sharp corner T_B = {x + 4y > 1 - 2*SL, y <= x <= 1/5}:
     # Exact triangle vertices (1/5, 1/5), (1/5, 1/5 - SL/2), (1/5 - 2*SL/5, 1/5 - 2*SL/5)
     # => exact Euclidean area = (1/2)*(SL/2)*(2*SL/5) = SL^2 / 10, x,y >= 0.19999975!
-    tri_log_area = (0.1 * (float(SL_Q) ** 2)) / (0.199999 ** 2)
-    corner_bv_ub = 4.0 * float(D89_hi) * (8.9 ** 2) * 0.01 / (0.09 ** 2) * tri_log_area
-    assert corner_bv_ub < 1.32e-17
+    tri_log_area = SL_Q**2 / (10 * (RHO - SL_Q / 2)**2)
+    assert RHO - SL_Q / 2 == Q("0.19999975")
+    corner_bv_ub = 4 * D89_hi * Q(89, 10)**2 * H1_Q * tri_log_area / c0_B**2
+    assert corner_bv_ub < Q("1.32e-17")
 
     # Exact cdiv(..., 3) vs // 3 check
     assert cdiv(10, 3) == 4 and 10 // 3 == 3
 
     # 2C. Exhaustive WZS Lemma 5.1 identity check across ALL 15,503 occupancy vectors (1 <= Omega <= 15)
-    # WZS weight: W(v) = 12 - 12*v1 - 11*v2 - 10*v3 - 8*v4 - 5*v5 + ... wait let's check exact WZS Lemma 5.1!
-    # In WZS arXiv:2612.04863v1 Lemma 5.1 (on 5 bins B1..B5, v=(v1,v2,v3,v4,v5), v1+v2+v3+v4+v5=Omega):
-    # W_WZS(v) = 14 - 14*v1 - 12*v2 - 10*v3 - 8*v4 - 6*v5? No! Wait: for prime (0,0,0,0,1), weight = 1 (14/14).
-    # In WZS (5.4) (see #28 report.md & SV-70): weights on semiprimes are 2/7, 3/7, 4/7, 5/7, 1 (denominators 7 or 14!).
-    # Exact WZS (5.4): 7*w(m) = 7 - 5*v1 - 4*v2 - 3*v3 - 2*v4 + 3*C(v1,2) + 3*v1*v2 + 2*v1*v3 + v1*v4 + 2*C(v2,2) + v2*v3 + C(v3,2)
-    # Let's verify WZS (5.4) on primes (0,0,0,0,1) -> 7 (1.0), semiprimes (1,0,0,0,1) -> 2 (2/7), (0,1,0,0,1) -> 3 (3/7),
-    # (0,0,1,0,1) -> 4 (4/7), (0,0,0,1,1) -> 5 (5/7), (0,0,0,0,2) -> 7 (1.0)!
-    # Wait: what about semiprimes (2,0,0,0,0) etc? Sum of two in B1 < 2*0.155 = 0.31 < 1 (impossible for m > N/2)!
-    # What about (0,0,0,2,0)? 2*0.29 = 0.58 < 1 (impossible)! Every semiprime m ~ N has >= 1 factor in B5 (since 2*0.29 < 1)!
+    # WZS v1, (5.2) and Lemma 5.1. Evaluate the stated weight and its
+    # algebraic expansion for every vector, including boxes with no large factor.
     def wzs_weight(v: tuple[int, int, int, int, int]) -> int:
         v1, v2, v3, v4, _ = v
         r, d, s, t = v1, v1 + v2, v1 + v2 + v3, v1 + v2 + v3 + v4
@@ -486,6 +484,9 @@ def suite2_grids_tailq_wzs_and_chen() -> tuple:
                         v5 = om - v1 - v2 - v3 - v4
                         vec_count += 1
                         w = wzs_weight((v1, v2, v3, v4, v5))
+                        expanded = (6 + int(v1 == 0) - 4 * (v1 + v2) - 3 * v3 - 2 * v4
+                                    + v1 * (v1 - 1) + 2 * v1 * v2 + v1 * v3 + math.comb(v2, 2))
+                        assert w == expanded
                         if om == 1 and v5 == 1:
                             assert w == 7
                         elif om == 2 and v5 == 1:
@@ -495,13 +496,13 @@ def suite2_grids_tailq_wzs_and_chen() -> tuple:
                             assert w == 7
                         # For any Omega >= 3, W - max(W, 0)*1_{Omega>=3} <= 0 identically (exact Chen identity)
                         err_term = max(w, 0) if om >= 3 else 0
-                        if om >= 3:
-                            assert w - err_term <= 0
+                        assert w - err_term <= 7 * int(om <= 2)
     assert vec_count == 15503
 
-    # 2D. Exact outward rational arithmetic closure for Flagship #70 & #64 headline theorems
+    # 2D. Conditional arithmetic only. The upstream K, L, J grids are absent.
+    print("  WZS units: H_N=C_0 D_N N/log^2(N), U_full=2H_N, U_I=2|I|H_N/N.")
     l53_lo, l53_hi = log_bounds_q(Q(53, 47))
-    # Flagship #70 6-Mark 2K & Balanced Box [0.47, 0.50] < 0.800 H_N
+    # Six-mark inputs give a box coefficient below 0.800, in units of H_N.
     twoK_70_gen = Q(66408203, 10 ** 7)
     twoK_70_sm = Q(66294367, 10 ** 7)
     twoK_70_aa = Q(66190132, 10 ** 7)
@@ -509,7 +510,7 @@ def suite2_grids_tailq_wzs_and_chen() -> tuple:
     assert fmt_ub(twoK_70_sm * l53_hi, 6) == "0.796490"
     assert fmt_ub(twoK_70_aa * l53_hi, 6) == "0.795237"
 
-    # Active Selberg re-optimization floors at 313/512, 403/656, 473/768 (strictly > 0.697 H_N!)
+    # Evaluate the three supplied peak expressions and their box coefficients.
     sel_gen = Q(2048, 313)
     sel_sm = Q(2624, 403)
     sel_aa = Q(3072, 473)
@@ -519,9 +520,7 @@ def suite2_grids_tailq_wzs_and_chen() -> tuple:
     assert fmt_lb(sel_sm * l53_lo, 6) == "0.782279"
     assert fmt_lb(sel_aa * l53_lo, 6) == "0.780303"
 
-    # Flagship #70 L6-Opt & Flagship #64 Opt-D12 outward Chen closure (D_{1,2} = L - 2K * J)
-    J_70 = Q(45169633, 10 ** 8)
-    # Check #64 Opt-D12 (L6-Opt-D12 bins): J <= 0.4354104149, 4-mark 2K <= 6.6470713 / 6.6387854 / 6.6289107
+    # Opt-D12 uses four-mark K inputs, not the six-mark K above.
     J_64 = Q(4354104149, 10 ** 10)
     D64_gen = Q(522014902, 10 ** 8) - Q(66470713, 10 ** 7) * J_64
     D64_sm = Q(524150358, 10 ** 8) - Q(66387854, 10 ** 7) * J_64
@@ -529,18 +528,23 @@ def suite2_grids_tailq_wzs_and_chen() -> tuple:
     assert fmt_lb(D64_gen, 6) == "2.325944"
     assert fmt_lb(D64_sm, 6) == "2.350907"
     assert fmt_lb(D64_aa, 6) == "2.343775"
-    # Verify unbalanced Chen 1 + (1 + b) via D - 2K * ln(1/b) > 0 => b = exp(-D / (2K))
-    # For Smooth Opt-D12: check D64_sm > 2K_64_sm * ln(1 / 0.701793)
-    _, ln_inv_b_hi = log_bounds_q(Q(10 ** 6, 701793))
-    assert D64_sm > Q(66387854, 10 ** 7) * ln_inv_b_hi  # certifies 1 + 1.701793!
-    # Also verify High-L Pareto L >= 5.62746704
+    for value, K2, c, box in [
+        (D64_gen, Q("6.6470713"), Q("0.704745"), "0.798608"),
+        (D64_sm, Q("6.6387854"), Q("0.701793"), "0.797613"),
+        (D64_aa, Q("6.6289107"), Q("0.702178"), "0.796426"),
+    ]:
+        _, log_hi = log_bounds_q(1 / c)
+        assert value > K2 * log_hi
+        assert fmt_ub(K2 * l53_hi, 6) == box
+    # The High-L entry treats L=5.62746704 as a supplied lower bound.
     D64_hiL = Q(562746704, 10 ** 8) - Q(66470713, 10 ** 7) * Q(5097055941, 10 ** 10)
     assert fmt_lb(D64_hiL, 6) == "2.239417"
 
-    # Verify k = 10, 11 positive simplex volume on L6-Opt-A (0.09*11 = 0.99 < 1, 0.09*10 = 0.90 < 1)
-    assert 11 * Q(9, 100) < 1 and 12 * Q(9, 100) > 1
-    assert J_70 > Q(45169417, 10 ** 8)
-    print(f"  [PASS] Suite 2: Grids OK (0 clamps, seed_w={seed_w:.2e}), RHO=1/5 tail_q={float(tail_q_2reg):.2e} (corner={corner_bv_ub:.2e}), 15,503 WZS vectors, & outward Chen bounds.")
+    # Geometric cutoff only. This does not generate an L6-Opt integral.
+    assert 11 * Q(9, 100) < 1 < 12 * Q(9, 100)
+    print(f"  Grid width={seed_w:.2e}, tail<8.5912e-6, corner<{1.32e-17:.2e}, "
+          "15503 weight vectors. Conditional Opt-D12 coefficient floors in units of H_N: "
+          f"{fmt_lb(D64_gen, 6)}/{fmt_lb(D64_sm, 6)}/{fmt_lb(D64_aa, 6)}.")
     return grids
 
 
@@ -548,23 +552,26 @@ def suite2_grids_tailq_wzs_and_chen() -> tuple:
 # SUITE 3: 153/256 Disjoint Inner-Box Zero-Switching, Track S, & SV-62 (#56)
 # =============================================================================
 def suite3_zero_switch_and_sv62() -> None:
-    print("[Suite 3] 153/256 Disjoint Inner-Box Zero-Switching, I_z^+(A), Track S, & Exact SV-62 Duals...")
+    print("[Suite 3] One-dimensional grid, conditional Track S and SV-62 arithmetic")
     # 3A. Verify M = 192 disjoint inner-box geometry [ehi[i], elo[i+1]] has 0 overlaps & 0 crossings
     M = 192
-    qa, qb = Q(1, 100), Q(1, 6)
-    la_lo, la_hi = log_bounds_q(qa)
-    lb_lo, lb_hi = log_bounds_q(qb)
-    # Geometric grid on [0.01, 1/6] via float + outward integer enclosure at L_GRID
-    elo = [0] * (M + 1)
-    ehi = [0] * (M + 1)
-    ratio = (float(qb) / float(qa)) ** (1.0 / M)
+    # Exact lower/upper integer endpoints of each geometric node:
+    # x_i^M = (1/100)^(M-i) * (1/6)^i. Check the rational enclosure
+    # by integral powers rather than trusting floating logarithms.
+    base = L_GRID**M
+    elo, ehi = [], []
     for i in range(M + 1):
-        v = float(qa) * (ratio ** i)
-        elo[i] = int(math.floor(v * L_GRID)) - 1
-        ehi[i] = int(math.ceil(v * L_GRID)) + 1
-    elo[0] = ehi[0] = int(qa * L_GRID)
-    elo[M] = ehi[M] = (L_GRID // 6)
-    ehi[M] = cdiv(L_GRID, 6)
+        denom = 100**(M-i) * 6**i
+        lo, hi = 0, L_GRID
+        while hi > lo + 1:
+            mid = (lo + hi) // 2
+            if mid**M * denom <= base:
+                lo = mid
+            else:
+                hi = mid
+        elo.append(lo)
+        ehi.append(lo if lo**M * denom == base else hi)
+        assert elo[i]**M * denom <= base <= ehi[i]**M * denom
     inner_boxes = 0
     for i in range(M):
         il, ih = ehi[i], elo[i + 1]
@@ -574,8 +581,8 @@ def suite3_zero_switch_and_sv62() -> None:
         inner_boxes += 1
     assert inner_boxes == M
 
-    # 3B. Verify 4-line Convexity Theorem for I_z^+(A) & exact analytic limit at z_* = A/3
-    def Iz_plus_exact(A: float, z0: float, z1: float) -> float:
+    # 3B. Three sample checks of the primitive and convexity in A.
+    def Iz_plus_primitive(A: float, z0: float, z1: float) -> float:
         # int_{z0}^{z1} max(0, 2/(A-z) - 1/z) dz/z; positive iff z > A/3
         zs = A / 3.0
         lo = max(z0, zs)
@@ -589,31 +596,32 @@ def suite3_zero_switch_and_sv62() -> None:
 
     for Ac in (0.37, 0.41, 0.43):  # non-div-by-3 values
         z0, z1 = 0.08, 0.165
-        val_an = Iz_plus_exact(Ac, z0, z1)
+        val_an = Iz_plus_primitive(Ac, z0, z1)
         val_gl = gl8_1d(lambda z: max(0.0, 2.0 / (Ac - z) - 1.0 / z) / z, max(z0, Ac / 3.0), z1, n=4)
         assert abs(val_an - val_gl) < 1e-12
         # Verify convexity in A: I(A-h) + I(A+h) >= 2*I(A)
         h = 0.005
-        assert Iz_plus_exact(Ac - h, z0, z1) + Iz_plus_exact(Ac + h, z0, z1) >= 2.0 * val_an - 1e-14
+        assert Iz_plus_primitive(Ac - h, z0, z1) + Iz_plus_primitive(Ac + h, z0, z1) >= 2.0 * val_an - 1e-14
 
-    # 3C. Outward arithmetic for Flagship #56 Theorems 1, 2, 3
-    sv70_safe = Q(67573405, 10 ** 7)
-    twoK_4C = sv70_safe - Q(74230, 10 ** 7)
-    twoK_all = sv70_safe - Q(35655, 10 ** 7)
+    # 3C. The starting upper bound and improvements are supplied inputs.
+    twoK_4C = SV70_TWO_K - Q(74230, 10 ** 7)
+    twoK_all = SV70_TWO_K - Q(35655, 10 ** 7)
     twoK_s42 = twoK_all - Q(2838, 10 ** 7)
     twoK_s47 = twoK_all - Q(6503, 10 ** 7)
-    assert twoK_4C == Q(67499175, 10 ** 7) < Q(675, 100)  # < 6.750!
-    assert twoK_all == Q(67537750, 10 ** 7)
-    assert fmt_ub(twoK_s42, 7) == "6.7534912" or twoK_s42 <= Q(67534912, 10 ** 7)
-    # Note: exact unrounded twoK_all = 6.7537749... - 0.0002838... <= 6.7534911 & 6.7531246
-    twoK_s47_cert = Q(67531246, 10 ** 7)
+    assert twoK_4C == Q("6.74991742") and fmt_ub(twoK_4C, 7) == "6.7499175"
+    assert twoK_all == Q("6.75377492") and fmt_ub(twoK_all, 7) == "6.7537750"
+    assert fmt_ub(twoK_4C / 2, 7) == "3.3749588"
+    assert fmt_ub(twoK_all / 2, 7) == "3.3768875"
+    assert twoK_s42 == Q("6.75349112") and fmt_ub(twoK_s42, 7) == "6.7534912"
+    assert twoK_s47 == Q("6.75312462") and fmt_ub(twoK_s47, 7) == "6.7531247"
     l53_lo, l53_hi = log_bounds_q(Q(53, 47))
-    assert fmt_ub(twoK_s47_cert * l53_hi, 6) == "0.811350"
-    assert Q(675312451, 10 ** 8) * l53_hi <= Q(8113495, 10 ** 7)
+    assert fmt_ub(twoK_s47 * l53_hi, 7) == "0.8113496"
+    assert fmt_ub(twoK_s47 * l53_hi, 6) == "0.811350"
+    assert twoK_s47 * l53_lo > Q("0.8113495")
 
     # Exact piecewise b_0^* <= 0.3963403 (K_all on [b_0^*, 0.42], K_42 on [0.42, 0.50])
     K_all_q = twoK_all / 2
-    K_42_q = Q(67534911, 10 ** 7) / 2
+    K_42_q = twoK_s42 / 2
     _, l2921_hi = log_bounds_q(Q(29, 21))
     l2921_hi_c = Q(cdiv(l2921_hi.numerator * 10 ** 12, l2921_hi.denominator), 10 ** 12)
     exp_arg_raw = (1 - (K_42_q - 1) * l2921_hi_c) / (K_all_q - 1)
@@ -623,14 +631,17 @@ def suite3_zero_switch_and_sv62() -> None:
     assert fmt_ub(b0_pw_hi_q, 7) == "0.3963403"
 
     # Chen 1+2 under SV-70 (L_cert, J_cert) & WZS (L, J) with ZERO switching
-    L_sv70 = Q(520572726, 10 ** 8)
-    J_sv70 = Q(473468914617, 10 ** 12)
+    L_sv70 = GIBBS["SV70_L"]
+    J_sv70 = GIBBS["SV70_J"]
+    assert GIBBS["SV70_D"] == L_sv70 - SV70_TWO_K * J_sv70
     D_zsw_sv70 = L_sv70 - twoK_all * J_sv70
     assert fmt_lb(D_zsw_sv70, 6) == "2.008024"
     L_wzs = Q(520025515, 10 ** 8)
     J_wzs = Q(396966088350619, 838252800000000)
     D_zsw_wzs = L_wzs - twoK_all * J_wzs
     assert fmt_lb(D_zsw_wzs, 6) == "2.001912"
+    for value, cutoff in ((D_zsw_sv70, Q("0.742808")), (D_zsw_wzs, Q("0.743480"))):
+        assert value > twoK_all * log_bounds_q(1 / cutoff)[1]
 
     # 3D. Exact Fraction SV-62 Dual Certificates (V8 & W3) with ALL-j sign proofs!
     X4 = (Q(1), Q(6, 5), Q(8, 5), Q(2))
@@ -663,18 +674,22 @@ def suite3_zero_switch_and_sv62() -> None:
         return (C_q * neg_core - (C_q - 1) * sum_hi) / denom_hi
 
     K_16 = Q(33769058, 10 ** 7)
-    K_56 = Q(33749588, 10 ** 7)
+    K_56 = Q(fmt_ub(twoK_4C / 2, 7))
     eps_16 = eval_V8_abs(K_16)
     eps_56 = eval_V8_abs(K_56)
     rel_56 = eval_W3_rel(K_56)
     assert fmt_lb(eps_56, 12) == "0.016606127936"
     assert fmt_lb(rel_56, 12) == "0.005152528666"
-    assert eps_56 > eps_16  # Flagship #16 extremal strictly excluded from K_{#56}!
-    print(f"  [PASS] Suite 3: Disjoint M=192 boxes OK, 2K_1+1<=6.7499175<6.750, 2K_all<=6.7537750, SV-62 eps*>={fmt_lb(eps_56,12)}.")
+    assert eps_56 > eps_16
+    print(f"  192 disjoint intervals. Given improvements: 2K(1+1)<=6.7499175, "
+          f"2K_all<=6.7537750, S42<=6.7534912, S47<=6.7531247, "
+          f"box coefficient<=0.8113496, b0<=0.3963403, eps*>={fmt_lb(eps_56,12)}.")
+    print(f"  Conditional all-rank H_N coefficients: SV-70 inputs D>={fmt_lb(D_zsw_sv70,6)}, "
+          f"WZS inputs D>={fmt_lb(D_zsw_wzs,6)}.")
 
 
 # =============================================================================
-# SUITE 4: SV-73 Fixed-alpha Gibbs 8.03x Leap, Bug #10, W_bal^(12), & RG (#28)
+# SUITE 4: FIXED-ALPHA GIBBS ARITHMETIC, BOUNDARY CORRECTION AND RG SAMPLES
 # =============================================================================
 def W_scale(s: float, alpha: float, rmax: int = 80) -> tuple[float, float]:
     g = math.gamma(alpha)
@@ -693,10 +708,10 @@ def W_scale(s: float, alpha: float, rmax: int = 80) -> tuple[float, float]:
 
 
 def suite4_gibbs_sv73_crossing() -> None:
-    print("[Suite 4] SV-73 Bug #10, Parseval E(c), W_bal^(12), HR 1974, 8.03x Leap, & RG Leibniz...")
+    print("[Suite 4] Finite RG boundary, 4367 weight vectors and conditional Gibbs bounds")
     spf = sieve_spf(2400)
 
-    # 4A. Exact finite-N SV-73 Bug #10 (n>=1 leak == +2*h(N-1)*L(N-1) > 0; n>=2 gives 0 error!)
+    # 4A. Numerical checks of the n>=1 leakage identity and the n>=2 correction.
     alpha = 1.0
     for N in (6, 128, 105, 210, 2310, 1001):
         logN = math.log(N)
@@ -775,8 +790,17 @@ def suite4_gibbs_sv73_crossing() -> None:
                         if om >= 3 and sum(vec[c] * WZS_LO[c] for c in range(5)) < 1 and wb > 0 and ww <= 0:
                             bal_only += 1
     assert tot_4367 == 4367 and bal_only == 48
+    # The displayed inputs alone do not imply the rounded-up 0.26378 threshold.
+    def odds(x: Q) -> Q:
+        return x / (1 - x)
+    B_mass = Q("1.153036")  # Input lower bound for the rough Chen count divided by H_N.
+    budget_2K = SV70_TWO_K
+    cost_lo, _ = log_bounds_q(odds(Q("0.26378")) / odds(Q("0.232")))
+    _, cost_hi = log_bounds_q(odds(Q("0.26377")) / odds(Q("0.232")))
+    assert B_mass - budget_2K * cost_hi > Q("0.00031952")
+    assert B_mass - budget_2K * cost_lo < -Q("0.00002843")
 
-    # 4C. First-principles 1974 HR Thm 11.1, Tier I BV_HR_wt, & Tier II Joint_2C 8.03x leap
+    # 4C. Diagnostic quadratures, followed by an independent directed LP bound.
     def I_log(a: float, b: float, n: int = 200) -> float:
         return simp(lambda t: math.log(t - 1.0) / t, a, b, n)
     def F1_an(s: float) -> float:
@@ -786,11 +810,11 @@ def suite4_gibbs_sv73_crossing() -> None:
     t2 = 10.0 * math.exp(-GAMMA_E) * (simp(lambda t: F1_an(5.0 - 10.0 * t) / t, 0.10, 0.20, 100)
                                       + simp(lambda t: F1_an(5.0 - 10.0 * t) / t, 0.20, 1.0 / 3.0, 100))
     t3 = 4.0 * simp(lambda t1: math.log(2.0 - 3.0 * t1) / (t1 * (1.0 - t1)), 0.10, 1.0 / 3.0, 400)
-    D_hr_exact = t1 - t2 - t3
-    assert 0.689517 < D_hr_exact < 0.6895175
+    D_hr_sample = t1 - t2 - t3
+    assert 0.689517 < D_hr_sample < 0.6895175
 
-    # Tier I textbook BV_HR_wt at alpha_* = 1.11661466
-    alpha_star = 1.11661466
+    # The directed certificate uses exactly this rounded test point.
+    alpha_star = 1.116615
     def bv_hr_wt(a_val: float, D_hr: float = 0.689517, K_bv: float = 4.0, n: int = 200) -> float:
         cells = []
         for a, b, w in ((0.10, 1.0 / 3.0, 0.5), (1.0 / 3.0, 0.50, 1.0)):
@@ -816,9 +840,9 @@ def suite4_gibbs_sv73_crossing() -> None:
         return tot
 
     lb_tier1 = bv_hr_wt(alpha_star)
-    assert abs(lb_tier1 - 0.10089) < 2e-4
+    assert 0.10069 < lb_tier1 < 0.10070  # Coarse grid only, not a proof of 0.10089.
 
-    # Tier II Joint_2C dual lower bound at alpha_* = 1.11661466 (8.03x leap over Track E 0.04554!)
+    # Two-constraint diagnostic. The rigorous certificate uses the first only.
     B_HALF_WZS = (
         (0.090, 0.155, 2.0 / 7.0, 0.0),
         (0.155, 25.0 / 128.0, 3.0 / 7.0, 0.0),
@@ -826,9 +850,12 @@ def suite4_gibbs_sv73_crossing() -> None:
         (0.232, 0.290, 5.0 / 7.0, 1.0),
         (0.290, 0.500, 1.0, 1.0),
     )
-    B1 = 2.0063366 / 2.0
+    # Convert both the mass and the upper coefficient to full-interval units.
+    B1_full = GIBBS["SV70_D"] / 2
+    assert B1_full == Q("1.00316830781912987022")
+    B1 = float(B1_full)
     B2 = 1.150690 / 2.0
-    K_sv70 = 3.3786702
+    K_sv70 = float(SV70_TWO_K / 2)
 
     def joint_2c_eval(a_val: float, l1: float, l2: float, n: int = 200) -> float:
         pen = 0.0
@@ -866,8 +893,10 @@ def suite4_gibbs_sv73_crossing() -> None:
                         best_v, bl1, bl2 = v, nl1, nl2
                         improved = True
     lb_tier2 = joint_2c_eval(alpha_star, bl1, bl2, n=320)
-    assert abs(lb_tier2 - 0.36578) < 5e-5
-    assert lb_tier2 / 0.04554 > 8.03  # 8.03x leap over Track E!
+    assert 0.3657 < lb_tier2 < 0.3659
+    assert lb_tier2 / 0.04554 > 8.03
+    print("  D_hr and D_base are H_N coefficients. B1=D_base/2 and K are in U_full units.")
+    GIBBS["main"]()
 
     # Theorem 3 w_- parity ceiling & feasibility
     wp_s, wm_s = W_scale(1.0, alpha_star)
@@ -876,10 +905,10 @@ def suite4_gibbs_sv73_crossing() -> None:
     assert 0.217 < lb_tier2 / phi_wm_star < 0.218  # 21.74% of w_- ceiling
     wzs_wm = sum(4.0 * w1 * math.log((b / (1.0 - b)) / (a / (1.0 - a))) for a, b, w1, _ in B_HALF_WZS)
     bal_wm = 4.0 * math.log((0.50 / 0.50) / (0.232 / 0.768))
-    assert abs(wzs_wm - 6.1296314) < 1e-5 and wzs_wm > 2.006337
+    assert abs(wzs_wm - 6.1296314) < 1e-5 and wzs_wm > 2 * B1
     assert abs(bal_wm - 4.7882094) < 1e-5 and bal_wm > 1.153036
 
-    # 4D. Theorem 4 Beta-digamma identity & exact Leibniz root alpha_Leib = 0.67781663...
+    # 4D. Numerical cross-checks of the Beta-digamma identity and Leibniz root.
     for a_chk in (1.0, alpha_star, 2.0):
         _, wm_a = W_scale(1.0, a_chk)
         eps_d = 1e-6
@@ -917,14 +946,14 @@ def suite4_gibbs_sv73_crossing() -> None:
     alpha_leib = 0.5 * (lo_a + hi_a)
     assert abs(alpha_leib - 0.67781663) < 1e-6 and alpha_leib < 0.677817
     assert abs(R1_of_1(alpha_star) - 0.3978) < 2e-4
-    print(f"  [PASS] Suite 4: Bug #10 & Parseval OK, 4,367 W_bal tuples, HR={D_hr_exact:.6f}, Joint_2C={lb_tier2:.5f} (8.03x), alpha_Leib={alpha_leib:.6f}.")
+    print(f"  Numerical diagnostics: HR~{D_hr_sample:.9f}, BV grid~{lb_tier1:.8f}, "
+          f"Joint_2C grid~{lb_tier2:.8f}, alpha_Leib~{alpha_leib:.6f}.")
 
 
 # =============================================================================
-# SUITE 5: All-alpha G_N(alpha) Crossing log 2, Critical Ladder, Retractions,
-#          & Exact Fraction(0, 1) T_3(theta) Obstruction (#40)
+# SUITE 5: FINITE BETA-SIEVE CHECKS, NUMERICAL GRID AND A CENTRAL T3 WITNESS
 # =============================================================================
-def solve_beta_sieve_exact(kappa: float, beta: float, s_max: float = 18.0, spu: int = 120, iters: int = 75):
+def solve_beta_sieve_numeric(kappa: float, beta: float, s_max: float = 18.0, spu: int = 120, iters: int = 75):
     """Continuous-endpoint precomputed solver for kappa-dimensional beta-sieve DDE."""
     h = 1.0 / spu
     M = int(round((s_max - beta) * spu))
@@ -993,24 +1022,24 @@ def solve_beta_sieve_exact(kappa: float, beta: float, s_max: float = 18.0, spu: 
     return A, fb, F_val, f_val
 
 
-def solve_optimal_beta_exact(kappa: float, spu: int = 120):
+def solve_optimal_beta_numeric(kappa: float, spu: int = 120):
     lo, hi = 1.0, 2.02
     for _ in range(30):
         mid = 0.5 * (lo + hi)
-        _, fb, _, _ = solve_beta_sieve_exact(kappa, mid, s_max=16.0, spu=60, iters=55)
+        _, fb, _, _ = solve_beta_sieve_numeric(kappa, mid, s_max=16.0, spu=60, iters=55)
         if fb < 0.0:
             lo = mid
         else:
             hi = mid
     beta = 0.5 * (lo + hi)
-    A, fb, F_fn, f_fn = solve_beta_sieve_exact(kappa, beta, s_max=18.0, spu=spu, iters=75)
+    A, fb, F_fn, f_fn = solve_beta_sieve_numeric(kappa, beta, s_max=18.0, spu=spu, iters=75)
     return beta, A, F_fn, f_fn
 
 
 def suite5_gn_fixed_alpha_and_t3() -> None:
-    print("[Suite 5] G_N(alpha) Crossing log 2, W_1===0, True alpha_crit^(W2), Retractions, & Exact T_3...")
+    print("[Suite 5] Beta-sieve examples, W2 grid diagnostics, 129/232 and central T3")
     # 5A. Exact Fraction Lemma 1.1 pointwise dichotomy & sharpness counterexample at D=Z=7, m=7
-    def check_lemma11(m: int, D: int, Z: int, beta: float, z_q: Q) -> tuple[Q, Q, Q]:
+    def check_lemma11(m: int, D: int, Z: int, beta: int, z_q: Q) -> tuple[Q, Q, Q]:
         primes = [p for p in range(2, Z + 1) if all(p % d != 0 for d in range(2, math.isqrt(p) + 1)) and m % p == 0]
         # Enumerate squarefree divisors d | prod(primes)
         s_up = Q(0)
@@ -1043,13 +1072,13 @@ def suite5_gn_fixed_alpha_and_t3() -> None:
         return s_lo, z_q ** om, s_up
 
     # Sharpness counterexample: D = Z = 7, m = 7, beta = 1, z = 1/2 -> lower fails (1 > 1/2), upper holds (1 >= 1/2)
-    slo, true_v, sup = check_lemma11(7, 7, 7, 1.0, Q(1, 2))
+    slo, true_v, sup = check_lemma11(7, 7, 7, 1, Q(1, 2))
     assert slo == Q(1) > true_v == Q(1, 2) and sup >= true_v
     # Valid Z < D two-sided check across diverse composite m
     for m in (6, 30, 42, 210, 462, 2310):
         for D, Z in ((100, 11), (50, 7), (30, 5)):
             for z_q in (Q(1, 4), Q(1, 2), Q(3, 4)):
-                slo, true_v, sup = check_lemma11(m, D, Z, 1.0, z_q)
+                slo, true_v, sup = check_lemma11(m, D, Z, 1, z_q)
                 assert slo <= true_v <= sup
     # Exact local Euler identity (1 - 1/q)(1 - 1/(q-1))(1 + z/(q-2)) == (1 - 1/q)(1 - (1-z)/(q-1))
     for q in (3, 5, 7, 11, 101):
@@ -1058,7 +1087,7 @@ def suite5_gn_fixed_alpha_and_t3() -> None:
             rhs = (1 - Q(1, q)) * (1 - (1 - z_q) / (q - 1))
             assert lhs == rhs
 
-    # 5B. Exact analytical closed form at log 2: c_-^(W2)(log 2; u) === sqrt(1/2 - 1/u) on u in (2, 6]
+    # 5B. Sample the closed form at log 2 on u in (2,6].
     A_half = 2.0 * math.sqrt(E_GAMMA / math.pi)
     assert abs((math.gamma(0.5) / math.sqrt(E_GAMMA)) * A_half - 2.0) < 1e-14
     for u in (2.5, 3.0, 4.0, 5.0, 6.0):
@@ -1075,18 +1104,18 @@ def suite5_gn_fixed_alpha_and_t3() -> None:
         assert abs(c_minus - math.sqrt(0.5 - 1.0 / u)) < 1e-13
     assert abs(math.sqrt(0.5 - 1.0 / 6.0) - 1.0 / math.sqrt(3.0)) < 1e-15
 
-    # Exact W_1 === 0 on ALL s in (1, 3] at alpha = log 2 (Catch #3)
+    # Four sample checks of the W_1 formula on (1,3].
     for s in (1.5, 2.0, 2.5, 3.0):
         f_s = (A_half / math.sqrt(s)) * math.atanh(math.sqrt((s - 1.0) / s))
         # W_1 integral: 0.5 * int_0^{s-1} (A_half / sqrt(y)) / (s - y) dy (subst y = t^2)
         i_w1 = gl8_1d(lambda t: A_half / (s - t * t), 0.0, math.sqrt(s - 1.0), n=12)
         assert abs(f_s - i_w1) < 1e-13
 
-    # 5C. TRUE alpha_crit^(W2) = 2.57455 +/- 0.00003 (direct zero-cancellation quadrature, Catch #4 + #4b!)
-    def W2_max_over_u(alpha_v: float) -> float:
+    # 5C. Twenty u-values only. The DDE and GL8 errors are not certified.
+    def W2_grid_max(alpha_v: float) -> float:
         z_v = math.exp(-alpha_v)
         kap = 1.0 - z_v
-        bt, _, F_fn, f_fn = solve_optimal_beta_exact(kap, spu=120)
+        bt, _, F_fn, f_fn = solve_optimal_beta_numeric(kap, spu=120)
         best = -1e9
         for u10 in range(75, 115, 2):
             u = u10 / 10.0
@@ -1105,16 +1134,17 @@ def suite5_gn_fixed_alpha_and_t3() -> None:
                 best = val
         return best
 
-    v_lo = W2_max_over_u(2.5740)
-    v_hi = W2_max_over_u(2.5750)
-    v_rt = W2_max_over_u(2.591127)
-    assert v_lo > 0.0 and v_hi < 0.0 and v_rt < -0.0025  # confirms true 2.57455 & kills spurious 2.591127!
+    v_lo = W2_grid_max(2.5740)
+    v_hi = W2_grid_max(2.5750)
+    v_rt = W2_grid_max(2.591127)
+    assert v_lo > 0.0 and v_hi < 0.0 and v_rt < -0.0025
+    print(f"  W2 grid diagnostics at 2.5740, 2.5750, 2.591127: {v_lo:.8g}, {v_hi:.8g}, {v_rt:.8g}")
 
-    # W3 elementary closed-form C_3(6) = 4*log(4/3) = 1.150728 > 0
+    # One positive value. It says nothing about every temperature.
     assert abs(8.0 * math.log(2.0) - 4.0 * math.log(3.0) - 4.0 * math.log(4.0 / 3.0)) < 1e-14
     assert 4.0 * math.log(4.0 / 3.0) > 1.1507
 
-    # 5D. Exact Fraction Retraction Audit of ALL 3 killed Wave4 Tier II 129/232 claims
+    # 5D. Three rational counterexamples for attempted 129/232 extensions.
     varpi = Q(129, 232)
     assert Q(43, 64) - Q(5, 24) * varpi == varpi
 
@@ -1144,7 +1174,7 @@ def suite5_gn_fixed_alpha_and_t3() -> None:
     g1c = -(varpi - Q(1, 2))
     assert g1a == Q(-1, 100) and g1b == Q(-1, 100) and g1c == Q(-13, 232)
 
-    # 5E. Repaired T_3(theta) continuum (1/(tau-beta) & tau) + EXACT discrete Fraction(0,1) on N=10,000!
+    # 5E. Continuum quadrature diagnostic and finite full-window identity.
     def t3_continuum(z_v: float, theta: float) -> tuple[float, float, float]:
         eta = theta / 2.0
         tmax = 1.0 - 3.0 * eta
@@ -1168,7 +1198,8 @@ def suite5_gn_fixed_alpha_and_t3() -> None:
     n_bv, p_bv, m2_bv = t3_continuum(0.5, 0.5)
     assert abs(n_bv - 0.03290) < 3e-5 and abs(p_bv - 0.04746) < 3e-5 and abs(m2_bv - 0.29444) < 3e-5
 
-    # Exact discrete Fraction(0, 1) check on N = 10,000 across ALL d = 1..100 for 4 residue regimes!
+    # Full support to N, four filters. Also test why restricting to the
+    # central window destroys the exact divisibility constraints.
     N_ex = 10000
     spf = sieve_spf(N_ex)
     Z_ex = 10
@@ -1234,12 +1265,14 @@ def suite5_gn_fixed_alpha_and_t3() -> None:
             w1 = 2 * c_val * Q(len(items3), len(ms1))
             for m in ms1:
                 delta_q[m] += w1
-        # Assert exact Fraction(0, 1) Type-I error on EVERY d = 1..100 and strictly nonzero G_N(log 2) shift!
+        assert min(delta_q) >= -1
         for d in range(1, sqN + 1):
             assert sum(delta_q[m] for m in range(d, N_ex + 1, d)) == Q(0)
         shift_num = sum(delta_q[m] * (Q(1, 2) ** om_arr[m]) for m in range(2, N_ex + 1) if delta_q[m] != 0)
         assert shift_num != Q(0)
-    print(f"  [PASS] Suite 5: Lemma 1.1 dichotomy, 1/sqrt(3) closed form, W1===0, alpha_crit^(W2) in (2.574, 2.575), 3 retractions, & exact Fraction(0,1) T_3.")
+        assert sum(delta_q[3334:6667]) != 0  # d=1 on the central window
+    run_path(str(CERT / "check.py"))["central_window"]()
+    print("  Full-window identities passed for four filters; central witness verified separately.")
 
 
 # =============================================================================
@@ -1285,7 +1318,7 @@ def prop52_all8_hyb3(u: Q, A: Q, B: Q, C: Q) -> tuple[tuple[Q, ...], tuple[Q, ..
 
 
 def suite6_central_chen_and_hyb3() -> None:
-    print("[Suite 6] CentralChen (W12_sel/W12_ext 247 tuples, Lemma 2/3) & HYB3 (133/150 verts, 2m intact-B)...")
+    print("[Suite 6] Strict cell enumeration, HYB3 rational polytope and finite divisor count")
     # 6A. CentralChen (#46): exhaustive feasible 5-bin check for W12_sel & W12_ext
     lo_b = (Q(11, 100), Q(7, 50), Q(1, 6), Q(1, 5), Q(7, 30))
     hi_b = (Q(7, 50), Q(1, 6), Q(1, 5), Q(7, 30), Q(1))
@@ -1304,6 +1337,7 @@ def suite6_central_chen_and_hyb3() -> None:
 
     assert W12_sel(0, 0, 0, 0, 1) == 1 and W12_ext(0, 0, 0, 0, 1) == 1
     feas_cnt = 0
+    positive_high = []
     for om in range(1, 13):
         for r1 in range(om + 1):
             for r2 in range(om - r1 + 1):
@@ -1324,8 +1358,10 @@ def suite6_central_chen_and_hyb3() -> None:
                         elif r == 0 and om >= 5:
                             assert ws <= 0 and we <= 0  # bad5 === 0 identically!
                         elif r >= 1 and om <= 4:
-                            assert ws <= 0 and we <= 0  # min bad Omega === 5 identically!
-    assert feas_cnt == 247
+                            assert ws <= 0 and we <= 0
+                        if r >= 1 and om >= 3 and max(ws, we) > 0:
+                            positive_high.append(om)
+    assert feas_cnt == 247 and min(positive_high) == 5 and positive_high.count(5) == 13
 
     # Exact Lemma 2 pure 2-factorability margins for all 3 positive double-mark blocks
     def v_lich_q(t: Q) -> Q:
@@ -1340,7 +1376,8 @@ def suite6_central_chen_and_hyb3() -> None:
         lm = (b - a) / math.log(b / a)
         th_bar = (lm - a) / (b - a)
         assert 0.0 < th_bar < 0.5
-    # Verify exact downward-floor consistency for CentralChen headline records
+    # Only a formatting check. Neither of these supplied values is
+    # regenerated from the full marked sieve, and the second needs transfer.
     assert fmt_lb(Q(84161115, 10 ** 8), 7) == "0.8416111"
     assert fmt_lb(Q(890157693, 10 ** 9), 7) == "0.8901576"
 
@@ -1348,6 +1385,7 @@ def suite6_central_chen_and_hyb3() -> None:
     for k in range(11):
         val = Q(4 * math.comb(k, 3), 8) - (Q(k, 2) - 1)
         assert val == Q((k - 2) * (k - 3) * (k + 2), 12) >= 0
+        assert max(0, Q(k, 2)-1) <= Q(4 * math.comb(k, 3), 8)
 
     # Exact 4D Fraction polytope vertex check for HYB3 (D_C, D_A): 133 exact & 150 overlap vertices
     ETA_25 = Q(25, 128)
@@ -1416,7 +1454,7 @@ def suite6_central_chen_and_hyb3() -> None:
     v1, w1 = run_4d(Q(1, 2048))
     assert v0 == 133 and v1 == 150 and w0 == w1 == [Q(-1, 384), Q(-7, 256), Q(-33, 3584), Q(-1, 384)]
 
-    # Exact 6-vertex Intact-Bin-B Prop 5.2 proof (Theorem 3c) + s=25/112 failure (-1/1344) + Lemma 5
+    # Six boundary parameter checks. Strict application still needs slack.
     min_i4 = Q(10)
     min_C = Q(10)
     for s in (Q(25, 224), ETA_25, Q(11, 50)):
@@ -1435,7 +1473,7 @@ def suite6_central_chen_and_hyb3() -> None:
     p5_175 = A_B / (4 + Q(7, 4))
     assert int(Q(53, 512) / p5_175) + int(ETA_25 / p5_175) + int((Q(103, 256) - Q(53, 512)) / p5_175) == 9 < 10
 
-    # HYB3 & 2-mark intact-B outward Mp/Mu relations
+    # K values are model inputs. The following arithmetic certifies only K -> M.
     K_hyb3 = Q(3830103, 10 ** 6)
     K_2m = Q(34325042, 10 ** 7)
     assert fmt_lb(K_hyb3 / (K_hyb3 - 1), 6) == "1.353344"
@@ -1443,15 +1481,27 @@ def suite6_central_chen_and_hyb3() -> None:
     assert fmt_lb(K_2m / (K_2m - 1), 7) == "1.4110989"
     assert fmt_lb(K_2m / (K_2m - Q(1, 2)), 7) == "1.1705027"
 
-    # Real-integer N = 10^12 + 4: exact enumeration of D_C \ D_HYB2 (exact count == 18!)
-    N12 = 10 ** 12 + 4
-    Da12 = N12 ** 0.25
-    Db12 = N12 ** float(A_B)
-    Pcap12 = N12 ** float(ETA_25)
-    Cap103_12 = N12 ** float(CAP_103)
-    lim12 = int(Db12) + 1
+    # Finite test with exact floors of the rational powers (epsilon=0).
+    N12 = 10**12 + 4
+
+    def floor_power(exponent: Q) -> int:
+        lo, hi = 0, 1
+        target = N12**exponent.numerator
+        while hi**exponent.denominator <= target:
+            lo, hi = hi, 2 * hi
+        while hi > lo + 1:
+            m = (lo + hi) // 2
+            if m**exponent.denominator <= target:
+                lo = m
+            else:
+                hi = m
+        return lo
+
+    Da12, Db12, Pcap12, Cap103_12 = map(floor_power, (Q(1, 4), A_B, ETA_25, CAP_103))
+    assert (Da12, Db12, Pcap12, Cap103_12) == (1000, 3854, 220, 67317)
+    lim12 = Db12 + 1
     spf12 = sieve_spf(lim12)
-    dc_minus_hyb2 = 0
+    dc_minus_hyb2 = []
     for d in range(1, lim12):
         if math.gcd(d, N12) > 1:
             continue
@@ -1505,7 +1555,7 @@ def suite6_central_chen_and_hyb3() -> None:
                         wf.append(p)
                 if b2 > b1 or b1 * (b2 ** 3) > Cap103_12:
                     continue
-                lim_wf = Db12 / (b1 * b2)
+                lim_wf = Db12 // (b1 * b2)
                 pr = 1
                 ok_wf = True
                 for q_w in wf:
@@ -1519,16 +1569,18 @@ def suite6_central_chen_and_hyb3() -> None:
             if in3:
                 break
         if in3:
-            dc_minus_hyb2 += 1
-    assert dc_minus_hyb2 == 18
-    print(f"  [PASS] Suite 6: CentralChen 247 tuples OK, HYB3 (133/150 verts, 6-vert 2m, K5 94/53, N=10^12+4 new={dc_minus_hyb2}).")
+            dc_minus_hyb2.append(d)
+    assert dc_minus_hyb2 == [1001, 1015, 1045, 1055, 1057, 1085, 1099, 1131, 1141,
+                             1169, 1211, 1221, 1253, 1267, 1295, 1337, 1351, 1365]
+    print("  247 strict vectors, 133/150 vertices by region, 6 boundary samples, "
+          f"N=10^12+4 extra divisors={len(dc_minus_hyb2)}.")
 
 
 # =============================================================================
-# SUITE 7: Unified Mandatory Adversary Battery & Real-Integer Parity Checks
+# SUITE 7: FINITE ADVERSARY TESTS WITH DIFFERENT SUPPORTS
 # =============================================================================
 def suite7_mandatory_adversary_battery() -> None:
-    print("[Suite 7] Mandatory Adversary Battery (w_-, w_+, w_evil, f_flip^rand, 2*sinh, odd N, primorials)...")
+    print("[Suite 7] Basic parity weights, two flips and an independent Taylor check")
     MAX_N = 30030
     spf = sieve_spf(MAX_N)
     is_p = [False] * (MAX_N + 1)
@@ -1547,7 +1599,7 @@ def suite7_mandatory_adversary_battery() -> None:
         q = m // p
         return q >= 2 and is_p[q]
 
-    # Test 9 diverse integers: 2 mod 4, 0 mod 4, primorials (210, 2310, 30030), & odd controls (105, 1001, 10003)
+    # Eleven integers including three odd controls.
     test_Ns = [128, 210, 1000, 1002, 2310, 10000, 20014, 30030, 105, 1001, 10003]
     for N in test_Ns:
         p1p1_true = p1p1_wm = p1p1_wp = p1p1_wevil = 0
@@ -1603,16 +1655,15 @@ def suite7_mandatory_adversary_battery() -> None:
         assert diff_sum == 0 and all(v in (0, 1, 2) for v in f_val.values())
         assert sum(f_val[p] * f_val.get(N - p, 0) for p in primes_N) == 0
 
-    # Exact 2*sinh(x) odd-power Taylor check (w_- in SV-62 cone K_2)
+    # Floating 2*sinh(x) odd-power Taylor comparison, independent of N.
     for x in (0.5, 1.0, 1.5, 2.0):
         ser = sum(2.0 * (x ** (2 * k + 1)) / math.factorial(2 * k + 1) for k in range(20))
         assert abs(ser - 2.0 * math.sinh(x)) < 1e-14
-    print(f"  [PASS] Suite 7: All 7 adversary classes verified across {len(test_Ns)} real integers (even 2m4/0m4, primorials, odd N).")
+    print(f"  {len(test_Ns)} parity samples; flips at 210 and 1002; 4 Taylor evaluations.")
 
 
 def main() -> int:
-    t0 = time.perf_counter()
-    print("=== SV-88 Quarantined Tier II Preprint Results Verification ===")
+    print("SV-88: finite checks, conditional arithmetic and numerical diagnostics.")
     suite1_prop61_l6_and_transfer()
     suite2_grids_tailq_wzs_and_chen()
     suite3_zero_switch_and_sv62()
@@ -1620,9 +1671,7 @@ def main() -> int:
     suite5_gn_fixed_alpha_and_t3()
     suite6_central_chen_and_hyb3()
     suite7_mandatory_adversary_battery()
-    dt = time.perf_counter() - t0
-    assert dt < 20.0, f"Runtime {dt:.2f}s exceeded 20s target!"
-    print(f"\nALL 7 SV-88 VERIFICATION SUITES PASSED IN {dt:.2f}s (EXIT CODE 0).")
+    print("PASS: seven suites. No proof of an analytic L6 extension, continuous optimum or 1+1.")
     return 0
 
 

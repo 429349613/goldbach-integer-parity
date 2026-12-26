@@ -10,6 +10,32 @@ import verify
 
 
 class Verification(unittest.TestCase):
+    def test_finite_discovery_checks_only_named_public_entries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertEqual(list(verify.finite_checks(root)), [])
+            base = root / "certificates" / "finite"
+            for name in ("first/check.py", "first/search.py", "later/check.py",
+                         ".scratch/check.py", "lib/helpers/check.py", "README.md"):
+                f = base / name
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.touch()
+            self.assertEqual(list(verify.finite_checks(root)), [
+                ("certificates/finite/first", "check.py"),
+                ("certificates/finite/later", "check.py"),
+            ])
+            (base / "bad/check.py").mkdir(parents=True)
+            with self.assertRaises(ValueError):
+                list(verify.finite_checks(root))
+
+    def test_finite_replays_are_discovered(self):
+        entries = set(verify.finite_checks(ROOT))
+        for name in ("b22", "chen", "geometry", "ideas", "ip36", "ip40", "literature",
+                     "locks", "rigidity", "shift", "sv85", "sv86", "sv89", "sv90"):
+            self.assertIn(("certificates/finite/" + name, "check.py"), entries)
+        for folder, script in verify.EXTRA_STUDY_CHECKS:
+            self.assertTrue((ROOT / folder / script).is_file())
+
     def test_shared_login_and_topic(self):
         for login in ("429349613", "alice-wu", "a"*39):
             verify.check_name(f"20261224-{login}-固定反射TypeII")

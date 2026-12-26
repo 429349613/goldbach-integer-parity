@@ -1,15 +1,22 @@
-"""Offline stdlib verification for IP-40:
-1. IP-36 rank bound: kappa_refl(T) <= rank(T) / (N - 1).
-2. Short-divisor operator Z(n): spectral gap, composite-bulk kappa mirage,
-   odd N=1001, A_del perturbation blindness on N=2310, and (1 - m_G)^2 lower bound.
-3. Chebyshev polynomial filtering bound 4 * exp(-4 * k * sqrt(g)) and r=1 degree wall.
-4. Adjacent reflection 1/4 L^2-discontinuity & 1/8 neighborhood linear prediction floor
-   for W_h(n) = Z_*(N + 2h - n), plus P^+(m) > sqrt(N) cross-check.
-5. Three-step nonlinear reflection A_a A_{a+c} A_c === 0 zero-path trap.
+"""Finite checks for IP-40 using the Python standard library.
+
+1. Rank bound on selected projections (including a non-extremal example).
+2. Unprojected Z and a one-end perturbation, with fixed-modulus pair counts.
+3. Chebyshev error envelopes and the associated worst-case trace budget.
+4. Exact CRT densities, strict central intervals, ten-neighbor regression and
+   counterexamples to the pointwise largest-prime-factor proxy.
+5. Three-step masked paths. The reflection group law is on the integers.
+
+High-conductor projections and asymptotic limits are not simulated here.
 """
 from __future__ import annotations
 
 import math
+from collections import Counter
+from fractions import Fraction
+
+if not __debug__:
+    raise RuntimeError("Assertions are required for these checks.")
 
 
 def sieve_primes(n: int) -> list[bool]:
@@ -25,7 +32,7 @@ def suite1_rank_bound() -> None:
     """Verify kappa_refl(T) <= rank(T)/(N-1) on explicit low-rank and full-rank matrices."""
     N = 40
     dim = N - 1
-    # Test rank-r orthogonal projections onto eigenvectors of R_N (which saturate the bound!)
+    # A projection onto just the +1 eigenspace (or a subspace) saturates.
     # R_N has eigenvalues +1 (dim 19+1=20 for N=40: midpoint 20 plus 19 symmetric pairs) and -1 (19).
     for r in (1, 2, 6, 15, dim):
         # Construct r orthonormal R_N-eigenvectors: symmetric pairs (e_k + e_{N-k})/sqrt(2)
@@ -55,7 +62,10 @@ def suite1_rank_bound() -> None:
         assert kappa <= bound + 1e-12, f"rank bound violated: {kappa} > {bound}"
         if r <= N // 2:
             assert abs(kappa - bound) < 1e-12, f"expected exact saturation at r={r}"
-    print("[Suite 1 PASS] IP-36 rank bound kappa_refl(T) <= rank(T)/(N-1) verified (exact saturation).", flush=True)
+        else:
+            assert r == dim and abs(kappa - 1/dim**2) < 1e-12
+    print("[Suite 1 PASS] Rank bound: equality at ranks 1,2,6,15. "
+          "The identity at rank 39 gives kappa=1/1521.", flush=True)
 
 
 def compute_Z(N: int, Y: int | None = None) -> tuple[list[float], list[bool]]:
@@ -76,8 +86,37 @@ def compute_Z(N: int, Y: int | None = None) -> tuple[list[float], list[bool]]:
     return Z, is_p
 
 
+def check_fixed_modulus_pairs() -> None:
+    """Finite illustration of the pigeonhole step, not an asymptotic bound."""
+    X = 300_000
+    prime = sieve_primes(X)
+    interval = [p for p in range(X//2+1, X+1) if prime[p]]
+
+    def log_lower(a: int, b: int) -> Fraction:
+        # log(a/b) = 2 atanh((a-b)/(a+b)), with positive tail.
+        assert a >= b > 0
+        u = Fraction(a-b, a+b)
+        return 2*sum(u**j/j for j in range(1, 28, 2))
+
+    log2 = log_lower(2, 1)
+    shift = X.bit_length()-1
+    logX = shift*log2 + log_lower(X, 1 << shift)
+    for modulus, expected in ((2, 147598201), (6, 73798880), (30, 18450602),
+                              (210, 3075142), (2310, 307392), (30030, 25408)):
+        classes = Counter(p % modulus for p in interval)
+        ordered = sum(v * classes[-a % modulus] for a, v in classes.items())
+        targets = 2*X//modulus - X//modulus
+        assert ordered == expected and targets > 0
+        # For at least one N in (X,2X], r(N) >= ordered/targets.
+        # The factors 2 come from unordered pairs and N<=2X respectively.
+        bound2 = (log2*logX)**2 * Fraction(ordered, 4*X*targets)
+        scaled = math.isqrt(math.floor(bound2*10**12))
+        print(f"  X={X}, M={modulus}, pairs={ordered}, targets={targets}, "
+              f"some L^2*relative_HS >= {scaled//10**6}.{scaled%10**6:06d}")
+
+
 def suite2_short_divisor_operator_and_perturbation() -> None:
-    """Verify Z(n) encoding, composite-bulk kappa mirage, odd N=1001, and A_del perturbation."""
+    """The numerical comparisons below take P=I. No spectral projection is built."""
     kappas = {}
     for N in (1000, 1001, 2310):
         Z, is_p = compute_Z(N)
@@ -98,14 +137,27 @@ def suite2_short_divisor_operator_and_perturbation() -> None:
             assert min_quad >= thresh, f"odd N=1001 should obey zero-GP lower bound: {min_quad} < {thresh}"
         else:
             assert min_quad == 0.0, f"even N={N} should have zero unprojected min"
-        # Prime symmetrized vector 1_P + R_N 1_P misses threshold by O(L^2)
+        # Unprojected prime symmetrization only. Check finite Rayleigh ratios.
         vp = [(1.0 if is_p[n] else 0.0) + (1.0 if is_p[N - n] else 0.0) for n in range(1, N)]
         vn2 = sum(x * x for x in vp)
         ray_quad = sum((Z[n] ** 2) * (vp[n - 1] ** 2) for n in range(1, N)) / vn2
         assert ray_quad > 10.0 * thresh, f"prime vector Rayleigh {ray_quad} unexpectedly low vs {thresh}"
+        for n in range(1, N):
+            if not (is_p[n] and is_p[N-n]):
+                assert Z[n]+Z[N-n] >= low_comp-1e-12
+        # Test the mass inequality on symmetric probability measures |x_n|^2.
+        for w in ([1]*(N-1), [n*(N-n) for n in range(1,N)], [v*v for v in vp]):
+            mass = sum(w)
+            good = sum(w[n-1] for n in range(1, N) if is_p[n] and is_p[N-n])
+            mean = sum(w[n-1]*Z[n] for n in range(1,N))/mass
+            energy = sum(w[n-1]*Z[n]**2 for n in range(1,N))/mass
+            assert energy+1e-12 >= mean**2
+            assert mean**2+1e-12 >= thresh*(1-good/mass)**2
 
     # Composite-bulk mirage: zero-Goldbach odd N=1001 has kappa0 >= even N=1000!
     assert kappas[1001] > kappas[1000] > 0.5, f"unexpected kappa order: {kappas}"
+    assert round(kappas[1000], 6) == 0.583195
+    assert round(kappas[1001], 6) == 0.592284
 
     # A_del perturbation on N=2310: alter one prime in each Goldbach pair to log(2)/L
     N = 2310
@@ -125,18 +177,22 @@ def suite2_short_divisor_operator_and_perturbation() -> None:
     rel_dk = abs(kappa_t - kappas[N]) / kappas[N]
     min_quad_t = min(0.5 * (Zt[n] ** 2 + Zt[N - n] ** 2) for n in range(1, N // 2 + 1))
     thresh = (math.log(2.0) ** 2) / (4.0 * L * L)
-    assert rel_hs < 0.04, f"relative HS diff too large: {rel_hs}"
-    assert rel_dk < 0.005, f"kappa changed too much: {rel_dk}"
-    assert min_quad_t >= thresh, f"perturbed Zt should kill all Goldbach pairs"
+    assert math.isclose(rel_hs, math.log(2)*math.sqrt(changed/trZ2)/L, rel_tol=1e-13)
+    assert round(100*rel_hs, 2) == 3.68
+    assert round(100*rel_dk, 2) == 0.27
+    assert min_quad_t >= thresh, "perturbation should remove the zero-energy pair"
+    assert math.isclose(max(abs(a-b) for a,b in zip(Z,Zt)), math.log(2)/L)
+    check_fixed_modulus_pairs()
 
-    # Exact (1 - m_G)^2 lower bound constants
+    # Thresholds after applying the mass inequality. Its proof is analytic.
     mG_log2 = 1.0 - 2.0 * math.sqrt(0.12) / math.log(2.0)
     mG_log3 = 1.0 - 2.0 * math.sqrt(0.12) / math.log(3.0)
     assert abs(mG_log2 - 0.00047156) < 1e-6
     assert abs(mG_log3 - 0.36936771) < 1e-6
     print(
-        f"[Suite 2 PASS] Z(n) gap & mirage verified: kappa0(1000)={kappas[1000]:.4f} < kappa0(1001)={kappas[1001]:.4f}; "
-        f"N=2310 A_del rel_HS={rel_hs:.4f}, rel_dk={rel_dk:.4f}, m_G(log2)={mG_log2:.6f}, m_G(log3)={mG_log3:.4f}.",
+        f"[Suite 2 PASS] P=I, kappa0(1000)={kappas[1000]:.6f} < kappa0(1001)={kappas[1001]:.6f}. "
+        f"N=2310 changed={changed}, relative_HS={rel_hs:.8f}, relative_kappa={rel_dk:.8f}, "
+        f"mass(log2)={mG_log2:.6f}, mass(log3)={mG_log3:.4f}.",
         flush=True,
     )
 
@@ -162,52 +218,128 @@ def suite3_chebyshev_filter() -> None:
         sup_val = 1.0 / (denom * denom)
         upper = 4.0 * math.exp(-4.0 * k * math.sqrt(g))
         assert sup_val <= upper * (1.0 + 1e-12), f"Chebyshev bound failed at g={g}, k={k}: {sup_val} > {upper}"
-        # Sample 200 grid points in [g, 1]
+        # Sample 201 grid points, including both endpoints.
         for j in range(201):
             t = g + (1.0 - g) * j / 200.0
             val = (cheb_T(k, (1.0 + g - 2.0 * t) / (1.0 - g)) / denom) ** 2
             assert val <= sup_val + 1e-15
-    print("[Suite 3 PASS] Chebyshev filter p_k(0)=1, sup_{[g,1]} p_k <= 4*exp(-4*k*sqrt(g)) verified.", flush=True)
+        assert math.isclose(sup_val, math.cosh(2*k*math.atanh(math.sqrt(g)))**-2, rel_tol=1e-12)
+    for L in (10, 50, 100, 500):
+        for power in (1, 2):
+            g = L**(-power)
+            k = math.floor((L + math.log(4))/(4*math.sqrt(g))) + 1
+            assert 4*(k-1)*math.sqrt(g) <= L+math.log(4) < 4*k*math.sqrt(g)
+    print("[Suite 3 PASS] Chebyshev envelope and worst-case trace cutoffs.", flush=True)
+
+
+def check_crt() -> None:
+    """Exact complete-period identities for the difference and covariance."""
+    for h in (-3, -1, 1, 2, 5):
+        for d in range(2, 17):
+            for e in range(2, 17):
+                period = math.lcm(d, e)
+                total = sum(
+                    (int((x+2*h) % d == 0)-int(x % d == 0)) *
+                    (int((x+2*h) % e == 0)-int(x % e == 0))
+                    for x in range(period)
+                )
+                assert total == 2*int((2*h) % math.gcd(d, e) != 0)
+                if (d, e, h) == (3, 3, 1):
+                    assert Fraction(total, period) == Fraction(2, 3)
+    # Compute centered covariances over complete prime-power periods using
+    # the real and imaginary parts of Gaussian integer coefficients.
+    a = ((2,3), (0,-4), (1,0), (3,-2), (-2,1))
+    energy = sum(x*x+y*y for x,y in a)
+    A = tuple(map(sum, zip(*a)))
+    sq_total = sum(x*x for x in A)
+
+    def centered(x, d):
+        # d times the centered complex row.  p>2H makes the hits disjoint.
+        real, imag = -A[0], -A[1]
+        for h, (u, v) in enumerate(a, -2):
+            if (x+2*h) % d == 0:
+                real += d*u
+                imag += d*v
+        return real, imag
+
+    for p in (5, 7, 11):
+        for j in (1, 2, 3):
+            q = p**j
+            real = imag = 0
+            for x in range(q):
+                u, v = centered(x, p)
+                s, t = centered(x, q)
+                real += u*s+v*t
+                imag += v*s-u*t
+            assert (real, imag) == (q*(p*energy-sq_total), 0)
+
+
+def central_window(n: int) -> range:
+    first = n//3+1
+    last = (2*n-1)//3
+    assert 3*(first-1) <= n < 3*first
+    assert 3*last < 2*n <= 3*(last+1)
+    return range(first, last+1)
+
+
+def check_pointwise_failures() -> None:
+    for j in (2, 5, 10, 25, 50, 500):
+        n = 2**(2*j)
+        b = n//2
+        y = math.isqrt(n+2)
+        assert b in central_window(n)
+        # All nonzero Mangoldt terms are powers of 2.
+        count = sum(2**a <= y for a in range(1, 2*j-1))
+        assert Fraction(count, 2*j) == Fraction(1, 2)
+        assert 2 <= math.isqrt(n)
+    for p in (101, 1009, 10007):
+        assert all(p % t for t in range(2, math.isqrt(p)+1))
+        n = p*p-1
+        b = p*((p-1)//2)
+        assert n-b in central_window(n)
+        assert math.isqrt(n) < p <= math.isqrt(n+2) < b
+        # Every prime power in b is at most p, so the actual sum is log b.
+        assert math.log(b)/math.log(n) - (1-math.log(p)/math.log(n)) > .4
 
 
 def suite4_adjacent_discontinuity_and_linear_floor() -> None:
-    """Verify 1/4 adjacent difference, 1/8 10-neighbor linear MSE floor, and P^+ > sqrt(N) check."""
+    """Finite CRT checks and ten-neighbor fits in the strict central window."""
+    check_crt()
+    check_pointwise_failures()
+    expected = {20_000: 0.12045616515034759, 100_000: 0.12197755030412323,
+                300_000: 0.1224600927123532}
     r2_history = []
     for N in (20000, 100000, 300000):
         L = math.log(N)
         Hmax = 30
-        Mmax = N + 2 * Hmax
-        Y = math.isqrt(Mmax)
-        is_p = sieve_primes(Y)
-        Z = [0.0] * (Mmax + 1)
-        for p in range(2, Y + 1):
-            if is_p[p]:
-                lp = math.log(p) / L
-                pk = p
-                while pk <= Y:
-                    for m in range(2 * pk, Mmax + 1, pk):
-                        Z[m] += lp
-                    pk *= p
-        a = N // 3 + 1
-        b = (2 * N) // 3
-        Ilen = b - a + 1
-        W0 = [Z[N - n] for n in range(a, b + 1)]
+        # Here the cutoffs for the 10-neighbor fit and |h|<=30 coincide.
+        Y = math.isqrt(N+2*Hmax)
+        assert Y == math.isqrt(N+2*5)
+        window = central_window(N)
+        assert Y < N-2*Hmax-window[-1] and N+2*Hmax-window[0] < N
+        Z, _ = compute_Z(N, Y)
+        Ilen = len(window)
+        if N == 300000:
+            assert Ilen == 99_999 and window[-1] == 199_999
+        W0 = [Z[N-n] for n in window]
         mean0 = sum(W0) / Ilen
         var0 = sum((x - mean0) ** 2 for x in W0) / Ilen
         assert 0.118 < var0 < 0.128, f"var(W0)={var0} out of range at N={N}"
 
-        # Adjacent differences h=1, 2, 3, 15, 30
-        for h in (1, 2, 3, 15, 30):
-            Wh = [Z[N + 2 * h - n] for n in range(a, b + 1)]
+        # Use positive and negative shifts on the same window.
+        diffs = []
+        for h in (-30, -15, -3, -2, -1, 1, 2, 3, 15, 30):
+            Wh = [Z[N+2*h-n] for n in window]
             diff2 = sum((Wh[i] - W0[i]) ** 2 for i in range(Ilen)) / Ilen
             assert 0.21 < diff2 < 0.265, f"diff2={diff2} out of range at N={N}, h={h}"
+            diffs.append(diff2)
 
         # Optimal linear regression from 10 neighbors 0 < |h| <= 5
         hs = [h for h in range(-5, 6) if h != 0]
         k = len(hs)
         Wsc = []
         for h in hs:
-            wh = [Z[N + 2 * h - n] for n in range(a, b + 1)]
+            wh = [Z[N+2*h-n] for n in window]
             mh = sum(wh) / Ilen
             Wsc.append([x - mh for x in wh])
         W0c = [x - mean0 for x in W0]
@@ -227,9 +359,11 @@ def suite4_adjacent_discontinuity_and_linear_floor() -> None:
         mse = var0 - sum(coef[i] * r[i] for i in range(k))
         r2 = (var0 - mse) / var0
         r2_history.append((N, var0, mse, r2))
-        assert mse > 0.118, f"MSE unexpectedly below 1/8 floor: {mse}"
+        assert abs(mse-expected[N]) < 1e-12, f"unexpected MSE {mse} for N={N}"
+        print(f"  N={N}, points={Ilen}, var={var0:.12f}, MSE10={mse:.12f}, "
+              f"R^2={r2:.8f}, sampled differences=[{min(diffs):.6f},{max(diffs):.6f}]")
 
-    # Verify R^2 decreases monotonically as N grows
+    # This monotonicity is only a comparison of the three chosen samples.
     assert r2_history[0][3] > r2_history[1][3] > r2_history[2][3] and r2_history[2][3] < 0.004
 
     # Independent cross-check via large prime factor P^+(m) > sqrt(N) at N=100000
@@ -237,28 +371,36 @@ def suite4_adjacent_discontinuity_and_linear_floor() -> None:
     L = math.log(N)
     Y = math.isqrt(N)
     is_p_full = sieve_primes(N)
-    a, b = N // 3 + 1, (2 * N) // 3
-    Ilen = b - a + 1
+    window = central_window(N)
+    Ilen = len(window)
     big_p = [0.0] * (N + 1)
     for p in range(Y + 1, N + 1):
         if is_p_full[p]:
             val = math.log(p) / L
             for m in range(p, N + 1, p):
                 big_p[m] = val
-    xs = [big_p[N - n] for n in range(a, b + 1)]
+    xs = [big_p[N-n] for n in window]
     ex = sum(xs) / Ilen
     ex2 = sum(x * x for x in xs) / Ilen
     varx = ex2 - ex * ex
     assert abs(ex - 0.5) < 0.05 and abs(ex2 - 0.375) < 0.05 and abs(varx - 0.125) < 0.01
+    Z, _ = compute_Z(N, Y)
+    errors = [abs(Z[N-n]-(1-x)) for n,x in zip(window,xs)]
+    assert max(errors) > 0.5
+    assert abs(varx-0.12654723418247601) < 1e-12
     print(
-        f"[Suite 4 PASS] 1/4 & 1/8 floor verified: N=300k var={r2_history[2][1]:.5f}, "
-        f"10-nbr MSE={r2_history[2][2]:.5f}, R^2={r2_history[2][3]:.5f}; P^+ check var={varx:.5f}.",
+        f"[Suite 4 PASS] Exact CRT checks, strict intervals, 10-neighbor fits. "
+        f"At N=100000, P^+ proxy var={varx:.8f}, largest pointwise error={max(errors):.8f}.",
         flush=True,
     )
 
 
 def suite5_three_step_zero_path_trap() -> None:
-    """Verify A_a A_{a+c} A_c === 0 whenever r_F(N)=0 despite dense non-central A_a."""
+    """Check masked zero paths, distinguishing truncated from full reflections."""
+    # N=10, a=c=1, start at 1. The unmasked first step exits [1,9].
+    y = 10+2-1
+    z = 10+4-y
+    assert y == 11 and 10+2-z == 9
     # Test 1: True odd N=101 (r_P(101)=0) and Test 2: A_del(210) (even N=210, 1 prime deleted per GP)
     is_p = sieve_primes(400)
     cases = [
@@ -283,12 +425,14 @@ def suite5_three_step_zero_path_trap() -> None:
                 nonempty += 1
         expected_min = 3 if N % 2 == 1 else 5
         assert nonempty >= expected_min, f"{label}: expected >= {expected_min} non-central shifts, got {nonempty}"
-        # Check ALL triples (a, c) with a, c, a+c != 0 in [-4, 4]: zero 3-step paths exist!
+        # a,c in [-4,4]. Only a+c != 0 is required for their sum.
         total_paths = 0
+        tested = 0
         for a in range(-4, 5):
             for c in range(-4, 5):
                 if a == 0 or c == 0 or a + c == 0:
                     continue
+                tested += 1
                 for n in Fset:
                     n1 = N + 2 * c - n
                     if n1 not in Fset:
@@ -299,8 +443,10 @@ def suite5_three_step_zero_path_trap() -> None:
                     n3 = N + 2 * a - n2  # = N - n
                     if n3 in Fset:
                         total_paths += 1
+        assert tested == 56
         assert total_paths == 0, f"{label}: expected 0 three-step paths, got {total_paths}"
-    print("[Suite 5 PASS] Three-step reflection A_a A_{a+c} A_c === 0 verified on N=101 and A_del(210).", flush=True)
+        print(f"  {label}: {tested} shift pairs, {nonempty}/6 nonempty sample shifts, zero paths.")
+    print("[Suite 5 PASS] Truncation example and masked zero paths.", flush=True)
 
 
 def main() -> None:

@@ -1,41 +1,10 @@
 #!/usr/bin/env python3
-"""
-SV-86 — 100%-Published Peer-Reviewed Tier I Crown Verification Suite
-====================================================================
-Pure Python 3.12 stdlib, single-threaded, argument-free, < 200 MB RAM, < 20 s,
-ZERO __pycache__, EXIT CODE 0 iff ALL 8 first-principles verification suites PASS.
+"""SV-86 finite checks for the exponent models and arithmetic examples.
 
-Strictly Tier I (100% published peer-reviewed classical journal inputs ONLY —
-ZERO unrefereed preprints, ZERO zeta-RH, ZERO Dirichlet GRH, ZERO Selberg,
-ZERO Ramanujan-Petersson on all headline theorems; ZERO subconvexity on Suites
-1-4 & 6-7; elementary HM-PV in Suite 5 uses classical 1963 Burgess theta_L=3/16
-with ZERO Petrow-Young).
-
-Does NOT prove integer binary Goldbach (1+1) and does NOT break the Selberg
-sieve parity barrier (w_- = 1 - lambda x lambda); Suite 8 explicitly verifies
-all mandatory parity and zero-representation adversaries on real integers.
-
-Suites:
-  1. Dual-Kuznetsov beta(6)=0, B22-A TR 97/384 > 1/4, White-Box Prop 5.2-L6
-     (313/512 Gen, 403/656 Sm, 473/768 AA), & p^e >= N^{1/M^2} Mixed-Smooth Seal
-  2. Closed-[0, 1]^2 Super-Crown (76.489038% -> 76.493791% Gen, 76.531620% Sm,
-     76.539057% AA), Continuous Riesz-Thorin p in [3, 32/7] (CATCH-2A), Literal
-     beta=1 > 85%, Wall B*, & Exact beta_{76.50}(8) = 0.091659
-  3. Zero-GL_2 / Zero-Kuznetsov Smooth Lambda_2 (14/13, Wall 3/5, Char-Free
-     72.079034%, Zero-RH/GRH/GL_2 105977/140530 = 75.412367% > SV-77 GRH)
-  4. Mechanism X 2-Stage Reversed-CS Dispersion (5/4 -> 3/2, Pure-Weil 10/19 &
-     11/20, Textbook Kuznetsov 425/768 & 233/384 > 3/5, & Dual-LP 5/4 Wall)
-  5. Elementary HM-PV B22 p-Arcs (Burgess 1963 ONLY, ZERO Petrow-Young: 9/44
-     Universal, 17/80 > 5/24 Prime, 96.0922% / 96.1027% Mean, 1253/5760 Ceiling)
-  6. GL_3 tau_3 Chiral Bessel-Y_0/K_0 Lock, Exact rho_RMS, N-Uniform Sato-Tate
-     Adversary, Unconditional delta in (1/3, 1] & delta=1, & Repaired CRT Wall
-  7. Zero-GRH Pure-Composite S_{2,2}^{core}(N) Crown (Continuous Floors 761/672,
-     127/112, 8/7; 8-Pair Bezout CRT; Pinch-Safe & C0-Safe Prop 5.2-L6 Closure)
-  8. Mandatory Parity & Zero-Representation Adversary Battery (w_-, w_+, w_evil,
-     f_flip^rand, Odd N, 2 mod 4, 0 mod 4, Primorials 210 / 2310 / 30030, N=1730)
-
-Run:
-  python -E -S -B -X utf8 verify.py
+The eight suites use exact arithmetic where possible and label numerical
+quadrature and samples separately. They do not certify a spectral estimate,
+a four-dimensional grid total, a dependency tier, or a Goldbach bound.
+For the continuous rational certificates see certificates/finite/sv86/check.py.
 """
 from __future__ import annotations
 
@@ -280,11 +249,10 @@ def th_eff_q(R: F, k: int, regime: str = "gen") -> F:
 
 
 # =============================================================================
-# SUITE 1: Dual-Kuznetsov beta(6)=0, B22-A TR 97/384 > 1/4, White-Box
-#          Prop 5.2-L6 (313/512, 403/656, 473/768), & p^e >= N^{1/M^2} Seal
+# SUITE 1: B22-A and Prop 5.2-L6 exponent models, Euler factors and LPT tests
 # =============================================================================
 def suite1_l6_b22a_prop52(primes_all: list[int]) -> None:
-    print("[Suite 1/8] Dual-Kuznetsov beta(6)=0, B22-A TR 97/384, White-Box Prop 5.2-L6, & N^{1/M^2} Seal ...")
+    print("[Suite 1/8] B22-A and Prop 5.2-L6 models with beta(6)=0 as input ...")
 
     # 1A. Exact B22-A L^6 (k=3) evaluator (pre-CS m=0 separated, CATCH-T2B/T3C repaired):
     def b22a_l6(m1: F, u2: F, v2: F, k: int, regime: str = "gen", use_l6: bool = True) -> F:
@@ -330,28 +298,38 @@ def suite1_l6_b22a_prop52(primes_all: list[int]) -> None:
         eps = F(1, 100000)
         assert 2 * (a_max - eps) + 3 * (2 * (a_max - eps) - 1) + th_eff_q(2 * (2 * (a_max - eps) - 1), 3, reg) < F(2)
 
-    # 1C. Exact CATCH-T1A contour Re >= 1 + 4/(5 log R) > 1 & non-squarefree L(s, f)^3 Euler identity:
+    # 1C. Contour arithmetic at the selected radii. No spectral moment is inferred.
     logR = F(20)
     delta_s, rho_w = F(1) / logR, F(1) / (10 * logR)
     re_s = F(-1) + delta_s
     re_w = F(1) - rho_w
     assert min(2 + re_s, 1 + re_s + re_w, 2 * re_w + re_s) == F(1) + F(4, 5) / logR > F(1)
 
-    max_l3_err = 0.0
-    for lam_p in (-1.75, 0.65, 2.005):
-        lp = [1.0, lam_p]
-        for _ in range(2, 50):
-            lp.append(lam_p * lp[-1] - lp[-2])
-        X = 0.12
-        Lp3 = (1.0 / (1.0 - lam_p * X + X * X)) ** 3
-        rhs = (1.0 / (1.0 - X * X) ** 3) * (1.0 - X ** 3) * sum(((m + 1) * (m + 2) // 2) * lp[m] * (X ** m) for m in range(45))
-        rhs = sum(((r + 1) * (r + 2) // 2) * (X ** (2 * r)) for r in range(20)) * sum(
-            ((m + 1) * (m + 2) // 2) * (lp[m] - (X ** 3) * lp[m + 1]) * (X ** m) for m in range(45)
-        )
-        max_l3_err = max(max_l3_err, abs(Lp3 - rhs))
-    assert max_l3_err < 1e-12
+    # Local Euler factors for chi_0(p)=1 (good) and 0 (ramified).
+    # lambda[-1]=0 and lambda[0]=1. Check coefficients through degree 32.
+    # A symbolic proof for X, lambda and c is in the companion certificate.
+    def product(v, w):
+        return [sum(v[i]*w[k-i] for i in range(k+1)) for k in range(len(v))]
 
-    # 1D. Sharpened p^e >= N^{1/M^2} mixed-smooth LPT seal vs old N^{1/M} (+0.158 failure):
+    for lam_p in (F(-7, 4), F(13, 20), F(401, 200), F(0)):
+        for c in (0, 1):
+            lp = [F(1), lam_p]
+            for _ in range(2, 33):
+                lp.append(lam_p*lp[-1]-c*lp[-2])
+            cube = product(product(lp, lp), lp)
+            factor = [F(0)] * len(lp)
+            for j in range(4):
+                factor[2*j] = (-c)**j * math.comb(3, j)
+            rhs = [math.comb(m+2, 2)*lp[m] for m in range(len(lp))]
+            for m in range(3, len(lp)):
+                rhs[m] -= c*math.comb(m-1, 2)*lp[m-2]
+            assert product(cube, factor) == rhs
+            assert cube[2] == 6*lam_p**2-3*c
+            if c == 0:
+                # Retaining the good-prime prefactor would add 3 at degree 2.
+                assert rhs[2]+3*rhs[0]-cube[2] == 3
+
+    # 1D. Examples for the LPT load bound with cutoff N^(1/M^2).
     def lpt_overshoot(atom_logs: list[float], R_q: F, M_b: int, cut_exp: float) -> float:
         R_v = float(R_q)
         logN = sum(atom_logs)
@@ -384,15 +362,15 @@ def suite1_l6_b22a_prop52(primes_all: list[int]) -> None:
         ov = lpt_overshoot(ws, R_t, M_t, 1.0 / (M_t * M_t))
         assert ov <= 1.0 / (4.0 * M_t) + 1e-12
         max_Mov = max(max_Mov, M_t * ov)
-    print(f"  PASS: TR=97/384>1/4 (Sm 361/1392, AA 17/64); Prop5.2-L6=313/512, 403/656, 473/768; L^3 err={max_l3_err:.1e}; N^(1/M^2) max M*ov={max_Mov:.4f}<=0.25.")
+    print(f"  PASS TR 97/384, 361/1392, 17/64; formal roots 313/512, 403/656, 473/768. "
+          f"Euler coefficients through degree 32, c=0,1. Sample max M*ov={max_Mov:.4f}.")
 
 
 # =============================================================================
-# SUITE 2: Closed-[0,1]^2 Super-Crown (#60 + #61 + #75 + #81), Continuous RT
-#          p in [3, 32/7], Literal beta=1 > 85%, Wall B*, & beta_{76.50}(8)
+# SUITE 2: Polygon areas and a numerical continuous-envelope cross-check
 # =============================================================================
-def suite2_closed_square_supercrown() -> None:
-    print("[Suite 2/8] Closed-[0,1]^2 Super-Crown (#60/#61/#75/#81), RT p in [3,32/7], beta=1, Wall B*, beta_76.50(8) ...")
+def suite2_exponent_areas() -> None:
+    print("[Suite 2/8] Formal areas, p in [3,32/7], beta=1 and beta(8) probes ...")
 
     def build_m12(ineqs):
         common = [(F(2), F(3), F(3)), (F(6), F(1), F(4)), (F(4), F(2), F(233, 64)), (F(5), F(3), F(313, 64))]
@@ -512,7 +490,7 @@ def suite2_closed_square_supercrown() -> None:
     ])
     assert A_jam_aa_pent == F(184837, 117964800)
 
-    # Disjoint Super-Crown Unions (#61 & #81 Tier A / Tier B):
+    # Formal base plus corner in separate charts. Embedding and disjointness are external.
     assert A_f60 + A_jam_gen_tri == F(66003347807, 86291251200)          # #61 Gen 76.489038%
     assert A_aa_k4 + A_jam_aa_pent == F(30126339359, 39360921600)        # #61 AA  76.538704%
     assert A_gen_2f + A_jam_gen_quad == F(2002761968794450321, 2618228774633472000)  # #81 Tier A 2f
@@ -577,23 +555,23 @@ def suite2_closed_square_supercrown() -> None:
     h_g = (a1 - a0) / N_g
     base_b = [b_cont_golden(a0 + i * h_g) for i in range(N_g + 1)]
     A_cont_base = 0.75 + 2.0 * sum((1 if i in (0, N_g) else (4 if i % 2 else 2)) * (base_b[i] - (a0 + i * h_g)) for i in range(N_g + 1)) * h_g / 3.0
-    A_cont_crown = A_cont_base + float(A_jam_gen_quad)
+    A_cont_sum = A_cont_base + float(A_jam_gen_quad)
     assert abs(A_cont_base - 0.7638075681) < 1e-7
-    assert abs(A_cont_crown - 0.7649379088) < 1e-7
-    # Confirm gt32_7_gain == 0 on General mode:
+    assert abs(A_cont_sum - 0.7649379088) < 1e-7
+    # A finite comparison outside the safe range, not an exact zero-gain theorem.
     for i in range(0, N_g + 1, 12):
         af = a0 + i * h_g
         for p_hi in (4.65, 4.8, 5.0):
             assert max_b_for_p(af, p_hi) <= base_b[i] + 1e-11
 
-    # 2D. Literal-beta=1 Smooth Slabs (> 85%!) & IP-31 (1/4)^4 Shrinkage + #60/#75 [X14] & BL-TR 427/1536:
-    assert 1 - (1 - F(313, 512)) ** 2 == F(222543, 262144)   # 84.8934% Gen
-    assert 1 - (1 - F(403, 656)) ** 2 == F(366327, 430336)   # 85.1258% Sm
-    assert 1 - (1 - F(473, 768)) ** 2 == F(502799, 589824)   # 85.2456% AA
+    # 2D. Only the smooth and almost-all beta=1 model areas exceed 85%.
+    assert 1 - (1 - F(313, 512)) ** 2 == F(222543, 262144) < F(85, 100)
+    assert 1 - (1 - F(403, 656)) ** 2 == F(366327, 430336) > F(85, 100)
+    assert 1 - (1 - F(473, 768)) ** 2 == F(502799, 589824) > F(85, 100)
     assert (F(11, 384) - F(27, 128)) / F(27, 128) == F(-70, 81)
     assert (F(83, 3936) - F(27, 128)) / F(27, 128) == F(-2989, 3321)
 
-    # Exact #60/#75 [X14] Type-II Area (84081/3276800 = 54.0877%, p=17/5 -> 20402377/792985600 = 54.6550%):
+    # Exact auxiliary areas. These fractions are in the (d,x) coordinates.
     def x_p(p: F, d: F) -> F:
         if p == 3:
             return F(57, 256)
@@ -634,14 +612,14 @@ def suite2_closed_square_supercrown() -> None:
     # Exact #60 Asymmetric BL-TR (3/4, 2/3, k=4 sub-critical): (17/6 - (17/12 + 1/2 + 7/128))/4 = 427/1536!
     assert (F(4) * (F(5, 12) + F(17, 12)) - (F(2) * (F(3, 4) + F(5, 12)) + (F(5, 6) + F(1, 2) + F(1, 6))) - (F(7, 6) + F(1, 2) + F(2, 3) + THETA / 4)) / 4 == F(427, 1536)
 
-    # 2E. Exact Wall B* (Mode-M2 207853/270336 & Uncapped 128157/163840) & Bracketed beta_{76.50}(8) = 0.091659:
+    # 2E. Model areas and beta(8) brackets. A strict threshold needs interval bounds.
     w2_b = [(F(4), F(2), F(233, 64)), (F(5), F(3), F(313, 64))]
     r1_b = [(F(0), F(-1), F(1), F(0)), (F(96), F(96), F(160), F(153)), (F(96), F(96), F(288), F(185)), (F(1), F(3), F(1), F(3))]
     c_wallB_M2 = list(w2_b) + [(F(4), F(1), F(3))] + [(ca + 2 * cg, cb + cg, rhs + F(3, 2) * cg) for ca, cb, cg, rhs in r1_b]
     assert F(3, 4) + 2 * union_area_sweep(T_UR, p_f51 + [c_wallB_M2]) == F(207853, 270336)
     c_wallB_full6 = list(w2_b) + [(F(4), F(1), F(3))]
     assert F(3, 4) + 2 * union_area_sweep(T_UR, p_f51 + [c_wallB_full6]) == F(128157, 163840)
-    # Full R-P + Selberg benchmark 26839/35112 = 76.438255% (beaten unconditionally by #61/#81!):
+    # R-P and Selberg comparison chart only.
     p_rp = build_m12([(F(0), F(-1), F(1), F(0)), (F(1), F(1), F(3), F(2)), (F(1), F(3), F(1), F(3))])
     assert F(3, 4) + 2 * union_area_sweep(T_UR, p_rp) == F(26839, 35112) < A_f60 + A_jam_gen_tri
 
@@ -670,15 +648,17 @@ def suite2_closed_square_supercrown() -> None:
         acc = sum((1 if i in (0, N_g) else (4 if i % 2 else 2)) * (max(base_b[i], max_b_glob4(a0 + i * h_g, b8)) - (a0 + i * h_g)) for i in range(N_g + 1))
         return 0.75 + 2.0 * acc * h_g / 3.0 + ((59.0 - 32.0 * b8) / (320.0 * (5.0 + b8))) ** 2
 
-    assert cont_plus_jam_b8(0.09165) > 0.765 > cont_plus_jam_b8(0.09170)
-    print(f"  PASS: #81 Crown Gen={A_cont_crown*100:.6f}% (base {A_cont_base*100:.6f}%), Sm={float(A_sm_k5+A_jam_sm_pent)*100:.6f}%, AA={float(A_aa_k5+A_jam_aa_pent)*100:.6f}%; Wall B* M2/M1 & beta_76.50(8) verified.")
+    assert cont_plus_jam_b8(0.09165) > cont_plus_jam_b8(0.091659) > 0.765 > cont_plus_jam_b8(0.09170)
+    print(f"  PASS formal sums: numerical Gen={A_cont_sum*100:.6f}% (base {A_cont_base*100:.6f}%), "
+          f"Sm={float(A_sm_k5+A_jam_sm_pent)*100:.6f}%, AA={float(A_aa_k5+A_jam_aa_pent)*100:.6f}%. "
+          "Numerical beta(8) bracket (0.091659,0.09170); see rational certificate for tighter bounds.")
 
 
 # =============================================================================
 # SUITE 3: Zero-GL_2 Smooth Lambda_2 (#53: 14/13, Wall 3/5, 72.0790%, 75.4124%)
 # =============================================================================
 def suite3_zero_gl2_lambda2(mu: list[int]) -> None:
-    print("[Suite 3/8] Zero-GL_2 Smooth Lambda_2 (#53: 14/13, Wall 3/5, 72.0790% Pure, 75.4124% Full > SV-77 GRH) ...")
+    print("[Suite 3/8] Zero-GL2 polygons, four interior probes, one exterior probe ...")
 
     # 3A. Exact Polygons on sorted triangle T = {0 <= a <= b <= 1} (Area(T) = 1/2):
     W0, W1, W2, W3 = (F(1, 2), F(3, 5)), (F(24, 47), F(28, 47)), (F(12, 23), F(13, 23)), (F(7, 13), F(7, 13))
@@ -688,7 +668,7 @@ def suite3_zero_gl2_lambda2(mu: list[int]) -> None:
 
     exc_ur = 2 * poly_area([(F(1, 2), F(1, 2)), W0, W1, W2, W3])  # as fraction of T (2 * area)
     assert exc_ur == F(1159, 281060)
-    assert exc_ur / F(73, 25620) > F(144, 100)  # 1.45x SV-77 supercritical excess
+    assert exc_ur / F(73, 25620) > F(144, 100)  # Ratio of formal excess areas.
 
     # Z_0 U Z_{2A}^H = 7/10; Tier A-Pure = 3/4 - 1/30 + exc_ur = 151939/210795; Tier A-Full = 3/4 + exc_ur = 105977/140530
     T_tri = [(F(0), F(0)), (F(0), F(1)), (F(1), F(1))]
@@ -703,9 +683,10 @@ def suite3_zero_gl2_lambda2(mu: list[int]) -> None:
     A_pure = F(3, 4) - gap_tri + exc_ur
     A_full = F(3, 4) + exc_ur
     assert A_pure == F(151939, 210795)
-    assert A_full == F(105977, 140530) > F(4822, 6405)  # Strictly beats SV-77 FULL-GRH 75.284934%!
+    assert A_full == F(105977, 140530) > F(4822, 6405)
+    assert 2*W3[0] == F(14, 13) and max(a+b for a, b in (W0,W1,W2,W3)) == F(52,47)
 
-    # 3B. Exact K=2 HB coverage inside P_UR^Z & exact 14/13 sharpness witness (3/13, 1/13+eps, 3/13):
+    # 3B. Five K=2 HB probes. These tests do not assert full polygon coverage.
     def merge_ivs(ivs):
         clean = sorted((l, r) for (l, r) in ivs if l < r)
         if not clean:
@@ -772,7 +753,7 @@ def suite3_zero_gl2_lambda2(mu: list[int]) -> None:
     eps = F(1, 100000)
     for a, b in [(F(1, 2), F(3, 5) - eps), (W1[0] - eps, W1[1] - eps), (W2[0] - eps, W2[1] - eps), (F(7, 13) - eps, F(7, 13) - eps)]:
         assert hb2_killed(a, b) or hb2_killed(b, a)
-    assert not (hb2_killed(F(7, 13) + eps, F(7, 13) + eps))  # 14/13 strictly sharp!
+    assert not hb2_killed(F(7, 13) + eps, F(7, 13) + eps)
 
     # 3C. Exact non-squarefree distinct-(h1, h2) phase identity & real Factored-Log chi_0 Euler-Maclaurin check:
     for u1 in (4, 6, 9, 12):
@@ -802,14 +783,15 @@ def suite3_zero_gl2_lambda2(mu: list[int]) -> None:
     dx = (N_fl / b_fl) / n_quad
     m0_int = sum(f_val((k + 0.5) * dx) for k in range(n_quad)) * dx / a_fl
     assert abs(t_chi0 - m0_int) < 0.05 * (math.log(N_fl) ** 2)
-    print(f"  PASS: 14/13 sharp; Z_0 U Z_2A^H=7/10; Tier A-Pure=151939/210795 ({float(A_pure)*100:.6f}%); Tier A-Full=105977/140530 ({float(A_full)*100:.6f}% > SV-77 GRH 75.2849%).")
+    print(f"  PASS polygon diagonal 14/13. Base 7/10, pure 151939/210795 "
+          f"({float(A_pure)*100:.6f}%), full 105977/140530 ({float(A_full)*100:.6f}%).")
 
 
 # =============================================================================
 # SUITE 4: Mechanism X 2-Stage Reversed-CS Dispersion (#63: 5/4 -> 3/2)
 # =============================================================================
 def suite4_mechanism_x() -> None:
-    print("[Suite 4/8] Mechanism X (#63: 5/4 -> 3/2, Pure-Weil 10/19 & 11/20, Kuz 425/768 & 233/384, Dual-LP 5/4) ...")
+    print("[Suite 4/8] Mechanism X local exponent probes off the symmetric diagonal ...")
 
     def mech_x_weil(m1: F, m2: F, A: F) -> F:
         u, B = F(1) - m2, m1 - A
@@ -827,14 +809,14 @@ def suite4_mechanism_x() -> None:
         return min(u - A, F(1) - (A + 2 * B - u), F(2) - (2 * u + 2 * A + 3 * B), -off)
 
     eps = F(1, 10000)
-    # Theorem 1 (Pure Elementary Weil, ZERO GL_2): m1+m2 -> 3/2, max m1 = 10/19 (A=0) & 11/20 (bilinear):
+    # Weil strict approaches to the two open suprema.
     assert mech_x_weil(F(10, 19) - eps, F(18, 19), F(0)) > 0
     assert mech_x_weil(F(10, 19), F(18, 19), F(0)) == 0
     assert mech_x_weil(F(11, 20) - eps, F(19, 20), F(1, 20) - eps) > 0
     assert mech_x_weil(F(11, 20), F(19, 20), F(1, 20)) <= 0
     assert mech_x_weil(F(1, 2) + eps, F(1) - 3 * eps, F(0)) > 0  # m1 + m2 = 3/2 - 2*eps -> 3/2!
 
-    # Theorem 2 (Textbook Kuznetsov + k=2 Hecke^2, ZERO L^6, ONLY 2 factors): 425/768 (A=0) & 233/384 > 3/5!
+    # k=2 exponent probes. No admissibility claim about a particular analytic split.
     assert mech_x_kuz(F(281, 512) - 2 * eps, F(231, 256) + eps, F(0), "ks") > 0
     assert mech_x_kuz(F(281, 512), F(231, 256), F(0), "ks") == 0
     assert mech_x_kuz(F(153, 256) - 2 * eps, F(231, 256) + eps, F(25, 256) - 2 * eps, "ks") > 0
@@ -843,7 +825,7 @@ def suite4_mechanism_x() -> None:
     assert mech_x_kuz(F(233, 384) - 2 * eps, F(343, 384) + eps, F(41, 384) - 2 * eps, "k2") > 0
     assert F(233, 384) > F(3, 5) > F(153, 256)
 
-    # CATCH-1A Exact prime-power local main term across all (p, e, nu, m):
+    # Local prime-power averages at the specified exponents and residue classes.
     pp_ok = 0
     for p in (2, 3, 5):
         for e in range(0, 4):
@@ -858,20 +840,25 @@ def suite4_mechanism_x() -> None:
                     main = sum(F(1, phi_qs) for b in range(pe) if (m * b) % r1 == 0 and math.gcd((m * b) // r1, qs) == 1)
                     assert main == F(hits)
                     pp_ok += 1
-    assert pp_ok >= 500
+    assert pp_ok == 844
 
-    # Theorem 3 Exact Dual-LP Symmetric-Diagonal 5/4 Wall: 3/4*(2m1-1) + 1/4*(...) => at m1=m2=2/3 deficit = +1/12!
-    # In 1-stage CS: max(diag, off) >= (3/4)*(m1 + m2 - 1) + (1/4)*(...) => m1 + m2 < 5/4; at (2/3, 2/3): 4/3 - 5/4 = +1/12!
-    assert F(4, 3) - F(5, 4) == F(1, 12)
-    assert mech_x_kuz(F(5, 8), F(5, 8), F(1, 8), "k2") < 0
-    print(f"  PASS: Pure-Weil 10/19 & 11/20 (m1+m2->3/2); Kuz k=2 425/768 & 233/384>3/5; {pp_ok} CATCH-1A pp checks; diag 5/4 wall +1/12.")
+    # Neither of the two local models is positive on the symmetric diagonal.
+    # Its off-diagonal cost starts with 3*(1-m)+m-1=2*(1-m)>0.
+    for m in (F(1, 2), F(5, 8), F(2, 3), F(999, 1000)):
+        assert 3*(1-m)+m-1 == 2*(1-m) > 0
+        for a in (F(0), (1-m)/2):
+            assert mech_x_kuz(m, m, a) < 0 and mech_x_weil(m, m, a) < 0
+    assert mech_x_kuz(F(5, 8), F(5, 8), F(1, 8)) < 0
+    assert mech_x_weil(F(17, 32), F(15, 16), F(0)) == F(-3, 64)
+    assert mech_x_weil(F(17, 32), F(15, 16), F(7, 128)) == F(1, 128)
+    print(f"  PASS four open-boundary probes and {pp_ok} local averages. No ten-family LP tested.")
 
 
 # =============================================================================
 # SUITE 5: Elementary HM-PV B22 p-Arcs (#69: 9/44 Univ, 17/80 > 5/24 Prime)
 # =============================================================================
 def suite5_hmpv_p_arcs() -> None:
-    print("[Suite 5/8] Elementary HM-PV B22 p-Arcs (#69, Burgess 1963 ONLY, ZERO PY: 9/44 Univ, 17/80 Prime) ...")
+    print("[Suite 5/8] HM-CS exponent samples, piecewise integrals, Gauss-Poisson test ...")
 
     THM1_SEGS = [
         ("S1", F(4, 11),  F(4, 11)),
@@ -927,7 +914,7 @@ def suite5_hmpv_p_arcs() -> None:
                 best_v = max(best_v, min(a * rx + b for a, b in affs))
         return best_v
 
-    # Exact Fraction continuum scan across all 8 segments (theta_L = 3/16 & exact threshold 33/160):
+    # Eleven beta values per segment. The companion certificate handles the full pieces.
     for i, (_, m, c) in enumerate(THM1_SEGS):
         bL, bR = ks[i], ks[i + 1]
         for t in range(11):
@@ -938,7 +925,7 @@ def suite5_hmpv_p_arcs() -> None:
         bm = (bL + bR) / 2
         assert exact_hm_cs_sup_r(bm, m * bm + c + F(1, 10**8), F(3, 16)) > 0
         assert exact_hm_cs_sup_r(bm, m * bm + c - F(1, 10**8), F(3, 16)) < 0
-    assert exact_hm_cs_sup_r(F(1, 4), F(5, 11), F(33, 160) + F(1, 10000)) > 0  # Exact 33/160 sharpness!
+    assert exact_hm_cs_sup_r(F(1, 4), F(5, 11), F(33, 160) + F(1, 10000)) > 0
 
     def integrate_mean(segs, kts) -> F:
         tot = F(0)
@@ -964,13 +951,13 @@ def suite5_hmpv_p_arcs() -> None:
     mean_2 = integrate_mean(thm2_segs, thm2_ks)
     assert mean_2 == F(959087767418198147, 4490919510105600000)
 
-    # Global HM-PV LP Ceiling: mu = min(2/5*beta + 3/8, 1/2) => BL = 9/40, Mean = 1253/5760:
+    # Comparison curve mu=min(2*beta/5+3/8,1/2). Only its integral is used.
     ceil_segs = [("C1", F(2, 5), F(3, 8)), ("C2", F(0), F(1, 2))]
     ceil_ks = [F(1, 4), F(5, 16), F(1, 3)]
     assert integrate_mean(ceil_segs, ceil_ks) == F(1253, 5760)
     assert F(2, 5) * F(1, 4) + F(3, 8) - F(1, 4) == F(9, 40)
 
-    # Exact Primitive Gauss-Sum Poisson Identity on composite/prime-power moduli m in {8, 12}:
+    # Finite truncations of the primitive Gauss-sum Poisson identity.
     # Smooth Gaussian W(x) = exp(-((x - 2.0) / 0.35)^2) with exact analytic FT 0.35*sqrt(pi)*exp(-4*pi*i*t - (pi*0.35*t)^2):
     sig_g, mu_g = 0.35, 2.0
     for m_q, vals in [(8, {1: 1, 3: -1, 5: -1, 7: 1}), (12, {1: 1, 5: -1, 7: -1, 11: 1})]:
@@ -988,14 +975,15 @@ def suite5_hmpv_p_arcs() -> None:
             rhs += chi[(-h) % m_q] * wh
         rhs *= Y / tau_c
         assert abs(lhs - rhs) < 1e-13
-    print(f"  PASS: BL=9/44 Univ ({float(mean_1/F(2,9))*100:.4f}%), 17/80>5/24 Prime ({float(mean_2/F(2,9))*100:.4f}%); Ceiling 9/40 & 1253/5760; Gauss-Poisson <1e-13.")
+    print(f"  PASS model means relative to 2/9: {float(mean_1/F(2,9))*100:.4f}% and "
+          f"{float(mean_2/F(2,9))*100:.4f}%. Comparison integral 1253/5760. Gauss-Poisson error <1e-13.")
 
 
 # =============================================================================
-# SUITE 6: GL_3 tau_3 Chiral Bessel-Y_0/K_0 Lock & Unconditional delta = 1 (#72)
+# SUITE 6: Finite GL3-type transforms, Mellin quadrature and CRT checks
 # =============================================================================
 def suite6_gl3_tau3_bessel(tau3: list[int]) -> None:
-    print("[Suite 6/8] GL_3 tau_3 Chiral Bessel-Y_0/K_0 Lock (#72: rho_RMS, ST Adv, Voronoi, 2*K_0, delta=1, CRT) ...")
+    print("[Suite 6/8] Finite RMS, sign weights, two Voronoi probes, Gaussian ratios, CRT ...")
 
     def kl2_prime(q: int) -> list[float]:
         inv = [0] + [pow(u, -1, q) for u in range(1, q)]
@@ -1022,7 +1010,7 @@ def suite6_gl3_tau3_bessel(tau3: list[int]) -> None:
         c0 = -2.0 * math.pi / q
         return sum(cmath.exp(1j * c0 * ((a * nm) % q)) * (Fa[a] * Fa[a]) for a in range(1, q)) * (q ** (-1.5))
 
-    # 6A. Exact rho_RMS formula (1A) & N-Uniform Sato-Tate adversary (1B):
+    # 6A. Finite Parseval identity and selected sign weights.
     for q, exp_ones in ((5, 0.25), (17, 0.0625)):
         kl = kl2_prime(q)
         phi = q - 1
@@ -1037,15 +1025,19 @@ def suite6_gl3_tau3_bessel(tau3: list[int]) -> None:
             if tag == "ones":
                 assert abs(rho_ex - exp_ones) < 1e-14
 
-    uncond_floor = 2.0 * ((8.0 / (3.0 * math.pi)) ** 2) - 1.0  # 0.441013...
+    threshold = 2.0 * ((8.0 / (3.0 * math.pi)) ** 2) - 1.0
+    # q=3 gives (Kl(1),Kl(2))=(-1,2), (F(1),F(2))=(3,-3).
+    F3 = comp_F([0.0, -1.0, 1.0], kl2_prime(3), 3)
+    assert abs(min(abs(Bq(F3, n, 3)) for n in range(3))/3**1.5 - 1/3) < 1e-14
+    assert F(1, 3) < 2*F(56, 66)**2-1 < threshold
     for q in (29, 53, 89):
         kl = kl2_prime(q)
         a_st = [0.0] + [1.0 if kl[x] >= 0.0 else -1.0 for x in range(1, q)]
         F_st = comp_F(a_st, kl, q)
         assert sum(v * v for v in F_st[1:]) <= q ** 3 + 1e-9
-        assert min(abs(Bq(F_st, N, q)) / (q ** 1.5) for N in range(q)) > uncond_floor
+        assert min(abs(Bq(F_st, N, q)) / (q ** 1.5) for N in range(q)) > threshold
 
-    # 6B. Exact Part 1 GL_3 Voronoi with 1_{q nmid m} & +1/(q-1) at q = 5, 7 (< 1e-13):
+    # 6B. Two numerical comparisons, without a general Eisenstein Voronoi proof.
     nt_h, tmax_h, sigma_h = 600, 28.0, -0.5
     dt_h = 2.0 * tmax_h / nt_h
     s_grid = []
@@ -1084,7 +1076,7 @@ def suite6_gl3_tau3_bessel(tau3: list[int]) -> None:
             )
             assert abs(F_ex[a] - (mt0 + (M / q) * sv)) / max(1.0, abs(F_ex[a])) < 1e-13
 
-    # 6C. Exact 2*K_0 Mellin Identity + Chiral Y_0/K_0 Asymmetry at q = 101 + D_{>=7} positive coeff >= 4/1521:
+    # 6C. Mellin quadrature and two Gaussian windows.
     for z in (0.5, 0.7, 1.0):
         nu_m, u_a, u_b = 400, -18.0, 3.8
         du_m = (u_b - u_a) / nu_m
@@ -1094,59 +1086,77 @@ def suite6_gl3_tau3_bessel(tau3: list[int]) -> None:
         assert abs(lhs - rhs) / rhs < 1e-6
 
     q101 = 101
-    kl101 = kl2_prime(q101)
-    a101 = [0.0] * q101
-    M101 = float(q101 * q101)
-    for n in range(int(0.15 * M101), int(2.6 * M101) + 1):
-        u = n / M101
-        a101[n % q101] += tau3[n] * math.exp(-4.0 * (u - 1.0) ** 2)
-    F101 = comp_F(a101, kl101, q101)
-    chiral_rat = abs(F101[2]) / max(1e-9, abs(F101[q101 - 2]))
-    assert chiral_rat > 50.0  # Massive chiral Y_0 vs K_0 asymmetry!
-    # Unconditional D_{>=7} (log q)^2 coefficient lower bound: (1 - alpha/2)^2 - (168/169)*alpha^2 >= 4/1521 at alpha=2/3!
+    ratios = []
+    for q in (101, 251):
+        kl = kl2_prime(q)
+        alpha = [0.0] * q
+        M = q*q
+        for n in range(15*M//100, 26*M//10+1):
+            alpha[n % q] += tau3[n]*math.exp(-4.0*(n/M-1.0)**2)
+        values = comp_F(alpha, kl, q)
+        ratios.append(abs(values[2]/values[q-2]))
+    assert 106.40 < ratios[0] < 106.41 and 384.19 < ratios[1] < 384.20
+    # The coefficient evaluated at alpha=2/3.
     assert (1 - F(1, 3)) ** 2 - F(168, 169) * (F(2, 3) ** 2) == F(4, 1521) > 0
     # Composite Kloosterman CRT & Repaired 2-modulus CRT conjugation (Catch 3A: conj(Psi_{q1}(-h*q2^-1))*Psi_{q2}(+h*q1^-1)):
+    max_err = [0.0, 0.0, 0.0]
     for q1, q2 in ((7, 11), (11, 13)):
         N_c, q12 = 1002, q1 * q2
         i1, i2 = pow(q2, -1, q1), pow(q1, -1, q2)
         def psi_mod(q: int, h: int, N: int) -> complex:
             return sum(cmath.exp(2j * math.pi * ((h * pow(a, -1, q) - a * N) % q) / q) for a in range(1, q) if math.gcd(a, q) == 1)
         for h in (1, 3, 5):
-            # Exact Kloosterman CRT: S(h, -N; q1*q2) == S(h*q2^{-2}, -N; q1) * S(h*q1^{-2}, -N; q2)
-            assert abs(psi_mod(q12, h, N_c) - psi_mod(q1, h * i1 * i1, N_c) * psi_mod(q2, h * i2 * i2, N_c)) < 1e-12
-            # Exact Catch 3A conjugation: conj(S(h*q2^{-1}, +N; q1)) == S(-h*q2^{-1}, -N; q1)
-            lhs_c = sum(cmath.exp(2j * math.pi * ((h * i1 * pow(a, -1, q1) + a * N_c) % q1) / q1) for a in range(1, q1)).conjugate()
-            assert abs(lhs_c - psi_mod(q1, -h * i1, N_c)) < 1e-12
-            # Exact 2-modulus composite bilinear sum factorization (Catch 3A: conj(Psi_{q1}(-h*q2^-1))*Psi_{q2}(+h*q1^-1)):
+            # Check the residue of each phase in Z/(q1*q2) before exponentiation.
+            residues = set()
+            for a1 in range(1, q1):
+                for a2 in range(1, q2):
+                    a = (a1*q2+a2*q1) % q12
+                    residues.add(a)
+                    j1, j2 = pow(a1, -1, q1), pow(a2, -1, q2)
+                    split = q2*(h*i1*i1*j1-a1*N_c)+q1*(h*i2*i2*j2-a2*N_c)
+                    assert (h*pow(a, -1, q12)-a*N_c-split) % q12 == 0
+                    pair = h*(j2*i2*q1+j1*i1*q2)+(a1*q2-a2*q1)*N_c
+                    assert pair == -q2*(-h*i1*j1-a1*N_c)+q1*(h*i2*j2-a2*N_c)
+            assert len(residues) == (q1-1)*(q2-1)
+            max_err[0] = max(max_err[0], abs(psi_mod(q12, h, N_c)
+                        - psi_mod(q1, h*i1*i1, N_c)*psi_mod(q2, h*i2*i2, N_c)))
+            lhs_c = sum(cmath.exp(2j*math.pi*((h*i1*pow(a, -1, q1)+a*N_c)%q1)/q1)
+                        for a in range(1, q1)).conjugate()
+            max_err[1] = max(max_err[1], abs(lhs_c-psi_mod(q1, -h*i1, N_c)))
             tot_2m = sum(
-                cmath.exp(2j * math.pi * (h * (pow(a2, -1, q2) * i2 / q2 + pow(a1, -1, q1) * i1 / q1) + (a1 / q1 - a2 / q2) * N_c))
-                for a1 in range(1, q1) for a2 in range(1, q2)
-            )
-            assert abs(tot_2m - psi_mod(q1, -h * i1, N_c).conjugate() * psi_mod(q2, h * i2, N_c)) < 1e-11
-    print(f"  PASS: rho_RMS <1e-14; ST q=29,53,89 >0.4410; GL_3 Voronoi <1e-13; 2*K_0 <1e-6; q=101 |F(+2)/F(-2)|={chiral_rat:.1f}x; CRT <1e-12.")
+                cmath.exp(2j*math.pi*(h*(pow(a2,-1,q2)*i2/q2+pow(a1,-1,q1)*i1/q1)
+                                      +(a1/q1-a2/q2)*N_c))
+                for a1 in range(1, q1) for a2 in range(1, q2))
+            max_err[2] = max(max_err[2], abs(tot_2m-psi_mod(q1, -h*i1, N_c).conjugate()*psi_mod(q2, h*i2, N_c)))
+    tolerances = (1e-12, 1e-12, 1e-11)
+    assert all(e < t for e, t in zip(max_err, tolerances))
+    print(f"  PASS finite RMS and quadrature tests. q=3 gives 1/3. q=101,251 |F(2)/F(-2)| "
+          f"{ratios[0]:.4f}, {ratios[1]:.4f}. CRT max errors {max_err}, tolerances {tolerances}.")
 
 
 # =============================================================================
-# SUITE 7: Zero-GRH Pure-Composite S_{2,2}^{core}(N) Crown (#79 + #47 + #63)
+# SUITE 7: Local S22 inequalities and CRT tests
 # =============================================================================
-def suite7_s22_zero_grh_crown() -> None:
-    print("[Suite 7/8] Zero-GRH S_{2,2}^{core}(N) Crown (#79 C0-Safe: 761/672, 127/112, 8/7, 8-Pair Bezout CRT) ...")
+def suite7_s22_local() -> None:
+    print("[Suite 7/8] Two formal roots, Bezout CRT, one C=0 interval ...")
 
-    # 7A. Exact 10-Inequality Proof of Continuous Global Floors 761/672 (Gen TP), 127/112 (Sm TP), & 8/7 (O_D):
+    # Two root equalities. They do not imply uniform coverage of all cells.
     for label, s_floor, reg in (("Gen TP", F(761, 672), "gen"), ("Sm TP", F(127, 112), "smooth")):
         H = s_floor - 1
         R1 = (F(185, 96) - s_floor) / 3 if reg == "gen" else F(12, 29) * (F(57, 32) - s_floor)
         assert R1 == 2 * H  # Exact equality at floor!
         if reg == "smooth":
-            assert 2 * R1 == F(15, 28) > F(1, 2) and 2 * R1 < F(3, 4)  # Sealed by p^e >= N^{1/M^2}!
+            assert 2 * R1 == F(15, 28) > F(1, 2) and 2 * R1 < F(3, 4)
         else:
             assert 2 * R1 == F(89, 168) > F(1, 2)
         assert F(7, 4) * s_floor < F(2)  # SP-33_4 & SingleW overlap
         assert 3 * s_floor - F(5, 2) < F(1)  # Eisenstein guard beta + v_2 < 1
 
-    # Tight probe below 761/672, 127/112, and 8/7 + exact surviving witnesses at 73/64 & 37/32:
-    assert F(761, 672) < F(127, 112) < F(73, 64) < F(8, 7) < F(37, 32)
-    assert F(9, 8) < F(761, 672)  # 100.00% annihilation of alpha + beta <= 9/8 even under TruePow!
+    # The two displayed formulas do not give the O_D floor at 8/7.
+    s = F(8, 7)
+    assert (F(185, 96)-s)/3 < 2*(s-1)
+    assert F(12, 29)*(F(57, 32)-s) < 2*(s-1)
+    assert F(9, 8) < F(761, 672) < F(127, 112) < F(73, 64) < s < F(37, 32)
 
     # 7B. Exact 3-Line (g1, g2) Bezout CRT Identity Across ALL 8 Pairs (incl. g1=1 & gcd(y1'', V) > 1):
     bez_ok, gcd_gt1 = 0, 0
@@ -1197,7 +1207,7 @@ def suite7_s22_zero_grh_crown() -> None:
                 and A + B + C < F(2, 3) and F(3, 2) * u + B + C < 1
                 and u + A + 2 * B + 2 * C < 2 and u + A + 5 * B + 2 * C + th_eff_q(2 * B, 3, reg) < 2)
 
-    # Verify C0-Safe direct (A, B, C=0) fires cleanly on a real W10 interval (fp1=4/32, fp2=13/32, u=11/32, x1 in [7/32, 8/32]):
+    # A local interval; fp1 and fp2 are not odd/128 midpoint coordinates.
     fp1, fp2, u_t = F(4, 32), F(13, 32), F(11, 32)
     fa = fp1 + fp2
     a1, b1 = F(7, 32), F(8, 32)
@@ -1205,104 +1215,151 @@ def suite7_s22_zero_grh_crown() -> None:
     assert max(u_t + (fa - a1) + 5 * a1, u_t + (fa - b1) + 5 * b1) + th_eff_q(2 * min(a1, b1), 3, "gen") < 2
     for x1 in (a1, (a1 + b1) / 2, b1):
         assert prop52_ok(u_t, fa - x1, x1, F(0), "gen")
-    # Exact grid percentage identities for sealed Flagship #79 (872,756 & 873,892 / 32^4) & #63 (851,190):
-    assert round(100.0 * 872756 / (32 ** 4), 4) == 83.2325
-    assert round(100.0 * 873892 / (32 ** 4), 4) == 83.3408
-    assert round(100.0 * 851190 / (32 ** 4), 4) == 81.1758
-    print(f"  PASS: Floors 761/672 (Gen TP) & 127/112 (Sm TP) & 8/7 (O_D) > 9/8; {bez_ok} 8-pair Bezout CRT; CATCH-6 & C0-Safe verified.")
+    assert 2 - (u_t+fa+4*b1+th_eff_q(2*a1, 3, "gen")) == F(1, 96)
+    # These two natural selectors need different input hypotheses. The cell
+    # test alone does not specify either S22 union or any fourfold count.
+    p, r = (F(27, 128), F(45, 128)), (F(35, 128), F(49, 128))
+    for reg in ("gen", "smooth"):
+        passed = []
+        for own, other in ((p, r), (r, p)):
+            for u in (1-sum(other), *other):
+                for A, B in (own, tuple(reversed(own))):
+                    if prop52_ok(u, A, B, F(0), reg):
+                        passed.append((u, A, B))
+        assert passed == [(r[1], p[1], p[0])]
+    print(f"  PASS two R1=2H roots, {bez_ok} CRT tests, C=0 slack 1/96. No S22 grid count asserted.")
 
 
 # =============================================================================
-# SUITE 8: Mandatory Parity & Zero-Representation Adversary Battery
+# SUITE 8: Prime-supported flip and ordered marked-prime decompositions
 # =============================================================================
 def suite8_parity_adversary_battery(is_prime: list[bool], lam: list[int], mang: list[float]) -> None:
-    print("[Suite 8/8] Mandatory Parity & Zero-Representation Adversary Battery (10 Real Integer Classes) ...")
+    print("[Suite 8/8] Finite reflection weights and marked-prime support ...")
     rng = random.Random(2026122586)
-    test_Ns = [105, 128, 210, 420, 1001, 1002, 1004, 1730, 2310, 30030]
+    test_Ns = [6, 10, 14, 105, 128, 210, 420, 1001, 1002, 1004, 1730, 2310, 30030]
+    omega = [0]*(max(test_Ns)+1)
+    for prime in range(2, len(omega)):
+        if not is_prime[prime]:
+            continue
+        power = prime
+        while power < len(omega):
+            for m in range(power, len(omega), power):
+                omega[m] += 1
+            power *= prime
+    assert all(lam[m] == (-1)**omega[m] for m in range(1, len(omega)))
+
     for N in test_Ns:
-        # Build 100%-prime-supported f_flip^rand in {0, 1, 2} with r_{f_flip}(N) === 0:
-        f_flip = [0] * (N + 1)
-        for p in range(2, N // 2 + 1):
-            q = N - p
+        # Count primes on [1,N), including N-1. A prime fixed point must
+        # have weight zero. If it occurs, move its unit to 2 (N-2 composite).
+        f = [int(is_prime[p]) for p in range(N)]
+        initial = sum(f)
+        for p in range(1, (N+1)//2):
+            q = N-p
             if is_prime[p] and is_prime[q]:
-                if p == q:
-                    f_flip[p] = 0
-                elif rng.random() < 0.5:
-                    f_flip[p], f_flip[q] = 2, 0
-                else:
-                    f_flip[p], f_flip[q] = 0, 2
-            else:
-                if is_prime[p]:
-                    f_flip[p] = 1
-                if q != p and is_prime[q]:
-                    f_flip[q] = 1
+                f[p], f[q] = (2, 0) if rng.random() < .5 else (0, 2)
+        if N%2 == 0 and is_prime[N//2]:
+            assert N >= 6 and f[2] == 1 and not is_prime[N-2]
+            f[N//2] = 0
+            f[2] += 1
+        assert sum(f) == initial
+        assert all(0 <= f[p] <= 2 and (is_prime[p] or not f[p]) for p in range(1, N))
+        assert all(f[p]*f[N-p] == 0 for p in range(1, N))
+        if N in (128, 420, 2310, 30030):
+            assert f[N-1] == 1
 
-        r_P = r_odd_P = r_wm = r_wp = r_evil = r_flip = 0
-        s22_true = s22_evil = s22_flip = i22_true = i22_wm = i22_wp = 0
-        fl_wm = fl_evil = 0.0
-        for m in range(2, N - 1):
-            n = N - m
-            ip_m, ip_n = is_prime[m], is_prime[n]
-            lm, ln = lam[m], lam[n]
-            wm = 1 - lm * ln
-            wp = 1 + lm * ln
-            wevil = (1 + (1 if ip_m else 0) * ln) * (1 + lm * (1 if ip_n else 0))
-            assert wevil in (0, 1, 2)  # Always nonnegative!
-            if ip_m and ip_n:
-                r_P += 1
-                if m >= 3 and n >= 3:
-                    r_odd_P += 1
-                r_wm += wm
-                r_wp += wp
-                r_evil += wevil
-            r_flip += f_flip[m] * f_flip[n]
-            # Smooth Factored-Log witness on odd-coprime pairs (distinguishes w_evil != w_- at N = 1730 = 19^2 + 37^2!):
-            if mang[m] > 0 and mang[n] > 0 and (m % 2 == 1) and (n % 2 == 1):
-                w_fl = mang[m] * mang[n]
-                fl_wm += w_fl * wm
-                fl_evil += w_fl * wevil
-            # Pure-composite S_{2,2} (both m, n odd composites) & semiprime face I_{2,2} (lam == +1, non-prime):
-            if (m % 2 == 1) and (n % 2 == 1) and (not ip_m) and (not ip_n) and m >= 9 and n >= 9:
-                s22_true += 1
-                s22_evil += wevil
-                s22_flip += f_flip[m] * f_flip[n]
-                if lm == 1 and ln == 1:
-                    i22_true += 1
-                    i22_wm += wm
-                    i22_wp += wp
+        # Decompositions m=x*p1*p2. The two marked primes are ordered,
+        # may coincide, and are both at most sqrt(N). The face fixes x=1.
+        marks = [p for p in range(2, math.isqrt(N)+1) if is_prime[p]]
+        count, face = [0]*N, [0]*N
+        logs, face_logs = [0.0]*N, [0.0]*N
+        for p in marks:
+            for q in marks:
+                d = p*q
+                if d >= N:
+                    continue
+                w = math.log(p)*math.log(q)
+                face[d] += 1
+                face_logs[d] += w
+                for m in range(d, N, d):
+                    count[m] += 1
+                    logs[m] += w
 
-        assert r_wm == 0 and r_evil == 0 and r_flip == 0
-        assert r_wp == 2 * r_P
-        assert s22_evil == s22_true and s22_flip == 0
-        assert i22_wm == 0 and i22_wp == 2 * i22_true
-        if N % 2 == 1:
-            assert r_odd_P == 0 and s22_true == 0  # Odd N explicitly separated (zero false positives!)
+        prime_pairs = odd_prime_pairs = broad = semis = odd_face = 0
+        core_count = face_count = odd_face_count = 0
+        core_weight = evil_weight = true_face_weight = plus_face_weight = 0.0
+        fl_minus = fl_evil = 0.0
+        for m in range(1, N):
+            n = N-m
+            wm = 1-lam[m]*lam[n]
+            wp = 1+lam[m]*lam[n]
+            evil = (1+int(is_prime[m])*lam[n])*(1+lam[m]*int(is_prime[n]))
+            assert evil in (0, 1, 2)
+            if is_prime[m] and is_prime[n]:
+                prime_pairs += 1
+                odd_prime_pairs += int(m%2 and n%2)
+                assert wm == evil == 0 and wp == 2
+            if m%2 and n%2:
+                if mang[m] and mang[n]:
+                    fl_minus += mang[m]*mang[n]*wm
+                    fl_evil += mang[m]*mang[n]*evil
+                if omega[m] >= 2 and omega[n] >= 2:
+                    broad += int(lam[m] == lam[n] == 1)
+                    semis += int(omega[m] == omega[n] == 2)
+                    odd_face += int(bool(face[m]*face[n]))
+                    odd_face_count += face[m]*face[n]
+            if count[m]*count[n] == 0:
+                continue
+            assert not is_prime[m] and not is_prime[n] and evil == 1
+            core_count += count[m]*count[n]
+            # This explicit central bump is only a finite test function.
+            t = (4*m-2*N)/N
+            W = math.exp(-1/(1-t*t)) if abs(t) < 1 else 0.0
+            core_weight += W*logs[m]*logs[n]
+            evil_weight += W*logs[m]*logs[n]*evil
+            if face[m]*face[n]:
+                assert omega[m] == omega[n] == 2
+                assert wm == 0 and wp == 2
+                face_count += face[m]*face[n]
+                true_face_weight += W*face_logs[m]*face_logs[n]
+                plus_face_weight += W*face_logs[m]*face_logs[n]*wp
+        assert core_weight == evil_weight and plus_face_weight == 2*true_face_weight
+        assert odd_face <= semis <= broad and odd_face_count <= face_count <= core_count
+        if N%2:
+            assert odd_prime_pairs == broad == 0
         else:
-            assert r_P > 0
+            assert prime_pairs > 0  # Only the finite list above.
+        if N == 1001:
+            assert N == 551+450 and count[551] and count[450] and core_weight > 0
+            assert 551 == 19*29 and 450 == 30*3*5 and math.gcd(551, 450) == 1
+        if N == 1002:
+            assert (broad, semis, odd_face, odd_face_count) == (103, 75, 4, 8)
+            assert 81+921 == N and omega[81] == 4 and omega[921] == 2
         if N == 1730:
-            # 1730 = 19^2 + 37^2 = 361 + 1369: prime powers with lam = +1 => w_evil(361, 1369)=1 != w_-(361, 1369)=0!
-            assert fl_evil > fl_wm + 1.0
-
-    print(f"  PASS: All {len(test_Ns)} classes (2mod4, 0mod4, primorials 210/2310/30030, N=1730, odd 105/1001) clean; w_-, w_+, w_evil, f_flip^rand intact.")
+            assert face[361] == face[1369] == 1 and fl_evil > fl_minus+1
+        print(f"  N={N} flip mass={sum(f)} odd masks={broad}/{semis}/{odd_face} "
+              f"ordered core/face={core_count}/{face_count}")
+    print("  PASS four named weights on finite samples. No hybrid optimization tested.")
 
 
 def main() -> int:
+    if not __debug__:
+        raise RuntimeError("Enable assertions")
     t0 = time.perf_counter()
     print("=" * 84)
-    print("SV-86 — Tier I 100%-Published Smooth Lambda_2, Mechanism X, HM-PV, GL_3, & S_{2,2}")
+    print("SV-86 finite algebraic and numerical checks")
     print("=" * 84)
-    primes_all, is_prime, mu, lam, _, tau3, mang = sieve_arith(32000)
+    primes_all, is_prime, mu, lam, _, tau3, mang = sieve_arith(26*251**2//10)
     suite1_l6_b22a_prop52(primes_all)
-    suite2_closed_square_supercrown()
+    suite2_exponent_areas()
     suite3_zero_gl2_lambda2(mu)
     suite4_mechanism_x()
     suite5_hmpv_p_arcs()
     suite6_gl3_tau3_bessel(tau3)
-    suite7_s22_zero_grh_crown()
+    suite7_s22_local()
     suite8_parity_adversary_battery(is_prime, lam, mang)
     dt = time.perf_counter() - t0
     print("=" * 84)
-    print(f"ALL 8/8 SV-86 TIER I VERIFICATION SUITES PASSED IN {dt:.2f}s (EXIT CODE 0).")
+    print(f"PASS all eight finite SV-86 suites in {dt:.2f}s. Analytic estimates and 1+1 remain open.")
     print("=" * 84)
     return 0
 

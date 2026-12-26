@@ -1,25 +1,19 @@
 #!/usr/bin/env python3
 """
 verify.py — Pure Python 3 stdlib directed-integer verifier for SV-83:
-  Upgrading Chen's 2K Upper Sieve, D_{1,2}(N)/H_N, Unbalanced Chen Exponent,
+  Chen model: 2K upper sieve, D_{1,2}(N)/H_N, Unbalanced Chen Exponent,
   Balanced [0.47, 0.50] Box, and Central Sixth-Root Chen Mass G(N) + C_{1/6}(N)
-  using the SV-82 Hostile-Audited Repaired 8/13 Distribution Input
-  (Theorem A_NEW2 = 8/13 & Theorem C_NEW2_rev: v_NEW2_rev, w_NEW2;
-   Pure Selberg theta = 1/2, Gelbart-Jacquet theta_fin <= 1/4, ZERO Watt,
-   ZERO Kim-Sarnak, ZERO DI12, ZERO RH/GRH, all 0 < |a| <= x^{1+eps_0}).
+  D uses the full range with U_full=2H_N.  Central counts use
+  I=[N/4,3N/4] with U_mid=H_N.  H_N=C_0 D_N N/log(N)^2.
+  These are arithmetic checks of a conditional model. They do not establish
+  the SV-82 distribution estimates, the passage from the central-value
+  BHKM moment to shifted moments, or the WZS six-mark extension.
 
-  Suite 1 [T][C]: 6-Mark Directed-Integer Upper Sieve 2K_cert_8_13 (rho=1/5,
-                  Theta_ref=8/13, M=160, row-adaptive j-chunking, exact Choice A/B
-                  disjoint-box optimality, uniform SLACK_L=500) + Balanced [0.47, 0.50]
-                  + SV-70 fixed-L_cert Chen corollaries.
-  Suite 2 [T][C]: Upgraded Directed-Integer L_cert_8_13 (all 14 rows of WZS Table 1
-                  under v_NEW2_rev / w_NEW2 with identical SV-70 bin endpoints so
-                  SV-70 J_cert <= 0.473468914617 is 100% unchanged; uniform SLACK_L=500)
-                  + Full 8/13 Chen D_{1,2}(N)/H_N & Unbalanced Chen Exponent.
-  Suite 3 [T][C]: 6-Mark Directed-Integer Central Sixth-Root Chen Record G + C_{1/6}
-                  (M_bins=144, optimal beta* = 1/4, SMASHING THE HISTORIC 1.00 U
-                  MILESTONE!) + Exact 40-Bin Convex KKT Global Optimality Audit
-                  (E_3 + E_4 + E_5) + Theoretical Flat-153/256 / 3/5 / 8/13 / 5/8 Table.
+  Suite 1: six-mark directed integer model, 2K, and balanced/unbalanced terms.
+  Suite 2: the fourteen WZS rows with the same five endpoints and the
+           externally supplied J <= 0.473468915 from SV-70.
+  Suite 3: sixth-root model at beta=1/4, rational 40-bin primal value and
+           the separate 25-candidate floating-point flat-level scans.
   Suite 4 [C][N]: Independent High-Precision Quadrature Audit (new slope 7/12
                   antiderivatives Psi_F_hi / Psi_f_lo & single-branch fast paths),
                   6,000-Box Directed-Integer Soundness Audit (v_single, v_subsum, w_NEW2),
@@ -27,15 +21,11 @@ verify.py — Pure Python 3 stdlib directed-integer verifier for SV-83:
                   L_cert S4/S5/S6/S10), Conservative Floor/Ceiling Rounding Check,
                   and Real Even-N (40014, 60666) 0-Error 6-Mark Telescoping & Parity Check.
 
-Honest Parity Notice:
-  Integer binary Goldbach (1+1) remains OPEN. All Chen-sieve records certified here
-  (2K, D_{1,2}/H_N, unbalanced Chen, Balanced [0.47, 0.50], and G + C_{1/6} > 1.00 U)
-  sit strictly inside Chen's 1+2 parity envelope (w_- kills primes and doubles P_2)
-  and remove 0% of the Bombieri-Selberg parity barrier.
-
+Integer binary Goldbach remains open. The Chen outputs are still within 1+2.
+The joint finite KKT witness is checked in certificates/finite/shift/check.py.
 Author: nap
 Policy: Zero-PII, UTF-8 (no BOM), LF line endings, pure Python 3 stdlib, offline.
-Run:    py -3 -E -S -B -X utf8 verify.py
+Run:    py -3.14 -I -B -X utf8 verify.py
 """
 
 from array import array
@@ -58,12 +48,12 @@ VSC = 10**12
 GUARD_MUL = 10**12
 GUARD_V = VSC * GUARD_MUL
 
-# Published Lichtman (arXiv:2309.08522) constants
+# Lichtman preprint (arXiv:2309.08522), reference inputs
 MU_LICH = Q(25, 128)
 PEAK_LICH = Q(153, 256)
 V_LICH_C0 = Q(57, 64)
 
-# SV-82 Hostile-Audited REVISED_EXACT 8/13 constants (Pure Selberg 1/2, nu <= 1/3)
+# SV-82 conditional model 8/13 constants (Pure Selberg 1/2, nu <= 1/3)
 PEAK_NEW2 = Q(8, 13)
 MU_NEW2 = Q(3, 13)
 V_NEW2_C0 = Q(3, 4)        # 3/4 - (7/12) t on [0, 1/4] (exact integer in L!)
@@ -71,15 +61,15 @@ V_NEW2_SLOPE = Q(7, 12)    # p_num = 19, p_den = 12 in Psi antiderivatives
 T_934 = Q(9, 34)           # upper end of repaired (1/4, 9/34] branch
 
 # Sieve parameters & benchmarks
-RHO_813 = Q(1, 5)          # optimal splitting cutoff: (1 - 3*rho)/2 = 1/5 = rho, rho < 3/13
+RHO_813 = Q(1, 5)          # chosen splitting cutoff: (1 - 3*rho)/2 = 1/5 = rho, rho < 3/13
 THETA_REF_813 = PEAK_NEW2  # 8/13 > 3 * (1/5) = 3/5
 H1_Q = Q(1, 100)
 A6 = Q(1, 6)
-BETA_OPT = Q(1, 4)         # exact KKT optimum beta* = 1/4 (e_5 === 0, w=1 e_4 === 0!)
+BETA_OPT = Q(1, 4)         # chosen switch beta = 1/4 (e_5 === 0, w=1 e_4 === 0!)
 T0_WZS = Q(49, 100)
 H_WZS = Q(1, 500)
 
-# WZS arXiv:2612.04863v1 §5-§8 fixed bin endpoints (SV-70 J_cert stays 100% identical!)
+# WZS arXiv:2612.04863v1 §5-§8 fixed bin endpoints (SV-70 J input is reused)
 ALPHA_WZS = Q(9, 100)
 BETA_WZS = Q(31, 200)
 D0_WZS = Q(25, 128)
@@ -88,13 +78,13 @@ TAU_WZS = Q(29, 100)
 
 # Historical Benchmarks
 LICHTMAN_2K = Q(68780560, 10**7)
-SV70_2K_CERT = Q(67573404, 10**7)
-SV70_K_CERT = SV70_2K_CERT / 2         # 3.3786702
-BENCH_8527_2K = Q(66999738, 10**7)     # Intermediate 8527/14080 6-mark benchmark
+SV70_2K_CERT = Q(675734042, 10**8)
+SV70_K_CERT = SV70_2K_CERT / 2         # 3.37867021
+BENCH_8527_2K = Q(66999738, 10**7)     # Historical input 8527/14080 6-mark benchmark
 SV70_L_CERT = Q(520572726, 10**8)      # Independently certified in SV-70
 SV70_J_CERT = Q(473468915, 10**9)      # Independently certified upper bound in SV-70
-SV81_RECORD = Q(871578, 10**6)         # SV-81 4-mark certified record
-BENCH_8527_G_C6 = Q(927266, 10**6)     # Intermediate 8527/14080 benchmark
+SV81_COEFFICIENT = Q(871578, 10**6)         # SV-81 conditional four-mark coefficient
+BENCH_8527_G_C6 = Q(927266, 10**6)     # Historical input 8527/14080 benchmark
 FLAT_153_2K = Q(4, 1) / PEAK_LICH      # 1024/153 = 6.69281046
 FLAT_35_2K = Q(20, 3)                  # 6.66666667
 FLAT_813_2K = Q(13, 2)                 # 6.50000000
@@ -277,7 +267,21 @@ def build_sieve_grids(den=DEN, s_max=MAX_S):
         s1_lo += (fl.numerator * SCALE) // fl.denominator
         s1_hi += ceil_div(fh.numerator * SCALE, fh.denominator)
     bf_lo[4 * H + 1] = bf_lo[4 * H] + s1_lo
-    bf_hi[4 * H + 1] = bf_hi[4 * H] + s1_hi
+    # F(3+u) = (1 + integral_0^u f(2+v) dv)/(3+u).
+    # The trapezoids above bound only the 1/(3+u) term. Since
+    # 0 <= f(2+v) = log(1+v)/(2+v) <= v/2, the missing integral
+    # from 0 to 1/H is in [0,1/(36 H^3)].
+    seed_tail = ceil_div(SCALE, 36 * H**3)
+    bf_hi[4 * H + 1] = bf_hi[4 * H] + s1_hi + seed_tail
+    h = Q(1, H)
+    base_lo, base_hi = log_bounds_q(3+h)
+    # log(1+v) >= v/(1+v) gives a separate lower enclosure.
+    tail_lo = h**3 / (6*(1+h)*(2+h)*(3+h))
+    assert Q(bf_lo[4*H+1],SCALE) <= base_lo + tail_lo
+    assert base_hi + h**3/36 <= Q(bf_hi[4*H+1], SCALE)
+    if H == 1000:
+        assert Q(bf_hi[4*H+1]-seed_tail, SCALE) < base_lo + tail_lo
+        assert seed_tail == 2778
     f_lo[4 * H + 1] = (bf_lo[4 * H + 1] * H) // (4 * H + 1)
     f_hi[4 * H + 1] = ceil_div(bf_hi[4 * H + 1] * H, 4 * H + 1)
 
@@ -414,13 +418,15 @@ def make_sieve_ops(grids):
         return va - vb if va > vb else 0
 
     def Phi_f_lo(R, a, b):
+        # Returning zero for a partially active interval is conservative here.
         if R <= 2 * b or b <= a: return 0
         va = (f_lo_r(R, a) * L) // a
         vb = ceil_div(f_hi_r(R, b) * L, b)
         return va - vb if va > vb else 0
 
     def Phi_f_hi(R, a, b):
-        if R <= 2 * b or b <= a: return 0
+        # For 2a < R <= 2b the right term vanishes but the left is positive.
+        if R <= 2 * a or b <= a: return 0
         va = ceil_div(f_hi_r(R, a) * L, a)
         vb = (f_lo_r(R, b) * L) // b
         return va - vb if va > vb else 0
@@ -521,11 +527,11 @@ def make_sieve_ops(grids):
 
 
 # ---------------------------------------------------------------------------
-# Bulletproof Directed-Integer Distribution Functions (SV-82 REVISED_EXACT)
+# Directed-integer model functions (SV-82 assumed inputs)
 #   Discipline:
 #     - _v_new2_single_lo/hi: full v_NEW2_rev incl. repaired (1/4, 9/34] branch,
 #       used EXCLUSIVELY for single primes p_1 = x^{t_1}!
-#     - _v_new2_subsum_lo/hi: strictly concave [0, 1/4] branch (falling back to
+#     - _v_new2_subsum_lo/hi: piecewise-linear concave [0, 1/4] branch (falling back to
 #       max(v_lich, 1/2) above 1/4), used for all multi-prime subsums!
 # ---------------------------------------------------------------------------
 def _v_lich_lo(tl, th):
@@ -573,7 +579,7 @@ def _v_new2_subsum_hi(tl, th):
 
 
 def _v_new2_pt_lo(s):
-    """Exact pointwise lower bound on strictly concave domain s in [0, 1/4]."""
+    """Exact pointwise lower bound on piecewise-linear concave domain s in [0, 1/4]."""
     assert s <= QTR_L
     a = (L + s) // 2
     c = V_NEW2_C0_L - (7 * s + 11) // 12
@@ -581,7 +587,7 @@ def _v_new2_pt_lo(s):
 
 
 def _v_new2_pt_hi(s):
-    """Exact pointwise upper bound on strictly concave domain s in [0, 1/4]."""
+    """Exact pointwise upper bound on piecewise-linear concave domain s in [0, 1/4]."""
     assert s <= QTR_L
     a = (L + s + 1) // 2
     c = V_NEW2_C0_L - (7 * s) // 12
@@ -589,7 +595,7 @@ def _v_new2_pt_hi(s):
 
 
 def _w_new2_lo(xl, xh, yl, yh, zl, zh):
-    # SV-82 proved w_NEW2 >= w_lich identically on all t1 >= t2 >= t3 >= 0!
+    # Use only the model w_NEW2 on ordered arguments. Transfer remains conditional.
     val = min(PEAK_NEW2_LO - (7 * zh + 25) // 26, (5 * L - 4 * zh) // 8, L - 2 * yh)
     return val if val >= (L + xh + 1) // 2 else 0
 
@@ -1133,7 +1139,7 @@ def run_suite1(ex, grids):
     DH = grids[12]; bF_hi = grids[1]; F_hi = grids[5]; f_lo = grids[6]
 
     # Exact algebraic preconditions for WZS §4 3-step Buchstab & eq (4.6) tail:
-    assert THETA_REF_813 >= 3 * RHO_813
+    assert THETA_REF_813 > 3 * RHO_813
     assert 2 * RHO_813 < Q(1, 2)
     assert RHO_813 < MU_NEW2
     assert (1 - 3 * RHO_813) / 2 == RHO_813
@@ -1211,14 +1217,26 @@ def run_suite1(ex, grids):
     print(f"         G5        >= {fmt_lo(G5, 7)} [{c5}]")
     print(f"         G6        >= {fmt_lo(G6, 7)} (up={fmt_lo(G6_u, 7)}[{c6u}], mid={fmt_lo(G6_m, 7)}[{c6m}], same={fmt_lo(G6_s, 7)}[{c6s}])")
     print(f"  [PASS] 2K_cert_8_13 <= {fmt_hi(twoK_813, 7)}  ->  K_cert_8_13 <= {fmt_hi(K_813, 7)}")
-    print(f"         SHATTERS SV-70 (6.7573404) by {float(twoK_813 - SV70_2K_CERT):+.7f} | 8527/14080 (6.6999738) by {float(twoK_813 - BENCH_8527_2K):+.7f}")
-    print(f"         SHATTERS FLAT 153/256 (6.6928105) by {float(twoK_813 - FLAT_153_2K):+.7f} | FLAT 3/5 (6.6666667) by {float(twoK_813 - FLAT_35_2K):+.7f}!")
+    print(f"         Model difference vs SV-70 (6.75734042) by {float(twoK_813 - SV70_2K_CERT):+.7f} | 8527/14080 (6.6999738) by {float(twoK_813 - BENCH_8527_2K):+.7f}")
+    print(f"         Model difference vs FLAT 153/256 (6.6928105) by {float(twoK_813 - FLAT_153_2K):+.7f} | FLAT 3/5 (6.6666667) by {float(twoK_813 - FLAT_35_2K):+.7f}!")
     print(f"         Distance to infinite-mark FLAT 8/13 (6.5000000): {float(twoK_813 - FLAT_813_2K):+.7f}")
     print(f"  [PASS] Balanced [0.47, 0.50] <= {fmt_hi(bal_813, 6)} H_N (gap to 0.697 H_N: +{fmt_hi(bal_813 - Q(697, 1000), 6)} H_N)")
     print(f"  [PASS] With fixed SV-70 L_cert: D_{{1,2}}/H_N >= {fmt_lo(d12_fixedL, 6)}, unbalanced Chen 1 + {fmt_hi(1 + b_fixedL, 6)}")
 
     assert twoK_813 < FLAT_35_2K < FLAT_153_2K < BENCH_8527_2K < SV70_2K_CERT
-    assert d12_fixedL > Q(209, 100)
+    assert d12_fixedL >= Q("2.097242") and b_fixedL <= Q("0.726555")
+    assert bal_813 <= Q("0.788789") and K_813 <= Q("3.2826706")
+    print(f"  Directed upper components: U_hi={fmt_hi(U_hi,15)}, "
+          f"G4_lo={fmt_lo(G4,15)}, G5_lo={fmt_lo(G5,15)}, G6_lo={fmt_lo(G6,15)}")
+    for name, val, fmt in (('twoK_813', twoK_813, fmt_hi), ('bal_813', bal_813, fmt_hi)):
+        print(f'         {name} {fmt(val, 15)} ({fmt.__name__})')
+    assert Q("6.5653411") < twoK_813 <= Q("6.5653412")
+    assert Q("6.5653412")*l53_hi <= Q(".788789")
+    for ref, floor in [(SV70_2K_CERT, "2.006336"), (BENCH_8527_2K, "2.033497")]:
+        ref_d = SV70_L_CERT - ref * SV70_J_CERT
+        assert fmt_lo(ref_d, 6) == floor
+    assert fmt_hi(SV70_2K_CERT * l53_hi, 6) == "0.811857"
+    print("  [PASS] Displayed inputs: old D >= 2.006336, intermediate D >= 2.033497, old box <= 0.811857")
     return {
         "base_hi": base_hi, "U_hi": U_hi, "tail_q": tail_q,
         "G4": G4, "G5": G5, "G6": G6, "G6_u": G6_u, "G6_m": G6_m, "G6_s": G6_s,
@@ -1396,7 +1414,7 @@ def run_suite2(ex, ops, twoK_813):
             if d > 0: s3s_int += lx * d
     res["S3_sav"] = Q(4 * s3s_int, SCALE * VSC)
 
-    # Double-marked 4-corner concavity lower bounds S8, S9, S10, SBB (strictly concave [0, 1/4]!)
+    # Double-marked 4-corner concavity lower bounds S8, S9, S10, SBB (piecewise-linear concave [0, 1/4]!)
     def dbl_concave_lo(qa, qb, qc, qd, tri, lt_d0, n=220):
         ex0, ex1 = make_lin_grid(qa, qb, n)
         ey0, ey1 = (ex0, ex1) if tri else make_lin_grid(qc, qd, n)
@@ -1508,16 +1526,76 @@ def run_suite2(ex, ops, twoK_813):
         dir_s = "<=" if k in hi_keys else ">="
         print(f"  {k:8s} {dir_s} {s_val}")
     print(f"  [PASS] L_cert_8_13 >= {fmt_lo(L_813, 8)} (vs SV-70 5.20572726: +{fmt_lo(L_813 - SV70_L_CERT, 8)}) [{dt:.2f}s]")
-    print(f"  [PASS] FULL 8/13 CHEN RECORD: D_{{1,2}}(N)/H_N >= {fmt_lo(d12_full, 6)} (={fmt_lo(d12_full * 50, 3)}% of U = 2 H_N!)")
-    print(f"  [PASS] UNBALANCED CHEN EXPONENT: 1 + {fmt_hi(1 + b_full, 6)} (b_cert <= {fmt_hi(b_full, 6)}, vs SV-70 1+1.743110, 8527/14080 1+1.738224)")
-    assert L_813 > Q(533, 100) and d12_full > Q(223, 100)
+    print(f"  [PASS] Conditional 8/13 Chen model: D_{{1,2}}(N)/H_N >= {fmt_lo(d12_full, 7)} (>= {fmt_lo(d12_full * 50, 6)}% of U_full=2H_N)")
+    print(f"  [PASS] Conditional unbalanced exponent: 1 + {fmt_hi(1 + b_full, 6)} (b_cert <= {fmt_hi(b_full, 6)}, vs SV-70 1+1.743110, 8527/14080 1+1.738224)")
+    for name, val, fmt in (('L_813', L_813, fmt_lo), ('d12_full', d12_full, fmt_lo)):
+        print(f'         {name} {fmt(val, 15)} ({fmt.__name__})')
+    assert L_813 >= Q("5.33903290") and d12_full >= Q("2.2305479")
+    assert b_full <= Q("0.711952")
+    displayed = Q(fmt_lo(L_813, 8)) - Q(fmt_hi(twoK_813, 7))*SV70_J_CERT
+    assert Q("2.2305479") <= displayed < Q("2.230548")
+    assert displayed <= d12_full
+    rounded = Q("6.5653412")
+    assert solve_chen_corollaries(Q("5.33903290"), SV70_J_CERT, rounded)[1] <= Q(".711952")
+    assert solve_chen_corollaries(SV70_L_CERT, SV70_J_CERT, rounded)[1] <= Q(".726555")
+    print(f"  [PASS] Displayed D floor {fmt_lo(displayed,7)}, internal floor {fmt_lo(d12_full,7)}")
     return {"rows": res, "L_813": L_813, "d12_full": d12_full, "b_full": b_full}
 
 
 # ---------------------------------------------------------------------------
-# SUITE 3: 6-Mark Central Sixth-Root Chen Record G + C_{1/6} PAST 1.00 U!
-#          + Exact 40-Bin Convex KKT Global Optimality + Flat 5/8 Table
+# SUITE 3: sixth-root model and separate finite switching diagnostic
 # ---------------------------------------------------------------------------
+def finite_switch_cost(k):
+    """Primal cost at the candidate vector, with indices computed over integers.
+
+    Endpoints are multiples of 1/240. The separate finite/shift certificate
+    checks a simultaneous subgradient for all 40 coordinates, not just slopes
+    along one coordinate at a time. There is no limiting optimization here.
+    """
+    from collections import Counter
+    from itertools import combinations_with_replacement
+    size = 10
+    assert Q("6.5653411") < 2*k <= Q("6.5653412")
+    linear = Q(0)
+    for i in range(size):
+        t = Q(41 + 2*i, 240)
+        assert t < Q(1, 4)
+        T = max(Q(1, 2), min((1+t)/2, (32-34*t)/39, Q(57, 64)-3*t/2),
+                min((1+t)/2, Q(3, 4)-7*t/12))
+        assert T > 2*t
+        s = 6*(T-t)
+        assert 0 < s < 3
+        linear += Q(1, 20) / t / max(1, s)
+    penalty = Q(0)
+    count = ties = 0
+    for r in (2, 3, 4):
+        for ix in combinations_with_replacement(range(40), r):
+            t = tuple(41 + 2*j for j in ix)
+            if r >= 3 and t[0] + 3*t[1] > 242:
+                continue
+            if r == 4 and t[0] + t[1] + 3*t[2] > 242:
+                continue
+            last = 240-sum(t)
+            if last < t[-1]-1:
+                continue
+            col = (last-40)//2
+            assert col >= 0
+            if ix == (1, 29):
+                assert (last, col) == (98, 29)
+            count += 1
+            hits = sum(j < size for j in ix) + int(col < size)
+            ties += int(hits == 2)
+            if hits < 2:
+                mult = math.prod(math.factorial(x) for x in Counter(ix).values())
+                if last < t[-1]+1:
+                    mult *= 2
+                penalty += Q((2-hits)*120*2**r, mult*last*math.prod(t))
+    assert (count, ties) == (1012, 345)
+    cost = linear + k*penalty
+    assert Q('2.19272611') < cost < Q('2.19272614')
+    return cost
+
+
 def _work_s6_813_row(args):
     i, j0, j1, elo3, ehi3, log_bins, t1c_arr, ns4, ns5, ns6 = args
     (
@@ -1891,7 +1969,7 @@ def cert_sub_and_E_813(beta_q, ops):
 
 
 def run_suite3(ex, ops, K_813):
-    print("\n=== SUITE 3: 6-Mark Central Sixth-Root Chen Record G + C_{1/6} PAST 1.00 U & Convex KKT ===")
+    print("\n=== SUITE 3: Conditional sixth-root model and finite switch cost ===")
     t0 = time.perf_counter()
     f_lo_r, Phi_f_lo, Phi_f_hi = ops[2], ops[10], ops[11]
     F_mid, f_mid = ops[18], ops[19]
@@ -1940,106 +2018,10 @@ def run_suite3(ex, ops, K_813):
     chen_sv70k = S6_813 - sub_813 - SV70_K_CERT * E_813
     chen_full = S6_813 - sub_813 - K_813 * E_813
 
-    # Exact 40-bin Convex KKT Global Optimality Audit (E_3 + E_4 + E_5) under v_NEW2_rev & K_cert_8_13!
-    # Note: dt = (1/2 - 1/6) / 40 = 1/120, so bin 9 ends at EXACTLY 1/4 = 0.25000000 (zero straddling!)
-    N_kkt = 40
-    t_lo_k, t_hi_k = 1.0 / 6.0, 0.5
-    dt_k = (t_hi_k - t_lo_k) / N_kkt
-    ts_k = [t_lo_k + (i + 0.5) * dt_k for i in range(N_kkt)]
-    K_f = float(K_813)
-
-    def v_new2_f(t):
-        if t <= 0.25:
-            vb = min(0.5 * (1.0 + t), 0.75 - (7.0 / 12.0) * t)
-        elif t <= 9.0 / 34.0:
-            vb = min(7.0 / 6.0 - 2.5 * t, 2.0 - (17.0 / 3.0) * t)
-        else:
-            vb = 0.0
-        vl = min(0.5 * (1.0 + t), (32.0 - 34.0 * t) / 39.0, 57.0 / 64.0 - 1.5 * t)
-        return max(0.5, vl, vb)
-
-    Us_k = []
-    for t in ts_k:
-        T = v_new2_f(t)
-        if T <= 2.0 * t: T = 0.5
-        Us_k.append(12.0 * F_mid(6.0 * (T - t)) * dt_k / t)
-
-    triples_k, quads_k, quints_k = [], [], []
-    for i in range(N_kkt):
-        t1 = ts_k[i]
-        for j in range(i, N_kkt):
-            t2 = ts_k[j]
-            t3 = 1.0 - t1 - t2
-            if t3 >= t2 - 0.5 * dt_k:
-                wm = (dt_k / t1) * (dt_k / t2) / t3
-                if i == j: wm *= 0.5
-                if t3 < t2 + 0.5 * dt_k: wm *= 0.5
-                kk = int((t3 - t_lo_k) / dt_k)
-                triples_k.append((i, j, kk if kk < N_kkt else -1, wm))
-            if t1 + 3.0 * t2 <= 1.0 + dt_k:
-                for k in range(j, N_kkt):
-                    t3q = ts_k[k]
-                    t4q = 1.0 - t1 - t2 - t3q
-                    if t4q < t3q - 0.5 * dt_k: continue
-                    wm = (dt_k / t1) * (dt_k / t2) * (dt_k / t3q) / t4q
-                    sym = (1.0 / 6.0) if (i == j == k) else (0.5 if (i == j or j == k) else 1.0)
-                    if t4q < t3q + 0.5 * dt_k: sym *= 0.5
-                    ll = int((t4q - t_lo_k) / dt_k)
-                    quads_k.append((i, j, k, ll if ll < N_kkt else -1, wm * sym))
-                    if t1 + t2 + 3.0 * t3q <= 1.0 + dt_k:
-                        for l in range(k, N_kkt):
-                            t4c = ts_k[l]
-                            t5c = 1.0 - t1 - t2 - t3q - t4c
-                            if t5c < t4c - 0.5 * dt_k: continue
-                            wm5 = (dt_k / t1) * (dt_k / t2) * (dt_k / t3q) * (dt_k / t4c) / t5c
-                            cc = {}
-                            for idx in (i, j, k, l): cc[idx] = cc.get(idx, 0) + 1
-                            sym5 = 1.0
-                            for vv in cc.values(): sym5 /= math.factorial(vv)
-                            if t5c < t4c + 0.5 * dt_k: sym5 *= 0.5
-                            mm = int((t5c - t_lo_k) / dt_k)
-                            quints_k.append((i, j, k, l, mm if mm < N_kkt else -1, wm5 * sym5))
-
-    def cost_w(w):
-        val = sum(w[i] * Us_k[i] for i in range(N_kkt))
-        for i, j, k, m in triples_k:
-            s = 1.0 - w[i] - w[j] - (w[k] if k >= 0 else 0.0)
-            if s > 0.0: val += K_f * m * s
-        for i, j, k, l, m in quads_k:
-            s = 1.0 - w[i] - w[j] - w[k] - (w[l] if l >= 0 else 0.0)
-            if s > 0.0: val += K_f * m * s
-        for i, j, k, l, mm, m in quints_k:
-            s = 1.0 - w[i] - w[j] - w[k] - w[l] - (w[mm] if mm >= 0 else 0.0)
-            if s > 0.0: val += K_f * m * s
-        return val
-
-    w_star = [0.5 if i < 10 else 0.0 for i in range(N_kkt)]  # exact 0.5 * 1_{[1/6, 1/4]}
-    v_star = cost_w(w_star)
-    eps_k = 1e-4
-    for i in range(N_kkt):
-        wp = list(w_star); wp[i] += eps_k
-        dp = (cost_w(wp) - v_star) / (eps_k * dt_k / ts_k[i])
-        if w_star[i] > 0.0:
-            wm = list(w_star); wm[i] -= eps_k
-            dm = (v_star - cost_w(wm)) / (eps_k * dt_k / ts_k[i])
-            assert dm < 0.0 and dp > 0.0, f"KKT subdiff failed at t={ts_k[i]:.4f}: dm={dm}, dp={dp}"
-        else:
-            assert dp > 0.0, f"KKT boundary failed at t={ts_k[i]:.4f}: dp={dp}"
-    w_cd = [0.25] * N_kkt
-    for _ in range(30):
-        changed = False
-        for i in range(N_kkt):
-            bc, bw = cost_w(w_cd), w_cd[i]
-            for cand in (0.0, 0.2, 0.25, 1.0 / 3.0, 0.5, 2.0 / 3.0, 1.0):
-                w_cd[i] = cand
-                c = cost_w(w_cd)
-                if c < bc - 1e-12:
-                    bc, bw, changed = c, cand, True
-            w_cd[i] = bw
-        if not changed: break
-    assert abs(cost_w(w_cd) - v_star) < 1e-11 and w_cd == w_star
-
-    # Also compute exact theoretical flat-theta ceilings (153/256, 3/5, 8/13, 5/8)
+    for name, val, fmt in (('S6_813', S6_813, fmt_lo), ('sub_813', sub_813, fmt_hi), ('e3_813', e3_813, fmt_hi), ('e4_813', e4_813, fmt_hi), ('E_813', E_813, fmt_hi), ('chen_full', chen_full, fmt_lo), ('chen_sv70k', chen_sv70k, fmt_lo)):
+        print(f'         {name} {fmt(val, 15)} ({fmt.__name__})')
+    switch_cost = finite_switch_cost(K_813)
+    # A 25-point beta scan with midpoint quadrature, not a continuous bound.
     flat_table = []
     for lbl, th_q in (("flat 153/256", PEAK_LICH), ("flat 3/5", Q(3, 5)), ("flat 8/13", PEAK_NEW2), ("flat 5/8", Q(5, 8))):
         th_f = float(th_q)
@@ -2080,25 +2062,36 @@ def run_suite3(ex, ops, K_813):
                 best_g = val; best_b = beta
         flat_table.append((lbl, twoK_fl, bal_fl, S6_fl, best_g, best_b))
 
-    kkt_ceil = float(S6_813) - v_star
+    assert S6_813 >= Q("3.189712") and sub_813 <= Q("1.027723") and E_813 <= Q("0.347730")
+    assert chen_sv70k >= Q("0.987126") and chen_full >= Q("1.020508")
+    displayed = (Q(fmt_lo(S6_813, 6)) - Q(fmt_hi(sub_813, 6)) -
+                 Q(fmt_hi(2*K_813, 7))*Q(fmt_hi(E_813, 6))/2)
+    assert Q("1.020505") <= displayed < Q("1.020508") <= chen_full
+    a, b, c = Q("3.18971256"), Q("1.02772243"), Q(".34772950")
+    assert S6_813 >= a and sub_813 <= b and E_813 <= c
+    assert a-b-Q("6.5653412")*c/2 >= Q("1.020508")
+    assert a-b-SV70_K_CERT*c >= Q(".987126")
+    print("  [PASS] Eight-place inputs S6 >= 3.18971256, sub <= 1.02772243, E <= .34772950")
+    print(f"  [PASS] Six-place central floor {fmt_lo(displayed,6)}, internal floor {fmt_lo(chen_full,6)}")
     dt = time.perf_counter() - t0
-    print(f"  [PASS] 6-Mark S_cert_8_13(1/6) (M={M_bins}) >= {fmt_lo(S6_813, 6)} U [{dt:.2f}s]")
+    print(f"  [PASS] 6-Mark S_cert_8_13(1/6) (M={M_bins}) >= {fmt_lo(S6_813, 6)} U_mid [{dt:.2f}s]")
     print(f"         b0={fmt_lo(base0, 5)} g1={fmt_lo(g1, 5)} g2={fmt_lo(g2, 5)}[{cnts[0]}] g3={fmt_lo(g3, 5)}[{cnts[1]}] g4={fmt_lo(g4, 5)}[{cnts[2]}] g5={fmt_lo(g5, 5)}[{cnts[3]}] g6={fmt_lo(g6, 5)}[{cnts[4]}]")
-    print(f"  [PASS] Optimal beta* = 1/4: sub_cert <= {fmt_hi(sub_813, 6)} U, E_cert <= {fmt_hi(E_813, 6)} (e3<={fmt_hi(e3_813, 6)}, e4<={fmt_hi(e4_813, 6)}, e5=0)")
-    print(f"  [PASS] With old SV-70 K (3.3786702): G + C_{{1/6}} >= {fmt_lo(chen_sv70k, 6)} U")
-    print(f"  [PASS] HISTORIC MILESTONE SMASHED (with K_cert_8_13): G + C_{{1/6}} >= {fmt_lo(chen_full, 6)} U (> 1.00 U BY +{fmt_lo(chen_full - Q(1), 6)} U!!)")
-    print(f"         vs SV-81 (0.871578): +{fmt_lo(chen_full - SV81_RECORD, 6)} U | vs 8527/14080 (0.927266): +{fmt_lo(chen_full - BENCH_8527_G_C6, 6)} U!")
-    print(f"  [PASS] Exact 40-bin Convex KKT (E3+E4+E5): 0 in partial C(w*) at ALL 40 bins & CD from 0.25 -> exact w*=0.5*1_{{[1/6, 1/4]}} (0 gain; min C={v_star:.6f}, S6-minC={kkt_ceil:.6f} U)")
-    print("  --- Theoretical Flat-Theta Ceilings ---")
+    print(f"  [PASS] Chosen beta = 1/4: sub_cert <= {fmt_hi(sub_813, 6)} U_mid, E_cert <= {fmt_hi(E_813, 6)} (e3<={fmt_hi(e3_813, 6)}, e4<={fmt_hi(e4_813, 6)}, e5=0)")
+    print(f"  [PASS] With corrected SV-70 K (3.37867021): G_I + C_{{1/6,I}} >= {fmt_lo(chen_sv70k, 6)} U_mid")
+    print(f"  [PASS] Conditional fixed-half-window estimate: G_I + C_{{1/6,I}} >= {fmt_lo(chen_full, 6)} U_mid")
+    print(f"         Coefficient differences vs SV-81 (0.871578): +{fmt_lo(chen_full - SV81_COEFFICIENT, 6)} U_mid | vs historical 8527/14080 input (0.927266): +{fmt_lo(chen_full - BENCH_8527_G_C6, 6)} U_mid!")
+    print(f"  [PASS] Rational 40-bin cost at 10 half-weights: {fmt_lo(switch_cost,9)}..{fmt_hi(switch_cost,9)} "
+          f"(S6 minus discrete cost ~ {float(S6_813-switch_cost):.6f}, no continuous ceiling)")
+    print("  --- Flat levels: midpoint estimates, 25 candidate cutoffs ---")
     for lbl, twoK_fl, bal_fl, S6_fl, best_g, best_b in flat_table:
-        print(f"    {lbl:14s}: 2K={float(twoK_fl):.7f}, bal={fmt_hi(bal_fl, 6)} H_N (>0.697), S6={S6_fl:.6f}, G+C1/6={best_g:.6f} U (beta={best_b:.3f})")
+        print(f"    {lbl:14s}: 2K={float(twoK_fl):.7f}, bal={fmt_hi(bal_fl, 6)} H_N (>0.697), S6={S6_fl:.6f}, G_I+C1/6,I={best_g:.6f} U_mid (beta={best_b:.3f})")
 
     assert chen_sv70k > Q(98, 100) and chen_full > Q(102, 100)
     return {
         "b0": base0, "g1": g1, "g2": g2, "g3": g3, "g4": g4, "g5": g5, "g6": g6, "cnts": cnts,
         "S6": S6_813, "sub": sub_813, "e3": e3_813, "e4": e4_813, "E": E_813,
         "chen_sv70k": chen_sv70k, "chen_full": chen_full,
-        "kkt_min_C": v_star, "kkt_ceil": kkt_ceil, "flat_table": flat_table,
+        "switch_cost": switch_cost, "flat_table": flat_table,
         "grid": (elo3, ehi3),
     }
 
@@ -2526,7 +2519,7 @@ def run_suite4(ops, r1, r2, r3):
     s10_q *= 4.0 / float(ALPHA_WZS)
     assert float(r2["rows"]["S10"]) <= s10_q + 5e-4 and s10_q - float(r2["rows"]["S10"]) < 5e-3
 
-    # 4.4 Strictly conservative display-rounding verification on every single reported number!
+    # 4.4 Strictly conservative display-rounding verification for selected main bounds
     for val, dig in (
         (r1["twoK"], 7), (r1["K"], 7), (r1["bal"], 6), (r1["b_fixedL"], 6),
         (r2["b_full"], 6), (r3["sub"], 6), (r3["E"], 6),
@@ -2553,14 +2546,20 @@ def run_suite4(ops, r1, r2, r3):
     ps = [3, 5, 7, 11, 13, 17, 19]
     z_top, z_bot = ps[-1] + 1, ps[0]
     for N_t in (40014, 60666):
-        lo4, hi4 = N_t // 4, (3 * N_t) // 4
-        z6 = int(N_t ** (1.0 / 6.0))
+        lo4, hi4 = ceil_div(N_t,4), (3 * N_t) // 4
+        assert 4*(lo4-1) < N_t <= 4*lo4 and 4*hi4 <= 3*N_t < 4*(hi4+1)
+        z6 = 1
+        while (z6 + 1)**6 <= N_t:
+            z6 += 1
+        assert z6**6 <= N_t < (z6+1)**6
         A_pts = [N_t - p for p in range(lo4, hi4 + 1) if spf[p] == p and N_t - p > 1]
         g_true = sum(1 for a in A_pts if spf[a] == a)
         g_wm = sum(1 - lam[N_t - a] * lam[a] for a in A_pts if spf[a] == a)
         c6_true = sum(1 for a in A_pts if om[a] == 2 and spf[a] > z6)
         c6_wm = sum(1 - lam[N_t - a] * lam[a] for a in A_pts if om[a] == 2 and spf[a] > z6)
         assert g_true > 0 and g_wm == 0 and c6_wm == 2 * c6_true
+        print(f"  [PASS] N={N_t}, I=[{lo4},{hi4}], G_I={g_true}, C6_I={c6_true}, "
+              f"weighted={g_wm},{c6_wm}")
 
         def S_cnt(d_list, zc):
             pd = 1
@@ -2607,7 +2606,7 @@ def run_suite4(ops, r1, r2, r3):
     print(f"  [PASS] Slope -7/12 (p=19/12) Psi quadrature: Psi_F_hi={psiF_hi:.6f} >= {num_F:.6f}, Psi_f_lo={psif_lo:.6f} <= {num_f:.6f}; b1/b2 exact match")
     print("  [PASS] 6,000-box directed-integer soundness (v_single incl. 500 straddling 1/4, v_subsum, w_NEW2): 0 violations")
     print(f"  [PASS] Adversarial MC slice audit: 2K G4({cnt_2k[0]}), G5({cnt_2k[1]}), G6(up={cnt_2k[2]},mid={cnt_2k[3]},same={cnt_2k[4]}); S6 g4({cnt_s6[0]}), g5-Jensen({cnt_s6[1]}); L_cert S4/S5/S6/S7/S10 — 0 violations")
-    print("  [PASS] Strictly conservative floor/ceiling display rounding verified on every reported bound")
+    print("  [PASS] Strictly conservative floor/ceiling display rounding verified on selected directed bounds")
     print(f"  [PASS] Real even-N (40014, 60666): 0-error 6-mark telescoping & w_- parity check (G_wm=0, C6_wm=2*C6) [{dt:.2f}s]")
 
 
@@ -2616,8 +2615,15 @@ def main():
     print("=" * 90)
     print("SV-83 — DIRECTED-INTEGER 6-MARK CHEN, 2K, & CENTRAL G + C_{1/6} UNDER 8/13")
     print("=" * 90)
+    print("[SCOPE] Conditional on SV-82 and the six-mark transfer. No new prime distribution theorem.")
+    print("[UNITS] D/H_N uses the full range, U_full=2H_N. I=[N/4,3N/4] uses U_mid=H_N.")
     grids = build_sieve_grids()
     ops = make_sieve_ops(grids)
+    # At (R,a,b)=(3,1,2) the value is f(3)=log(2)/3.
+    log2_lo, log2_hi = log_bounds_q(Q(2))
+    assert Q(ops[10](3*L, L, 2*L), SCALE) <= log2_lo/3
+    assert Q(ops[11](3*L, L, 2*L), SCALE) >= log2_hi/3
+    print(f"[PASS] s=4+1/H upper seed corrected by {ceil_div(SCALE,36*grids[12]**3)} units; crossing Phi_f bounds.")
     workers = min(16, os.cpu_count() or 4)
     with ProcessPoolExecutor(max_workers=workers, initializer=_init_worker, initargs=(grids,)) as ex:
         r1 = run_suite1(ex, grids)
@@ -2629,8 +2635,8 @@ def main():
     print("\n" + "=" * 90)
     print(f"ALL 4 SUITES PASSED [{dt:.2f}s] (Honest status: integer 1+1 OPEN, 0% parity barrier removed)")
     print(f"  2K_cert_8_13 <= {fmt_hi(r1['twoK'], 7)} (K <= {fmt_hi(r1['K'], 7)}) | Balanced [0.47,0.50] <= {fmt_hi(r1['bal'], 6)} H_N")
-    print(f"  D_{{1,2}}/H_N >= {fmt_lo(r1['d12_fixedL'], 6)} (fixed SV-70 L, 1+{fmt_hi(1+r1['b_fixedL'], 6)}) | >= {fmt_lo(r2['d12_full'], 6)} (L_cert_8_13 >= {fmt_lo(r2['L_813'], 8)}, 1+{fmt_hi(1+r2['b_full'], 6)})")
-    print(f"  G + C_{{1/6}}  >= {fmt_lo(r3['chen_sv70k'], 6)} U (SV-70 K) | >= {fmt_lo(r3['chen_full'], 6)} U (K_cert_8_13, SMASHED 1.00 U!)")
+    print(f"  D_{{1,2}}/H_N >= {fmt_lo(r1['d12_fixedL'], 6)} (fixed SV-70 L, 1+{fmt_hi(1+r1['b_fixedL'], 6)}) | >= {fmt_lo(r2['d12_full'], 7)} (L_cert_8_13 >= {fmt_lo(r2['L_813'], 8)}, 1+{fmt_hi(1+r2['b_full'], 6)})")
+    print(f"  G_I + C_{{1/6,I}}  >= {fmt_lo(r3['chen_sv70k'], 6)} U_mid (SV-70 K) | >= {fmt_lo(r3['chen_full'], 6)} U_mid (K_cert_8_13, conditional)")
     print("=" * 90)
 
 

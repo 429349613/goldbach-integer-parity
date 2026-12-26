@@ -20,6 +20,11 @@ AREAS = ("notes", "obstructions", "references", "studies", "certificates", "tool
          "ledger", "lean", SKILL)
 LOG_LINE_WARN_BYTES = 600
 SLOW_TIMEOUTS = {
+    "certificates/finite/ideas": 360,
+    "certificates/finite/ip40": 300,
+    "certificates/finite/sv85": 360,
+    "certificates/finite/shift": 300,
+    "studies/20261226-429349613-带号除数与有限观测证书": 360,
     "studies/20261225-nap-六标记陈氏上筛与超2H里程碑": 900,
     "studies/20261225-nap-任意移位8比13与19301比31111及SP33零KS431比31668": 600,
     "studies/20261225-nap-六标记陈氏8比13认证与中心1U突破": 600,
@@ -110,6 +115,28 @@ def discovered_checks(root):
             yield script.parent.relative_to(root).as_posix(), script.name
 
 
+def finite_checks(root):
+    """A public certificate package opts in with one offline check.py."""
+    base = root / "certificates" / "finite"
+    for component in (base.parent, base):
+        if component.is_symlink() or (component.exists() and is_link(component)):
+            raise ValueError(f"unexpected link in certificate tree: {component}")
+        if not component.is_dir():
+            return
+    for folder in sorted(base.iterdir()):
+        if folder.name.startswith("."):
+            continue
+        if is_link(folder):
+            raise ValueError(f"unexpected link in certificate tree: {folder}")
+        if not folder.is_dir():
+            continue
+        script = folder / "check.py"
+        if script.is_symlink() or (script.exists() and (is_link(script) or not script.is_file())):
+            raise ValueError(f"not an ordinary check: {script}")
+        if script.is_file():
+            yield folder.relative_to(root).as_posix(), script.name
+
+
 EXTRA_FAST_CHECKS = (
     ("tools/models", "verify_lagrangian_frey_selmer.py"),
     ("tools/models", "test_boolean_diagnostic.py"),
@@ -117,6 +144,8 @@ EXTRA_FAST_CHECKS = (
 EXTRA_STUDY_CHECKS = (
     ("studies/20261212-429349613-固定和的反射约束与平衡卷积", "arc_control.py"),
     ("studies/20261212-429349613-粗糙集合的熵与标签互补", "replay_swaps.py"),
+    ("studies/20261225-429349613-CaseC2推至13比8与零GL2超临界5比9自旋及混合MR", "checks.py"),
+    ("studies/20261225-429349613-无条件亚哥德巴赫L2压缩与倍数桥头堡及布尔GRH坍塌", "checks.py"),
 )
 
 
@@ -150,6 +179,7 @@ def audit():
 
     # Measure ledger-referenced Python script reproduction coverage
     auto_scripts = {f"{folder}/{script}" for folder, script in discovered_checks(ROOT)}
+    auto_scripts.update(f"{folder}/{script}" for folder, script in finite_checks(ROOT))
     auto_scripts.update(f"{folder}/{script}" for folder, script in (*EXTRA_FAST_CHECKS, *EXTRA_STUDY_CHECKS))
     ledger_py = sorted({ref for ref in ledger_refs if ref.endswith(".py")})
     covered_py = [ref for ref in ledger_py if ref in auto_scripts]
@@ -186,6 +216,12 @@ def reproduce_fast():
     run("certificates", "-m", "unittest", "discover")
     for folder, script in EXTRA_FAST_CHECKS:
         run(folder, script)
+    reproduce_finite()
+
+
+def reproduce_finite():
+    for folder, script in finite_checks(ROOT):
+        run(folder, script, timeout=SLOW_TIMEOUTS.get(folder, 180))
 
 
 def reproduce_studies():
@@ -203,11 +239,16 @@ def reproduce():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--reproduce", action="store_true", help="also run all unit tests, certificates, and study reproductions")
-    parser.add_argument("--fast", action="store_true", help="run integrity plus unit tests, theory check, and finite certificates (~35s)")
+    parser.add_argument("--fast", action="store_true", help="run integrity plus unit tests, theory check, and finite certificates")
+    parser.add_argument("--finite-only", action="store_true", help="run the standard-library certificates in certificates/finite")
     parser.add_argument("--studies-only", action="store_true", help="run only study and spectral reproductions (for parallel CI jobs)")
     parser.add_argument("--audit", action="store_true", help="print read-only collaboration hygiene summary")
     options = parser.parse_args()
-    if options.studies_only:
+    if options.finite_only and any((options.studies_only, options.reproduce, options.fast, options.audit)):
+        parser.error("--finite-only runs on its own")
+    if options.finite_only:
+        reproduce_finite()
+    elif options.studies_only:
         reproduce_studies()
     else:
         integrity()

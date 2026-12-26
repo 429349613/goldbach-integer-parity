@@ -851,7 +851,8 @@ def fourth_moments():
         truth = [[int(least[n - p * m] == n - p * m >= 7) for m in v] for p in u]
         assert c4([[2 * x for x in row] for row in truth]) == 16 * c4(truth) > 0
 
-        # At a cutoff equal to the smaller prime, lambda_{>5} has opposite signs.
+        # The bare cutoff 5 at N=16 does not come from u>2.
+        # N=62, u=log(62)/log(5), gives a genuine B1 cell (p,m)=(5,11).
         def truncated_sign(x, cutoff):
             value = 1
             while x > 1:
@@ -859,7 +860,17 @@ def fourth_moments():
                     value = -value
                 x //= least[x]
             return value
-        assert 5 + 11 == 16 and 1 - truncated_sign(5, 5) * truncated_sign(11, 5) == 2
+        assert 5 + 11 == 16 < 5**2 < 62 == 7 + 5*11
+        assert least[11] == 11 and least[7] == 7 and least[55] == 5
+        assert 1 - truncated_sign(5, 5) * truncated_sign(11, 5) == 2
+        assert 1 - truncated_sign(7, 4) * truncated_sign(55, 4) == 2
+        assert 1 - truncated_sign(7, 5) * truncated_sign(55, 5) == 0
+        # In the fixed rational cutoff a prime cannot equal N^(20/153).
+        assert gcd(20, 153) == 1
+        # B7: an even-power contribution deleted by the full parity multiplier.
+        assert 223856 == 73*79 + 467**2 <= 73**3
+        assert 5**153 < 223856**20 < 73**153
+        assert all(least[q] == q for q in (73,79,467)) and gcd(467,30) == 1
         # The odd character mod 3 has constant sign on each class mod 30.
         assert 102 == 7 * 13 + 11 and 102 % 3 == 0 and (7 * 13) % 3 == 1
         # Altering all prime-power pairs changes a cell with composite complement.
@@ -916,6 +927,63 @@ def fourth_moments():
         assert 4 * hi / (u-2) - llo * b6lo / (u-1) < F("0.00055")
         assert F("1.580")**2 < F("2.498")
 
+        # B7. The cubic threshold has rough composite volume log(2).
+        def log_enclosure(t):
+            assert 1 < t <= 3
+            r = (t - 1) / (t + 1)
+            s = 2 * sum(r**j / j for j in range(1, 72, 2))
+            return s, s + 2*r**73 / (73*(1-r*r))
+
+        def roots(t, degree):
+            assert degree in (2, 4) and t > 0
+            scale = 10**16
+            v = isqrt(t * scale**degree // 1)
+            if degree == 4:
+                v = isqrt(v)
+            left, right = F(v, scale), F(v+1, scale)
+            assert left**degree <= t < right**degree
+            return left, right
+
+        h0, h1 = log_enclosure(F(2))
+        assert F("0.21035") < h0/hi < h1/lo < F("0.21036")
+        km, kh = F("1.25"), F("3.20")
+        dm0, dm1 = roots(km, 2)
+        dh1 = roots(kh, 2)[1]
+        c0, c1 = llo - (hi-h0)*dm1, lhi - (lo-h1)*dm0
+        assert F("1.24488903811") < c0 < c1 < F("1.24488903812")
+        assert F("1.2448") < c0 and c1 < F("1.245")
+        assert lhi-F("1.2449") < (lo-h1)*dm0
+        for theta, lower, upper in [("0.925", "1.24064", "1.24066"),
+                                    ("0.927", "1.24524", "1.24526")]:
+            theta = F(theta)
+            a, b = log_enclosure(3*theta - 1)
+            assert F(lower) < 2*a/theta < 2*b/theta < F(upper)
+        pooled_lo = km + (kh-km)*h0/hi
+        pooled_hi = km + (kh-km)*h1/lo
+        assert F("1.66018795") < pooled_lo < pooled_hi < F("1.66018796")
+        assert pooled_lo > (lhi/lo)**2 > (llo/hi)**2 > F("1.5892")
+        fourth = llo - hi*roots(F("2.498")*F("1.010960"), 4)[1]
+        direct = llo - hi*roots(F("1.5892"), 2)[1]
+        split = c0 - h1*dh1
+        assert fourth > F("0.00010727")
+        assert direct > F("0.00003385")
+        assert split > F("0.00494966")
+        print("B7 strict margins (fourth, direct, split) > 0.00010727, 0.00003385, 0.00494966")
+        print("B7 mixed-only coefficient in (1.24488903811,1.24488903812); pooled caps > 1.66")
+
+        # B8. The total and high-band upper bounds cannot be subtracted
+        # to obtain an upper bound on the mixed volume.
+        d4, d2, dm, dh = map(F, ("1.260613", "1.260635", "1.11804", "1.78886"))
+        assert F("2.498")*F("1.010960") < d4**4 and F("1.5892") < d2**2
+        assert km < dm**2 and kh < dh**2 and 0 < dm < dh
+        sieve, volume, high, loss = map(F, ("4.15403", "3.29517", "0.69315", "0.00001"))
+        assert sieve < llo and volume > hi and high > h1
+        costs = d4*volume, d2*volume, dm*volume+(dh-dm)*high
+        net = tuple(sieve - loss - cost for cost in costs)
+        assert net == tuple(map(F, ("0.000085860790", "0.000013367050", "0.004909250200")))
+        assert all(x > F(y) for x,y in zip(net, ("0.00008", "0.00001", "0.0049")))
+        print("B8 finite net bounds (fourth, direct, split)", *net)
+
 
     def check_sieve_and_sidon():
         for ell in (7, 11, 13, 17):
@@ -941,12 +1009,14 @@ def fourth_moments():
         check_parity(least)
         check_threshold()
         check_sieve_and_sidon()
-        print("LPF-C4R B1-B6: finite tests, counterexamples and rational bounds passed", flush=True)
+        print("LPF-C4R B1-B8: finite tests, counterexamples and rational bounds passed", flush=True)
 
     main()
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run with assertions enabled.")
     graph_and_cdgm()
     short_windows()
     curvature_and_flow()

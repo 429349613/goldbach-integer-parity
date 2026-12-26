@@ -6,7 +6,7 @@ Author: nap
 Policy: Pure Python 3 standard library only, zero external deps, zero PII.
 Run:    python -E -S -B -X utf8 verify.py
 
-Verifies all 5 thematic suites (22 settled routes / 24 detailed ideas) against the
+Finite tests for five thematic suites. No asymptotic certification is implied.
 6-Kill Adversary Battery (w_-, w_+, w_evil, f_flip^rand, f_bool_D^{mod N}, S_alpha)
 on real even targets N in {40014, 60666, 200004} plus targeted boundary controls:
   Suite 1: Mainline #4 (IP-14 cross-scale propagation, SV-62 positive sampling,
@@ -15,12 +15,14 @@ on real even targets N in {40014, 60666, 200004} plus targeted boundary controls
            empty-label double-box, SP-32 Krein & f_{bool,D}^{mod N}, IP-19 l^1 scaling).
   Suite 3: SV-66 / SV-67 / SV-68 Empty-Label Cluster (over-half thin-shell H*,
            3-channel Gram & CS gap kill, mean conservation & zero-mean calibration).
-  Suite 4: Complex Contour / Laplace / Kloosterman / Harper (Newman head-divergence,
-           Buchstab-Ingham & Ramanujan-Soldner zero, Kloosterman 100% CC-support,
-           Harper GMC reversal).
+  Suite 4: Complex Contour / Laplace / Kloosterman / Harper (Newman head samples,
+           Buchstab-Ingham & Ramanujan-Soldner zero, Kloosterman support,
+           Harper Monte Carlo samples).
   Suite 5: Real Kernels / Carmichael-Korselt / Reciprocity & CRT Idempotent /
            Short-Shift Gowers / Fixed-N CRT Entropy / Info-Geom Q_AA-Invariance.
 """
+from array import array
+import sys
 import bisect
 import cmath
 from collections import Counter, defaultdict
@@ -529,49 +531,21 @@ def simplex_max_ineq_exact(A, b, c):
     return _run(T2, basis, n, m)
 
 
-def fft_radix2(a, invert=False):
-    n = len(a)
-    j = 0
-    for i in range(1, n):
-        bit = n >> 1
-        while j & bit:
-            j ^= bit
-            bit >>= 1
-        j ^= bit
-        if i < j:
-            a[i], a[j] = a[j], a[i]
-    length = 2
-    while length <= n:
-        ang = 2.0 * pi / length * (-1.0 if invert else 1.0)
-        wlen = cmath.rect(1.0, ang)
-        half = length >> 1
-        for i in range(0, n, length):
-            w = 1.0 + 0j
-            for k in range(half):
-                u = a[i + k]
-                v = a[i + k + half] * w
-                a[i + k] = u + v
-                a[i + k + half] = u - v
-                w *= wlen
-        length <<= 1
-    if invert:
-        inv_n = 1.0 / n
-        for i in range(n):
-            a[i] *= inv_n
-    return a
-
-
 def auto_conv_int(vec):
-    n = len(vec)
-    size = 1
-    while size < 2 * n:
-        size <<= 1
-    fa = [complex(x, 0.0) for x in vec] + [0j] * (size - n)
-    fft_radix2(fa, False)
-    for i in range(size):
-        fa[i] *= fa[i]
-    fft_radix2(fa, True)
-    return [int(round(fa[i].real)) for i in range(2 * n - 1)]
+    """Pack Boolean digits at base 2^16. No coefficient can reach the base."""
+    population = sum(vec)
+    assert all(v in (0, 1) for v in vec) and population < 2**16
+    digits = array("H", vec)
+    assert digits.itemsize == 2
+    if sys.byteorder == "big":
+        digits.byteswap()
+    value = int.from_bytes(digits.tobytes(), "little")
+    out = array("H")
+    out.frombytes((value * value).to_bytes(4*len(vec), "little"))
+    if sys.byteorder == "big":
+        out.byteswap()
+    assert out[-1] == 0 and sum(out) == population**2 and max(out) <= population
+    return out
 
 
 # =============================================================================
@@ -586,7 +560,7 @@ def run_suite1_mainline4(tables):
     spf, is_prime, mu, lam, phi, car, omega, Omega, tau, rad, primes = tables
     Q = Fraction
 
-    # 1A: IP-14 Boolean phase transition + PNT-profiled S_alpha on 40014, 60666 (FFT) & 200004 (direct)
+    # 1A: density threshold and 20-block pairing on three finite samples
     M = 4000
     du = 1.0 / M
     w = [0.0] * (6 * M + 1)
@@ -658,30 +632,33 @@ def run_suite1_mainline4(tables):
         assert max_chi0 / math.sqrt(N) < 0.5
         titch_ratio = sum(tau[N - n] for n in range(1, N) if f_S[n]) / sum(tau[N - n] for n in range(1, N) if f_P[n])
         assert 0.92 <= titch_ratio <= 1.08
-        if N <= 60666:
-            r_P = auto_conv_int(f_P)
-            r_S = auto_conv_int(f_S)
-            assert r_S[N] == 0 and r_P[N] > 0
-            mean_near = sum(r_S[N + 2 * k] / r_P[N + 2 * k] for k in range(-10, 11) if k != 0 and r_P[N + 2 * k] > 0) / 20.0
-            E4_ratio = sum(x * x for x in r_S) / sum(x * x for x in r_P)
-            assert 0.95 <= mean_near <= 1.05 and 0.92 <= E4_ratio <= 1.08
-        else:
-            # Direct O(N) nearby targets at N = 200004 (avoids 524k pure-Python FFT)
-            nearby = []
-            for k in (-6, -4, -2, 2, 4, 6):
-                M_t = N + k
-                rp_k = sum(f_P[i] * f_P[M_t - i] for i in range(2, N) if 2 <= M_t - i < N)
-                rs_k = sum(f_S[i] * f_S[M_t - i] for i in range(2, N) if 2 <= M_t - i < N)
-                nearby.append(rs_k / rp_k)
-            assert 0.95 <= sum(nearby) / len(nearby) <= 1.05
-    print(f"  [1A] IP-14: alpha_*={alpha_star:.6f}, alpha_Sel=0.470620, S_alpha passes GRH+nearby+E4+Titchmarsh with r=0.")
+        r_P, r_S = auto_conv_int(f_P), auto_conv_int(f_S)
+        assert r_S[N] == 0 and r_P[N] > 0
+        mean_near = math.fsum(r_S[N+2*k]/r_P[N+2*k] for k in range(-10, 11) if k) / 20
+        E4_ratio = sum(x*x for x in r_S)/sum(x*x for x in r_P)
+        r3_S = sum(r_S[N+3-i] for i in range(N) if f_S[i])
+        r3_P = sum(r_P[N+3-i] for i in range(N) if f_P[i])
+        expected = {40014: (530, 636, 1541388, 1665223),
+                    60666: (832, 824, 3286908, 3232977),
+                    200004: (2237, 2141, 25599810, 25508493)}
+        assert (r_S[N+2], r_P[N+2], r3_S, r3_P) == expected[N]
+        assert 0.95 <= mean_near <= 1.05 and 0.92 <= E4_ratio <= 1.08
+        assert r3_S != r3_P and titch_ratio != 1 and E4_ratio != 1
+        print(f"  [1A] N={N} r(N+2)={r_S[N+2]}/{r_P[N+2]} r3(N+3)={r3_S}/{r3_P} "
+              f"near20={mean_near:.6f} E4={E4_ratio:.6f} Titch={titch_ratio:.6f}")
+    print(f"  [1A] alpha_*={alpha_star:.6f}, alpha_Sel=0.470620; exact r=0, approximate moments.")
 
     # 1B: SV-62 positive-parameter sampling & 5-adversary lock
     def D_m_func(fn, m_len):
         return sum(max(0.0, -((-1) ** n) * exp(n) * (fn(n) - exp(n))) for n in range(1, m_len + 1)) / m_len
     for a in (Q(-1), Q(-1, 2), Q(0), Q(1)):
-        for m_len in (2, 4, 10):
-            assert sum(max(Q(0), -((-1) ** n) * a) for n in range(1, m_len + 1)) / Q(m_len) == abs(a) / Q(2)
+        for m_len in range(1, 16):
+            loss = sum(max(Q(0), -((-1) ** n) * a) for n in range(1, m_len + 1)) / Q(m_len)
+            assert loss == abs(a)*((m_len+int(a > 0))//2)/m_len
+            if m_len % 2 == 0:
+                assert loss == abs(a)/2
+            if m_len == 3 and a == 1:
+                assert loss == Q(2, 3)
     assert D_m_func(lambda x: exp(x) - 1.0, 10) > 2000.0
     assert D_m_func(lambda x: exp(x) - exp(-0.5 * x), 10) > 15.0
     for N in (40014, 60666, 200002, 200004):
@@ -703,10 +680,12 @@ def run_suite1_mainline4(tables):
             assert c_wm[j] == c_ev[j] == (1 - ((-1) ** j)) * c_true[j]
             assert c_wp[j] == (1 + ((-1) ** j)) * c_true[j]
         D6_t = D_m_func(lambda x: sum(v * (float(x) / t) ** j for j, v in c_true.items()) / A, 6)
-        assert D6_t > 20000.0
-    print("  [1B] SV-62: Exact 2sinh/2cosh lock, bilinear f_flip/meso blowup, and finite-N Mertens drift D_6>20000 verified.")
+        D6_m = D_m_func(lambda x: sum(v * (float(x) / t) ** j for j, v in c_wm.items()) / A, 6)
+        assert min(D6_t, D6_m) > 20000.0
+        print(f"  [1B] N={N} true/w- D6={D6_t:.2f}/{D6_m:.2f}")
+    print("  [1B] Finite coefficient identities and both parities of m checked.")
 
-    # 1C: IP-22 Buchstab + Exact Fraction LPs (small full-pool + large zero-PP group dichotomy)
+    # 1C: numerical Buchstab terms and finite Fraction LPs
     c1, c2 = 1.0, log(4.0)
     t_unbal = t_bal = 0.0
     du3 = (1.0 / 3.0 - 0.2) / 300
@@ -724,7 +703,23 @@ def run_suite1_mainline4(tables):
     total_C1 = 5.0 * w[5 * M]
     c4 = total_C1 - c1 - c2 - (t_unbal + t_bal)
     assert abs(total_C1 - 2.807272) < 2e-4
-    assert abs((c1 - t_unbal - 2.0 * t_bal - 3.0 * c4) - 0.230333) < 4e-4
+    rough_grid = c1 - t_unbal - 2.0*t_bal - 3.0*c4
+    # Integrate out v first. Split the unbalanced part at u=1/4.
+    def simpson(fn, a, b, steps=4096):
+        h = (b-a)/steps
+        return math.fsum((1 if j in (0, steps) else 2+2*(j%2))*fn(a+j*h)
+                         for j in range(steps+1))*h/3
+    T = simpson(lambda u: log((1-2*u)/u)/(u*(1-u)), 1/5, 1/3)
+    U = simpson(lambda u: log((1-2*u)**2/u)/(u*(1-u)), 1/5, 1/4)
+    # On [3,4], u*omega(u) = 1+log(2) + integral_2^(u-1) omega(t)dt.
+    # Swap integrals once to evaluate 5*omega(5) without a grid in u.
+    C3 = 1 + log(2)
+    C4 = C3 + simpson(lambda t: (1+log(t-1))/t, 2, 3)
+    C5 = C4 + C3*log(4/3) + simpson(lambda t: (1+log(t-1))*log(4/(t+1))/t, 2, 3)
+    c4_refined = C5-1-log(4)-T
+    net = 1-U-2*(T-U)-3*c4_refined
+    assert abs(rough_grid-net) < 4e-4 and abs(net-0.230335229668) < 1e-10
+    print(f"  [1C] T={T:.12f} U={U:.12f}, coarse={rough_grid:.12f}, integrated={net:.12f}")
     assert abs(((c2 + c4) - (c1 + t_unbal + t_bal)) - (-0.004911)) < 4e-4
     assert -6.0 * c4 < -0.08
 
@@ -750,6 +745,8 @@ def run_suite1_mainline4(tables):
             rows = [r for r in rows if any(r)]
             feas, min_G, _ = simplex_min_eq_two_phase(rows, [sum(r) for r in rows], is_p_W)
             assert feas and ((min_G == 0) if exp_zero else (min_G > 0))
+            assert min_G == (0 if exp_zero else {846: 16, 1458: 15, 2002: 25}[N])
+            print(f"  [1C] Full finite pool N={N} {label} min G={min_G}")
 
     for N, mode, D_val, beta, extra_p in (
         (40014, "mod5", 5, 0.38, (7, 11)), (40014, "mod3", 3, 0.40, (5, 7)),
@@ -768,7 +765,9 @@ def run_suite1_mainline4(tables):
         P_set = [m for m in W if len(facs[m]) == 1]
         net_1l = sum(1 - sum(1 for q in set(facs[m]) if q <= D_half) for m in W)
         net_wm = sum((1 + lam[m]) * (1 - sum(1 for q in set(facs[m]) if q <= D_half)) for m in W)
-        assert net_1l > 0 and net_wm < 0
+        assert 3**50 > N * 2**50  # N^.49 > sqrt(2N/3)
+        assert all(any(p <= D_half for p in facs[m]) for m in W if len(facs[m]) >= 2)
+        assert (net_1l, net_wm) == {40014: (338, -54), 60666: (236, -74), 200004: (750, -206)}[N]
         if mode == "leg35":
             gamma = lambda x: (legendre(x, 3), legendre(x, 5))
             colors, id_col = ((1, 1), (1, -1), (-1, 1), (-1, -1)), (1, 1)
@@ -801,7 +800,8 @@ def run_suite1_mainline4(tables):
         feas, min_H_add, _ = simplex_min_eq_two_phase(rows, rhs, c_mono)
         G_id = sum(1 for m in P_set if gamma(m) == id_col)
         assert feas and (min_H_add == 0 if mode == "mod5" else min_H_add == G_id)
-    print(f"  [1C] IP-22: Exact R_{{1/5}} Buchstab, small/large Fraction LPs, group dichotomy (cyclic=0 vs 2-group=G_id), & beta=0.5 w_- kill verified.")
+        print(f"  [1C] N={N} beta={beta} {mode} sampled G_id/H_add={G_id}/{min_H_add}, "
+              f"beta=.49 separator true/w-={net_1l}/{net_wm}")
     print(f"  Suite 1 passed in {time.perf_counter() - t0:.2f}s.\n")
 
 
@@ -911,7 +911,7 @@ def run_suite2_triage4(tables):
                     assert phi_v < pig_v
                 else:
                     assert PP == 0.0 and pz + pzs <= 1.0 + 1e-12 and phi_v <= 1e-12
-    print("  [2A] IP-25+: Pigeonhole domination (40.94% loss on U_1/3), w_blend (c=0.19598), & 5-adversary lock verified.")
+    print("  [2A] IP-25+: Finite comparisons to the pigeonhole bound and the specified blend.")
 
     # 2B: SV-67/68 Double-Box LP (488, 502, 626) + 5-adversary kill & Selberg stopping envelope
     for N, exp_t in ((488, (4, 8, 4, F(0), F(0))), (502, (7, 11, 4, F(0), F(3))), (626, (5, 11, 6, F(0), F(0)))):
@@ -954,6 +954,7 @@ def run_suite2_triage4(tables):
         R_c = sum(1 for m in U2 if is_p[m] and is_p[N - m])
         QQ_c = sum(1 for m in U2 if spf[m] > z and spf[N - m] > z)
         assert (R_c, QQ_c, QQ_c - R_c, -vc, -vb) == exp_t
+        print(f"  [2B] N={N} cone/box2={-vc}/{-vb}")
 
     for N in TARGETS:
         I = range(N // 3 + 1, N - N // 3)
@@ -1104,9 +1105,9 @@ def run_suite2_triage4(tables):
             _, ch_b = all_chars_mod(N)
             ep_b = sum(abs(sum(f_b[n] * vals[n] for n in u_win)) ** 2 for par, vals in ch_b if par == 1) / len(ch_b)
             assert abs(2.0 * ep_b - sum(f_b.values())) < 1e-9
-    print("  [2C] SP-32 Krein: Selberg L^2 floor (Sel<GY2<GY3), 0-err f_flip E_+, & D-rough f_{bool,D}^{mod N} (0 chi_0 err) verified.")
+    print("  [2C] SP-32 Krein: Selberg and GY2/GY3 energy samples, E_+ and prime-modulus principal character tests.")
 
-    # 2D: IP-19 Exact Rational Farkas Scaling (N^{1/3} vs N^{1/2} Crossover & w_-=w_evil Kill)
+    # 2D: fixed-cutoff Farkas LPs and comparison of candidate costs.
     for N in (846, 1458, 2010, 4014):
         lo, hi = N // 4 + 1, (3 * N - 1) // 4
         pts = [(m, distinct_primes(m, spf)) for m in range(lo, hi + 1) if is_p[N - m] and mu[m] != 0 and (spf[m] ** 5 > N)]
@@ -1148,6 +1149,8 @@ def run_suite2_triage4(tables):
         y = [sol[k] - sol[r + k] for k in range(r)]
         l1_f = sum(abs(yk) for yk in y) / y[0]
         assert (1 + K_pack) <= l1_f <= cube_ub and float(opt) < math.sqrt(N) * log(N)
+        assert l1_f == {846: 2, 1458: Fraction(5, 2), 2010: 2, 4014: 3}[N]
+        print(f"  [2D] N={N} fixed cutoff normalized l1={l1_f}")
 
     for N_chk in (60666, 100002):
         lo, hi = N_chk // 4 + 1, (3 * N_chk - 1) // 4
@@ -1189,9 +1192,13 @@ def run_suite2_triage4(tables):
         candD_l1 = (4.0 + pi2) / 3.0
         if candD_l1 > cube_ub:
             crossed = True
-        assert candD_l1 * math.sqrt(Nb) * log(Nb) / (C2_TWIN * Nb / (log(Nb) ** 2)) > 20.0
+        cost = candD_l1 * math.sqrt(Nb) * log(Nb) / (C2_TWIN * Nb / (log(Nb) ** 2))
+        assert cost > 20.0
+        if exp10 >= 9:
+            assert candD_l1 > cube_ub
+            print(f"  [2D] N={Nb} candidate={candD_l1:.4f} cube bound={cube_ub} cost ratio={cost:.5f}")
     assert crossed
-    print(f"  [2D] IP-19: Exact N^{{1/3}} sandwich, w_-=w_evil kill, & N^{{1/2}} crossover reversal up to 10^10+2 verified.")
+    print("  [2D] IP-19 fixed-cutoff samples and two certificate costs compared.")
     print(f"  Suite 2 passed in {time.perf_counter() - t0:.2f}s.\n")
 
 
@@ -1220,6 +1227,23 @@ def psi_sv66(t, nu_psi):
     a, h = nu_psi / 3.0, (2.0 / 3.0) * nu_psi
     s = (t - a) / h
     return h * (2 * s ** 3 - 3 * s ** 2 + 1) - h * (s ** 3 - 2 * s ** 2 + s)
+
+
+def compare_flip(adv, left, right, baseline, scale, expected, label):
+    """Compare a fixed kernel with explicitly replacing its prime term."""
+    N = adv["N"]
+    flip = adv["f_flip"]
+    assert all(left[p] == right[p] == 0 for p in flip)
+    # On these centers a pair containing exactly one prime has flip weight 1.
+    # On prime pairs both shifted factors gain opposite signs.
+    fixed = math.fsum(adv["w_2d"]("g_flip_2d", m, N-m)*left[m]*right[N-m] for m in left)/scale
+    def inside(x, kernel):
+        return kernel[x] + (1-flip[x] if x in flip else 0)
+    internal = math.fsum(inside(m, left)*inside(N-m, right) for m in left)/scale
+    assert abs(fixed-baseline) < 1e-10
+    assert abs(internal-(baseline-adv["R_star"]/scale)) < 1e-10
+    assert abs(internal-expected) < 1e-6
+    print(f"  [{label}] N={N} R*={adv['R_star']} fixed/internal flip={fixed:.6f}/{internal:.6f}")
 
 
 def run_suite3_sv66_68(tables, adv_map):
@@ -1279,7 +1303,8 @@ def run_suite3_sv66_68(tables, adv_map):
         adv = adv_map[N]
         res = {k: sum(adv["w_2d"](k, m, N - m) * Hstar[m] * Hstar[N - m] for m in range(lo, hi + 1)) / B for k in ("true", "w_-", "w_+", "w_evil")}
         assert abs(res["w_evil"] - res["true"]) < 1e-12 and res["w_-"] < res["true"] - 0.3 and res["w_+"] > res["true"] + 0.3
-    print("  [3A] SV-66: Over-half rigidity 100%, thin-shell H* (0 pos leaks), gamma=3/5 H7=+30.4 flip, & 0-err w_evil verified.")
+        compare_flip(adv, Hstar, Hstar, res["true"], B,
+                     {40014: -.375405, 60666: -1.028004, 200004: -.666221}[N], "3A")
 
     # 3B: SV-67 3-Channel Gram & Step-2 CS Gap Kill
     for N in TARGETS:
@@ -1312,7 +1337,7 @@ def run_suite3_sv66_68(tables, adv_map):
                sum(adv["w_2d"]("w_evil", m, N - m) * C[m] * C[N - m] for m in U_pts) / B]
         g_m = sum(adv["w_2d"]("w_-", m, N - m) * A0[m] * A0[N - m] for m in U_pts) / B
         assert all(abs(g_e[i] - g_t[i]) < 1e-12 for i in range(3)) and g_m < 0.15 < 0.35 < g_t[0]
-    print("  [3B] SV-67: Prime-free diagonal (0.0 err), Step-2 CS gap kill (<0.30 a_-), & exact 0-err w_evil on G_U verified.")
+        print(f"  [3B] N={N} CS ratio={(x_p*x_p/c_p)/a_m:.6f} Gram true/evil agree within 1e-12")
 
     # 3C: SV-68 Asymptotic Floor (28.3x short) & Real-Even Conservation + Zero-Mean Kill
     eps = 0.05
@@ -1358,7 +1383,9 @@ def run_suite3_sv66_68(tables, adv_map):
         z_e = sum(adv["w_2d"]("w_evil", m, N - m) * F1z[m] * F_m[2][N - m] for m in range(lo, hi + 1)) / B
         z_m = sum(adv["w_2d"]("w_-", m, N - m) * F1z[m] * F_m[2][N - m] for m in range(lo, hi + 1)) / B
         assert abs(z_e - z_t) < 1e-12 and z_m < z_t
-    print(f"  [3C] SV-68: Floor alpha_min=43.6554 (28.3x short), exact conservation, & 0-err w_evil across all cells verified.")
+        compare_flip(adv, F1z, F_m[2], z_t, B,
+                     {40014: -1.014370, 60666: -1.295979, 200004: -2.864168}[N], "3C")
+    print("  [3C] SV-68: finite calibration and zero-mean tests passed.")
     print(f"  Suite 3 passed in {time.perf_counter() - t0:.2f}s.\n")
 
 
@@ -1527,7 +1554,17 @@ def run_suite4_analytic4(tables, adv_map):
     spf, is_prime, mu, lam, phi, car, omega, Omega, tau, rad, primes = tables
     ctx0 = adv_map[40014]
 
-    # 4A: Newman-Korevaar reflection duality, FE, head divergence, & Argument Principle
+    # 4A: squarefree reflection and its radical correction, on the actual windows.
+    for n in TARGETS:
+        for m in adv_map[n]["A_N"]:
+            divs = squarefree_divisors(m, spf)
+            for x in (1, isqrt(m), m):
+                lhs = lam[m]*sum(sign for d, sign in divs if d <= x)
+                rhs = -lam[m//rad[m]]*sum(sign for d, sign in divs if d*x < rad[m])
+                assert lhs == rhs
+                if (n, m, x) == (40014, 26675, 1):
+                    assert lhs == 1 and -sum(sign for d, sign in divs if d*x < m) == 0
+    assert 26675 in ctx0["A_N"] and 26675 == 5**2 * 11 * 97
     sqf_m = [m for m in ctx0["A_N"] if mu[m] != 0]
     for m in sqf_m[:250]:
         divs = squarefree_divisors(m, spf)
@@ -1548,7 +1585,7 @@ def run_suite4_analytic4(tables, adv_map):
         s = z / L
         return sum(w * math.prod(1.0 - cmath.exp(-s * log(p)) for p in pc[m]) for m, w in items) / (s * nrm)
 
-    # NK contour identity & Argument Principle (0 zeros in |z|<=5 for true, f_flip, S_alpha)
+    # Numerical contour and sampled winding only. Separate integer disk certificates cover nine functions.
     for label, items, nrm in (
         ("true", [(m, 1.0) for m in ctx0["A_N"]], norm0),
         ("f_flip", [(40014 - p, ctx0["f_flip"][p]) for p in ctx0["P_I"]], norm0),
@@ -1564,11 +1601,38 @@ def run_suite4_analytic4(tables, adv_map):
             I_r += eval_Q1(zr, items, nrm, L0, p_cache0) * cmath.exp(th_nk * zr) * (1.0 / zr + zr / (R_nk * R_nk)) * (1j * zr) * dphi
             I_l += eval_Q1(zl, items, nrm, L0, p_cache0) * cmath.exp(th_nk * zl) * (1.0 / zl + zl / (R_nk * R_nk)) * (1j * zl) * dphi
         assert abs(((I_r + I_l) / (2j * pi)).real - q0) < 1e-11
-        assert sum(w for _, w in items) * L0 / nrm > 3.0  # M_head >= L/S(N) divergence!
+        assert sum(w for _, w in items) * L0 / nrm > 3.0
         vals = [eval_Q1(5.0 * cmath.exp(2j * pi * k / 72), items, nrm, L0, p_cache0) for k in range(72)]
         wind = sum(cmath.phase(vals[(k + 1) % 72] / vals[k]) for k in range(72))
         assert round(wind / (2.0 * pi)) == 0
-    print("  [4A] Newman contour: 1-line duality (0 err), complex FE (<1e-12), M_head>3, & 0 zeros in |z|<=5 for f_flip/S_alpha verified.")
+    print("  [4A] N=40014: 72-node winding samples=0. See the separate integer disk checks.")
+    # Euler normalization for z=-1. Use an integral tail for zeta(x), and
+    # 1-1/((p-1)*(p**x-1)) for the factors of H beyond the cutoff.
+    for N in TARGETS:
+        ctx = adv_map[N]
+        L, S, M = ctx["L"], ctx["S"], 200004
+        s = -1/L
+        x = 1+s
+        zhi = math.fsum(j**(-x) for j in range(1, M+1))-M**(1-x)/(1-x)
+        zlo = zhi-M**(-x)
+        Hhi = math.prod((1-p**(-s)/(p-1) if N%p else 1)/(1-p**(-x)) for p in primes if p<=M)
+        Hlo = Hhi*(1-4*M**(-x)/x)
+        assert 0 < Hlo < Hhi and zlo < zhi < 0
+        scales = (S*s*zhi/Hhi, S*s*zlo/Hlo)
+        assert 0 < scales[1]-scales[0] < 1e-4
+        print(f"  [4A] N={N} Euler factor S/E approx [{scales[0]:.8f},{scales[1]:.8f}]")
+        pc = {m: distinct_primes(m, spf) for m in ctx["I_cop"]}
+        expected = {40014: (1.07, -.69, 1.07, 1.08), 60666: (1.04, -.86, 1.03, 1.12),
+                    200004: (.99, -.83, .99, 1.08)}
+        sample = [("true", [(m, 1) for m in ctx["A_N"]]),
+                  ("w-", [(m, 1+lam[m]) for m in ctx["A_N"]]),
+                  ("flip", [(N-p, ctx["f_flip"][p]) for p in ctx["P_I"]]),
+                  ("S_alpha", [(N-a, 1) for a in sorted(ctx["S_alpha_set"])])]
+        for (tag, items), target in zip(sample, expected[N], strict=True):
+            raw = eval_Q1(-1, items, S*len(items), L, pc).real
+            a, b = sorted(raw*t for t in scales)
+            assert max(abs(a-target), abs(b-target)) < .005
+            print(f"    {tag}: raw={raw:.8f}, normalized approx [{a:.7f},{b:.7f}]")
 
     # 4B: Buchstab parity identity, Ramanujan-Soldner real zero -ln(mu_RS), & 1D/2D Ingham
     steps = 1200
@@ -1612,10 +1676,12 @@ def run_suite4_analytic4(tables, adv_map):
         ing_wm = sum((1.0 + lam[m]) * exp(-(u_m[m] - u_c)) * K_f2(u_m[m] - u_c) for m in ctx["A_N"]) / U_N
         ing_fl = sum(ctx["f_flip"][p] * exp(-(u_m[N - p] - u_c)) * K_f2(u_m[N - p] - u_c) for p in ctx["P_I"]) / U_N
         ing_sa = sum(exp(-(u_m[N - a] - u_c)) * K_f2(u_m[N - a] - u_c) for a in ctx["S_alpha_set"]) / U_N
-        assert ing_wm < 0.001 and ing_fl > 0.90 and ing_sa > 0.90
-    print(f"  [4B] Buchstab-Ingham: Parity identity, Ramanujan-Soldner zero s_0={s0.real:.6f}, & 1D Ingham blindness verified.")
+        ing_true = sum(exp(-(u_m[m]-u_c))*K_f2(u_m[m]-u_c) for m in ctx["A_N"])/U_N
+        assert 0 < ing_wm < 0.001 and ing_fl > 0.90 and ing_sa > 0.90
+        print(f"  [4B] N={N} Ingham true/w-/flip/S_alpha={ing_true:.6f}/{ing_wm:.7f}/{ing_fl:.6f}/{ing_sa:.6f}")
+    print(f"  [4B] Buchstab numerical check, Ramanujan-Soldner real root s_0={s0.real:.10f}")
 
-    # 4C: Kloosterman Reciprocity Detector R_{Q,S} (100% CC-support theorem + Step-2 SV-61 kill)
+    # 4C: reciprocity on the tested prime-factor bands.
     for m in ctx0["I_cop"][:150]:
         n = 40014 - m
         for q in distinct_primes(m, spf):
@@ -1627,6 +1693,7 @@ def run_suite4_analytic4(tables, adv_map):
         lo, hi = ctx["lo"], ctx["hi"]
         q_lo = int(round(2.33 * math.sqrt(N)))
         q_hi = int(round(1.35 * q_lo))
+        assert 3*q_hi < N
         Q_p = [p for p in primes if q_lo <= p < q_hi and N % p != 0]
         m_to_q = {}
         for q in Q_p:
@@ -1645,12 +1712,14 @@ def run_suite4_analytic4(tables, adv_map):
             assert abs(res[nm] - res["true"]) == 0.0
         ip21 = ((hi - lo + 1) * sum(cmath.exp(2j * pi * (((N * pow(q, -1, s)) % s) / s)) / (q * s) for q in Q_p for s in Q_p if q != s)).real
         assert res["true"] / len(act) > 0.85 and abs(ip21) / len(act) < 0.15
+        assert len(act) == {40014: 10, 60666: 10, 200004: 34}[N]
+        print(f"  [4C] N={N} active CC pairs={len(act)} real true/IP21={res['true']:.5f}/{ip21:.5f}")
     # Step-2 SV-61 refutation on N=40014
     z6 = int(40014 ** (1.0 / 6.0))
     E_set = [m for m in ctx0["I_cop"] if spf[m] > z6 and spf[40014 - m] > z6]
     assert sum(ctx0["w_2d"]("g_flip_2d", m, 40014 - m) for m in E_set if is_prime[m] and is_prime[40014 - m]) == 0.0
     assert sum(abs(1.0 - ctx0["w_2d"]("g_flip_2d", m, 40014 - m)) for m in E_set if not is_prime[m]) == 0.0
-    print("  [4C] Kloosterman R_{Q,S}: 0 primes touched, exact 0.0-err across 4 adversaries, IP-21 rejected, & SV-61 Step-2 killed.")
+    print("  [4C] Four weights agree on tested composite supports; N=40014 PP deletion checked.")
 
     # 4D: Harper Conditional Variance, f_flip L^2-inflation, & Step-2 GMC Reversal
     alpha_th = 1.0 / (1.0 + log(2.0))
@@ -1666,7 +1735,12 @@ def run_suite4_analytic4(tables, adv_map):
         v_fl, r1_fl = exact_var_steinhaus([(N - p, ctx["f_flip"][p]) for p in ctx["P_I"] if r13(N - p)], y_c, spf)
         v_sa, r1_sa = exact_var_steinhaus([(N - a, 1.0) for a in ctx["S_alpha_set"] if r13(N - a)], y_c, spf)
         assert v_m >= 0.99 and (1.0 - r1_fl) > 0.70 and v_fl < 0.10 and v_sa < 0.25
-        # True half-range sqrt(N/3): 0 elements in r=1 fiber!
+        # Empty r=1 only after r13. Count the entire smooth fiber separately.
+        smooth = {m for m in ctx["A_N"] if 3*max(distinct_primes(m, spf))**2 <= N}
+        assert len(smooth) == {40014: 164, 60666: 324, 200004: 813}[N]
+        assert not any(r13(m) for m in smooth)
+        if N == 60666:
+            assert 40369 in smooth and factor_list(40369, spf) == [7, 73, 79]
         assert sum(1 for m in ctx["A_N"] if r13(m) and (not is_prime[m]) and (m // spf[m]) <= isqrt(N // 3)) == 0
         # Step-2 GMC reversal at y = exp(sqrt(L))
         y_s2 = int(exp(ctx["L"] ** 0.5))
@@ -1674,7 +1748,7 @@ def run_suite4_analytic4(tables, adv_map):
         v_s2, _ = exact_var_steinhaus([(m, 1.0) for m in ctx["A_N"]], y_s2, spf)
         k1_s2, _ = mc_harper_khintchine([(m, 1.0) for m in ctx["A_N"]], y_s2, spf, n_trials=400, seed=999 + N)
         assert frac_gt1 > 0.95 and v_s2 < 0.02 and k1_s2 > 0.99
-    print(f"  [4D] Harper GMC: Exp(1) K_1=0.983020, f_flip L^2-inflation, 0-fib1 at sqrt(N/3), & Step-2 GMC reversal verified.")
+        print(f"  [4D] N={N} r=1 full/r13={len(smooth)}/0, MC K1={k1_s2:.8f} (400 trials, seed={999+N})")
     print(f"  Suite 4 passed in {time.perf_counter() - t0:.2f}s.\n")
 
 
@@ -1756,7 +1830,8 @@ def run_suite5_final_batch(tables, adv_map):
             Ze += w_2d("w_evil", m, n) * Fm * Fn
             if is_prime[m]:
                 sl += lam[n] * Fn
-        assert abs(Ze - (Zt + 2.0 * sl + adv["R_star"])) < 1e-9
+        error = abs(Ze - (Zt + 2.0 * sl + adv["R_star"]))
+        assert error < 1e-9
         # D_N^(a_*) on true, w_-, w_evil, g_flip
         d_t = d_m = d_e = d_g = 0.0
         for m in I_cop:
@@ -1789,6 +1864,7 @@ def run_suite5_final_batch(tables, adv_map):
                 v_t += tot; v_le += dle; v_wm += (1.0 + lam[m]) * tot; v_fl += adv["f_flip"][p] * tot
         v_sa = sum(ev_k2(N - a)[0] for a in adv["S_alpha_set"] if spf[N - a] > z6)
         assert v_le <= 1e-12 and v_wm <= 1e-9 and abs(v_fl - v_t) < 1e-11 and v_sa > 0.80 * v_t
+        print(f"  [5A] N={N} residual={error:.2e} D_le={v_le:.5f} flip error={abs(v_fl-v_t):.3g}")
     assert min(math.cos((2 * pi / log(200004)) * log(p)) for p in adv_map[200004]["P_I"]) > 0.80
     print("  [5A] Family 1 (IP-23/SV-64): g_6 exact, w_evil Z_N identity (<1e-9), K2 D_le<=0, & micro-freq triviality verified.")
 
@@ -1852,7 +1928,12 @@ def run_suite5_final_batch(tables, adv_map):
         assert surv([(p, 1.0) for p in adv["P_I"]]) < 0.75
         assert surv([(p, adv["f_flip"][p]) for p in adv["P_I"]]) < 0.75
         assert surv([(a, 1.0) for a in adv["S_alpha_set"]]) < 0.75
-    print("  [5B] Family 2 (Carmichael/Korselt): Unroughened Pr(iota=2), all-s w_- kill, char-peak identity, & 6-kill survival drop verified.")
+        values = [surv([(p, 1.0) for p in adv["P_I"]]),
+                  surv([(p, 1.0+lam[N-p]) for p in adv["P_I"]]),
+                  surv([(p, adv["f_flip"][p]) for p in adv["P_I"]]),
+                  surv([(p, 1.0) for p in adv["S_alpha_set"]])]
+        print(f"  [5B] N={N} iota2^(-.4) w-={ex_m:.4f} Korselt survival=" +
+              "/".join(f"{v:.6f}" for v in values))
 
     # 5C: Family 3 (AL-25/35 Reciprocity & CRT Idempotent 3B)
     def eval_idem(m, N, trunc_R=None):
@@ -1932,6 +2013,7 @@ def run_suite5_final_batch(tables, adv_map):
         s0_fl = sum(adv["f_flip"][p] for p in adv["P_I"] if (N - p) in E2 and E2[N - p] < 1.74)
         s0_sa = sum(1.0 for a in adv["S_alpha_set"] if (N - a) in E2 and E2[N - a] < 1.74)
         assert lm_T < 0.0 and s0_wm <= 4.0 and abs(s0_fl - s0_T) < 1e-11 and s0_sa > 0.80 * s0_T
+        print(f"  [5C] N={N} S0={s0_T:g}/{s0_wm:g}/{s0_fl:g}/{s0_sa:g}")
     # 3B 2D 100% CC check at N = 40014
     adv0 = adv_map[40014]
     I1m = {m: (0j if omega[m] <= 1 else eval_idem(m, 40014)[0]) for m in adv0["I_cop"]}
@@ -1939,7 +2021,7 @@ def run_suite5_final_batch(tables, adv_map):
     cE = sum(adv0["w_2d"]("w_evil", m, 40014 - m) * I1m[m] * I1m[40014 - m].conjugate() for m in adv0["I_cop"])
     cF = sum(adv0["w_2d"]("g_flip_2d", m, 40014 - m) * I1m[m] * I1m[40014 - m].conjugate() for m in adv0["I_cop"])
     assert abs(cE - cT) == 0.0 and abs(cF - cT) == 0.0
-    print("  [5C] Family 3 (AL-25/CRT): L2 split, Jacobi S_alpha 0-leak, E2>=7/4, neg minorant, & 0-err 2D CC verified.")
+    print("  [5C] 2D composite-support comparison at N=40014 only: exact agreement.")
 
     # 5D: Family 4 (4A Gowers, 4B CRT Entropy, 4C Info-Geom Q_AA Invariance)
     H_blk, gamma_16 = 300, 1.0 / log(5.0)
@@ -1955,7 +2037,8 @@ def run_suite5_final_batch(tables, adv_map):
 
         # 4A Gowers sign-lock (w_- <= 0, w_+ >= 0, both inflate off/norm) & S_eta shifted ~0
         n_b = (hi - lo + 1 + H_blk - 1) // H_blk
-        for nm in ("w_-", "w_+", "w_evil", "S_eta"):
+        gowers = {}
+        for nm in ("true", "w_-", "w_+", "w_evil", "S_eta"):
             blk = [0.0] * n_b
             diag = ws = 0.0
             for m in core:
@@ -1972,18 +2055,25 @@ def run_suite5_final_batch(tables, adv_map):
                     assert v >= -1e-12
                 blk[(m - lo) // H_blk] += v; diag += v * v; ws += wt
             offn = (sum(s * s for s in blk) - diag) / (0.5 * ws * ws / n_b)
-            assert offn > 0.10
-        if N <= 60666:
-            sh_offs = []
-            for delta in (-6, -4, -2, 2, 4, 6):
-                M = N + delta
-                cM = [m for m in E_16 if (M - m) in E_set]
-                blk = [0.0] * n_b; dg = 0.0
-                for m in cM:
-                    v = (1.0 if m in S_eta else -gamma_16) * (1.0 if (M - m) in S_eta else -gamma_16)
-                    blk[(m - lo) // H_blk] += v; dg += v * v
-                sh_offs.append((sum(s * s for s in blk) - dg) / (0.5 * len(cM) ** 2 / n_b))
-            assert abs(sum(sh_offs) / len(sh_offs)) < 0.04
+            gowers[nm] = offn
+            if nm != "true":
+                assert offn > 0.10
+        assert abs(gowers["true"]) < .01
+        sh_offs = []
+        for delta in (-6, -4, -2, 2, 4, 6):
+            M = N + delta
+            cM = [m for m in E_16 if (M - m) in E_set]
+            blk = [0.0] * n_b; dg = 0.0
+            for m in cM:
+                v = (1.0 if m in S_eta else -gamma_16) * (1.0 if (M - m) in S_eta else -gamma_16)
+                blk[(m - lo) // H_blk] += v; dg += v * v
+            sh_offs.append((sum(s * s for s in blk) - dg) / (0.5 * len(cM) ** 2 / n_b))
+        assert abs(sum(sh_offs) / len(sh_offs)) < 0.04
+        avg = sum(sh_offs)/len(sh_offs)
+        assert abs(avg - {40014: .005457, 60666: .003954, 200004: -.000266}[N]) < 1e-6
+        print(f"  [5D] N={N} Gowers true/w-/w+/S_eta=" +
+              "/".join(f"{gowers[k]:.6f}" for k in ("true", "w_-", "w_+", "S_eta")) +
+              f", six-shift mean={avg:.6f}")
 
         # 4B Fixed-N CRT Entropy Decrement
         B_p, q_n = block_cfg[N]
@@ -2010,14 +2100,18 @@ def run_suite5_final_batch(tables, adv_map):
         J_l = range(j_lo, j_hi + 1)
         def h_n2a(x):
             return 0 if (x % 2 == 0 or x % q_n == 0) else ((1 if x % 4 == 1 else -1) * jacobi(x, q_n))
-        rhs_n2a = 0.0
+        rhs_n2a = Fraction(0)
         for p1 in B_p:
             for p2 in B_p:
                 if p1 != p2:
                     nz = [h_n2a(N - p1 * mp) * h_n2a(N - p2 * mp) for mp in J_l]
                     nz = [v for v in nz if v != 0]
-                    rhs_n2a += (sum(nz) / len(nz)) / (p1 * p2)
-        assert rhs_n2a / (H_B * H_B) < 0.35
+                    rhs_n2a += Fraction(sum(nz), len(nz)*p1*p2)
+        sq_sum = sum(Fraction(1, p) for p in B_p)**2
+        rhs_n2a /= sq_sum
+        rhs_wm = 1-sum(Fraction(1, p*p) for p in B_p)/sq_sum
+        assert rhs_n2a < 0 < rhs_wm < 1
+        print(f"  [5D] N={N} CRT w-/N2a={rhs_wm} and {rhs_n2a}")
         for nm, cap in (("w_evil", 0.22), ("g_flip_2d", 0.05), ("S_alpha_2d", 0.05)):
             num = sum(adv["w_2d"](nm, m, N - m) * lam[m] * lam[N - m] for m in I_full)
             den = sum(adv["w_2d"](nm, m, N - m) for m in I_full)
@@ -2053,21 +2147,25 @@ def run_suite5_final_batch(tables, adv_map):
             ray = sum(v_v[i] * Q_AA[i][j] * v_v[j] for i in range(K_bins) for j in range(K_bins))
             assert abs(ray - (1.0 - 2.0 * u + Pi[0][0]) / (1.0 - u)) < 1e-12
             if nm == "true":
-                rho_T = rhoQ
+                rho_T, marginal_T, matrix_T = rhoQ, 1-u, Q_AA
             elif nm == "w_-":
                 assert abs(u - 0.5) < 1e-12 and abs(rhoQ) < 1e-10
             elif nm == "g_flip_2d":
-                assert abs(rhoQ - rho_T) < 1e-12  # Exact 0.000000-err Q_AA invariance!
+                assert abs(rhoQ - rho_T) < 1e-12
+                assert max(abs(a-b) for row, ref in zip(Q_AA, matrix_T) for a, b in zip(row, ref)) < 1e-12
+                assert 1-u > marginal_T
+                print(f"  [5D] N={N} Q_AA rho={rho_T:.7f}, composite mass={marginal_T:.7f}->{1-u:.7f}")
             elif nm == "S_1/6":
                 I_pi = sum(Pi[i][j] * log(Pi[i][j] / (mg[i] * mg[j])) for i in range(K_bins + 1) for j in range(K_bins + 1) if Pi[i][j] > 0)
                 I_min = 2 * u * log(1 / (1 - u)) + (1 - 2 * u) * log((1 - 2 * u) / ((1 - u) ** 2))
                 assert (I_pi - I_min) < 0.04
-    print(f"  [5D] Family 4 (Gowers/CRT/InfoGeom): Sign-lock & S_eta shift~0, CRT MI/N2a/unrough, & exact 0-err Q_AA invariance verified.")
+                print(f"  [5D] N={N} S_1/6 KL excess={I_pi-I_min:.7f}")
     print(f"  Suite 5 passed in {time.perf_counter() - t0:.2f}s.\n")
 
 
 def main():
     t0 = time.perf_counter()
+    cpu0 = time.process_time()
     tables = build_tables(205000)
     spf, is_prime, mu, lam, phi, car, omega, Omega, tau, rad, primes = tables
     adv_map = {N: build_six_adversaries(N, spf, is_prime, lam, primes) for N in TARGETS}
@@ -2080,9 +2178,11 @@ def main():
     run_suite5_final_batch(tables, adv_map)
 
     dt = time.perf_counter() - t0
-    assert dt < 60.0, f"Exceeded 60s CI budget: {dt:.2f}s"
+    cpu = time.process_time() - cpu0
+    print(f"Runtime: CPU {cpu:.2f}s, wall {dt:.2f}s")
+    assert cpu < 60.0, f"Exceeded 60s CPU budget: {cpu:.2f}s"
     print("=" * 78)
-    print(f"ALL 5 SUITES (22 ROUTES / 24 IDEAS) PASSED WITH 0 ERRORS IN {dt:.2f}s.")
+    print(f"Five finite IP-35 suites passed in {dt:.2f}s.")
     print("=" * 78)
 
 

@@ -1,28 +1,15 @@
 #!/usr/bin/env python3
+"""IP-37. Historical regression tests and optional source comparisons.
+
+The 14 default suites are offline and independent of the working tree. They
+exercise the numerical and algebraic examples associated with BUG-01..64 on
+5702ae6. They cannot certify the full analytic arguments or current fixes.
+
+--audit-anchors compares literal positions in today's source tree. It reports
+hits, not the number of live defects. With --strict-5702ae6, read the exact
+historical Git objects instead, without checkout or network access. Both modes
+preserve 189 primary checks, 12 linked checks and four text/AST probes.
 """
-check_5702ae6_64bug_errata.py — IP-37 Read-Only Regression & Anchor Audit Verifier
-==================================================================================
-Pure Python 3.12 stdlib regression verifier for all 64 mutually disjoint confirmed
-upstream errata (`BUG-01`..`BUG-64`) and 5 confirmed S-grade crown jewels audited on
-baseline `5702ae6811905bf514ede9263d8bc0d6f725612f` (`5702ae6`).
-
-Design for permanent green CI (`verify.py --reproduce` / `--studies-only`):
-  - Bare invocation (`python -E -S -B -X utf8 tools/spectral/check_5702ae6_64bug_errata.py`)
-    runs ONLY pure mathematical/adversarial counterexample suites and repaired-identity
-    verifications (Suites 1..14). It has ZERO dependency on `git HEAD == 5702ae6` or on
-    unpatched upstream text still existing, so CI stays permanently green even after
-    upstream repairs every bug!
-  - Optional `--audit-anchors` mode performs a strictly read-only cross-platform audit
-    of all 201 physical line anchors (189 primary + 12 downstream propagations across
-    47 files) and 4 source/AST gap checks on the repository tree. Pass `--strict-5702ae6`
-    together with `--audit-anchors` to assert 201/201 anchors + 4/4 source-AST gaps
-    matching unpatched baseline `5702ae6`.
-
-Resource profile:
-  - 100% pure Python 3.12 stdlib (`-E -S -B -X utf8`), single-threaded, < 150 MB RAM,
-    ~2.5 s runtime, ZERO `__pycache__`, strictly read-only.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -31,11 +18,15 @@ import cmath
 from fractions import Fraction as F
 from itertools import combinations, product
 import math
+import os
 from pathlib import Path
 import subprocess
 import sys
 import time
+BASELINE = "5702ae6811905bf514ede9263d8bc0d6f725612f"
 
+if not __debug__:
+    raise RuntimeError("Enable assertions (do not use -O).")
 EULER_GAMMA = 0.57721566490153286060651209008240243104215933593992
 THETA_KS = F(7, 64)
 THETA_L = F(7, 32)
@@ -225,6 +216,10 @@ def suite1_legacy_pr0_12_bugs(primes, spf, is_p, mu, lam, Omega, vfact) -> None:
         )
         excess += (bf_m1 / u) * du
     assert excess > 3.0e-12
+    # Certified deficit: log(1+t) >= t/(1+h), for 0<=t<=h=1/H.
+    h = F(1, H_grid)
+    lower = h**3 / (6 * (1+h) * (2+h) * (3+h))
+    assert lower == F(1, 309514543110) > F(3, 10**12)
 
     # BUG-03: g-dual-cutoff P_2 x P_2 vs C_x x P_2 parity conflation under w_-
     r8 = (2.0 / 3.0 * math.log(2.0)) / buchstab_omega(7.0)
@@ -348,6 +343,14 @@ def suite1_legacy_pr0_12_bugs(primes, spf, is_p, mu, lam, Omega, vfact) -> None:
     # BUG-09: N=2018 midpoint 1009 prime -> r_f(2018)=1 != 0, & ell=1021 in Q_del
     N9 = 2018
     assert is_p[N9 // 2] and is_p[1021] and is_p[N9 - 1021]
+    deleted = {q for q in range(N9//2+1, N9) if is_p[q] and is_p[N9-q]}
+    candidates = [c for c in range(N9//2+1, N9)
+                  if mu[c] and Omega[c] == 3 and not is_p[N9-c] and math.gcd(c, N9) == 1]
+    assert 1021 in deleted and len(candidates) >= len(deleted) == 27
+    support = ({p for p in primes if p < N9} - deleted) | set(candidates[:len(deleted)])
+    assert {x for x in support if N9-x in support} == {1009}
+    support.remove(1009)
+    assert not any(N9-x in support for x in support)
 
     # BUG-10: SV-73 Thm C(2) RG boundary leak (B_128(1)=3.9935>1) & exact Parseval E(c)
     N10 = 128
@@ -406,6 +409,9 @@ def suite1_legacy_pr0_12_bugs(primes, spf, is_p, mu, lam, Omega, vfact) -> None:
     assert prop52_opt(F(0), F(0), F(7, 32)) == F(5, 8)
     assert (32 - 34 * F(25, 128)) / 39 - (1 + F(25, 128)) / 2 == F(175, 3328)
     assert F(525, 27392) > 0
+    # For alpha=1 and theta_rp=7/32 the second expression minus the
+    # first is (6*b1-3)*theta_exc/(8-6*theta_exc) throughout this interval.
+    assert 6 * F(153, 256) - 3 > 0 and 8 - 6 * F(7, 32) > 0
 
     # BUG-12: Bi-Artinian #12A-#12D
     for N12, Y12 in ((50, 3), (98, 4)):
@@ -421,14 +427,22 @@ def suite1_legacy_pr0_12_bugs(primes, spf, is_p, mu, lam, Omega, vfact) -> None:
     assert abs(9801 / 1710 - 5.731579) < 1e-4
     assert (1 - lam[1] * lam[1]) == 0
     for N12c in (128, 210):
-        k_weven = sum(
-            ((1 + lam[m]) * (1 + lam[N12c - m]) * 4 - (1 + lam[m]) * 2 * 2 * (1 + lam[N12c - m]))
-            for m in range(2, N12c - 1)
-            if is_p[m] and is_p[N12c - m]
-        )
-        assert k_weven == 0
-    assert int(1000 ** (1.0 / 3.0)) == 9 != 10
-    print("  PASS: All 12/12 legacy PR #0 mathematical counterexamples & repairs verified.")
+        pairs = [(m,N12c-m) for m in range(2,N12c-1) if is_p[m] and is_p[N12c-m]]
+        assert pairs
+        def cumulant(W):
+            return sum(W(m,n)*W(1,1) - W(m,1)*W(1,n) for m,n in pairs)
+        even = lambda a,b: (1+lam[a]) * (1+lam[b])
+        minus = lambda a,b: 1-lam[a]*lam[b]
+        plus = lambda a,b: 1+lam[a]*lam[b]
+        evil = lambda a,b: (1+is_p[a]*lam[b]) * (1+lam[a]*is_p[b])
+        assert cumulant(even) == 0
+        assert cumulant(minus) == cumulant(evil) == -4*len(pairs)
+        assert cumulant(plus) == 4*len(pairs)
+    # libm may round to 10 on some systems. Retain the observed downward
+    # truncation as a reproducible adjacent-float example on all platforms.
+    assert int(1000 ** (1.0 / 3.0)) in (9, 10)
+    assert int(math.nextafter(10.0, 0.0)) == 9 and 10**3 == 1000
+    print("  PASS: historical BUG-01..12 examples including the midpoint and cumulants.")
 
 
 # =============================================================================
@@ -862,7 +876,7 @@ def suite4_redteam88_sv75_5_bugs() -> None:
     da_j = a_j - y1_j
     assert max(2 * da_j, 2 * a_j - 1) == 0 < e2_j
     assert F(1, 4) < F(25, 96) - F(1, 3) * F(1, 64) == F(49, 192) < F(1, 3)
-    print("  PASS: All 5/5 SV-75 bugs (BUG-23..BUG-27) verified (32^4=842,174, -3964 short; open-ball K=2 HB).")
+    print("  PASS: All 5/5 SV-75 bugs (BUG-23..BUG-27) verified (legacy 32^4=842,174, -3964 short; open-ball K=2 HB).")
 
 
 # =============================================================================
@@ -1130,7 +1144,7 @@ def suite6_redteam87_sv77_7_bugs(mu, lam, is_p) -> None:
                 c2_ok[mo] = c2_ok.get(mo, 0) + 1
     assert c2_ok[4] > c2_bug.get(4, 0)
     print(
-        f"  PASS: All 7/7 SV-77 bugs (BUG-34..BUG-40) verified "
+        f"  PASS: SV-77 historical examples for BUG-34..40 (BFI attribution is textual) "
         f"(QF err={rel_err*100:.1f}%, L2={l2_bug/l2_ok:.1f}x, P_Q={r_true/r_sv77:.1f}x)."
     )
 
@@ -1166,6 +1180,13 @@ def suite7_redteam89_ip31_ip32_12_bugs(is_p, mu, lam) -> None:
         assert math.exp(-0.5 * math.sqrt(10.0 * math.log(logN))) > 10.0 / logN
 
     assert math.sqrt(100 ** 2 + 100 ** 2) > 9.9 * math.sqrt(200)
+    # BUG-44: q>=N prevents collisions but not the loss of nonunits.
+    # Removing 3 and 5 kills all representations at 10. Modulo 15 every
+    # character vanishes at both deleted primes.
+    D44 = {3, 5}
+    A44 = {p for p in range(2, 10) if is_p[p]} - D44
+    assert not any(10-p in A44 for p in A44)
+    assert sum(math.gcd(p, 15) == 1 for p in D44) == 0 < len(D44)
 
     N = 2048
     lam_true = [math.log(n) if is_p[n] else 0.0 for n in range(N)]
@@ -1488,7 +1509,7 @@ def suite8_redteam110_wave6_104_and_redteam134_7_bugs(spf, is_p, mu, lam, Omega)
 # SUITE 9: REDTEAM #156 — SV-78 W9-3 (BUG-60) + EXACT TAU_3 IE (n<=5000)
 # =============================================================================
 def suite9_sv78_w9_3_bug60() -> None:
-    print("[Suite 9/14] RedTeam #156 SV-78 W9-3 (BUG-60: 13/8 vs 25/16, gap [13/16,6/7]) & tau_3 IE ...")
+    print("[Suite 9/14] RedTeam #156 SV-78 W9-3 (BUG-60: 13/8 vs 25/16, open gap (13/16,6/7)) & tau_3 IE ...")
     c2_old, c2_v1, c2_new = F(97, 64), F(25, 16), F(13, 8)
     assert c2_old < c2_v1 < c2_new
     assert c2_v1 - c2_old == F(3, 64) and c2_new - c2_old == F(7, 64)
@@ -1536,14 +1557,14 @@ def suite9_sv78_w9_3_bug60() -> None:
     for n in range(1, N_ie + 1):
         assert 3 * s1[n] - 3 * s2[n] + s3[n] == t3[n]
     assert F(1, 2) - F(1, 3) == F(1, 6)
-    print("  PASS: BUG-60 verified (25/16<13/8, gap [13/16,6/7] witness 0.83>11/14); tau_3 IE on n<=5000 exact.")
+    print("  PASS: BUG-60 historical example (25/16<13/8, open gap (13/16,6/7) witness 0.83>11/14); tau_3 IE on n<=5000 exact.")
 
 
 # =============================================================================
-# SUITE 10: REDTEAM #156 — SV-78 W9-2 (BUG-61) + CROWN JEWEL G2-1 (5/9) & 28/19
+# SUITE 10: REDTEAM #156 — SV-78 W9-2 (BUG-61) + CROSS-CHECK G2-1 (5/9) & 28/19
 # =============================================================================
 def suite10_sv78_w9_2_bug61() -> None:
-    print("[Suite 10/14] RedTeam #156 SV-78 W9-2 (BUG-61: squarefull |G(k^2)| 2x..8x) & G2-1 crown jewel ...")
+    print("[Suite 10/14] RedTeam #156 SV-78 W9-2 (BUG-61: squarefull |G(k^2)| 2x..8x) & G2-1 example ...")
     ratios = []
     for u1 in (9, 25, 45, 81, 125, 225):
         k, tmp, p = 1, u1, 3
@@ -1618,10 +1639,10 @@ def suite10_sv78_w9_2_bug61() -> None:
 
 
 # =============================================================================
-# SUITE 11: REDTEAM #156 — SV-78 W9-1 (BUG-62) + WEIGHTED CROWN JEWEL
+# SUITE 11: REDTEAM #156 — SV-78 W9-1 (BUG-62) + WEIGHTED CROSS-CHECK
 # =============================================================================
 def suite11_sv78_w9_1_bug62(primes: list[int]) -> None:
-    print("[Suite 11/14] RedTeam #156 SV-78 W9-1 (BUG-62: unweighted k=2..5 > 1) & omega-weighted crown jewel ...")
+    print("[Suite 11/14] RedTeam #156 SV-78 W9-1 (BUG-62: unweighted k=2..5 > 1) & omega-weighted example ...")
     for r in (3, 5, 7):
         f = [F(r, r - 1) if m == 0 else F(r * (r - 2), (r - 1) ** 2) for m in range(r)]
         for k in range(1, 6):
@@ -1636,19 +1657,21 @@ def suite11_sv78_w9_1_bug62(primes: list[int]) -> None:
                     assert unw == F(45, 32)
                 if r == 3 and k == 5:
                     assert unw == F(1377, 512)
-            if k <= 3:
-                norm = F(r - 1, r) ** k
-                tot_u = tot_w = F(0, 1)
-                for qs in product(range(1, r), repeat=k):
-                    su = sw = F(0, 1)
-                    for m in range(r):
-                        if all((1 - q * m) % r != 0 for q in qs):
-                            su += F(1, 1) / norm
-                            sw += (F(1, 1) / norm) / (f[m] ** (k - 1))
-                    tot_u += su / r
-                    tot_w += sw / r
-                cnt = (r - 1) ** k
-                assert tot_u / cnt == unw and tot_w / cnt == 1
+            if r == 3 and k == 4:
+                assert unw == F(243, 128)
+            # Count admissible k-tuples before dividing, including k = 4, 5.
+            # Each tuple carries the same unweighted factor, and the weighted
+            # correction for a fixed m is f[m]**(1-k).
+            counts = [0] * r
+            for qs in product(range(1, r), repeat=k):
+                for m in range(r):
+                    if all((1 - q * m) % r != 0 for q in qs):
+                        counts[m] += 1
+            norm = F(r - 1, r) ** k
+            tot_u = sum(counts) / norm / r
+            tot_w = sum(counts[m] / f[m]**(k-1) for m in range(r)) / norm / r
+            cnt = (r - 1) ** k
+            assert tot_u / cnt == unw and tot_w / cnt == 1
 
     odd_primes = [p for p in primes if 3 <= p <= 5000]
     ep = {}
@@ -1680,7 +1703,8 @@ def suite11_sv78_w9_1_bug62(primes: list[int]) -> None:
     assert ea2 <= 4.0 and abs(ea2b - 32.0) < 1e-10 and emin < (3.0 / 128.0) * (c_eo ** 2)
     print(
         f"  PASS: BUG-62 verified (unweighted E[X^2]={ep[2]:.4f}=>{unw_sqrt2:.4f}*N, "
-        f"E[X^3]={ep[3]:.4f}=>C_3={unw_c3:.2f}); omega-weighted k=1..5 == 1 & Young 3/128 certified."
+        f"E[X^3]={ep[3]:.4f}=>C_3={unw_c3:.2f}); omega-weighted k=1..5 == 1. "
+        "Young examples and a counterexample to using only two moment bounds checked."
     )
 
 
@@ -1742,12 +1766,45 @@ def suite12_sv79_w9_5_bug63(is_p, mu, lam, Omega) -> None:
         sq = math.isqrt(n_nsq)
         h1 = sum(mu[d] * math.log(math.sqrt(n_nsq) / d) for d in range(1, sq + 1) if n_nsq % d == 0)
         assert abs(h1 - exp_h1) < 1e-12 and h1 > 0.34
-    print(f"  PASS: BUG-63 verified (Z4 lam/mu={ratio_z4:.0f}x [100% non-sqf], Z5 L69={psi_l69:+.4f}>0, P5={s_p5}>0).")
+    print(f"  PASS: BUG-63 historical example (Z4 lam/mu={ratio_z4:.0f}x [>99.99% non-sqf], Z5 L69={psi_l69:+.4f}>0, P5={s_p5}>0).")
 
 
 # =============================================================================
 # SUITE 13: REDTEAM #156 — SV-79 Z2O-1 (BUG-64 Pt 1) + W10-3 Thm 2A & Z2O-2 Thm A
-# =============================================================================
+def w10_quadratic_enclosure() -> tuple[F, F]:
+    """Enclose C1^2/2 for W(u)=24*(1/2-u)^2 on [0,1/2]. See IP-37 section 1."""
+    def atan_bounds(k: int) -> tuple[F, F]:
+        # Alternating series for arctan(1/k). The next term is positive.
+        v = sum(F((-1)**j, (2*j+1) * k**(2*j+1)) for j in range(20))
+        return v, v + F(1, 41*k**41)
+
+    a, b = atan_bounds(5)
+    c, d = atan_bounds(239)
+    pi_min, pi_max = 16*a - 4*d, 16*b - 4*c
+    assert F(31415926, 10**7) < pi_min < pi_max < F(31415927, 10**7)
+    m, limit, precision = 4096, 128, 10**13
+    steps = m * limit
+    u, v, w = ((m*i//2)**2 for i in (1, 3, 5))
+    total = 0
+    scaled = precision**2 * 72 * m**6
+    for j in range(steps + 1):
+        y = j*j
+        den = (y+u) * (y+v) * (y+w)
+        floor_value = math.isqrt(scaled // den)
+        total += (1 if j in (0, steps) else 4 if j%2 else 2) * floor_value
+    # Cauchy on the radius-1/4 disc gives |g^(4)| <= 4! * 13 * 4^4.
+    err = F(limit * 24 * 13 * 4**4, 180 * m**4)
+    low = F(total, 3*m*precision) - err
+    high = F(total + 3*steps, 3*m*precision) + err
+    rt = math.isqrt(2 * precision**2)
+    z = F(1, limit**2)
+    tail = 3*z - F(105, 16)*z*z
+    tail_hi = tail + F(3675, 128)*z**3
+    low += F(rt, precision) * tail
+    high += F(rt+1, precision) * tail_hi
+    lo, hi = (low/pi_max)**2 / 2, (high/pi_min)**2 / 2
+    assert F(1114987443923, 10**12) < lo < hi < F(1114987444127, 10**12) < F(1115, 1000)
+    return lo, hi
 def suite13_sv79_z2o1_bug64_pt1_and_crown_jewels(primes, spf, is_p, mu) -> None:
     print("[Suite 13/14] RedTeam #156 SV-79 Z2O-1 (BUG-64 Pt 1: A={4} +log(4/3)) + Thm 2A & Z2O-2 Thm A ...")
 
@@ -1783,7 +1840,7 @@ def suite13_sv79_z2o1_bug64_pt1_and_crown_jewels(primes, spf, is_p, mu) -> None:
     assert abs(log_rat - false_pred) > 6.9
     assert abs(true_add_defect - false_pred) < 0.3
 
-    # Crown Jewel: W10-3 Theorem 2A exact constant 1.11498745 (< 1.115) via Phi(u)=(1-u)^2
+    # Historical midpoint rule with a leading-order tail. Verify the constant independently.
     T_cut = 200.0
     n_steps = 40000
     dt = T_cut / n_steps
@@ -1801,8 +1858,11 @@ def suite13_sv79_z2o1_bug64_pt1_and_crown_jewels(primes, spf, is_p, mu) -> None:
     c_quad = (full_int / (2.0 * math.pi)) / (1.0 / 3.0)
     const_2a = c_quad * c_quad
     assert abs(const_2a - 1.11498745) < 1e-5 and const_2a < 1.115
+    rigorous_low, rigorous_high = w10_quadratic_enclosure()
+    assert float(rigorous_low) < float(rigorous_high) < const_2a
+    print("  W10-3 checked interval: 1.114987443923 < C1^2/2 < 1.114987444127 < 1.115.")
 
-    # Crown Jewel: Z2O-2 Theorem A universal 3-line G(D) proof & S_semi Selberg collapse
+    # Cross-check: Z2O-2 Theorem A universal 3-line G(D) proof & S_semi Selberg collapse
     C2 = 1.0
     for p in primes:
         if 2 < p <= 60000:
@@ -1854,7 +1914,7 @@ def suite13_sv79_z2o1_bug64_pt1_and_crown_jewels(primes, spf, is_p, mu) -> None:
     lam_sel = {}
     for d in valid_k:
         sm = sum(F(1, psi_d[m]) for m in valid_k if m <= D_s // d and math.gcd(m, d) == 1)
-        lam_sel[d] = float(F(mu[d] * phi_d[d], psi_d[d]) * sm / G_s)
+        lam_sel[d] = F(mu[d] * phi_d[d], psi_d[d]) * sm / G_s
     sqN = math.isqrt(N0_s)
     s_semi = []
     for p1 in primes:
@@ -1871,17 +1931,19 @@ def suite13_sv79_z2o1_bug64_pt1_and_crown_jewels(primes, spf, is_p, mu) -> None:
     W_semi = sum(sum(lam_sel[d] for d in valid_k if (N0_s - c) % d == 0) ** 2 for c in s_semi)
     r_p_30030 = sum(1 for p in primes if p < N0_s and is_p[N0_s - p])
     assert len(s_semi) == 579 and float(G_s) > 1.25 and W_semi < 1.2 * (len(s_semi) / float(G_s)) + 15.0
+    assert len(set(s_semi)) == 579 and G_s == F(118633, 93177)
+    assert W_semi == F(159368490302747, 351844717225) and r_p_30030 == 1810
     print(
         f"  PASS: BUG-64 Pt 1 verified (A={{4}} log_rat={log_rat:+.4f} vs false {false_pred:+.4f}); "
-        f"Thm 2A={const_2a:.8f}<1.115 & Z2O-2 Thm A (S_semi={len(s_semi)}, W={W_semi:.1f}, r_P={r_p_30030}) certified."
+        f"Midpoint estimate={const_2a:.8f}, S_semi={len(s_semi)}, W={W_semi} (~{float(W_semi):.1f}), r_P={r_p_30030}."
     )
 
 
 # =============================================================================
-# SUITE 14: REDTEAM #156 — IP-33 (BUG-64 Pt 2) + IP-33 CROWN JEWELS
+# SUITE 14: REDTEAM #156 — IP-33 (BUG-64 Pt 2) + IP-33 CROSS-CHECKS
 # =============================================================================
 def suite14_ip33_bug64_pt2_and_crown_jewels(is_p) -> None:
-    print("[Suite 14/14] RedTeam #156 IP-33 (BUG-64 Pt 2: S_global k>=3) + IP-33 crown jewels ...")
+    print("[Suite 14/14] RedTeam #156 IP-33 (BUG-64 Pt 2: S_global k>=3) + IP-33 examples ...")
     # Lock 11 S_global fails 1-to-1 odd-composite swaps at k=1 (N_1=4) and k=2 (N_2=16), succeeds at k=3 (N_3=256)
     odd_comp_4 = [c for c in range(3, 4, 2) if not is_p[c]]
     assert len(odd_comp_4) == 0
@@ -1892,7 +1954,7 @@ def suite14_ip33_bug64_pt2_and_crown_jewels(is_p) -> None:
     valid_comp_256 = [c for c in range(129, 256, 2) if not is_p[c] and not is_p[256 - c]]
     assert len(valid_comp_256) >= len(del_256)
 
-    # Crown Jewel: IP-33 W9-3 HR-1/2 exact thresholds (5/4, 833/3960, (1583/2856, 6479/11424))
+    # Cross-check: IP-33 W9-3 HR-1/2 exact thresholds (5/4, 833/3960, (1583/2856, 6479/11424))
     assert 3 - F(7, 2) * F(1, 2) == F(5, 4) == F(5, 2) * F(1, 2)
     r1_v2 = (F(121, 64) - F(8459, 7616)) / 3
     assert r1_v2 == F(495, 1904) and THETA_KS / (2 * r1_v2) == F(833, 3960)
@@ -1900,7 +1962,7 @@ def suite14_ip33_bug64_pt2_and_crown_jewels(is_p) -> None:
     a_star = 4 * b_star - F(12, 7)
     assert a_star == F(1583, 2856) and b_star == F(6479, 11424) and a_star + b_star == F(12811, 11424)
 
-    # Crown Jewel: IP-33 Lock eta_2 Blaschke twins (roots, Z_D=2, carry-avoiding L=6 lift)
+    # Cross-check: IP-33 Lock eta_2 Blaschke twins (roots, Z_D=2, carry-avoiding L=6 lift)
     def poly_roots(coeffs: list[int]) -> list[complex]:
         d = len(coeffs) - 1
         roots = [cmath.exp(2j * math.pi * k / d + 0.123j) * 0.9 for k in range(d)]
@@ -1935,7 +1997,7 @@ def suite14_ip33_bug64_pt2_and_crown_jewels(is_p) -> None:
         z = cmath.exp(2j * math.pi * j / 200.0)
         assert abs(abs(sum(z ** x for x in F_lift)) - abs(sum(z ** x for x in G_lift))) < 1e-12
 
-    # Crown Jewel: IP-33 Z2O-3 H1 Montgomery Pair Correlation shift tau = pi / (2 * log N0)
+    # Cross-check: IP-33 Z2O-3 H1 Montgomery Pair Correlation shift tau = pi / (2 * log N0)
     N0_z = 10000
     tau_z = math.pi / (2.0 * math.log(N0_z))
     g1, g2 = 14.134725141734693, 21.022039638771555
@@ -1946,12 +2008,12 @@ def suite14_ip33_bug64_pt2_and_crown_jewels(is_p) -> None:
     ) < 1e-12
     print(
         f"  PASS: BUG-64 Pt 2 verified (N_1=4, N_2=16 swaps impossible; N_3=256 feasible); "
-        f"IP-33 jewels (833/3960, Lock eta_2 lift R_F={R_F_lift}/R_G=0, Z2O-3 H1 flip) certified."
+        f"IP-33 examples (833/3960, Lock eta_2 lift R_F={R_F_lift}/R_G=0, Z2O-3 H1 flip) checked."
     )
 
 
 # =============================================================================
-# OPTIONAL --audit-anchors: READ-ONLY 201 PHYSICAL LINE ANCHOR & 4 AST AUDIT
+# OPTIONAL --audit-anchors: 201 strings at 191 distinct positions and four source/AST probes
 # =============================================================================
 ANCHORS_01_59: list[tuple[int, str, int, str]] = [
     # --- Legacy PR #0 (BUG-01 .. BUG-12) ---
@@ -2173,23 +2235,48 @@ PROPAGATIONS_5702AE6: list[tuple[str, str, int, str]] = [
     ("BUG-45 -> IP-33:L15 (NEW in 5702ae6)", IP33_MD, 15, r"相位锁定拉回 $\tilde\Lambda_{\mathrm{RC}}^+$"),
 ]
 
-
+def historical_lines(root: Path, paths: set[str]) -> dict[str, list[str]]:
+    """Read tracked files at the pinned commit using one Git process, without checkout."""
+    names = sorted(paths)
+    query = "".join(f"{BASELINE}:{name}\n" for name in names).encode("utf-8")
+    env = dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0")
+    result = subprocess.run(
+        ["git", "--no-replace-objects", "-C", str(root), "cat-file", "--batch"],
+        input=query, capture_output=True, env=env, check=True,
+    )
+    pos = 0
+    table = {}
+    for name in names:
+        end = result.stdout.index(b"\n", pos)
+        meta = result.stdout[pos:end].split()
+        if len(meta) != 3 or meta[1] != b"blob":
+            raise RuntimeError(f"Historical blob unavailable: {BASELINE}:{name}")
+        start = end + 1
+        end = start + int(meta[2])
+        assert result.stdout[end:end+1] == b"\n"
+        table[name] = result.stdout[start:end].decode("utf-8-sig").splitlines()
+        pos = end + 1
+    assert pos == len(result.stdout)
+    return table
 def audit_anchors(repo_root: Path, strict_5702ae6: bool = False) -> None:
-    print(f"[Anchor Audit] Read-only scan of 201 physical line anchors + 4 AST checks at {repo_root} ...")
+    target = BASELINE if strict_5702ae6 else "working tree"
+    all_primary = ANCHORS_01_59 + ANCHORS_60_64
+    all_checks = all_primary + PROPAGATIONS_5702AE6
     assert len(ANCHORS_01_59) == 156 and len(ANCHORS_60_64) == 33 and len(PROPAGATIONS_5702AE6) == 12
-    cache: dict[str, list[str]] = {}
+    assert {b for b, *_ in all_primary} == set(range(1, 65))
+    files = {p for _, p, _, _ in all_checks}
+    primary_positions = {(p, line) for _, p, line, _ in all_primary}
+    positions = {(p, line) for _, p, line, _ in all_checks}
+    assert (len(files), len(primary_positions), len(positions)) == (47, 180, 191)
+    print(f"[Anchor audit] {target}: 201 checks at 191 distinct file/line positions, 47 files.")
+    cache = historical_lines(repo_root, files) if strict_5702ae6 else {}
 
     def read_lines(rel: str) -> list[str]:
         if rel not in cache:
+            assert not strict_5702ae6, f"Undeclared historical file: {rel}"
             p = repo_root / Path(rel)
             cache[rel] = p.read_text(encoding="utf-8-sig").splitlines() if p.is_file() else []
         return cache[rel]
-
-    if strict_5702ae6:
-        sha = subprocess.check_output(["git", "-C", str(repo_root), "rev-parse", "HEAD"], text=True).strip()
-        assert sha.startswith("5702ae6"), f"Expected HEAD 5702ae6*, got {sha}"
-
-    all_primary = ANCHORS_01_59 + ANCHORS_60_64
     prim_hit = 0
     distinct_files: set[str] = set()
     for bug_id, rel, lineno, needle in all_primary:
@@ -2247,9 +2334,9 @@ def audit_anchors(repo_root: Path, strict_5702ae6: bool = False) -> None:
     if strict_5702ae6:
         assert prim_hit == 189 and prop_hit == 12 and ast_hits == 4 and len(distinct_files) == 47
     print(
-        f"  AUDIT SUMMARY: {prim_hit}/189 primary anchors + {prop_hit}/12 propagations "
-        f"(= {prim_hit + prop_hit}/201 across {len(distinct_files)} files) still match unpatched 5702ae6; "
-        f"source/AST gaps still present: {ast_hits}/4."
+        f"  Exact-position hits: {prim_hit}/189 primary + {prop_hit}/12 linked "
+        f"= {prim_hit+prop_hit}/201. Source/AST patterns: {ast_hits}/4. "
+        "Neither a hit nor a miss determines the current mathematical status."
     )
 
 
@@ -2258,7 +2345,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--audit-anchors",
         action="store_true",
-        help="read-only audit of all 201 physical line anchors + 4 AST checks against repository tree",
+        help="read-only comparison of 201 historical strings at 191 positions and four source/AST patterns",
     )
     parser.add_argument(
         "--repo-root",
@@ -2269,13 +2356,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--strict-5702ae6",
         action="store_true",
-        help="require HEAD=5702ae6* and 201/201 anchors + 4/4 AST gaps (only with --audit-anchors)",
+        help="audit pinned historical Git blobs, independent of the active branch (requires --audit-anchors)",
     )
     args = parser.parse_args(argv)
+    if args.strict_5702ae6 and not args.audit_anchors:
+        parser.error("--strict-5702ae6 requires --audit-anchors")
 
     t0 = time.perf_counter()
     print("=" * 94)
-    print("IP-37 REGRESSION CHECK: 64 CONFIRMED ERRATA (BUG-01..BUG-64) & 5 CROWN JEWELS (BASELINE 5702ae6)")
+    print("IP-37: historical examples for BUG-01..64 and five positive checks on baseline 5702ae6.")
     print("=" * 94)
     primes, spf, is_p, mu, lam, Omega, _tau, vfact = sieve_tables(66000)
     suite1_legacy_pr0_12_bugs(primes, spf, is_p, mu, lam, Omega, vfact)
@@ -2297,7 +2386,7 @@ def main(argv: list[str] | None = None) -> int:
         audit_anchors(root, strict_5702ae6=args.strict_5702ae6)
     dt = time.perf_counter() - t0
     print("=" * 94)
-    print(f"ALL 14/14 REGRESSION SUITES (BUG-01..BUG-64 + 5 CROWN JEWELS) PASSED IN {dt:.2f}s (EXIT CODE 0).")
+    print(f"ALL 14/14 REGRESSION SUITES PASSED IN {dt:.2f}s. Scope: finite checks for historical 5702ae6.")
     print("=" * 94)
     return 0
 

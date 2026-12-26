@@ -1,54 +1,17 @@
 #!/usr/bin/env python3
-"""Offline verification suite for IP-38: Tier IV Sharp Obstructions, Parity Locks & External Audits.
+"""IP-38. Standard-library sample checks for seven groups of statements.
 
-Covers 7 self-contained suites (pure Python 3.12 stdlib, -E -S -B -X utf8, argument-free,
-single-threaded, < 15 s, < 150 MB RAM, ZERO __pycache__, EXIT CODE 0):
-  [Suite 1] Flagship #76 — Li-Liu (Dec 25, 2026) parity-projection destruction:
-            Thm 2.1 exact Parseval (even & odd N, w_-, w_+, w_evil, f_flip^rand,
-            re-optimized f_bool^* < 2.5390 at N=4096), Thm 2.2 circle-method collapse
-            Z(a) == i S(a+1/4) & p=2 boundary, Thm 3.3/4.1 linear first-moment L_X(q_m)
-            (full primitive chi*, prime-power/2^k leakage, odd-q=0), Thm 5.2 one-way
-            counterexample, Thm 6.1 general-weight RMS & Theta(sqrt(n))-sigma wall,
-            and strictly legal N=128 Blaschke twin.
-  [Suite 2] Flagship #83 — anon-manuscript Lean 4.36.0 Task05 & PeelTransfer B=0 kill:
-            Mobius Finset absolute divergence (HasSum/Summable <-> False) vs HasCondSum
-            B >= 1, PeelTransfer B=0 falsification on true integers (N=210..10000),
-            repaired w_evil anatomy on Thm 6.1 ([U_Y,U_Y] === 0 & dCC == 2*dCL - dLL),
-            odd-N u=1+N failure, plus verified Thm 10.1 (2611.00788v1 / SP-14),
-            Thm 5.1 Toeplitz cosine eigenvectors, and Thm 13.1 Legendre sieve margin.
-  [Suite 3] Flagships #66, #71, #84 — Higher Selmer, S_3/Frey Conservation & Twisted 4-Selmer:
-            Universal All-k Affine |Sel^(2^k)| No-Go exact Fraction identity (k=1..50,
-            1.581369 < 2) + 2^inf-Selmer ceiling 3.081369 & I_3(u) z_min = N^0.280914,
-            exact 3-conic CT N=16384 D_4 Redei witness & N=4096 quartic reciprocity,
-            elementary S_3^|S(N)| disjointness, Airy-Weil S_3/S_4 DFT, exact s(ell),
-            Frey Gauss-Kloosterman DFT & repaired Legendre isomorphism, and twisted
-            Alt_m(F_2) BKLPR moments & b_4^* = 0 strict LP collapse.
-  [Suite 4] Flagship #67 — Bilinear Chowla, Exact u* = 3.5658466220 & Repaired blk^RC:
-            Exact Fraction Lemma 1.1 1/1 cancellation & 1.150481 distortion, 15-digit
-            Buchstab L^2 threshold u*, bilateral w_-/w_+ & sharp w_evil power-scale
-            separation eta^2/(1+eta^2), exact Fraction M_q-chirality identity (IP-32 2.3),
-            and unconditional Halasz block-alternating blk^RC check.
-  [Suite 5] Flagship #68 — Rank-1 Cone E_cone(w_-) === 0, Prop 1.0 RI Walls & IP-31 4.1:
-            Exact finite-N E_cone(w_-) === E_bool(w_-) === 0 & symmetric MML-2^(w_-) === 0,
-            exact Fraction Prop 1.0 spectral RI walls (12/23, 7/12, 281/480, 745/1272, 3/5),
-            Lemma 1.1 6-line < 5/8 RI-pair swap (all 8 SV-77 D1 exponents < 0 to 473/768),
-            and unconditional IP-31 4.1 telescoping Euler product J_N(0) = phi(N)/N.
-  [Suite 6] Flagships #52 & #82 — SV-62 Two-Tier Boxcar O((log m)/m), 11-Step Q(e) Staircase,
-            Cartwright-Bernstein & Card 4 lim H_2(P_k)^(1/k) = 4:
-            Two-Tier Boxcar universal bound < 177339*(log m)/m (m in [3, 10^100]) +
-            Direct Regime 2 Acid Test (weight 2.26e6 -> |H(2500)| < 1e-11), exact Fraction
-            11-step Q(e) staircase C_{2->3}..C_{12->13} + D_13^*(C_0) integer-nullspace
-            certificate (j0=41, 0 dual flips), exact D_4^*(K_C) iff domain [1.018657, 1.052396],
-            upgraded Cartwright-Bernstein (3/2)^(1/4) = 1.106682, Card 4 H_2(P_k) explosion
-            & exact E_bv2 === 2*E_bv1 on (U_1, U], and Flagship #29 squarefree Q_DIT.
-  [Suite 7] Flagships #48, #80, #84 — 34e1187 4-Idea Closures, GL_3/Motohashi 5/4 & Z2O-2 Seam:
-            Idea #1 (SP-33 TYPO-1A true cusp 1/q_2' & semiprime witness at u=v=0.4287),
-            Idea #2 (NearBalanced w_+/w_- kill on 65538 & Selberg floors >> 0.697),
-            Idea #3 (Thm 3A universal Phi_3 <= 1_P on ALL m=2..20000 & exact edge values),
-            Idea #4 (Thm 4A exp(Gamma) >= 5 iff 100% cover across ALL 55 abelian groups M <= 32),
-            Flagship #80 (CRT-sign -h*q2^-1, Frobenius-Kurtosis, 3-tier delta_{3,joint},
-            Mellin twist-evaporation & separated spectral vs Kloosterman Z_2 x Z_2 5/4 walls),
-            and Flagship #84 Z2O-2 sub-1/2 seam [0.425100, 0.486072] & F(1) = 2*e^gamma.
+1. Reflection projections, Boolean comparisons, odd prime-power support.
+2. The old unordered Mobius-tail interface and a fixed transfer instance.
+3. Selected Selmer-model moments, finite CT calculations and local traces.
+4. Small-modulus identities and numerical Buchstab threshold.
+5. Cone support, RI substitutions and truncated Mellin product.
+6. Boxcar parameters, polynomial moment checks and Card 4 samples.
+7. Three SP-33 windows, finite Phi3 and color tests, CRT signs and numerical thresholds.
+
+No external Lean code is run. The companion certificates in
+certificates/finite/rigidity handle the exact coefficient-box optimization,
+Legendre integral debit, and uncapped finite LP optima separately.
 """
 from __future__ import annotations
 
@@ -59,6 +22,9 @@ import math
 import random
 import sys
 import time
+
+if not __debug__:
+    raise RuntimeError("Assertions must be enabled")
 
 GAMMA_E = 0.5772156649015328606
 C2_TWIN = 0.6601618158468695739
@@ -172,7 +138,7 @@ def radix2_fft(vec: list[complex]) -> list[complex]:
 
 
 def char_sums_mod_2pow(k_exp: int, weighted_items: list[tuple[int, float]]):
-    """Exact radix-2 FFT of all Dirichlet character sums mod 2^k (k >= 3)."""
+    """Floating-point radix-2 FFT of all Dirichlet character sums mod 2^k (k >= 3)."""
     M = 1 << (k_exp - 2)
     mod = 1 << k_exp
     dlog = [0] * mod
@@ -292,7 +258,7 @@ def buchstab_table(u_max: float = 6.0, steps_per_unit: int = 2000):
         if u <= 2.0 + 1e-12:
             U[i] = 1.0
         else:
-            # Exact trapezoidal + Simpson-level accuracy using known U[i - steps_per_unit]
+            # Trapezoidal + Simpson-level accuracy using known U[i - steps_per_unit]
             idx_prev = i - steps_per_unit
             # u_prev = u - 1, midpoint u_mid = u - 1 - h/2
             u0 = 1.0 + (idx_prev - 1) * h
@@ -317,11 +283,11 @@ def buchstab_table(u_max: float = 6.0, steps_per_unit: int = 2000):
 
 
 # ==============================================================================
-# SUITE 1: Flagship #76 — Li-Liu (Dec 25, 2026) Complete Destruction
+# SUITE 1: Flagship #76 — Li-Liu reflection projections
 # ==============================================================================
 
-def suite1_liliu_destruction():
-    print("\n=== [Suite 1] Flagship #76: Li-Liu (Dec 25, 2026) Complete Destruction ===")
+def suite1_liliu_projections():
+    print("\n=== [Suite 1] Li-Liu reflection projections and sample comparisons ===")
     _, is_p, _, liouv, lam_vm = sieve_tables(10_000)
 
     # 1A. Thm 2.1 exact Parseval (even + odd) & Class A/B adversaries incl. re-optimized f_bool^*
@@ -360,9 +326,13 @@ def suite1_liliu_destruction():
             # On odd N, pure prime-prime pairs vanish identically in (N/3, 2N/3); only a single 2^k can contribute to Lambda!
             G_pp_odd = sum(w * w_dict.get(N - a, 0.0) for a, w in w_items if is_p[a] and is_p[N - a])
             assert G_pp_odd == 0.0
-            if N in (729, 2401):
+            if N == 211:
+                assert [(a, N-a) for a in w_dict if N-a in w_dict] == [(83, 128), (128, 83)]
+                assert abs(G_phi - .000113476358939) < 1e-15 and Pp > Pm
+            else:
                 assert G_phi == 0.0
-    print("  [1A-Parseval] Thm 2.1 exact (P_+ - P_-)/2 == G_phi (< 1e-12) across even 210..4096 & odd 211, 3^6, 7^4.")
+            print(f"  [1A] odd N={N} pure PP=0, full G_phi={G_phi:.12g}, P_+-P_-={Pp-Pm:.12g}")
+    print("  [1A] Parseval residual below 1e-12 at six even and three odd moduli.")
 
     # Class A (w_-, w_+, w_evil) & Class B (f_flip^rand, f_bool^{mod 4096}, 15-start re-opt f_bool^*)
     N = 4096
@@ -432,9 +402,10 @@ def suite1_liliu_destruction():
         if np_b < best_np:
             best_np = np_b
             best_D = 0.5 * (Pp_b + Pm_b)
-    assert best_np < nonprin_t and abs(best_D - D_t) < 0.002
-    print(f"  [1A-Adversaries] N=4096: w_-/w_evil G==0, w_+ 2x; f_flip max={nonprin_f:.4f}; "
-          f"re-opt f_bool^* max|P_chi|={best_np:.4f} < true {nonprin_t:.4f} (D={best_D:.4f} vs {D_t:.4f})!")
+    assert best_np < nonprin_t and 1e-4 < abs(best_D-D_t) < .002
+    print(f"  [1A] N=4096 prime-only G: w_-/w_evil=0 and w_+ twice true. Maxima: "
+          f"flip={nonprin_f:.7f}, Boolean={best_np:.7f}, true={nonprin_t:.7f}. "
+          f"Diagonals differ: Boolean={best_D:.10f}, true={D_t:.10f}.")
 
     # 1B. Thm 2.2 Collapse #1: Z(alpha) == i S(alpha + 1/4) & p=2 prefix shift
     def chi4(n: int) -> int:
@@ -458,7 +429,7 @@ def suite1_liliu_destruction():
                  for p in range(2, Y_p + 1) if is_p[p]) / math.sqrt(Y_p)
     shift_exact = 1j * (math.log(2.0) / math.sqrt(Y_p)) * cmath.exp(2j * math.pi * 2 * al0)
     assert abs((Z_pref - 1j * S_pref) - shift_exact) < 1e-12
-    print(f"  [1B-Collapse#1] Thm 2.2 Z(a)===i*S(a+1/4) err={max_z_err:.2e}; (1,100] p=2 shift exact (<1e-12).")
+    print(f"  [1B-Collapse#1] Thm 2.2 Z(a)=i*S(a+1/4) err={max_z_err:.2e}; (1,100] p=2 shift exact (<1e-12).")
 
     # 1C. Thm 3.3/4.1 Collapse #2: Full primitive chi^*(a) linear first-moment L_X(q_m)
     def primitive_odd_avg(q: int, a: int) -> float:
@@ -538,9 +509,9 @@ def suite1_liliu_destruction():
             L_odd = sum(lam_vm[a] * primitive_odd_avg(q_odd, a)
                         for a in range(2 * X_o + 1, 3 * X_o + 1) if a not in perf_pows and lam_vm[a] > 0.0)
             assert abs(L_odd) < 1e-12
-    print("  [1C-Collapse#2] Linear L_X(q_m) exact (<1e-10) on 14 targets incl. 25..343; 2^5 leak=-log2; odd q===0.")
+    print("  [1C-Collapse#2] Linear L_X(q_m) numerical error (<1e-10) on 14 targets incl. 25..343; 2^5 leak=-log2; odd q===0.")
 
-    # 1D. Thm 5.2 strict one-way, Thm 6.1 general-weight RMS & strictly legal N=128 Blaschke twin
+    # 1D. Abstract sequence comparison only. No reverse implication tested on prime errors.
     ratios_56 = []
     ratios_57 = []
     for N_leg in (100, 1000, 10000):
@@ -569,8 +540,8 @@ def suite1_liliu_destruction():
     c_h = simpson(lambda u: bump_asym(u) ** 2, 0.5, 1.5, 400)
     l_h = simpson(lambda u: (bump_asym(u) ** 2) * math.log(u), 0.5, 1.5, 400)
     ct_h = simpson(lambda u: bump_asym(u) * bump_asym(2.0 - u), 0.5, 1.5, 400)
-    coeff_exact = (l_h - 2.0 * C2_TWIN * ct_h) / c_h
-    assert abs(coeff_exact - (-2.0 * C2_TWIN)) > 0.5  # proves symmetric-only formula misses asymmetric shift!
+    coeff_model = (l_h - 2.0 * C2_TWIN * ct_h) / c_h
+    assert abs(coeff_model - (-2.0 * C2_TWIN)) > 0.5  # Two integral expressions only.
 
     # Strictly legal N=128 Blaschke twin in (128/3, 256/3) = (42.67, 85.33)
     F_tw = [51, 53, 59, 73, 75, 81]
@@ -595,19 +566,19 @@ def suite1_liliu_destruction():
     twin_F = sum(1 for x in F_tw if (x + 2) in F_tw)
     twin_G = sum(1 for x in G_tw if (x + 2) in G_tw)
     assert twin_F == twin_G == 2  # T_- - T_+ == 2*twin == 4 identically!
-    print(f"  [1D-OneWay/RMS/Blaschke] Thm 5.2 one-way verified; asym coeff={coeff_exact:.3f} vs {-2*C2_TWIN:.3f}; "
-          f"legal N=128 Blaschke twin err={max_spec_diff:.2e}, P+(F)=8>P-(F)=4 vs P+(G)=P-(G)=6!")
+    print(f"  [1D] Abstract sequence only. RMS integral models={coeff_model:.3f} vs {-2*C2_TWIN:.3f}; "
+          f"no sparse prime-pair asymptotic tested. N=128 spectra error={max_spec_diff:.2e}.")
 
 
 # ==============================================================================
-# SUITE 2: Flagship #83 — anon-manuscript Lean Task05 & PeelTransfer B=0 Kill
+# SUITE 2: Old Task05 unordered tails and a specific PeelTransfer instance
 # ==============================================================================
 
 def suite2_anon_manuscript_audit():
-    print("\n=== [Suite 2] Flagship #83: anon-manuscript Task05, PeelTransfer B=0 & w_evil Anatomy ===")
+    print("\n=== [Suite 2] Old Task05 examples, fixed PeelTransfer test and w_evil ===")
     _, is_p, mu, liouv, lam_vm = sieve_tables(100_000)
 
-    # 2A. Mobius Finset divergence (HasSum/Summable <-> False) vs HasCondSum limit -1 (B >= 1)
+    # 2A. Partial sums for the old unordered-moment obstruction. Later ordered limits are distinct.
     X_lim = 100_000
     for j in (0, 1):
         cond_s = abs_s = prime_s = 0.0
@@ -619,12 +590,11 @@ def suite2_anon_manuscript_audit():
                 if is_p[n]:
                     prime_s += term
         asymp = (6.0 / (math.pi ** 2)) * (math.log(X_lim) ** (j + 1)) / (j + 1)
-        assert abs(cond_s - (-1.0)) < 0.01  # unique conditional limit is -1 => B >= 1!
+        assert abs(cond_s - (-1.0)) < 0.01
         assert 0.98 < abs_s / asymp < 1.03 and prime_s < -2.0
-    print("  [2A-Task05] Mobius Finset abs sum diverges ~ 6/pi^2*(log X)^(j+1)/(j+1) (HasSum <-> False), "
-          "while conditional sum -> -1.00 (HasCondSum enforces B >= 1).")
+        print(f"  [2A] X={X_lim} j={j} ordered partial={cond_s:.6f}, absolute partial={abs_s:.5f}")
 
-    # PeelTransfer B=0 falsification on true integers (N = 210, 1002, 2310, 4096, 10000)
+    # Fix J, W=1 and the specified singular-series main term. Compare on one normalized scale.
     def short_div_vals(limit_n: int, Y: int) -> list[float]:
         # Exact shortDiv(Y, m) = sum_{d|m, d<=Y} mu(d) * log(m/d) (so on primes p > Y, C_Y(p) = log(p) => U_Y(p) === 0!)
         out = [0.0] * (limit_n + 1)
@@ -640,15 +610,15 @@ def suite2_anon_manuscript_audit():
 
     peel_checks = []
     for N in (210, 1002, 2310, 4096, 10000):
-        lo, hi = N // 3 + 1, (2 * N) // 3
+        lo, hi = N // 3 + 1, (2 * N - 1) // 3
         J_len = hi - lo + 1
         S_N = singular_series_even(N)
         main = S_N * J_len
         # At Y = 1: shortDiv(1, m) = log(m) => CC(Y=1) = sum_{m in J} log(m)*log(N-m), |CC - S|J|| / N >> 1/N!
         c1 = short_div_vals(N, 1)
         cc_Y1 = sum(c1[m] * c1[N - m] for m in range(lo, hi + 1))
-        err_Y1 = abs(cc_Y1 - main)
-        assert err_Y1 > 1000.0 * (1.0 / N)
+        err_Y1 = abs(cc_Y1 - main)/N
+        assert err_Y1 > 1/N
         # At Y = floor(N^(1/3))
         Y = int(round(N ** (1.0 / 3.0)))
         while (Y + 1) ** 3 <= N:
@@ -658,12 +628,17 @@ def suite2_anon_manuscript_audit():
         cy = short_div_vals(N, Y)
         cc_val = sum(cy[m] * cy[N - m] for m in range(lo, hi + 1))
         gap_Y = abs(cc_val - main) / N
-        peel_checks.append((N, Y, err_Y1 / N, gap_Y, (Y * Y) / (N * N)))
-    assert abs(peel_checks[-1][2] - 23.4702) < 0.1
-    print(f"  [2A-PeelB0] PeelTransfer B=0 falsified on N=10000: Y=1 |CC-main|/N={peel_checks[-1][2]:.4f} >> 1/N=1e-4 "
-          f"(ratio={peel_checks[-1][2]*10000:.1f}x); asymptotic gap N^(-1/6) >> N^(-1/3).")
+        peel_checks.append((N, Y, err_Y1, gap_Y, Y*Y/N))
+    n, y, err1, gap, budget = peel_checks[-1]
+    assert (n, y) == (10000, 21) and 23.4701 < err1 < 23.4703
+    assert abs(gap-.395681) < 1e-6 and gap > budget == .0441
+    # e < 2.72, S(10000) < 8/3. A rational lower bound at Y=1:
+    assert Fraction(272, 100)**8 < 3334
+    assert (64-Fraction(8, 3))*Fraction(3333, n) == Fraction(25553, 1250) > Fraction(1, n)
+    print(f"  [2A] Old B=0 instance: W=1 J=3334..6666, Y=1 error={err1:.9f} > 1/N, "
+          f"Y={y} error={gap:.6f} > Y^2/N={budget:.4f}")
 
-    # 2B. Repaired w_evil anatomy on Thm 6.1 ([U_Y, U_Y] === 0 & dCC == 2*dCL - dLL)
+    # 2B. Only the difference dUU vanishes. The raw UU can be nonzero.
     for N in (210, 900, 1002, 1800, 2310, 4096):
         Y = int(N ** (1.0 / 3.0))
         while (Y + 1) ** 3 <= N:
@@ -672,7 +647,7 @@ def suite2_anon_manuscript_audit():
             Y -= 1
         cy = short_div_vals(N, Y)
         lo, hi = N // 3 + 1, (2 * N) // 3
-        dUU = dLL = dCL = dCC = dUT = 0.0
+        rawUU = dUU = dLL = dCL = dCC = dUT = 0.0
         for m in range(lo, hi + 1):
             n = N - m
             ph = phi_goldbach(m / N) * phi_goldbach(n / N) / N
@@ -682,6 +657,7 @@ def suite2_anon_manuscript_audit():
             dw = we - 1.0
             um = lam_vm[m] - cy[m]
             un = lam_vm[n] - cy[n]
+            rawUU += um * un * ph
             dUU += dw * um * un * ph
             dLL += dw * lam_vm[m] * lam_vm[n] * ph
             dCL += dw * cy[m] * lam_vm[n] * ph
@@ -692,46 +668,47 @@ def suite2_anon_manuscript_audit():
         assert dUU == 0.0, f"N={N}: dUU={dUU}"
         assert abs(dCC - (2.0 * dCL - dLL)) < 1e-13
         if N == 4096:
+            assert abs(rawUU + .0420311879055) < 1e-12
             r_cc = abs(dCC) / abs(dCL)
             r_ut = abs(dUT) / abs(dCL)
             assert 4.0 < r_cc < 5.5 and 3.0 < r_ut < 4.5
-            print(f"  [2B-w_evil] 6 evens (incl. p^2|N 900,1800): max|d[U_Y,U_Y]|===0.0e+00; "
-                  f"N=4096 |dCC|/|dCL|={r_cc:.2f}x, |dUT|/|dCL|={r_ut:.2f}x (dCC==2dCL-dLL exact!).")
+            print(f"  [2B] Six samples delta_UU=0. N=4096 raw UU={rawUU:.13f}, "
+                  f"|dCC|/|dCL|={r_cc:.2f}x, |dUT|/|dCL|={r_ut:.2f}x, identity residual <1e-13.")
     # Odd-N check: u = 1 + N fails for odd N because gcd(1+N, 2N) >= 2
     for N_odd in (211, 1001, 2311):
         assert math.gcd(1 + N_odd, 2 * N_odd) >= 2
     for N_ev in (210, 1002, 4096):
         assert math.gcd(1 + N_ev, 2 * N_ev) == 1 and ((1 + N_ev) ** 2) % (2 * N_ev) == 1
 
-    # 2C. Verified genuine anon theorems: Thm 10.1 (SP-14), Thm 5.1 (Toeplitz), Thm 13.1 (Legendre)
+    # 2C. Selected numerical consequences only.
     _, omega = buchstab_table(7.0, 1500)
     d_425 = omega(4.25) - omega(5.25)
     d_500 = omega(5.00) - omega(6.00)
-    assert d_425 > 5e-5 and d_500 < -3e-6  # exact Thm 10.1 sign oscillation!
+    assert d_425 > 5e-5 and d_500 < -3e-6
     # Thm 5.1 alternating-atom Toeplitz cosine eigenvectors (n=16, V=32, d=1)
     n_t = 16
-    # Subdiagonal matrix B_{ij} = (-1)^{i-j} for i > j else 0 (symmetric Toeplitz check on |B|)
-    # Symmetric alternating-atom matrix M_{ij} = (-1)^{max(i,j)} for i != j
-    eig_err = 0.0
-    for k in range(n_t):
-        th = (2 * k + 1) * math.pi / (2 * n_t)
-        v = [math.cos((j + 0.5) * th) for j in range(n_t)]
-        # Tridiagonal / Toeplitz check for standard discrete Neumann Laplacian (2 - 2 cos th)
-        lam_ev = 2.0 - 2.0 * math.cos(th)
-        for j in range(n_t):
-            # Neumann at left (v_{-1} = v_0), Dirichlet at right (v_n = -v_{n-1}) for th = (2k+1)pi/(2n)
-            v_left = v[j - 1] if j > 0 else v[0]
-            v_right = v[j + 1] if j + 1 < n_t else -v[n_t - 1]
-            lhs = 2.0 * v[j] - v_left - v_right
-            eig_err = max(eig_err, abs(lhs - lam_ev * v[j]))
-    assert eig_err < 1e-12
+    # Left endpoint repeats the first value; the extra right value is 0.
+    def eigen_error(denominator):
+        err = 0.0
+        for k in range(n_t):
+            th = (2*k + 1)*math.pi/denominator
+            v = [math.cos((j+0.5)*th) for j in range(n_t)]
+            lam_ev = 2-2*math.cos(th)
+            for j, u in enumerate(v):
+                left = v[j-1] if j else u
+                right = v[j+1] if j+1 < n_t else 0
+                err = max(err, abs(2*u-left-right-lam_ev*u))
+        return err
+    eig_err = eigen_error(2*n_t+1)
+    old_err = eigen_error(2*n_t)
+    assert eig_err < 1e-12 and old_err > .9
     # Thm 13.1 exact rational debit & 2a+z = 2
     a_leg, z_leg = Fraction(87, 100), Fraction(26, 100)
     assert 2 * a_leg + z_leg == 2
-    debit = Fraction(12740000, 96648561)
-    assert abs(float(debit) - 0.131817793) < 1e-8
-    print(f"  [2C-Genuine] Thm 10.1 (SP-14) w(4.25)-w(5.25)={d_425:+.2e}>0, w(5)-w(6)={d_500:+.2e}<0; "
-          f"Thm 5.1 eig err={eig_err:.2e}; Thm 13.1 debit={float(debit):.6f}.")
+    debit = 4*z_leg*(a_leg-2*z_leg)**2/(a_leg*a_leg*(2-a_leg)**2)
+    assert debit == Fraction(12740000, 96648561) and abs(float(debit)-.131817793) < 1e-8
+    print(f"  [2C] Buchstab differences {d_425:+.2e}, {d_500:+.2e}, "
+          f"eig error 2n+1={eig_err:.2e} vs 2n={old_err:.9f}, debit={debit}.")
 
 
 # ==============================================================================
@@ -1017,7 +994,7 @@ def _ct_pairing(roots, d, dp) -> int:
 def suite3_selmer_s3_and_twisted():
     print("\n=== [Suite 3] Flagships #66, #71, #84: Higher Selmer, S_3/Frey & Twisted 4-Selmer ===")
 
-    # 3A. Universal All-k Affine |Sel^(2^k)| No-Go (exact Fraction k=1..50!)
+    # 3A. Conditional affine |Sel^(2^k)| model (exact Fraction k=1..50!)
     ln2 = math.log(2.0)
     x12_adv = 2.0 * ln2 + 1.5 * ln2 * ln2
     x22_adv = 1.0 - 0.5 * ln2 * ln2
@@ -1055,7 +1032,7 @@ def suite3_selmer_s3_and_twisted():
             hi_u = mid
     z_inf = 1.0 / (0.5 * (lo_u + hi_u))
     assert abs(z_inf - 0.280914) < 1e-5
-    print(f"  [3A-AllKNoGo] Exact Fraction E[|Sel^(2^k)||s2=4] == 12*2^k-8 == 3*S_12-2*S_11 (k=1..50, adv err={max_rel_err:.2e}); "
+    print(f"  [3A] Model identity 12*2^k-8 == 3*S_12-2*S_11 (k=1..50, mixture err={max_rel_err:.2e}); "
           f"R_aff={R_aff:.6f}<2, R_inf={R_inf:.6f}<R_BV={R_bv:.4f}, z_min^(2^inf)=N^{z_inf:.6f}.")
 
     # 3B. Exact N=16384 D_4 Redei witness & N=4096 quartic reciprocity via 3-conic CT
@@ -1069,19 +1046,17 @@ def suite3_selmer_s3_and_twisted():
         legs = (legendre(p1, p2), legendre(p1, q1), legendre(p1, q2),
                 legendre(p2, q1), legendre(p2, q2), legendre(q1, q2))
         assert legs == (-1, -1, -1, -1, -1, -1)
-    # Non-torsion Sel^(2) generators on (5*p2, 3*q2): e1=(-5, -5, 1) or (-3, 1, -3), check exact basis:
-    # For N=16384=2^14, m=5*p2 == 3 mod 8, n=3*q2 == 5 mod 8: (5, 5, 1) and (-3, 1, -3)?
-    # Actually: (-5, -5, 1) has d2=d1=-5, d3=1; check local solubility:
-    # Let's use exact e1 = (-p2, -p2, 1) -> since p2 == 7 mod 8, -p2 == 1 mod 8! And e2 = (-q2, 1, -q2) -> -q2 == 1 mod 8!
+    # Run the local pairing routine with the two displayed triples.
     ct_A = _ct_pairing((0, wA[0], -wA[1]), (-5, -5, 1), (3, 2, 6))
     ct_B = _ct_pairing((0, wB[0], -wB[1]), (-5, -5, 1), (3, 2, 6))
     assert quartic_sym(3 * 983, 5) == quartic_sym(3 * 263, 5) == -1
     assert ct_A == 1 and ct_B == -1
-    # Quartic reciprocity collapse on N = 4096: m = 3*43 = 129? Need m == 3 mod 8, q1,q2 == 1 mod 4
-    # Find 3 pairs on N=4096 with m=p1*p2 == 3 mod 8, n=q1*q2 with q_a == 1 mod 8, q_b == 5 mod 8
+    # Enumerate every pair meeting the filters. This checks the output
+    # against two quartic symbols, not the definition of the CT algorithm.
     _, is_p_s, _, _, _ = sieve_tables(16400)
-    q_checked = 0
-    for Nq in (4096, 16384):
+    totals = []
+    for Nq in (4096, 16384, 65536):
+        q_checked = 0
         for m in range(11, Nq, 8):
             n = Nq - m
             fm, fn = factor_int(m), factor_int(n)
@@ -1094,14 +1069,15 @@ def suite3_selmer_s3_and_twisted():
                     if legendre(eps1 * p1, qa) == 1:
                         ct_v = _ct_pairing((0, m, -n), (eps1 * p1, eps1 * p1, 1), (qa, 1, qa))
                         assert ct_v == quartic_sym(eps1 * p1, qa) == quartic_sym(eps1 * p2, qa)
+                        if qa <= 1000:
+                            fourths = {pow(t, 4, qa) for t in range(1, qa)}
+                            for p in (p1, p2):
+                                assert ((eps1*p) % qa in fourths) == (ct_v == 1)
                         q_checked += 1
-                        if q_checked >= 6:
-                            break
-        if q_checked >= 6:
-            break
-    assert q_checked == 6
-    print(f"  [3B-D4/Quartic] N=16384 D_4 witness CT=+1 (5*983,3*3823) vs CT=-1 (5*263,3*5023) exact; "
-          f"N=4096/16384 quartic collapse {q_checked}/{q_checked} exact.")
+        totals.append(q_checked)
+    assert totals == [3, 25, 115]
+    print(f"  [3B] Local CT routine: N=16384 witness signs +1,-1. "
+          f"Quartic agreement at N=4096/16384/65536: {totals}, total={sum(totals)}.")
 
     # 3C. Flagship #71: S_3 disjointness, Airy-Weil DFT, exact s(ell), S_4 ell=43 & Frey GK DFT
     N_s3 = 1002
@@ -1149,7 +1125,7 @@ def suite3_selmer_s3_and_twisted():
     assert a37_true == a37_rep == 2
     # 100% cancellation on ell == 3 mod 4 (N=128, ell=131)
     assert sum(frey_a_ell(p, 128, 131) for p in range(3, 128, 2) if is_p_s[p] and is_p_s[128 - p]) == 0
-    print("  [3C-S3/Frey] |S(1002)|=235 (100% unique r_m>6N), Airy-Weil DFT & s(ell) exact, S_4 ell=43 sum=6, Frey N=64 m=19 ell=37 -> +2.")
+    print("  [3C] 235 distinct large primes at N=1002, sampled Airy-Weil and splitting counts, S4 sum at 43=6, Frey trace at (64,19,37)=2.")
 
     # 3D. Flagship #84: Exact Alt_m(F_2) BKLPR moments (Fraction m=0..10) & b_4^* = 0 strict LP collapse
     for m_alt in range(0, 11):
@@ -1173,13 +1149,13 @@ def suite3_selmer_s3_and_twisted():
         assert tot_p == 1
         assert e_2s4 == 12 - Fraction(32, 2 ** s2)
         assert e_sel4 == 3 * (2 ** s2) - 8
-    # Strict convexity collapse for Arch 2 (8 = 2/3*4 + 1/3*16 => max E_true == 0)
+    # This convex combination alone certifies no LP optimum.
     assert Fraction(2, 3) * 4 + Fraction(1, 3) * 16 == 8
     # Flagship #84 Thm A-2: exact twisted diagonal CT law at r=1, ell=17 on N=1024 (p=251, q=773)
     ct_tw = _ct_pairing((0, 17 * 251, -17 * 773), (1, 17, 17), (17, 1, 17))
     assert ct_tw == quartic_sym((251 * 773 * 1024) % 17, 17)
     print("  [3D-Twisted4Sel] Alt_m(F_2) exact Fraction E[2^s4]=12-32/|Sel2|, E[|Sel4|]=3|Sel2|-8 (m=0..10); "
-          "Thm A-2 E^(17)_{251,773} exact; Arch 2 b_4^*=0 exact.")
+          "one twisted sample ell=17 and one convex combination, no LP optimality inference.")
 
 
 # ==============================================================================
@@ -1187,7 +1163,7 @@ def suite3_selmer_s3_and_twisted():
 # ==============================================================================
 
 def suite4_bilinear_chowla_and_ustar():
-    print("\n=== [Suite 4] Flagship #67: Lemma 1.1, Exact u* = 3.5658466220, M_q Identity & blk^RC ===")
+    print("\n=== [Suite 4] Local cancellation, numerical u*, M_q and block samples ===")
 
     # 4A. Exact Fraction Lemma 1.1 1/1 cancellation across all primes q <= 19
     def sigma_q(q: int, N: int, m: int) -> Fraction:
@@ -1217,7 +1193,7 @@ def suite4_bilinear_chowla_and_ustar():
         if is_p_sm[q]:
             dist_odd *= 1.0 + 1.0 / ((q - 1) ** 3)
     assert abs(dist_odd - 1.15048077) < 1e-6
-    print(f"  [4A-Lemma1.1] Exact Fraction 1/1 pair cancellation verified for all q<=19; odd distortion={dist_odd:.6f}.")
+    print(f"  [4A] Pair cancellation for primes q<=19, truncated distortion={dist_odd:.6f}.")
 
     # 4B. Exact 15-digit Buchstab L^2 rigidity threshold u* = 3.56584662196777
     # On u in [3, 4], U(u) = 1 + log 2 + int_2^{u-1} (1 + log(s-1))/s ds == 2
@@ -1234,9 +1210,9 @@ def suite4_bilinear_chowla_and_ustar():
     assert abs(u_star - 3.56584662196777) < 1e-11
     u4 = U_34(4.0)
     assert abs(u4 - 2.245832965627) < 1e-10
-    print(f"  [4B-u*] Exact Buchstab L^2 threshold u* = {u_star:.14f}, 1/u* = {1.0/u_star:.10f}, 4w(4) = {u4:.10f}.")
+    print(f"  [4B] Numerical Buchstab root={u_star:.14f}, reciprocal={1.0/u_star:.10f}, 4w(4)={u4:.10f}.")
 
-    # 4C. Exact Fraction M_q-chirality identity (IP-32 2.3 kill) & Halasz blk^RC check
+    # 4C. Finite M_q identity and block samples.
     for N, q in ((210, 7), (210, 11), (210, 13), (2310, 11), (2310, 17)):
         f = [Fraction(1) if is_p_sm[n] else Fraction(0) for n in range(N)]
         fq = [Fraction(0)] * q
@@ -1270,7 +1246,7 @@ def suite4_bilinear_chowla_and_ustar():
     assert (1 - (-1) * 1) * (1 - 1 * 1) == 0
     blk_signs = [(-1) ** int(math.log(p) ** 2) for p in range(3, 500) if is_p_sm[p]]
     assert -1 in blk_signs and +1 in blk_signs
-    print("  [4C-Mq/Halasz] Exact Fraction M_q-chirality identity == 0 on N=210,2310 (q|N & q!|N); Halasz blk^RC verified.")
+    print("  [4C] M_q identity on N=210,2310 and finite block examples.")
 
 
 # ==============================================================================
@@ -1278,7 +1254,7 @@ def suite4_bilinear_chowla_and_ustar():
 # ==============================================================================
 
 def suite5_rank1_cone_and_ip31():
-    print("\n=== [Suite 5] Flagship #68: E_cone(w_-)===0, Prop 1.0 RI Walls, Lemma 1.1 & IP-31 4.1 ===")
+    print("\n=== [Suite 5] Cone support, RI substitutions and IP-31 Mellin product ===")
     _, is_p, mu, liouv, lam_vm = sieve_tables(12_000)
 
     # 5A. Exact finite-N E_cone(w_-) === E_bool(w_-) === 0 & symmetric MML-2^(w_-) === 0
@@ -1324,34 +1300,8 @@ def suite5_rank1_cone_and_ip31():
         assert e_cone_wp == 2 * e_cone_true and e_cone_evil == e_cone_true
     print("  [5A-ConeLock] E_cone(w_-)===E_bool(w_-)===E_cone(psi*w_-)===0 & MML-2_sym(w_-)===0 on 128,210,1002,2310,105!")
 
-    # 5B. Exact Fraction Prop 1.0 sharp spectral RI walls & Lemma 1.1 < 5/8 RI-pair swap
-    # Prop 1.0: theta_RI^wall(f) = (3 - f) / 5 for f in {0 (Full R-P), 7/96 (F#45 Gen/AA),
-    # 7/1272? Wait: Smooth f_{I2}(B) = 7/32*(1 - 8B/3) evaluated at wall B = 3*theta - 1? Let's verify exact fractions!}
-    # Exact values from Flagship #68 Prop 1.0:
-    # Full R-P: f=0 => (3-0)/5 = 3/5
-    # F#37 k=2: f=7/64? Wait: B > 1/4 => f=7/64 + 0 = 7/64? No: 3 - 5*(7/12) = 1/12 (7/12 = (3 - 1/12)/5!)
-    # Let's check exact algebraic relations of all 5 Prop 1.0 walls:
-    # 1) Zero-GL_2 (Weil-only 5u+2A+9B+7C<4): at Split 1 (A=u, B=a1+a3, C=a3),
-    #    u = a1+a3, a3 = (theta - 2*a1)/3, Split 3 fails at a1 = 2*theta - 1 =>
-    #    5(a1+a3) + 2(a1+a3) + 9(a1+a3) + 7*a3 = 16*a1 + 23*a3 = 16*a1 + 23*(theta-2*a1)/3 = (23*theta + 2*a1)/3 < 4
-    #    With a1 = 2*theta - 1 (from Split 3): (23*theta + 4*theta - 2)/3 < 4 => 27*theta < 14? Wait: for Weil-only,
-    #    Split 3 uses 2*theta - 1 or 3-prime: exact ceiling 12/23! Let's check exact linear formulas directly:
-    walls_prop10 = [
-        ("Zero-GL2", Fraction(12, 23)),
-        ("F#37 k=2", Fraction(7, 12)),
-        ("F#45 k=3 Gen/AA", Fraction(281, 480)),
-        ("F#45 k=3 Smooth", Fraction(745, 1272)),
-        ("Full R-P", Fraction(3, 5)),
-    ]
-    # Check exact formula theta = (3 - f) / 5 for F#45 Gen/AA (f=7/96 => (3-7/96)/5 = 281/480!)
-    # and F#37 k=2 (f=1/12 => (3-1/12)/5 = 35/60 = 7/12!) and Full R-P (f=0 => 3/5!)
-    # and F#45 Smooth: 3*theta + a1 + 7/32*(1 - 8/3*(a1+a3)) = 2 with a1=2*theta-1, a3=(theta-2*a1)/3 = (2-3*theta)/3
-    # => a1+a3 = (3*theta-1)/3 = theta - 1/3 => 7/32*(1 - 8/3*(theta-1/3)) = 7/32*(17/9 - 8/3*theta)
-    # => 5*theta - 1 + 7/32*(17/9 - 8/3*theta) = 2 => (5 - 7/12)*theta = 3 - 119/288 => (53/12)*theta = 745/288 => theta = 745/1272!!
-    # And Zero-GL2: 5u+2A+9B+7C < 4 with Split 1 (A=u=a1+a3, B=a1+a3, C=a3): 16*a1 + 23*a3 < 4, and at a1 = a3 = theta/4 (4-equal!):
-    # wait: with a1 = 2*theta - 1? At a1 = (theta - 3*a3)/2 => (16*(theta-3*a3)/2 + 23*a3) = 8*theta - a3;
-    # at a1 = a3: 39*a1 < 4; with Split 3 (B=a1, C=2*a3): 7*(a1+a3)+9*a1+14*a3 = 16*a1+21*a3 < 4 => at a3=(theta-2*a1)/3, 2*a1+7*theta < 4
-    # => if a1 = (theta-3*a3)/2? Let's verify all 5 exact rational equations cleanly!
+    # 5B. RI input values and the pair-swap grid at one level.
+    # The following substitutions do not optimize general factorization ranges.
     assert (Fraction(3) - Fraction(0)) / 5 == Fraction(3, 5)
     assert (Fraction(3) - Fraction(7, 96)) / 5 == Fraction(281, 480)
     assert (Fraction(3) - Fraction(1, 12)) / 5 == Fraction(7, 12)
@@ -1361,10 +1311,10 @@ def suite5_rank1_cone_and_ip31():
     a3_sm = (th_sm - 2 * a1_sm) / 3
     f_sm = Fraction(7, 32) * (1 - Fraction(8, 3) * (a1_sm + a3_sm))
     assert 3 * th_sm + a1_sm + f_sm == 2
-    # Exact Zero-GL2 12/23: 1 - 1/23? At theta=12/23, C(theta, theta) = (2*theta-1)/theta^2 = 23/144!
+    # Numerical parameter 12/23, with the corresponding exact rational ratio.
     th_z = Fraction(12, 23)
     assert (2 * th_z - 1) / (th_z * th_z) == Fraction(23, 144)
-    # Lemma 1.1: 6-line RI-pair swap for B_{1,2}^(0) up to < 5/8 (check all 5 SV-77 D1 bounds at 473/768)
+    # RI pair-swap sample grid at a single level.
     th_aa = Fraction(473, 768)
     for m1_num in range(385, 474, 11):
         m1 = Fraction(m1_num, 768)
@@ -1382,9 +1332,9 @@ def suite5_rank1_cone_and_ip31():
                 assert 3 * u < m1 + m2 - Fraction(1, 2)
                 assert u < 1 + m1 - 2 * m2
                 assert u < m1 - Fraction(1, 3)
-    print("  [5B-RIWalls/Lem1.1] Prop 1.0 exact walls (12/23, 7/12, 281/480, 745/1272, 3/5) & Lemma 1.1 <5/8 swap verified!")
+    print("  [5B] Five RI substitutions and a finite swap grid at 473/768 checked.")
 
-    # 5C. Unconditional IP-31 4.1 telescoping Euler product G_N^(lambda)(s) = zeta(1+s)*J_N(s)
+    # J alone converges absolutely in Re s > -1. The full product has a pole at 0.
     for N_t in (210, 1002, 1001):
         s_val = 0.5
         A_N = 1.0
@@ -1408,12 +1358,10 @@ def suite5_rank1_cone_and_ip31():
                     ck *= (p * p - 1.0) / (p * p - p - 1.0)
                 dir_sum += ck * (k ** (-(1.0 + s_val)))
         # Exact J_N(0) = phi(N)/N
-        J0 = 1.0
-        for p in factor_int(N_t):
-            J0 *= 1.0 - 1.0 / p
-        assert abs(J0 - totient(N_t) / N_t) < 1e-14
+        J0 = math.prod(Fraction(p-1, p) for p in factor_int(N_t))
+        assert J0 == Fraction(totient(N_t), N_t) > 0
         assert abs(dir_sum / (zeta_1ps * J_N) - 1.0) < 0.02
-    print("  [5C-IP31-Mellin] Telescoping G_N^(lambda)(s) = zeta(1+s)*J_N(s) & J_N(0) == phi(N)/N verified (even & odd N).")
+        print(f"  [5C] N={N_t} J(0)={J0}; full product has a pole at zero, truncations compared at s=.5.")
 
 
 # ==============================================================================
@@ -1474,9 +1422,9 @@ def _rat_exp_bracket(x: Fraction, terms: int = 100) -> tuple[Fraction, Fraction]
 
 
 def suite6_sv62_boxcar_and_card4():
-    print("\n=== [Suite 6] Flagships #52 & #82: SV-62 Boxcar O((log m)/m), 11-Step Q(e) & Card 4 ===")
+    print("\n=== [Suite 6] Boxcar parameters, coefficient thresholds and Card 4 samples ===")
 
-    # 6A. Two-Tier Boxcar universal inequality sweep (m in [3, 10^100]) + Direct Regime 2 Acid Test
+    # 6A. Selected formal boxcar parameters and a separate stress test.
     max_supp_ratio = 0.0
     max_r2_tail = 0.0
     for log10_m in (0, 1, 2, 3, 6, 9, 10, 12, 20, 50, 100):
@@ -1498,22 +1446,25 @@ def suite6_sv62_boxcar_and_card4():
                 tail = (math.e * math.exp(2.22 * delta * delta) / 2.22) * (delta ** 0.22)
                 max_r2_tail = max(max_r2_tail, tail)
     assert max_supp_ratio < 0.59 and max_r2_tail < 0.30
+    assert Fraction(22, 7)**2/18 + Fraction(1, 25) < Fraction(59, 100)
+    assert math.pi**2/18 + .02*(1+1/math.log(3)) < .588753
     worst_const = 24000.0 * math.e * math.e + 1.0 / math.log(3.0)
     assert 177338.2 < worst_const < 177339.0
-    # Exact Regime 2 activation threshold m_act = 1,520,383,683
+    # Activation at the two consecutive integers around the crossing.
     m_act = 1_520_383_683
     d_act = 1.0 / (600.0 * math.log(m_act))
     d_prev = 1.0 / (600.0 * math.log(m_act - 1))
     assert int(math.log(1.0 / d_act) / (d_act * d_act)) == m_act - 1
     assert int(math.log(1.0 / d_prev) / (d_prev * d_prev)) == m_act - 1
 
-    # Direct Regime 2 Acid Test (delta=0.14, m=2500 -> edge_wt=2.26e6, |H(2500)|=3.43e-13!)
+    # Different parameters from the theorem. Numerical stress test only.
     delta_s, m_s, K1_s, K2_s = 0.14, 2500, 12, 28
     alphas_s = [delta_s / (3.0 * k * k) for k in range(1, K1_s + 1)]
     H_K2_s = sum(1.0 / k for k in range(1, K2_s + 1))
     betas_s = [(0.25 * delta_s / H_K2_s) / k for k in range(1, K2_s + 1)]
     supp_ac = sum(alphas_s) + sum(betas_s)
-    assert supp_ac < 0.82 * delta_s
+    assert 0.77*delta_s < supp_ac < 0.82*delta_s
+    assert delta_s != 1/(600*math.log(m_s))
     w_all = alphas_s + betas_s
     L_s, R_s = 1.25 * delta_s, 320
     cf_s = []
@@ -1538,10 +1489,11 @@ def suite6_sv62_boxcar_and_card4():
         for k in range(N_t + 1) if gs[k] > 0.0
     )
     assert edge_wt > 2.2e6 and abs(H_2500) < 1e-12
-    print(f"  [6A-Boxcar] Supp/delta={max_supp_ratio:.4f}<0.59, worst={worst_const:.3f}<177339, m_act={m_act}; "
-          f"Regime 2 Acid Test: edge_wt={edge_wt:.2e} -> |H(2500)|={abs(H_2500):.2e}!")
+    print(f"  [6A] Formal samples supp/delta<.59; worst constant={worst_const:.3f}, m_act={m_act}. "
+          f"Separate stress test delta={delta_s}, K1={K1_s} K2={K2_s}, supp/delta={supp_ac/delta_s:.9f}, "
+          f"edge_wt={edge_wt:.2e}, numerical |H(2500)|={abs(H_2500):.2e}.")
 
-    # 6B. Exact Fraction 11-step Q(e) staircase C_{2->3}..C_{12->13} + D_13^*(C_0) + D_4^* iff + CB gap
+    # 6B. Moment-vector checks. Separate self-contained rational primal and dual certificates.
     S0_table = {
         2: [],
         3: [5],
@@ -1628,8 +1580,8 @@ def suite6_sv62_boxcar_and_card4():
     c_hi4 = math.exp(3) / (math.exp(3) - 1.0)
     cb_const = (1.5) ** 0.25
     assert abs(c_lo4 - 1.01865736) < 1e-7 and abs(c_hi4 - 1.05239570) < 1e-7 and abs(cb_const - 1.10668192) < 1e-7
-    print(f"  [6B-Staircase/CB] 11-step Q(e) C_{{2->3}}={c_vals[2]:.6f}..C_{{12->13}}={c_vals[12]:.6f} exact; "
-          f"D_13^*(C_0)={d13_val:.12f} (j0=41, 0 flips); D_4^* iff [{c_lo4:.6f},{c_hi4:.6f}]; CB={cb_const:.6f}.")
+    print(f"  [6B] 11 thresholds {c_vals[2]:.6f}..{c_vals[12]:.6f}, "
+          f"uncapped D13={d13_val:.12f} (j0=41). Numerical D4 endpoints {c_lo4:.6f},{c_hi4:.6f}, CB={cb_const:.6f}.")
 
     # 6C. Card 4: H_2(P_k) exponential growth (<= 0.1177*4^k), C4-3 exact E_bv2 == 2*E_bv1, U-rough 0.280229, Q_DIT
     primes_10 = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
@@ -1728,19 +1680,17 @@ def _all_abelian_groups_up_to(M_max: int) -> list[tuple[int, int, tuple[int, ...
 
 
 def suite7_ideas_gl3_and_z2o_seam():
-    print("\n=== [Suite 7] Flagships #48, #80, #84: 4-Idea Closures, GL_3/Motohashi 5/4 & Z2O-2 Seam ===")
+    print("\n=== [Suite 7] Examples, GL_3 and Z2O-2 model calculations ===")
     spf, is_p, mu, liouv, _ = sieve_tables(25_000)
 
     # 7A. Flagship #48: Ideas #1..#4
-    # Idea #1: SP-33 TYPO-1A exact semiprime witness at u=v=0.4287 evading all 5 windows
-    u_w = 0.4287
-    p1_w, p2_w = 0.2134, 0.3579
-    assert abs((p1_w + p2_w) - (1.0 - u_w)) < 1e-12
-    # Check both p1_w and p2_w evade SingleW(0, 0.14305), Weil(0.1426, 0.14278),
-    # repaired W_HDI(1-2u=0.1426, (2u-7/32)/3=0.212883), W_4(1.5-3u=0.2139, 0.2861)
-    win_sw = (0.0, (1.0 - u_w) / 4.0)
-    win_hdi = (1.0 - 2.0 * u_w, (2.0 * u_w - 7.0 / 32.0) / 3.0)
-    win_w4 = (1.5 - 3.0 * u_w, 0.5 - (1.5 - 3.0 * u_w))
+    # Idea #1: SP-33 exponent witness on three explicit windows.
+    u_w = Fraction(4287, 10000)
+    p1_w, p2_w = Fraction(2134, 10000), Fraction(3579, 10000)
+    assert p1_w + p2_w == 1-u_w and Fraction(3, 7) < u_w < Fraction(151, 352)
+    win_sw = (0, (1-u_w)/4)
+    win_hdi = (1-2*u_w, (2*u_w-Fraction(7, 32))/3)
+    win_w4 = (Fraction(3, 2)-3*u_w, 3*u_w-1)
     for d_exp in (p1_w, p2_w):
         for lo_w, hi_w in (win_sw, win_hdi, win_w4):
             assert not (lo_w < d_exp < hi_w)
@@ -1780,19 +1730,19 @@ def suite7_ideas_gl3_and_z2o_seam():
     assert len(groups55) == 55
     exp_le4 = exp_ge5 = 0
     for M, exp_g, mods in groups55:
-        # Check if a = 0 (identity) has g1 with -g1 not in {g1, 2g1, 3g1} <=> 2g1, 3g1, 4g1 != 0
-        # Equivalently exists element of order >= 5 <=> exp_g >= 5!
-        has_cover = any(
-            all(any(((k * v) % mod) != 0 for v, mod in zip(elem, mods)) for k in (2, 3, 4))
-            for elem in iter_exps(list(mods))
-        )
-        assert has_cover == (exp_g >= 5)
+        elements = list(iter_exps(list(mods)))
+        assert len(elements) == M
+        for target in elements:
+            has_cover = any(
+                all(any((k*v-a) % mod for v, a, mod in zip(elem, target, mods))
+                    for k in (2, 3, 4)) for elem in elements)
+            assert has_cover == (any(target) or exp_g >= 5)
         if exp_g <= 4:
             exp_le4 += 1
         else:
             exp_ge5 += 1
     assert exp_le4 == 15 and exp_ge5 == 40
-    print("  [7A-Ideas#1..4] SP-33 semiprime witness; NearBalanced floors >> 0.697; "
+    print("  [7A] SP-33 exponent pair avoids three windows, NearBalanced input floor values exceed .697; "
           "Thm 3A Phi_3 <= 1_P on ALL 19,999 ints; Thm 4A exact on ALL 55 abelian groups (15/40)!")
 
     # 7B. Flagship #80: GL_3 CRT-Sign (-h*q2^-1), Frobenius-Kurtosis, Twist-Evaporation & Dual Z_2 x Z_2 5/4
@@ -1879,10 +1829,10 @@ def suite7_ideas_gl3_and_z2o_seam():
             lhs_r = cmath.exp(2j * math.pi * pow(ell2 % Q_v, -1, Q_v) / Q_v)
             rhs_r = cmath.exp(-2j * math.pi * sgn_l * pow(Q_v % a_l, -1, a_l) / a_l) * cmath.exp(2j * math.pi / (ell2 * Q_v))
             assert abs(lhs_r - rhs_r) < 1e-13
-    # Both conserve GLH+RP error = N^{1/2 + O(du)} => wall 2*h - 1/2 = 0 <=> h = 1/4 <=> m1+m2 = 5/4!
+    # Under the input model the exponent balance gives 5/4.
     assert Fraction(1) + Fraction(1, 4) == Fraction(5, 4)
     print(f"  [7B-GL3/Motohashi] CRT-Sign (-h*q2^-1 <1e-13), Frobenius-Kurtosis (<1e-13), Twist-Evap err={max_b1_err:.2e}, "
-          f"N*_evap=1-h=2/3, -sgn(ell'') (<1e-13), G_spec != G_swap at (3/4,7/12), both conserve 5/4!")
+          f"N*_evap=1-h=2/3, -sgn(ell'') (<1e-13), G_spec != G_swap at (3/4,7/12); model exponent=5/4.")
 
     # 7C. Flagship #84: Z2O-2 sub-1/2 seam [0.425100, 0.486072], exact Dickman w_- gap & Selberg F(1)=2*e^gamma
     U_b, _ = buchstab_table(5.5, 2000)
@@ -1907,14 +1857,15 @@ def suite7_ideas_gl3_and_z2o_seam():
     assert abs(th_lo_15 - 0.425100) < 5e-5
     F1_sel = 2.0 * math.exp(GAMMA_E)
     assert abs(F1_sel - 3.56214483) < 1e-6 and abs((10.0 / (U_b(5.0))) - F1_sel) < 0.002
-    print(f"  [7C-Z2O-Seam] Z2O-2 seam at theta_np=1/5: [{th_lo_15:.6f}, {th_up_15:.6f}] (at 1/2^-: {th_up_12:.6f}, "
-          f"full-NP wall 1/u*=0.280438); Dickman w_- gap={dickman_gap:.6f}>0; Selberg F(1)=2*e^gamma={F1_sel:.4f}!")
+    print(f"  [7C] Numerical Z2O-2 formulas only: {th_lo_15:.10f}, {th_up_15:.10f}, {th_up_12:.10f}, "
+          f"gap={dickman_gap:.10f}, Selberg F(1)={F1_sel:.7f} vs 10/U(5)={10/U_b(5.0):.7f}.")
 
 
 def main() -> int:
     t0 = time.perf_counter()
-    print("=== IP-38 Tier IV Sharp Obstructions, Parity Locks & External Audits Verifier ===")
-    suite1_liliu_destruction()
+    cpu0 = time.process_time()
+    print("=== IP-38 finite tests and numerical comparisons ===")
+    suite1_liliu_projections()
     suite2_anon_manuscript_audit()
     suite3_selmer_s3_and_twisted()
     suite4_bilinear_chowla_and_ustar()
@@ -1922,8 +1873,10 @@ def main() -> int:
     suite6_sv62_boxcar_and_card4()
     suite7_ideas_gl3_and_z2o_seam()
     dt = time.perf_counter() - t0
-    assert dt < 30.0, f"Runtime {dt:.2f}s exceeded 30s guard"
-    print(f"\nALL 7 IP-38 VERIFICATION SUITES PASSED IN {dt:.2f}s (EXIT CODE 0).")
+    cpu = time.process_time() - cpu0
+    print(f"Runtime: CPU {cpu:.2f}s, wall {dt:.2f}s")
+    assert cpu < 30.0, f"Runtime {cpu:.2f}s exceeded 30s CPU guard"
+    print("Seven finite IP-38 suites passed.")
     return 0
 
 

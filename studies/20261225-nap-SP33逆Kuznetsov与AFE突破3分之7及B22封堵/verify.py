@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-SP-33 Reverse-Kuznetsov + AFE Breakthrough Past 3/7 (179/13440, Zero Kim-Sarnak)
-and Decisive Settlement of 4 Unclaimed SP-33 / B22Separated Tier-A Proposals.
+SP-33 reverse-Kuznetsov + AFE exponent geometry (3/7, 179/13440)
+and finite tests of four SP-33 / B22Separated proposals.
+No spectral transfer or complete wing coverage is certified here.
 
 Author: nap
 License: Public Research Artifact (Zero-PII, pure Python 3 stdlib, offline, self-contained)
@@ -17,19 +18,19 @@ Suites:
      log-convexity, Reverse Kuznetsov h(t)=(t^2+1/4)e^{-t^2}, integer Hecke squaring (Delta, f_11),
      level-11 f_11 AFE & Mellin shift to Re(s)=1/2, Maass Gamma-ratio unitarity (Selberg kappa<=1/4),
      and full (p_X, p_A, p_B) Holder simplex optimality
-  3. Complete Unconditional Area Record Chain & 179/13440 Zero-KS Polygon (6 half-vertices,
+  3. Rational area chain & 179/13440 Zero-KS Polygon (6 half-vertices,
      94.66% of Ramanujan 2-prime ceiling 13/924, 7,021-point dense rational grid equality)
   4. Bilateral 2-Prime x 2-Prime Wall Audit (3/7 diagonal & 1/3 wing) + g-double-marked-patch
      alternatives (W_{2k}, fixed-q Weil/KSWX, wing slip, thm:DI12, bilateral W_HDI4_AFE,
-     Lichtman Prop 5.2, Bettin-Chandee, wing Vaughan->tau_3 vs Family (ii)/(iii) tau_4/tau_5)
+     Lichtman Prop 5.2, Bettin-Chandee, wing Vaughan countercell and tau_3 vs Family (ii)/(iii) tau_4/tau_5)
   5. Exhaustive Integer Bijections (400,001 ints each: 10-subbranch Complement-Greedy &
-     6-subbranch Gap-Free, 0 mismatches) + Honest Goldbach 1+1 0% Parity Erosion Check
+     6-subbranch Gap-Free, 0 mismatches) + finite composite-support invariance check
   6. B22 Covering Dual & Ramanujan Wide Arc (N^{2/21}): exact W_{a,d,N}(j;h) incl. prime powers,
      l1 period norm, Mertens decoupling, real even-N Parseval, and A^c / ghost-peak deficits
   7. B22 Smooth Barban-Vehov / Graham-Ford L^2: exact [T4] c0 invariance, U1-rough +0.63322 S(N)N
      transfer gap, smooth Vaughan identity, L2_shell/L2_hard scaling, Schatten-2k & real even-N B22
   8. B22 Kloosterman / GPY Orthogonal Residual: coprime-shell identity, sqrt(min(g,U)) sharpness,
-     Mellin slip & short-interval repair, 3x-18.45x supersession, 6-Kill Adversary Battery & A^c check
+     Mellin slip & short-interval repair, 4x-24.6x vs 1/96 (3x-18.45x vs 1/72), 6-Kill Adversary Battery & A^c check
 """
 
 import cmath
@@ -641,11 +642,11 @@ def run_suite2(tau):
 
 
 # ==============================================================================
-# SUITE 3: Complete Unconditional Area Chain & 179/13440 Record Polygon
+# SUITE 3: Rational area chain & 179/13440 Record Polygon
 # ==============================================================================
 
 def run_suite3():
-    print("=== SUITE 3: Unconditional SP-33 Area Chain & Zero-KS Record Polygon 179/13440 ===")
+    print("=== SUITE 3: SP-33 model area chain and polygon 179/13440 ===")
     theta_KS = F(7, 64)
 
     def make_5b_C(U1_terms):
@@ -701,7 +702,7 @@ def run_suite3():
     assert a_ram_5b == F(461, 35420)
     assert a_afe == F(179, 13440)
     assert a_afe_all == a_afe  # 0-KS W_HDI4_AFE strictly subsumes hp_wing, hp_sym, KS, A2B4!
-    assert a_afe > a_ram_5b    # Unconditionally beats conditional Ramanujan 5-branch polygon!
+    assert a_afe > a_ram_5b    # Compare the two polygons only.
     assert a_ceil == F(13, 924)
     assert a_ceil - a_afe == F(37, 49280)
 
@@ -709,7 +710,9 @@ def run_suite3():
         (F(1, 2), F(1, 2)), (F(1, 3), F(1, 2)), (F(5, 14), F(13, 28)),
         (F(2, 5), F(9, 20)), (F(13, 32), F(7, 16)), (F(3, 7), F(3, 7)),
     ]
+    assert poly_area(verts6) == F(179, 26880)
     assert 2 * poly_area(verts6) == a_afe
+    print(f"  [PASS] Half-square {poly_area(verts6)}, with reflection {a_afe}")
 
     def sat(hps, u, v):
         return all(a * u + b * v > c for a, b, c in hps)
@@ -788,7 +791,22 @@ def run_suite4():
     assert prop52_gap(F(2, 7), F(4, 15), F(1, 5), F(11, 105)) == F(2, 105) > 0
     assert F(17, 20) * (F(1, 7) + F(4, 7) + F(4, 7)) + F(1, 4) * F(4, 7) - (F(2) - F(6, 7)) == F(13, 140)
 
-    # 4.3 Wing 2-prime Vaughan -> tau_3 (HB86 1/2+1/82) vs Family (ii)/(iii) tau_4/tau_5 (+q^{1/12})
+    # A successful near-endpoint sample cannot imply uniform coverage.
+    u0, v0 = F(1,3), F(49,100)
+    pieces = F(7,40), F(19,120), F(1,3)
+    U0, V0 = F(17,100), F(9,100)
+    windows = [(1-u0-v0,F(1,4)),(F(3,2)-2*u0-v0,3*v0-1)]
+    assert F(20,41) < v0 < F(1,2) and 1-v0 < F(21,41)
+    assert pieces[0] > U0 and pieces[1] > V0
+    assert sum(pieces) == 1-u0 and sum(pieces[:2]) == u0
+    sums = [sum(x for i,x in enumerate(pieces) if mask & (1<<i)) for mask in range(1,7)]
+    assert sorted(sums) == sorted([F(7,40), F(19,120), u0, u0, F(61,120), F(59,120)])
+    assert all(x < lower or x > upper for x in sums for lower,upper in windows)
+    assert min(abs(x-y) for x in sums for w in windows for y in w) == F(1,600)
+    cutoff = max(1-u0-U0, F(3,2)-2*u0-V0-F(1,4))
+    assert cutoff == F(149,300) > v0
+    print("  [PASS] Wing counterexample: 6 proper subset sums miss both windows at v=49/100")
+    # Retain the original test near the endpoint and both other model families.
     delta, eta = F(1, 1000), F(1, 1000)
     u_w, v_w = F(1, 3) - delta, F(1, 2) - eta
     c_w = 1 - u_w
@@ -805,15 +823,15 @@ def run_suite4():
     assert F(7, 4) - F(5, 3) == F(1, 12)
 
     print("  [PASS] Alternatives settled: W_6(13/30), W_8(25/56), fixed-q Weil(11/23), KSWX(+5/64), wing slip(373/200 < 2)")
-    print("  [PASS] Bilateral 2p x 2p walls: DI12(-81/224 KS, -1/7 Ram), W_HDI4_AFE(+9/28), Prop5.2(-1/7, -5/96), BC18(+13/140), wing tau_3 vs tau_4(+q^{1/12})")
+    print("  [PASS] Bilateral 2p x 2p walls: DI12(-81/224 KS, -1/7 Ram), W_HDI4_AFE(+9/28), Prop5.2(-1/7, -5/96), BC18(+13/140), wing comparison conditional, tau_4(+q^{1/12})")
 
 
 # ==============================================================================
-# SUITE 5: Exhaustive 10-Branch & 6-Branch Bijections + Honest 0% Parity Check
+# SUITE 5: Exhaustive 10-Branch & 6-Branch Bijections + finite parity check
 # ==============================================================================
 
 def run_suite5(spf, mu, lam, phi, is_p, primes):
-    print("=== SUITE 5: Exhaustive Bijections (400,001 ints each) & Honest 0% Goldbach Parity Check ===")
+    print("=== SUITE 5: Exhaustive Bijections (400,001 ints each) & finite composite-only parity test ===")
     Q_LO, Q_HI = 100000, 500000
     Y_SM, H_SM = 3, 6
 
@@ -1135,7 +1153,7 @@ def run_suite5(spf, mu, lam, phi, is_p, primes):
         assert sum(f_bool[a] * f_bool[N - a] for a in f_bool) == 0 and len(f_bool) == phi[N]
 
     print(f"  [PASS] 10-subbranch Comp-Greedy ({len(fwd10):,} surviving, 10/10 active, 0 err) & 6-subbranch Gap-Free ({len(fwd6):,} surviving, 6/6 active, 0 err)")
-    print("  [PASS] Honest Goldbach 1+1 check on {40014, 60666, 60668}: w_evil diff=0.0, 0% -B_I parity erosion")
+    print("  [PASS] Composite-support check on {40014, 60666, 60668}: w_evil diff=0.0, no result for w_- correlations")
 
 
 # ==============================================================================
@@ -1529,7 +1547,10 @@ def run_suite8(spf, mu, lam, is_p):
         zmax_map[cname] = zmax
         assert t2_z > U_e / 2 and thm3w_u > thm1a_z > zmax
     assert zmax_map == {"BL": F(1, 32), "TL": F(1, 72), "TR": F(1, 64)}
-    assert F(1, 24) / F(1, 72) == F(3) and F(41, 160) / F(1, 72) == F(369, 20)
+    benchmarks = [x for row in corners for x in row[3:]]
+    assert (min(benchmarks),max(benchmarks)) == (F(1,24),F(41,160))
+    assert (min(benchmarks)/Z_e,max(benchmarks)/Z_e) == (F(4),F(123,5))
+    assert (min(benchmarks)*72,max(benchmarks)*72) == (F(3),F(369,20))
     assert (1 - Z_e / F(2, 3)) ** 2 == F(3969, 4096)
 
     # 8.3 Full 6-Kill Adversary Battery + A^c spectral flatness on {40014, 60666, 200002, 200004}
@@ -1667,11 +1688,12 @@ def run_suite8(spf, mu, lam, is_p):
         assert abs(math.sqrt(l2_res) - math.sqrt(l2_t)) <= math.sqrt(l2_sh) + 1e-9
 
     print(f"  [PASS] Coprime-shell Kloosterman ({kl_checks} checks, err={max_kl_err:.2e}), sqrt(min(g,U))={[round(x,3) for x in norm_amps]}")
-    print("  [PASS] Mellin slip + repair, 3x-18.45x supersession, 6-Kill Battery (1D blind & 2D G6 tautology), & A^c flatness verified")
+    print("  [PASS] Mellin slip + repair, 4x-24.6x vs 1/96 (3x-18.45x vs 1/72), 6-Kill Battery (1D blind & 2D G6 tautology), & A^c flatness verified")
 
 
 def main():
     t0 = time.perf_counter()
+    print("[SCOPE] Finite SP-33 geometry and model examples. No integral Goldbach claim.")
     spf, mu, lam, phi, is_p, primes = sieve_all(500000)
     tau = run_suite1(mu)
     run_suite2(tau)

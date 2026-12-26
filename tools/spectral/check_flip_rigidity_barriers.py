@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """
 Pure-stdlib verification suite for obstructions/20261225-429349613-全素数翻转替身与复合保真对权奇偶壁垒.md:
-  1. Exact L^infty phase-transition thresholds (unary & pair-weight) and f_flip^rand in {0,1,2}.
-  2. Composite-preserving pair adversary w_evil = (1 + 1_P*lambda)(1 + lambda*1_P).
-  3. Smooth micro-corner conservation law under 3-config balanced-semiprime swap Delta w_bal.
-  4. Lichtman Prop 5.2 u-cancellation algebraic lock (153/256 -> 5/8) and d > M Parseval floor.
-
-Runs under `python -E -S -B -X utf8 check_flip_rigidity_barriers.py`.
+  1. Evaluate two conditional formulas, then test actual flips with and without a midpoint.
+  2. Verify the two exact changes for the composite-preserving pair weight.
+  3. Check a signed three-block perturbation and the profile restrictions.
+  4. Solve the displayed affine constraints and check a weighted Parseval example.
+No analytic distribution statement is certified here.
 """
 import cmath
 from fractions import Fraction as F
@@ -34,8 +33,7 @@ def sieve_tables(limit):
 
 
 def test_1_thresholds_and_f_flip():
-    print("[1/4] L^infty phase-transition thresholds & prime-supported f_flip^rand...")
-    # Exact symbolic thresholds: unary delta >= theta/(4-theta), pair delta >= theta/(2-theta)
+    print("[1/4] Conditional threshold arithmetic and prime-supported flips")
     cases = [
         (F(1, 4), "unary", F(1, 15)),
         (F(1, 2), "unary", F(1, 7)),
@@ -47,7 +45,11 @@ def test_1_thresholds_and_f_flip():
         val = theta / (4 - theta) if kind == "unary" else theta / (2 - theta)
         assert val == expected
 
-    N = 50_000
+    for N in (2018, 50_000):
+        check_flip(N)
+
+
+def check_flip(N):
     spf, _, lam, primes = sieve_tables(N)
     is_p = [spf[i] == i and i >= 2 for i in range(N + 1)]
     gold_pairs = [(p, N - p) for p in primes if p <= N - p and is_p[N - p]]
@@ -70,9 +72,11 @@ def test_1_thresholds_and_f_flip():
     assert set(f_flip).issubset({0, 1, 2})
     assert all(f_flip[n] == 0 for n in range(1, N) if not is_p[n])
     pi_N = sum(1 for p in primes if p < N)
-    l2_excess = sum(x * x for x in f_flip) - pi_N
-    expected_excess = r_P - (1 if is_p[N // 2] else 0)
-    assert l2_excess == expected_excess
+    d = int(is_p[N // 2])
+    assert sum(f_flip) == pi_N - d
+    l2_excess = sum(x*x - x for x in f_flip)
+    assert l2_excess == r_P - d
+    assert sum(x*x for x in f_flip) - pi_N == r_P - 2*d
 
     # Check principal chi_0^(ell) up to sqrt(N) and uniform Fourier sample
     diff_pts = [(n, (f_flip[n] - (1 if is_p[n] else 0)) * math.log(n))
@@ -99,7 +103,8 @@ def test_1_thresholds_and_f_flip():
                 w_hyb[p], w_hyb[q] = 4.0 / 3.0, 0.0
     assert sum(w_hyb[m] * w_hyb[N - m] for m in range(1, N)) == 0.0
     assert abs(max(w_hyb) - 4.0 / 3.0) < 1e-12
-    print(f"  PASS (N={N}, r_P={r_P}, L2_excess={l2_excess}, max_chi0/sqrtN={max_c0/math.sqrt(N):.2f})")
+    print(f"  N={N} r={r_P} midpoint={d} sum(f^2-f)={l2_excess} sum(f^2)-pi={r_P-2*d} "
+          f"log-weighted principal/sqrt(N)={max_c0/math.sqrt(N):.3f}, 200-point Fourier max={max_exp:.4f}")
 
 
 def test_2_w_evil():
@@ -127,20 +132,21 @@ def test_2_w_evil():
             sp_evil += lam[n] * w_e
     pi_N = sum(1 for p in primes if p < N)
     assert r2_evil == 0 and comp_comp_mismatch == 0
-    assert abs(c2_evil - c2_true) < 3.0 * pi_N
-    assert sp_evil / pi_N > 0.75  # explodes toward +1 while true is ~0
-    print(f"  PASS (N={N}: r2_evil=0, comp+comp mismatches=0, |dC2|/N={abs(c2_evil-c2_true)/N:.4f}, sp_evil/pi={sp_evil/pi_N:+.3f})")
+    r_P = sum(is_p[N - p] for p in primes if p < N)
+    assert c2_evil - c2_true == r_P - 2*pi_N
+    assert sp_evil == pi_N + sp_true
+    print(f"  N={N} r={r_P} delta_C2={c2_evil-c2_true} shifted={sp_true} weighted={sp_evil}")
 
 
-def test_3_smooth_microcorner_conservation():
-    print("[3/4] Smooth micro-corner conservation law under 3-config balanced swap...")
+def test_3_signed_microcorner():
+    print("[3/4] Signed balanced swap, no nonnegative transport or universal cap")
     N = 200_002
     spf, mu, _, _ = sieve_tables(N)
     lo, hi = N // 3 + 1, (2 * N - 1) // 3
     lenI = hi - lo + 1
     L = math.log(N)
     sq_hi = math.isqrt(hi) + 1
-    Q_bal = int(math.isqrt(N) * 0.45)
+    Q_bal = math.isqrt(81*N // 400)
 
     F_arr = [0.0] * lenI
     for d in range(1, sq_hi + 1):
@@ -198,8 +204,10 @@ def test_3_smooth_microcorner_conservation():
     assert abs(-pp_v[1] + c_ps * ps_v[1] + c_ss * ss_v[1]) < 1e-9
     assert abs(-pp_v[2] + c_ps * ps_v[2] + c_ss * ss_v[2]) < 1e-9
     assert abs((-pp_v[3] + c_ps * ps_v[3] + c_ss * ss_v[3]) - (-pp_v[0])) < 1e-9
-
-    for Y in (30, 100, 300):
+    assert (len(pp_idx), len(ps_idx), len(ss_idx)) == (714, 188, 14)
+    assert c_ps > 0 and 1 + c_ss < 0
+    print(f"  N={N} Q_bal={Q_bal} c_PS={c_ps:.8f} 1+c_SS={1+c_ss:.8f}")
+    for Y in (30, 100, Q_bal, 300, math.isqrt(N)):
         logY = math.log(Y)
         Mt = [0.0] * lenI
         Ms = [0.0] * lenI
@@ -224,14 +232,20 @@ def test_3_smooth_microcorner_conservation():
             j = (N - m) - lo
             dZtZt += coeff * (mu[m] * Mt[idx]) * (mu[N - m] * Mt[j])
             dZsZs += coeff * (mu[m] * Ms[idx]) * (mu[N - m] * Ms[j])
-        cap = (len(pp_idx) + c_ps * len(ps_idx) - c_ss * len(ss_idx)) / n_Yrough
-        assert abs(dZtZt) / nMt2 <= cap + 1e-9
-        assert abs(dZsZs) / nMs2 <= cap + 1e-9
-    print("  PASS")
+        rt, rs = abs(dZtZt) / nMt2, abs(dZsZs) / nMs2
+        if Y <= Q_bal:
+            # M_t is constant on rough squarefree entries. M_s is not.
+            B = len(pp_idx) + c_ps * len(ps_idx) - c_ss * len(ss_idx)
+            assert abs(dZtZt + (logY / L)**2 * B) < 1e-9
+            assert rt <= B / n_Yrough + 1e-9
+            assert all(abs(Ms[i] - 0.5 * math.log(lo+i)/L) < 1e-12
+                       for i in pp_idx + ps_idx + ss_idx)
+            assert 0.9 < -dZsZs / pp_v[0] < 1.4
+        print(f"  Y={Y} normalized M_t={rt:.8f} M_s={rs:.8f} hard retention={-dZsZs/pp_v[0]:.8f}")
 
 
 def test_4_lichtman_u_cancellation_and_parseval():
-    print("[4/4] NearBalanced Prop 5.2 u-cancellation lock (153/256 -> 5/8) & d > M Parseval...")
+    print("[4/4] Three affine constraints from Prop 5.2 and a unit-supported Parseval sample")
     for th, exp_lvl in ((F(7, 32), F(153, 256)), (F(0), F(5, 8))):
         for u in (F(1, 10), F(1, 5), F(1, 3)):
             for t in (F(1, 8), F(25, 128), F(1, 4)):
@@ -247,6 +261,8 @@ def test_4_lichtman_u_cancellation_and_parseval():
         t_star = (1 - th) / 4
         lvl_star = (5 - th) / 8
         assert lvl_star == exp_lvl and (2 - (3 - 4 * th) * t_star) / (2 + 2 * th) >= lvl_star
+        assert 2*lvl_star - t_star == 1 and th + 2*lvl_star + 3*t_star == 2
+        print(f"  theta={th} t={t_star} level={lvl_star} K={2/lvl_star}")
 
     # Parseval identity at d > M_hi
     N_p = 60_666
@@ -259,12 +275,14 @@ def test_4_lichtman_u_cancellation_and_parseval():
     for p in ps_M:
         counts[p % d_test] += math.log(p)
     assert abs(sum(c * c for c in counts) - sum(math.log(p) ** 2 for p in ps_M)) < 1e-12
-    print("  PASS")
+    print(f"  prime modulus {d_test}, mean square on log weights = {sum(c*c for c in counts):.8f}")
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Assertions must be enabled")
     test_1_thresholds_and_f_flip()
     test_2_w_evil()
-    test_3_smooth_microcorner_conservation()
+    test_3_signed_microcorner()
     test_4_lichtman_u_cancellation_and_parseval()
-    print("All barrier & rigidity checks passed (4/4 suites, 0 errors).")
+    print("IP-28 finite checks passed.")

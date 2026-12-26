@@ -3,7 +3,7 @@
 verify_ip5_chen_2H.py — Pure Python 3 stdlib verifier for Wave IP-5, Prong 1:
   Part A: Tightened directed-integer-interval 6-mark Buchstab upper-sieve certificate
           pushing 2K_cert strictly below 6.7578133 (historic Chen D_{1,2} > 2 H_N
-          threshold under WZS L, J) and toward <= 6.750, using ONLY published Lichtman
+          threshold under WZS L, J) and toward <= 6.750, conditional on the Lichtman preprint
           arXiv:2309.08522v1 (Prop 5.2, Prop 6.1, Lemma 6.3) + WZS arXiv:2612.04863v1
           (§3.2-§4), with zero Chan/Jain inputs and all Phase A safeguards intact
           (t_min >= 0.015 > h_1 = 0.01, SLACK_L = 500, T_r <= 153/256 - 5e-7).
@@ -22,7 +22,7 @@ Note: Crossing D_{1,2}(N) > 2 H_N remains strictly inside Chen's 1+2 parity enve
 
 Author: nap
 Policy: Zero-PII, UTF-8 (no BOM), LF line endings, stdlib only.
-Run:    py -3 -E -S -B -X utf8 verify_ip5_chen_2H.py
+Run:    python -I -B -X utf8 verify.py
 """
 
 from array import array
@@ -89,6 +89,16 @@ TABLE1_WZS = (
 
 def ceil_div(a, b):
     return -(-a // b)
+
+
+def directed(q, digits=9, *, upper=False):
+    """Outward decimal for a nonnegative rational endpoint."""
+    assert q >= 0
+    scale = 10**digits
+    a = q.numerator * scale
+    n = ceil_div(a, q.denominator) if upper else a // q.denominator
+    assert (Q(n-1, scale) < q <= Q(n, scale)) if upper else (Q(n, scale) <= q < Q(n+1, scale))
+    return f"{n // scale}.{n % scale:0{digits}d}"
 
 
 def floor_L(q):
@@ -208,7 +218,12 @@ def build_sieve_grids_o2_plus(den=DEN, s_max=MAX_S):
         s1_lo += (fl.numerator * SCALE) // fl.denominator
         s1_hi += ceil_div(fh.numerator * SCALE, fh.denominator)
     bf_lo[4 * H + 1] = bf_lo[4 * H] + s1_lo
-    bf_hi[4 * H + 1] = bf_hi[4 * H] + s1_hi
+    # At 4+h, bf' = F(3+t), not just 1/(3+t), for 0 < t <= h = 1/H.
+    # f(2+v) = log(1+v)/(2+v) <= v/2. Thus the extra integral of
+    # (integral_0^t f(2+v) dv)/(3+t) lies in [0, h^3/36].
+    seed_tail = ceil_div(SCALE, 36 * H**3)
+    assert (seed_tail - 1) * 36 * H**3 < SCALE <= seed_tail * 36 * H**3
+    bf_hi[4 * H + 1] = bf_hi[4 * H] + s1_hi + seed_tail
     f_lo[4 * H + 1] = (bf_lo[4 * H + 1] * H) // (4 * H + 1)
     f_hi[4 * H + 1] = ceil_div(bf_hi[4 * H + 1] * H, 4 * H + 1)
 
@@ -352,7 +367,8 @@ def make_sieve_ops(grids):
     def Phi_F_hi(R, a, b):
         if R <= 3 * a or b <= a:
             return 0
-        b2 = R // 3 if 3 * b > R else b
+        # Beyond R/3 the second endpoint is 1/R. Round up on this side.
+        b2 = (R + 2) // 3 if 3 * b > R else b
         if b2 <= a:
             return 0
         return ((F_hi_r(R, a) * L + a - 1) // a) - (F_lo_r(R, b2) * L) // b2
@@ -373,7 +389,8 @@ def make_sieve_ops(grids):
         return v if v > 0 else 0
 
     def Phi_f_hi(R, a, b):
-        if b <= a or 2 * b > R:
+        # The right endpoint can vanish while the left one is positive.
+        if b <= a or R <= 2 * a:
             return 0
         return ((f_hi_r(R, a) * L + a - 1) // a) - (f_lo_r(R, b) * L) // b
 
@@ -464,6 +481,11 @@ def suite1_sieve_and_lichtman(grids):
     F_lo_r, F_hi_r, f_lo_r, f_hi_r = ops[:4]
     _, _, _, _, _, _, _, _, Psi_F_hi, Psi_f_lo = ops[4:]
 
+    # Check both endpoint transitions with exact positive values.
+    assert ops[11](2*L, L, 2*L) == 0 < ops[11](3*L, L, 2*L)
+    assert ops[11](4*L, L, 2*L) > 0
+    assert ops[8](3*L, L, 2*L) == 0 < ops[8](3*L + 1, L, 2*L)
+
     # Cross-check Psi_F_hi / Psi_f_lo across mu crossover against midpoint quadrature
     sI_t, P_t = int(0.14 * L), int(0.32 * L)
     A1_t = (L + sI_t) // 2 - SLACK_L - P_t
@@ -546,10 +568,11 @@ def suite1_sieve_and_lichtman(grids):
     lich_hi = 2 / lvl - stp * d_lo / ksc
     assert Q(34385, 10000) < lich_lo <= lich_hi < Q(34395, 10000)
 
-    print(f"  IF(3) in [{IF_lo[3*DH]/SCALE:.8f}, {IF_hi[3*DH]/SCALE:.8f}] vs log(3)={float(l3_lo):.8f}")
-    print(f"  Psi_F_hi={psiF_hi_v:.6f} >= {num_F:.6f}; Psi_f_lo={psif_lo_v:.6f} <= {num_f:.6f}")
-    print(f"  D(10) <= {float(Q(D10_hi, SCALE)):.6e}, tail(t3<0.01) <= {float(tail_q):.6e}")
-    print(f"  Lichtman 1-mark 2K in [{float(2*lich_lo):.6f}, {float(2*lich_hi):.6f}]")
+    print(f"  IF(3) in [{directed(Q(IF_lo[3*DH], SCALE), 10)}, {directed(Q(IF_hi[3*DH], SCALE), 10, upper=True)}] vs log(3)={float(l3_lo):.8f}")
+    print(f"  Psi_F_hi={psiF_hi_v:.6f} vs midpoint {num_F:.6f}; Psi_f_lo={psif_lo_v:.6f} vs midpoint {num_f:.6f}")
+    print(f"  D(10) <= {directed(Q(D10_hi, SCALE), 14, upper=True)}, "
+          f"tail(t3<0.01) <= {directed(tail_q, 14, upper=True)}")
+    print(f"  Lichtman 1-mark 2K in [{directed(2*lich_lo, 8)}, {directed(2*lich_hi, 8, upper=True)}]")
     return tail_q
 
 
@@ -661,7 +684,8 @@ def _work_ij_cert(args):
     def Phi_F_hi(R, a, b):
         if R <= 3 * a or b <= a:
             return 0
-        b2 = R // 3 if 3 * b > R else b
+        # Beyond R/3 the second endpoint is 1/R. Round up on this side.
+        b2 = (R + 2) // 3 if 3 * b > R else b
         if b2 <= a:
             return 0
         return ((F_hi_r(R, a) * L_LOC + a - 1) // a) - (F_lo_r(R, b2) * L_LOC) // b2
@@ -1914,9 +1938,11 @@ def part_b2_cert_J(ex, M=16000):
     print(f"  Completed [{time.time() - t0:.2f}s] (all 5 bin endpoints exact at M={M}):")
     for k in range(3, 12):
         a, b = res_k[k]
-        print(f"    k={k:2d}: [{float(a):.10f}, {float(b):.10f}] (width {float(b - a):.2e})")
-    print(f"  J_cert in [{float(j_lo):.12f}, {float(j_hi):.12f}] (width {float(j_hi - j_lo):.2e})")
-    print(f"  WZS J  <= {float(WZS_J_EXACT):.12f} -> SOUND (conservative by {float(WZS_J_EXACT - j_hi):+.12f})")
+        print(f"    k={k:2d}: [{directed(a, 16)}, {directed(b, 16, upper=True)}] "
+              f"(unrounded width ≈ {float(b - a):.2e})")
+    assert j_hi <= Q("0.473468914618")
+    print(f"  J_cert in [{directed(j_lo, 14)}, {directed(j_hi, 14, upper=True)}] (width {float(j_hi - j_lo):.2e})")
+    print(f"  WZS J  <= {directed(WZS_J_EXACT, 14, upper=True)} -> SOUND (conservative by {float(WZS_J_EXACT - j_hi):+.12f})")
     return j_lo, j_hi
 
 
@@ -2101,7 +2127,9 @@ def part_b3_cert_L(ex, grids):
                         if d > 0: g3_int += ar * d
         g3 = Q(4 * g3_int, SCALE * VSC)
         res[name] = base + g1 + g2 + g3
-        print(f"  {name}: base={float(base):.6f}, g1={float(g1):.6f}, g2={float(g2):.6f}, g3={float(g3):.6f} => {float(res[name]):.6f}", flush=True)
+        print(f"  {name}: base>={directed(base, 8)}, g1>={directed(g1, 8)}, "
+              f"g2>={directed(g2, 8)}, g3>={directed(g3, 8)}, "
+              f"full-precision sum>={directed(res[name], 8)}", flush=True)
 
     # Single marks S3..S7 (upper)
     def sing_hi(qa, qb, n=2000):
@@ -2230,7 +2258,8 @@ def part_b3_cert_L(ex, grids):
     for name, dr, wv in TABLE1_WZS:
         ok = (res[name] >= wv) if dr == "lo" else (res[name] <= wv)
         n_pass += int(ok)
-        print(f"  {name:8s} ({dr}): cert={float(res[name]):.7f}  WZS={float(wv):.6f}  diff={float(res[name]-wv):+.7f}  PASS={ok}")
+        print(f"  {name:8s} ({dr}): cert={directed(res[name], 9, upper=dr == 'hi')}  "
+              f"WZS={float(wv):.6f}  diff≈{float(res[name]-wv):+.7f}  PASS={ok}")
     L_cert = (
         6 * res["S1"] + res["S2"] - 4 * (res["S3"] - res["S3_sav"])
         - 2 * res["S4"] - 2 * res["S5"] - 2 * res["S6"] - res["S7"]
@@ -2238,8 +2267,9 @@ def part_b3_cert_L(ex, grids):
         + res["S10"] + res["SBB"]
     ) / 7
     assert n_pass == 14, f"Table 1 check failed: {n_pass}/14 passed!"
+    assert L_cert >= Q("5.20572725")
     assert L_cert >= WZS_L, f"L_cert {float(L_cert)} < WZS_L {float(WZS_L)}"
-    print(f"  Table 1: 14/14 PASS [{time.time() - t0:.2f}s] | L_cert >= {float(L_cert):.8f} (vs WZS {float(WZS_L):.8f}, +{float(L_cert - WZS_L):.8f})")
+    print(f"  Table 1: 14/14 PASS [{time.time() - t0:.2f}s] | L_cert >= {directed(L_cert, 12)} (vs WZS {float(WZS_L):.8f}, +{float(L_cert - WZS_L):.8f})")
     return L_cert
 
 
@@ -2553,7 +2583,7 @@ def suite2b_slice_audit(grids):
 # Suite 2: Full certified 6-mark Buchstab theorem (row-adaptive j-chunked)
 # ---------------------------------------------------------------------------
 def suite2_certified_6mark(ex, grids, tail_q, M=192):
-    print("\n=== SUITE 2: Certified 6-Mark Buchstab Theorem (Row-Adaptive j-Chunked Exact Intervals) ===")
+    print("\n=== SUITE 2: 6-Mark Buchstab model with preprint inputs (Row-Adaptive j-Chunked Exact Intervals) ===")
     t0 = time.time()
     DH = grids[12]
     bF_hi = grids[1]
@@ -2650,15 +2680,18 @@ def suite2_certified_6mark(ex, grids, tail_q, M=192):
 
     assert Q(4, 1) < net_2K < CHEN_2H_THRESHOLD
     assert net_2K < IP4_2K
+    assert net_2K <= Q('6.75734042') and K_cert <= Q('3.37867021')
+    print(f"    Meets historical Lean hK premise twoK <= 6.7573404: {net_2K <= Q('6.7573404')}")
+    print(f"    Full precision 2K upper rounded outward: {directed(net_2K, 15, upper=True)}", flush=True)
     assert G4 < Q(1, 10) and G5 < Q(1, 10) and G6 < Q(1, 10)
 
     print(f"  CERT(M={M}, row-adaptive j-chunked, {len(tasks)} tasks) [{time.time() - t0:.2f}s]:")
-    print(f"    base_hi   <= {float(base_hi):.7f}")
-    print(f"    U_*+tail  <= {float(U_hi):.7f}")
-    print(f"    G4        >= {float(G4):.7f}  ({c4} slices)")
-    print(f"    G5        >= {float(G5):.7f}  ({c5} slices)")
-    print(f"    G6        >= {float(G6):.7f}  (up={float(G6_up):.7f}[{c6u}], mid={float(G6_mid):.7f}[{c6m}], same={float(G6_same):.7f}[{c6s}])")
-    print(f"    2K_cert   <= {float(net_2K):.7f}  ->  K_cert <= {float(K_cert):.7f}")
+    print(f"    base_hi   <= {directed(base_hi, 11, upper=True)}")
+    print(f"    U_*+tail  <= {directed(U_hi, 11, upper=True)}")
+    print(f"    G4        >= {directed(G4, 11)}  ({c4} slices)")
+    print(f"    G5        >= {directed(G5, 11)}  ({c5} slices)")
+    print(f"    G6        >= {directed(G6, 11)}  (up>={directed(G6_up, 11)}[{c6u}], mid>={directed(G6_mid, 11)}[{c6m}], same>={directed(G6_same, 11)}[{c6s}])")
+    print(f"    2K_cert   <= {directed(net_2K, 11, upper=True)}  ->  K_cert <= {directed(K_cert, 11, upper=True)}")
     print(f"    vs Lichtman 6.8780560: {float(net_2K - LICHTMAN_2K):+.7f}")
     print(f"    vs WZS      6.7827326: {float(net_2K - WZS_2K):+.7f}")
     print(f"    vs Chan     6.7617368: {float(net_2K - CHAN_2K):+.7f}")
@@ -2674,8 +2707,9 @@ def suite3_downstream(net_2K, K_cert, L_cert, J_hi):
     print("\n=== SUITE 3: Combined Milestone Corollaries (Exact Rationals) ===")
     l53_lo, l53_hi = log_bounds_q(Q(53, 47))
     bal_hi = 2 * l53_hi * K_cert
+    assert bal_hi < Q("0.811857")
     print(f"  1) Balanced semiprime box [0.47, 0.50] (no L, J dependency):")
-    print(f"     balanced(N)/H(N) <= {float(bal_hi):.6f}  (gap to 0.697 H(N): +{float(bal_hi - Q(697, 1000)):.6f})")
+    print(f"     balanced(N)/H(N) <= {directed(bal_hi, 10, upper=True)}  (gap to 0.697 H(N): +{float(bal_hi - Q(697, 1000)):.6f})")
 
     def solve_b(Lv, Jv, twoK):
         d12 = Lv - twoK * Jv
@@ -2697,11 +2731,13 @@ def suite3_downstream(net_2K, K_cert, L_cert, J_hi):
     assert WZS_L - WZS_2K * (WZS_J_EXACT + li_bwzs) > Q(1, 400000)
 
     print(f"  2) With WZS reported (L > 5.20025515, J <= 0.473563690):")
-    print(f"     D_{{1,2}}(N)/H_N >= {float(d12_wzs_lj):.6f}  (beats 2.000? {d12_wzs_lj > 2})")
-    print(f"     b_0 in [{float(b0_wl):.8f}, {float(b0_wh):.8f}] -> b_cert = {float(bc_w):.6f} (1+{1+float(bc_w):.6f}), D_b/H_N >= {float(db_w):.8f}")
-    print(f"  3) With OUR independently certified (L_cert >= {float(L_cert):.8f}, J_cert <= {float(J_hi):.10f}):")
-    print(f"     D_{{1,2}}(N)/H_N >= {float(d12_ind):.6f}  (={float(d12_ind/2*100):.4f}% of U_full=2H_N; beats 2.000? {d12_ind > 2})")
-    print(f"     b_0 in [{float(b0_il):.8f}, {float(b0_ih):.8f}] -> b_cert = {float(bc_i):.6f} (1+{1+float(bc_i):.6f}), D_b/H_N >= {float(db_i):.8f}")
+    print(f"     D_{{1,2}}(N)/H_N >= {directed(d12_wzs_lj, 10)}  (beats 2.000? {d12_wzs_lj > 2})")
+    print(f"     b_0 in [{directed(b0_wl, 10)}, {directed(b0_wh, 10, upper=True)}] -> b_cert = {float(bc_w):.6f} (1+{1+float(bc_w):.6f}), D_b/H_N >= {directed(db_w, 10)}")
+    print(f"  3) With OUR independently certified (L_cert >= {directed(L_cert, 12)}, J_cert <= {directed(J_hi, 14, upper=True)}):")
+    print(f"     D_{{1,2}}(N)/H_N >= {directed(d12_ind, 10)}  (={float(d12_ind/2*100):.4f}% of U_full=2H_N; beats 2.000? {d12_ind > 2})")
+    print(f"     b_0 in [{directed(b0_il, 10)}, {directed(b0_ih, 10, upper=True)}] -> b_cert = {float(bc_i):.6f} (1+{1+float(bc_i):.6f}), D_b/H_N >= {directed(db_i, 10)}")
+    assert d12_wzs_lj > Q('2.000224') and d12_ind > Q('2.0063366')
+    assert bc_i <= Q('.743110') and bc_w <= Q('.743782')
     assert d12_ind > 2, f"Expected D_{{1,2}}/H_N > 2, got {float(d12_ind)}"
 
 
@@ -2880,8 +2916,8 @@ def main():
     total = time.time() - t_all
     if total >= 150.0:
         print(f"  [note] Wall-clock runtime {total:.2f}s exceeded 150s local target (all math assertions passed).")
-    print(f"\nALL SUITES PASSED [{total:.2f}s]. 2K_cert <= {float(net_2K):.7f} (K_cert <= {float(K_cert):.7f}), "
-          f"L_cert >= {float(L_cert):.8f}, J_cert <= {float(j_hi):.10f}.")
+    print(f"\nALL SUITES PASSED [{total:.2f}s]. 2K_cert <= {directed(net_2K, 11, upper=True)} (K_cert <= {directed(K_cert, 11, upper=True)}), "
+          f"L_cert >= {directed(L_cert, 12)}, J_cert <= {directed(j_hi, 14, upper=True)}.")
 
 
 if __name__ == "__main__":
