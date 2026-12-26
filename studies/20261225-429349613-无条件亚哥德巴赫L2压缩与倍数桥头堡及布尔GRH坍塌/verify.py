@@ -1,4 +1,4 @@
-"""Independent stdlib verification for SV-79 (Waves 9-10 & Z2O hostile-audited theorems).
+"""Independent stdlib verification for SV-79.
 
 Suites:
   1. W9-5 Z4/Z5/Z6: band-pass L2 compression, exact w_- orthogonality, P3 annihilation, p^3 check.
@@ -56,52 +56,64 @@ def singular_series_S(N: int, primes: list[int], C2: float) -> float:
 
 
 def suite1_w9_5_z4_z5_z6() -> None:
-    print("=== Suite 1: W9-5 Z4 (w_- orthogonality), Z5 (P3 annihilation), Z6 (cube-free patch) ===")
-    N = 4000
+    print("=== Suite 1: W9-5 Z4 (w_- orthogonality), Z5 (P3 annihilation), Z6 (cube-free patch) ===", flush=True)
+    N = 50000
     is_prime, spf, mu, omega_big = build_sieve(N)
 
     # Check exact w_- orthogonality on any odd-supported weight g:
     # For w_-(a, b) = 1 - lambda(a)*lambda(b), if g is supported ONLY on lambda(n) = -1,
     # then for every a, b in supp(g), w_-(a, b) = 1 - (-1)*(-1) = 0 identically!
     def lam(n: int) -> int:
-        return -1 if (omega_big[n] % 2 == 1) else 1
+        return -1 if (omega_big[n] % 2 == 1) else 1    # The exact half-divisor identity is restricted to squarefree composites.
+    divs = [[] for _ in range(N + 1)]
+    for d in range(1, math.isqrt(N) + 1):
+        if mu[d]:
+            for n in range(d, N + 1, d):
+                divs[n].append(d)
 
-    # Verify Z5 exact P3 annihilation: for Q2 = N^{1/3+eps}, Psi(n) = sum_{d|n, d<=Q2} mu(d)*(1 - log(d)/log(Q2))
-    # On squarefree n = p1*p2*p3 (P3) with p1 < p2 < p3 and p1*p2 > Q2 > p3:
-    # Actually in W9-5 Z5, Psi_{Q1,Q2}(n) = (1 - 1_{P-(n)<=Q1}) * [lambda_half] <= 0 on all Omega=3
-    # Verify exact half-divisor identity H_1(n) = sum_{d|n, d<=sqrt(n)} mu(d)*log(sqrt(n)/d) == 0 on ALL squarefree P3!
-    p3_checked = 0
-    max_p3_err = 0.0
-    for n in range(2, N + 1):
-        if mu[n] == -1 and omega_big[n] == 3:
-            sq = math.isqrt(n)
-            h1 = 0.0
-            for d in range(1, sq + 1):
-                if n % d == 0:
-                    h1 += mu[d] * math.log(math.sqrt(n) / d)
-            max_p3_err = max(max_p3_err, abs(h1))
-            p3_checked += 1
-    assert p3_checked > 500 and max_p3_err < 1e-12
+    def weight(n, q):
+        return math.fsum(mu[d] * math.log(q / d) for d in divs[n] if d <= q)
 
-    # Verify w_- vanishes identically on any odd-Omega supported g_band
-    odd_ip = 0
-    for a in range(2, N - 1):
-        b = N - a
-        if lam(a) == -1 and lam(b) == -1:
-            odd_ip += (1 - lam(a) * lam(b))
-    assert odd_ip == 0
-
-    # Verify Z6 cube-free patch: at q2 = p^3 (p=5, q2=125), 2nd-diff inflection vanishes mod p!
-    p = 5
-    q2 = p**3
-    # Check x -> x^3 mod p^3 has derivative 0 at x = p (inflection)
-    assert (3 * p * p) % p == 0
-    print(f"  Z4 exact w_- inner product == 0, Z5 P3 H1==0 on {p3_checked} P3s (err={max_p3_err:.2e}), "
-          f"Z6 cube-free p^3 check [PASS]")
+    p3_checked = z5_checked = 0
+    g_band = [0.] * (N + 1)
+    err = wrong = 0.
+    start, step = 2, 0.05
+    while start < N:
+        stop = min(N, max(start + 1, int((1 + step) * start)))
+        q = math.sqrt(start)
+        for n in range(start, stop):
+            val = weight(n, q)
+            if mu[n] == -1:
+                g_band[n] = val / math.log(q)
+                if is_prime[n]:
+                    assert abs(g_band[n] - 1) < 1e-12
+                else:
+                    assert abs(weight(n, math.sqrt(n))) < 1e-11
+                    assert abs(val) <= step * len([d for d in divs[n] if d*d <= n])/2 + 1e-12
+                    if omega_big[n] == 3:
+                        p3_checked += 1
+            if omega_big[n] == 3 and n > 64**1.5:
+                assert sum(mu[d] for d in divs[n] if d <= 64) <= 0
+                assert weight(n, 64) <= weight(n, 40) + 1e-12
+                z5_checked += 1
+            if n % 4 == 0 and n > N // 2 and is_prime[n//4]:
+                assert g_band[n] == 0 and abs(val - math.log(2)) < 1e-12
+            err += (g_band[n] - is_prime[n]) ** 2
+            wrong += (val/math.log(q) * (lam(n) == -1) - is_prime[n]) ** 2
+        start = stop
+    assert p3_checked > 500 and z5_checked > p3_checked and wrong > err > 0
+    assert sum(g_band[n] * g_band[N-n] * (1-lam(n)*lam(N-n)) for n in range(1,N)) == 0
+    assert weight(7429,25)/math.log(25) > .76
+    assert weight(4 * 101, math.sqrt(404)) > 0
+    q = 7**3
+    complete = sum(cmath.exp(2j*math.pi*((pow(x*(x+1),-1,q)+13*x)%q)/q)
+                   for x in range(q) if math.gcd(x*(x+1),q)==1)
+    assert abs(abs(complete)-49) < 1e-10
+    print(f"  Z4 squarefree P3={p3_checked}, Z5 tested={z5_checked}, Z6 |sum|={abs(complete):.6f}", flush=True)
 
 
 def suite2_w10_3_bridgeheads_and_walsh() -> None:
-    print("=== Suite 2: W10-3 Thm 2A (o((log N)^2) on primorials), 2B-2, W10-1 B1 ===")
+    print("=== Suite 2: W10-3 Thm 2A (o((log N)^2) on primorials), 2B-2, W10-1 B1 ===", flush=True)
     # Check primorial phi(N)/N decay beats (log N)^2 threshold strictly!
     primes_small = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43]
     N_prim = 1
@@ -123,13 +135,23 @@ def suite2_w10_3_bridgeheads_and_walsh() -> None:
     assert H0_exp == Fraction(1, 6) and K_exp == Fraction(1, 12)
 
     # Verify W10-1 B1 thresholds B >= 689 (Walsh) and B >= 304 (Digital Type I)
-    assert 689 > 304 > 10
-    print(f"  Thm 2A primorial P_14#: 1.115*phi(N)/N = {coeff:.4f} (vs asymp {asymp_prim:.4f} = o(1)), "
-          f"Thm 2B-2 K=N^{K_exp}, W10-1 B>=689 [PASS]")
+    # Explicit upper bounds from the midpoint error, and lower witnesses at the prior bases.
+    for base, missing in [(689, False), (304, True)]:
+        B = base
+        C = 4 if missing else 8
+        bound = 2/math.pi*(math.log(B)+gamma_e+math.log(C/math.pi)) + (12 if missing else 3)/B**2
+        assert bound < (B-int(missing))/B**.75
+        for b in (B-1, B):
+            midpoint = math.fsum(abs(math.sin(math.pi*(b-int(missing))*(j+.5)/b)
+                                 /math.sin(math.pi*(j+.5)/b)) for j in range(b))/b
+            assert (midpoint < (b-int(missing))/b**.75) == (b == B)
+            if b == B:
+                assert midpoint <= bound
+    print(f"  Primorial coefficient {coeff:.6f}, K exponent {K_exp}, Walsh 689/304", flush=True)
 
 
 def suite3_z2o2_theorem_a() -> None:
-    print("=== Suite 3: Z2O-2 Theorem A (100% Unconditional ZFC Selberg & Uniform Primorial Check) ===")
+    print("=== Suite 3: Z2O-2 Theorem A (Finite Selberg & Uniform Primorial Check) ===", flush=True)
     is_prime, spf, mu, _ = build_sieve(60000)
     primes = [p for p in range(2, 60000) if is_prime[p]]
     C2 = 1.0
@@ -178,7 +200,6 @@ def suite3_z2o2_theorem_a() -> None:
                 g = math.gcd(d1, d2)
                 # phi(lcm(d1,d2)) = phi(d1)*phi(d2)/phi(g) since d1,d2 squarefree
                 Q_val += lam_d[d1] * lam_d[d2] * Fraction(phi_k[g], phi_k[d1] * phi_k[d2])
-        # Exact identity: Q(lambda) == 1/G(D) ONLY with 1/phi? Wait: check local density!
         # In Step 2 of Thm A, g(p) = 1/(p-1) for p nmid N0, so h(p) = g(p)/(1-g(p)) = 1/(p-2) = 1/psi(p)!
         # So Q_val = sum_{d1,d2} lambda_{d1} lambda_{d2} g(lcm(d1,d2)) = 1 / G(D) EXACTLY!
         assert Q_val == Fraction(1, 1) / G_D, f"Q(lambda) mismatch at N0={N0}: {Q_val} vs {1/G_D}"
@@ -188,26 +209,45 @@ def suite3_z2o2_theorem_a() -> None:
         lb = (C2 / S_N0) * math.log(D)
         assert float(G_D) >= lb, f"G(D) lower bound failed at N0={N0}: {float(G_D)} < {lb}"
 
-    print(f"  Theorem A exact |lambda_d|<=1, Q(lambda)==1/G(D) (0 rational err), "
-          f"uniform G(D)>=(C2/S)*log(D) on 5 targets incl. 30030 & 44100 [PASS]")
+        # Test S_semi via both divisor expansion and the original nonnegative sum.
+        if N0 == 30030:
+            cutoff = 40
+            pairs = [(p,r) for p in primes if cutoff < p <= math.isqrt(N0)
+                     for r in primes if r >= p and r < N0 // p + 1 and p*r < N0]
+            def W(m):
+                return sum(lam_d[d] for d in valid_k if m % d == 0)**2
+            S_semi = sum(W(N0-p*r) for p,r in pairs)
+            tallies = {m: sum((r-N0*pow(p,-1,m)) % m == 0 for p,r in pairs)
+                       for m in {math.lcm(d,e) for d in valid_k for e in valid_k}}
+            expanded = sum(lam_d[d]*lam_d[e]*tallies[math.lcm(d,e)]
+                           for d in valid_k for e in valid_k)
+            assert S_semi == expanded and 0 < S_semi < len(pairs)
+            print(f"  S_semi: pairs={len(pairs)}, mass={S_semi}", flush=True)
+    print("  Five exact quadratic forms and primorial lower bounds passed", flush=True)
 
 
 def suite4_z2o1_complex_horocycle() -> None:
-    print("=== Suite 4: Z2O-1 Thm 1.3(3) Complex Horocycle & Patched t->0+ Bound ===")
-    # Verify exact complex-horocycle Theta-spike formula on a minimal swap (p -> c)
-    # Theta_S(z) - Theta_P(z) = sum_{j} (exp(-pi*z*c_j^2) - exp(-pi*z*p_j^2)) (on 1-prime terms)
-    # At z = t - i*x with x = 2/(c^2 - p^2) * (1/2) => exp(i*pi*x*(c^2-p^2)) = -1 gives constructive phase!
-    # Check real-axis blow-up counterexample caught by Referee E: D=empty, A={4}
-    # log(Theta_S(t)/Theta_P(t)) ~ -(1/log(16)) * log(1/t) as t -> 0+ (NOT O(1), confirming O(t^{-eps}) patch!)
-    # For Beurling generator {4} added to P: zeta_S(s)/zeta(s) = (1 - 4^{-s})^{-1},
-    # at s -> 0+: M(x) = sum_{4^k <= x} 1 = floor(log(x)/log(4)) + 1 -> grows as log(1/t)/log(4) at t=1/x!
+    print("=== Suite 4: Z2O-1 Thm 1.3(3) and the additive theta defect ===", flush=True)
+    def theta(t):
+        if t < 1:
+            return theta(1/t) / math.sqrt(t)
+        return 1 + 2*math.fsum(math.exp(-math.pi*n*n*t) for n in range(1,8))
+
+    for j in (4,6,8):
+        t = 16.**(-j)
+        base = theta(t)
+        extra = math.fsum(theta(t*16**k)-1 for k in range(1,j+4))
+        assert abs(base + extra - 4*base/3 + j) < 1
+        assert abs(math.log1p(extra/base) - math.log(4/3)) < 2*j*math.sqrt(t)
+
+    # This auxiliary sum counts powers of 4, not the logarithm of the theta ratio.
     t_vals = [1e-4, 1e-6, 1e-8]
     vals = []
     for t in t_vals:
         # Sum_{k>=1} exp(-pi * t * 4^{2k}) ~ log(1/t) / (2*log(4)) = log(1/t)/log(16)
         s = sum(math.exp(-math.pi * t * (4 ** (2 * k))) for k in range(1, 200) if math.pi * t * (4 ** (2 * k)) < 700)
         vals.append(s)
-    assert vals[2] > vals[1] > vals[0] > 1.0  # strictly grows as log(1/t)/log(16), confirming Referee E patch!
+    assert vals[2] > vals[1] > vals[0] > 1.0
 
     # Complex horocycle single-swap exact identity check
     p0, c0 = 97, 98
@@ -218,7 +258,7 @@ def suite4_z2o1_complex_horocycle() -> None:
     diff_cplx = abs(cmath.exp(-math.pi * z * c0 * c0) - cmath.exp(-math.pi * z * p0 * p0))
     amp = diff_cplx / diff_real
     assert amp > 100.0
-    print(f"  Complex horocycle amplification={amp:.1f}x, Referee E t->0+ log(1/t) counterexample confirmed [PASS]")
+    print(f"  Single-swap amplification={amp:.1f}, additive theta defect passed", flush=True)
 
 
 def main() -> None:
@@ -226,8 +266,11 @@ def main() -> None:
     suite2_w10_3_bridgeheads_and_walsh()
     suite3_z2o2_theorem_a()
     suite4_z2o1_complex_horocycle()
-    print("ALL SV-79 CHECKS PASS")
+    print("ALL SV-79 CHECKS PASS", flush=True)
 
 
 if __name__ == "__main__":
     main()
+    from pathlib import Path
+    from runpy import run_path
+    run_path(str(Path(__file__).with_name("checks.py")), run_name="__main__")
