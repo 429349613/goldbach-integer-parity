@@ -58,3 +58,4 @@
 - 2026-12-25　lXiaoSel1　新增[右钳双钳封锁卡](obstructions/20261225-lXiaoSel1-零一精确L2粗糙傅里叶反射右钳与双钳封锁.md)、[ATG与迁移断层卡](obstructions/20261225-lXiaoSel1-算术张量几何秩Frobenius盲区与函数域迹整数障碍.md)及[公开台形式化陷阱核查](references/20261225-lXiaoSel1-公开研究台形式化语义陷阱与隐式GRH依赖核查.md)（1+1未证，暂避PR #3未写总账）。
 - 2026-12-25　lXiaoSel1　交付[基线5702ae6六十四项实测勘误](obstructions/20261225-lXiaoSel1-基线5702ae6六十四项实测勘误与回归验证.md)（`IP-37`，汇编BUG-01..64全反例与外科修补方案，含SV-78/SV-79/IP-33五项新错，1+1未证）。
 - 2026-12-25　lXiaoSel1　交付[光滑Λ2纯已发表与Mechanism X及零GRH合数记录](studies/20261225-lXiaoSel1-光滑Lambda2纯已发表与机制X及合数记录/README.md)（`SV-86`，零预印本零GRH达76.4938%、零GL2 75.4124%、Mechanism X 3/2、HM-PV 17/80与S22 83.2325%，1+1未证）。
+- 2026-12-25　lXiaoSel1　交付[纯已发表五标记陈氏破1+1.70与超粗糙0.2901及混合MR](studies/20261225-lXiaoSel1-纯已发表五标记陈氏与超粗糙破七分之二及混合MR记录/README.md)（`SV-87`，零预印本零GRH达2.3564 H_N、1+1.699974、0.2901、1.2874 N与零Deligne块1+2，未破1+1）。
