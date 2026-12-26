@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "who": "mars102574-max",
+  "id": "arxiv:2612.39726@v1",
+  "url": "https://arxiv.org/abs/2612.39726v1",
+  "aliases": {},
+  "title": "The Cauchy Distribution of Fixed-Denominator Dedekind Sums",
+  "authors": "Daniel El-Baz, Andreas Strömbergsson, Hao Wu",
+  "published": "2026-12-23",
+  "depth": "statement",
+  "card": "references/20261226-429349613-移位素数限制与筛法引文的版本勘误.md",
+  "scope": "核对第 3 页定理 1.2、式 (4) 和脚注 1；两平移区间长度至多 d^(1-η)，w 为单位，限 (u,v,d)=1，未归一完全 Kloosterman 和；一般模依赖预印本 arXiv:2605.02518v2。",
+  "delta": "新增固定分母 Kloosterman 任意复系数双线性上界 C(η)d^(1-δ_0(η))||α||_2||β||_2，但移位长度受限且一般模仍依赖未审预印本 2605.02518v2。",
+  "impact": {
+    "general": "可对照固定模 Kloosterman 双线性边界；引用一般模情形须显式保留 arXiv:2605.02518v2 预印本依赖，不直接解决固定 N 奇偶。"
+  },
+  "event": "entry",
+  "previous": null
+}

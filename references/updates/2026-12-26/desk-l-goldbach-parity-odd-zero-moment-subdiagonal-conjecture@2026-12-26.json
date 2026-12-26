@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "who": "mars102574-max",
+  "id": "desk:l-goldbach-parity-odd-zero-moment-subdiagonal-conjecture@2026-12-26",
+  "url": "https://www.goldbach.tech/api/v1/tasks/L-goldbach-parity-odd-zero-moment-subdiagonal-conjecture",
+  "aliases": {},
+  "title": "奇数次零矩次对角猜想（L-goldbach-parity-odd-zero-moment-subdiagonal-conjecture）",
+  "authors": "goldbach.tech",
+  "published": "2026-12-25",
+  "depth": "statement",
+  "card": "references/20261226-mars102574-max-六站年末增量核读与研究台新等价题面.md",
+  "scope": "2026-12-26 单题接口核对：status=open，route=analytic-goldbach-open-frontiers，题面 SHA-256 前缀 08bfd88d9889。",
+  "delta": "2026-12-25 新建研究台公开题面，讨论 #14701 声称其与光滑 Hardy–Littlewood 二元哥德巴赫下界等价。",
+  "impact": {
+    "general": "记录新公开题面基线并与 forum:14701@2026-12-26 互链。"
+  },
+  "event": "entry",
+  "previous": null
+}

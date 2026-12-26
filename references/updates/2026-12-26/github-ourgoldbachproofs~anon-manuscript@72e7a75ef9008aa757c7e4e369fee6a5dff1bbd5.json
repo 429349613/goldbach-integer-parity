@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "who": "mars102574-max",
+  "id": "github:ourgoldbachproofs/anon-manuscript@72e7a75ef9008aa757c7e4e369fee6a5dff1bbd5",
+  "url": "https://github.com/OurGoldbachProofs/anon-manuscript/commit/72e7a75ef9008aa757c7e4e369fee6a5dff1bbd5",
+  "aliases": {},
+  "title": "anon-manuscript 72e7a75e (20-li-liu-operator-corollaries Task05 HasSum 缺陷版)",
+  "authors": "Visio-Vanitas",
+  "published": "2026-12-25",
+  "depth": "statement",
+  "card": "references/20261226-429349613-移位素数限制与筛法引文的版本勘误.md",
+  "scope": "核对 20-li-liu-operator-corollaries/community_tasks/Task05_ShortDivisorAnalyticInput.lean 第 10-29 行。",
+  "delta": "以无序可和 HasSum 刻画 sum_{n>Y} mu(n)(log n)^j/n；取 j=0 绝对值级数含素数倒数尾而发散，该题面在实数无序可和下空真/不可证。",
+  "impact": {
+    "IP-38": "记录 Task05 无序 HasSum 形式化缺陷，后续修订见 2fb14b73 与 80d65afb。"
+  },
+  "event": "entry",
+  "previous": null
+}

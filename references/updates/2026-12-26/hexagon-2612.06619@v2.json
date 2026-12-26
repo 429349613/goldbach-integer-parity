@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-26",
+  "who": "mars102574-max",
+  "id": "hexagon:2612.06619@v2",
+  "url": "https://hexagonmath.org/2612.06619v2",
+  "aliases": {
+    "zenodo:25615716@record": "https://zenodo.org/records/25615716"
+  },
+  "title": "Kloosterman fractions with a free numerator and convolutions in arbitrary residue classes",
+  "authors": "Brice Pouly",
+  "published": "2026-12-25",
+  "depth": "abstract",
+  "card": "references/20261226-mars102574-max-六站年末增量核读与研究台新等价题面.md",
+  "scope": "v2 修订版（AI 生成未审预印本，Zenodo 镜像 25615716）；维持 q <= X^(35/69-eps) 分布水平，未证逐偶数 1+1。",
+  "delta": "相较旧卡所核 v1，修正推论 12.2 的实区间归一化并补强素数幂与导子证明。",
+  "impact": {
+    "general": "记录自由分子 Kloosterman 分数 v2 勘误与镜像，不改变固定 N 奇偶状态。"
+  },
+  "event": "entry",
+  "previous": null
+}
