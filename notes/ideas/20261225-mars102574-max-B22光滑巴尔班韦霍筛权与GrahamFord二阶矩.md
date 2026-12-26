@@ -2,11 +2,13 @@
 
 关联编号 `g-b22-barban-vehov-graham-ford-l2`
 
-- 状态：`open`
+- 状态：`killed`
 - 层级：`A`
 - 目标：`L-goldbach-b22-separated-short-factor-residual`
 - 复算脚本：`none`
 
+
+> **状态更新（2026-12-26）**：已由 [SV-80](../../studies/20261225-nap-SP33逆Kuznetsov与AFE突破3分之7及B22封堵/README.md) §2、[IP-37](../../obstructions/20261225-lXiaoSel1-基线5702ae6六十四项实测勘误与回归验证.md) `BUG-55..58` 与 [IP-38](../../obstructions/20261225-lXiaoSel1-李刘奇偶投射证伪与高阶Selmer及公开脑洞闭环壁垒.md) §6.2 证死（$U$-粗糙核不可摧毁且素数阶乘下 $\lim H_2(P_k)^{1/k}=4$，对跨 `5/4->4/3` 零收益）。
 **研究设想，尚待验证。** `f0c0641` 的[真素数长变量的单块二阶矩](../../studies/20261224-429349613-B22分离短因子的宽弧与长素数色散/20261224-429349613-真素数长变量的单块二阶矩.md)沿用研究台硬截断 Vaughan 权 $c(a)=-\sum_{d\mid a,d\le U}\mu(d)$（$U=\lfloor N^{1/16}\rfloor$），借 Granville–Koukoulopoulos–Maynard 支撑稀疏界 $L^{-\delta}$（$\delta=1-\frac{1+\log\log 2}{\log 2}\approx 0.08607$）与 Dress–Iwaniec–Tenenbaum 均方上界 $Q(U)\ll 1$，无条件证得真素数单块二阶矩 $\sum_{\sqrt N<p\le P,p\text{ prime}}T_+(p)^2\ll PA^2 L^{-1-\delta+o(1)}$、单块一次矩 $NL^{-\delta+o(1)}$，跨 $O(L^2)$ 块绝对相加仍留 $NL^{2-\delta+o(1)}\approx NL^{1.9139}$ 缺口。本设想指出，DIT 均方平台 $Q(U)\asymp 1$ 纯粹是硬截断 $d\le U$ 处的 **Gibbs 不连续伪影**：把硬 Vaughan 恒等式替换为带双截断光滑斜坡的 **$\theta$-家族巴尔班–韦霍（Barban–Vehov–Graham）精确 Vaughan 恒等式**（$U_1=U^{1-\theta},U_2=U,\ \theta\in[1/L,1]$），保持 Type I 范围 $d\le U^2=N^{1/8}$ 不变，即揭示 Graham 光滑均方衰减 $(\theta L)^{-1}$ 与 Ford 乘表支撑稀疏 $\theta^\delta$ 之间的**精确竞争对偶**。更关键的是，必须严格区分**单块二阶矩常数极值 $\theta=1$**与**宽弧兼容全局最优 $\theta\in(0,1)$**：经典单截点 $\theta=1$（$U_1=1,\ c_{\mathrm{BV1}}$）因 $s=0$ 处留数 $+1$ 极点未被抵消，具有非零均值 $-1/\log U$，会向宽弧积分 $\int_W Z_{\mathrm{BV1}}(t)\,dt$ 注入巨额主项 **$\frac89\mathfrak S(N)N=\Theta(N)$** 而彻底破坏 $O_D(NL^{-D})$ 宽弧归约；反之，取**任意固定 $\theta\in(0,1)$（典型取 $\theta=1/2,\ U_1=U^{1/2}=N^{1/32}$）**即可令两枚 $s=0$ 极点精确对消（$+1-1=0$），在完整恢复宽弧估计 $\int_W Z_\theta(t)\,dt=O_D(NL^{-D})$ 的同时，仅付固定常数因子 $O_\theta(1)$，无条件把单块真素数二阶矩压低整整 $L^{-2+\delta}\approx L^{-1.9139}$ 至 **$PA^2 L^{-3+o(1)}$**、单块一次矩压至 **$NL^{-1+o(1)}$**、全区 $O(L^2)$ 无号和压至 **$NL^{1+o(1)}$**；且对所有含小公因子 $g=(a,N)=(b,N)>1$ 的边（涵盖偶数 $N$ 全部偶 $(a,b)$ 边！），条件均方更发生额外的 $O_\theta((\log P^-(g))^2/L^2)$ 二次对数坍缩。
 
 经精确解析推导与纯 Python (`python3 -I -B`) 逐点恒等式、素数幂边界、宽弧极点反证、大尺度 $X=500{,}000$ 渐近标度及六组真偶数复核，锁定四项严格结论：
