@@ -1,6 +1,10 @@
 """SV-89. Offline finite checks only, Python 3.12+ standard library."""
 
 
+if not __debug__:
+    raise RuntimeError("Assertions required")
+
+
 def vaughan():
     """Finite identities and rational regions for the two-sided Vaughan bounds.
     Author: 429349613. Python 3.12+, standard library.
@@ -44,8 +48,8 @@ def vaughan():
             if not ok:
                 raise AssertionError(data)
 
-        for n in (210, 256, 462):
-            z = int(n ** 0.24)
+        for n in (60, 210, 256, 462):
+            z = max(k for k in range(1,n) if k**25 <= n**6)
             nums = range(n)
             one = [int(k > 0) for k in nums]
             mob = [0] + [mu(k) for k in range(1, n)]
@@ -81,6 +85,26 @@ def vaughan():
             near(bracket(lam, lam), 2 * bracket(first, lam)
                  - bracket(first, first) + bracket(sec, sec))
 
+            # V8 and V9 have distinct inner weights. The formal check in
+            # the separate rational certificate also compares coefficients.
+            if n == 60:
+                cap = max(k for k in range(1,n) if k**25 <= n**12)
+                require((z, cap) == (2, 7))
+                approx = [F(n,phi(n))*sum(F(mu(q)*ram(q,k),phi(q))
+                          for q in range(1,cap+1) if gcd(n,q)==1)
+                          if gcd(k,n)==1 else F(0) for k in nums]
+                resid = [a-b for a,b in zip(lam,approx)]
+                jr, jj = bracket(sec, resid), bracket(sec, sec)
+                near(bracket(lam, lam), bracket(lam, approx)+bracket(first, resid)+jr)
+                near(jj, 0)
+                near(jr, (F(35,8)-log(11))*log(7))
+                near(jr-jj, F(35,8)*log(7)+bracket(sec,first))
+                require(abs(jr-jj)>1)
+                missing = F(1,phi(11))-sum(
+                    F(mu(q)**2,11*phi(q)) for q in divisors(11) if q <= cap)
+                require(missing==F(1,110))
+                print("V8/V9  N=60, z=2, Q=7: [J,R] differs from [J,J], d=11 deficit 1/110.")
+
         for n, q, d in [(30, 7, 7), (30, 77, 7), (42, 5, 25), (42, 55, 55)]:
             period = lcm(n, q, d)
             got = sum(ram(q, m) for m in range(period)
@@ -113,7 +137,7 @@ def vaughan():
         # A unitary Fourier twist keeps the factor energy, but the convolution
         # identity tests the actual proper divisors. No size conjecture is used.
         n = len(lam)
-        z = int(n ** 0.24)
+        z = max(k for k in range(1,n) if k**25 <= n**6)
         block = beta[11:34]
         size = len(block)
         circle = [exp(1j*tau*j/size) for j in range(size)]
@@ -123,8 +147,16 @@ def vaughan():
                         for k in range(size)]
         near(sum(abs(t)**2 for t in delta_factor), sum(t*t for t in block))
         require(any(abs(x-y) > 0.1 for x,y in zip(delta_factor, block)))
-        measured = [sum(mob[d]*lam[n-d*k] for d in range(z+1, 12)
-                        if gcd(d*k,n)==1) for k in range(11,34)]
+        # Tier 4 uses R, not Lambda. On each unstarred position the
+        # coefficient is zero by the coprimality restriction in the row.
+        cap = max(k for k in range(1,n) if k**25 <= n**12)
+        moduli = [(q, F(mu(q),phi(q))) for q in range(1,cap+1) if gcd(q,n)==1]
+        def residual(t):
+            if gcd(n,t)>1:
+                return 0
+            return lam[t]-F(n,phi(n))*sum(c*ram(q,t) for q,c in moduli)
+        measured = [sum(mob[d]*residual(n-d*k) for d in range(z+1, 12))
+                    for k in range(11,34)]
         require(sum(abs(t) for t in measured) > 0)
         require(abs(sum(x*y for x,y in zip(measured,delta_factor)))**2 <=
                 sum(t*t for t in measured)*sum(t*t for t in block) + 1e-8)
@@ -251,6 +283,9 @@ def vaughan():
         # A signed borrower cancels the two prime moduli, the composite signal survives.
         n, z = 3542, 7
         require(z**25 <= n**6 < (z+1)**25)
+        def lambda_at(m):
+            primes = [p for p in divisors(m) if prime(p)]
+            return log(primes[0]) if len(primes)==1 else 0.0
         qset = [p for p in range(2,z+1) if prime(p) and n % p]
         require(qset == [3,5] and prime(n-31))
         for changes, answer in [({31:-1, 9:1}, (1,0)),
@@ -270,9 +305,9 @@ def vaughan():
                 # Compute the Type I weight from its definition, independently
                 # of the decomposition of m into prime powers.
                 terms = sum(mu(a)*log(m//a) for a in divisors(m) if a <= z)
-                terms -= sum(mu(a)*lam[b] for a in divisors(m) if a <= z
+                terms -= sum(mu(a)*lambda_at(b) for a in divisors(m) if a <= z
                              for b in divisors(m//a) if b <= z)
-                direct += v*(terms + (lam[m] if m <= z else 0))
+                direct += v*(terms + (lambda_at(m) if m <= z else 0))
             near(direct, -log(31) + changes.get(9,0)*log(3) + changes.get(25,0)*log(5))
         print(f"Vaughan: 6 areas, {kl_tests} Kl3, {samples} moment exponents, "
               f"{collisions} collisions, CRT and deletion tests passed", flush=True)
@@ -394,11 +429,20 @@ def modular_and_asda():
                     assert gcd(z,m*k) == 1
                     assert Q(x*y,g*n) == Q(m*k,z)
                     assert (gcd(c2//g,m),gcd(c1//g,k)) == (1,1)
-        # Check all vertices of each rational strip. The inequalities are affine.
+        # Split h at 0 for the positive part. At each horizontal edge
+        # include the intersection with h=2a-1, not just the vertical sides.
+        vertices = 0
+        kinks = set()
         for i,(lo,hi) in enumerate(((Q(9,50),Q(47,100)),
                                       (Q(47,100),Q(21,40)),(Q(21,40),Q(7,13)))):
-            for a in (lo,hi):
-                for h in (max(2*a-1,-Q(1,100)),Q(1,13)):
+            for bot,top in ((-Q(1,100),Q(0)),(Q(0),Q(1,13))):
+                corners = {(a,h) for a in (lo,hi) for h in (bot,top) if 2*a-1 <= h}
+                corners.update((a,2*a-1) for a in (lo,hi) if bot<=2*a-1<=top)
+                corners.update(((h+1)/2,h) for h in (bot,top) if lo<=(h+1)/2<=hi)
+                for a,h in corners:
+                    vertices += 1
+                    if a not in (lo,hi):
+                        kinks.add((a,h))
                     b0 = 1+h-a
                     assert a <= b0
                     w = max(h,0)
@@ -413,6 +457,8 @@ def modular_and_asda():
                         else:
                             assert 4*a+3*b0 < 4 and 5*a > 2+8*h and a > 6*h
                             assert a+6*h <= 1 and (a+6*h == 1) == (a == Q(7,13))
+        assert vertices == 20
+        assert kinks == {(Q(99,200),-Q(1,100)), (Q(1,2),Q(0))}
         a,y = Q(48,125),Q(96,125)
         assert 12*a+7*y < 10 and 12*a+5*y < 9 and 3*a+5*y < 5
         assert 5*a+8*y == Q(1008,125)
@@ -424,7 +470,7 @@ def modular_and_asda():
             lo,hi=6*a+2*y-4,min(1-y,4-2*a-4*y)
             assert lo < 1-3*y/2 and 2*lo < hi and 2*hi > a
         assert 19*Q(10,19)==10
-        print("M2/M3: Fourier grid (numerical), exact gcd scaling and region boundaries OK", flush=True)
+        print("M2/M3: Fourier grid (numerical), gcd scaling, 20 strip vertices incl. two interior kinks OK", flush=True)
 
         for n in (16,36,60,105,121,210,420,2310):
             for d in range(1,61):
@@ -487,9 +533,12 @@ def modular_and_asda():
                 weights[n]=(low,tail)
             if N==60:
                 assert weights[15][1]==weights[45][1]==Counter({5:-1})
-            # Compare the six classes as formal bivariate polynomials, no rounded logs.
+            # Compare the four low/tail products; then split the double
+            # tail into PP, prime-smooth, smooth-prime and smooth-smooth.
             pairs = Counter()
             pieces = Counter()
+            tail_terms = Counter()
+            split_terms = Counter()
             for a in range(3,N-2,2):
                 b0 = N-a
                 if b0%2==0:
@@ -498,12 +547,41 @@ def modular_and_asda():
                 for aa,bb in product(weights[a],weights[b0]):
                     for (p,v1),(q,v2) in product(aa.items(),bb.items()):
                         pieces[p,q] += v1*v2
-                if a>D and b0>D and len(div[a])==len(div[b0])==2:
+                high = []
+                smooth = []
+                for m in (a,b0):
+                    is_high = m>D and len(div[m])==2
+                    high.append(Counter({m:1}) if is_high else Counter())
+                    smooth.append(Counter({p:v for p,v in weights[m][1].items() if p<=D}))
+                    all_terms = high[-1].copy()
+                    all_terms.update(smooth[-1])
+                    assert all_terms == weights[m][1]
+                if all(high):
                     assert weights[a][0]==weights[b0][0]==Counter()
-            assert pairs==pieces
+                    # Multipliers 2 and 0 erase PP, not the original X tensor.
+                    if (a,b0)==(29,31):
+                        assert N==60 and high[0][29]*high[1][31]==1
+                        assert 2*high[0][29]*(0*high[1][31])==0
+                for (p,s),(q,t) in product(weights[a][1].items(), weights[b0][1].items()):
+                    tail_terms[p,q] += s*t
+                for left,right in product((high[0],smooth[0]),(high[1],smooth[1])):
+                    for (p,s),(q,t) in product(left.items(),right.items()):
+                        split_terms[p,q] += s*t
+            assert pairs==pieces and tail_terms==split_terms
             if N%2:
                 assert not pairs
-        print("A1-A4: Alladi identities, support, primorial bound, signed counterexamples and thresholds OK", flush=True)
+        # N=62 has a genuine nonzero mixed term, N=216 shows why D>=sqrt(N)
+        # is needed for the blanket statement about prime powers.
+        def tail_at(m, d):
+            out = Counter()
+            for t in div[m]:
+                if t>d:
+                    out[max(fac[t])] -= mu[t]
+            return out
+        assert 7**2 < 62 < 8**2 and gcd(47*15,124)==1
+        assert tail_at(47,7)==Counter({47:1}) and tail_at(15,7)==Counter({5:-1})
+        assert 216==6**3 and tail_at(49,6)==Counter({7:1})
+        print("A1-A4: high-high = PP only. Mixed 47+15 and smooth 15+45 survive. N=216, D=6: 49 survives.", flush=True)
 
     run_w8_asda()
 
@@ -643,7 +721,7 @@ def energy():
 
         assert det(p, q, r) == 0
         extra = abs(det(p, old, r))
-        assert extra > 0
+        assert extra == F(1,21413)
         half = F(1, 2)
         split = meet((4, 3, 4), (0, 25, 19))
         shoulder = meet((4, 3, 4), (2, 0, 1))
@@ -676,11 +754,18 @@ def energy():
                     cur = max(cur, b)
                 assert cur > u/2
                 cases += 1
+        tip_u = top[0]
+        cuts = intervals(tip_u, tip_u)
+        assert cuts["2"][1] == cuts["E"][1] == cuts["A"][0] == F(3,13)
+        assert cuts["A"][1] == F(4,13)
+        assert 1-3*tip_u/2 < F(3,13) < tip_u/2
+        for cut in (F(3,13),F(4,13)):
+            assert not any(a < cut < b for a,b in cuts.values())
         assert "B" not in intervals(F(2, 3), half)
         assert 2*F(1, 2)+5*F(3, 5) == 4
         assert 3*F(74, 100)+4*F(445, 1000) == 4
         print("E3 ", *values, "collinear repaired, doubled increment", extra,
-              "interior probes", cases, flush=True)
+              "interior probes", cases, "strict cuts 3/13, 4/13 excluded", flush=True)
 
 
     def budgets():
@@ -758,28 +843,36 @@ def energy():
                     r = (q+2*(short//2)*pow(u, -1, q)) % (2*q)
                     assert r % 2 and direct == len(range(r*u, short, 2*q*u))
                     seen[1+(c*e > 1)] += 1
-        assert min(seen) > 0
+        assert seen == [1346, 1864, 2235]
         branches = [0, 0, 0]
         for x in range(2745, 14001, 2):
             primes = factors(x)
             if len(primes) != len(set(primes)):
                 continue
             w = 14
+            z = 2745
+            while 2*z <= x:
+                z *= 2
+            assert w**3 < z <= x < 2*z
             if primes[-1] < w:
                 a = 1
                 for p in primes:
                     a *= p
                     if a >= w:
                         break
-                assert a < w*w and max(factors(a)) < min(factors(x//a))
+                assert w <= a < w*w and x//a > w
+                assert max(factors(a)) < min(factors(x//a))
                 branches[0] += 1
-            elif x//primes[-1] >= w:
-                assert w <= primes[-1] <= F(x, w)
+            elif w*primes[-1] <= 2*z:
+                assert w <= primes[-1] <= F(2*z, w)
+                assert 2*(x//primes[-1]) >= w
+                if x == 2761:
+                    assert (z,primes[-1],x//primes[-1]) == (2745,251,11)
                 branches[1] += 1
             else:
-                assert primes[-1] > x//primes[-1]
+                assert primes[-1] > w > x//primes[-1]
                 branches[2] += 1
-        assert min(branches) > 0
+        assert branches == [2, 2239, 2322]
         for j in (0, 1, 4, 12):
             x, y = F(3, 17), F(5, 13)
             assert sum(comb(j, a)*x**a*y**(j-a) for a in range(j+1)) == (x+y)**j <= 1
@@ -790,20 +883,21 @@ def energy():
             tail = [i for i in range(10, x+1) if x % i == 0 and
                     len(factors(i)) == len(set(factors(i)))]
             assert tail == [15] and factors(tail[0]) == [3, 5]
-        print("E5  CRT classes", seen, "peeling branches", branches, "positive tail at 15+45.", flush=True)
+        print("E5  CRT classes", seen, "fixed-box branches", branches, "positive tail at 15+45.", flush=True)
 
 
     def defect():
         n, r = 8192, 11
-        assert ceil(5*log(log(n))) == r
+        assert ceil(5*log(log(n))) == r > log(n)
         primes = {p for p in range(3, n, 2) if factors(p) == [p]}
-        cutoff = max(i for i in range(n) if i**13 <= n**7)
-        for d in (cutoff, cutoff+1):
-            weight = {p: (p**128).bit_length()-1 for p in primes if p > d}
-            numer = sum((w+1)**(2*r) for p, w in weight.items() if n-p in primes)
-            denom = sum(w**(2*r) for w in weight.values())
-            assert 10000*numer < 43**2*denom
-        print("E6  Exact integer log brackets give defect < 0.43 at N=8192.", flush=True)
+        d = max(i for i in range(n) if i**13 <= n**7)
+        assert d==128 and d**13==n**7 and d+1 not in primes
+        weight = {p: (p**128).bit_length()-1 for p in primes if p > d}
+        assert set(weight) == {p for p in primes if p>d+1}
+        numer = sum((w+1)**(2*r) for p, w in weight.items() if n-p in primes)
+        denom = sum(w**(2*r) for w in weight.values())
+        assert 0 < 10000*numer < 43**2*denom
+        print("E6  N=8192, floor=ceil=128, 129 composite, r=11>log N. Defect < 0.43 (finite only).", flush=True)
 
 
     def main():

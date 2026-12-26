@@ -3,17 +3,9 @@
 Pure-stdlib verification suite for:
   obstructions/20261225-429349613-乘性圆扭转与光滑商扩展图及Frey计数壁垒.md
 
-Checks:
-  1. Key #1 & Hybrid 1: Universal missing-major-arc formula (incl. odd-N conductor-preserving
-     chi_{-3} on N=243, chi_{-7} with chi_{-7}(2)=+1 on N=343), same-family y=N/2 shift on N=256,
-     and boolean mod-N adversary f_bool^{mod N} in {0,1}^G passing dual-group idempotence.
-  2. Key #4 & Hybrid 3: Exact isometry factorization W_{N,Y}^{cop} = A J_par A^* and A A^* = D,
-     100% Goldbach d=1 core-deletion trap, central-window K_2 extreme-point GRH-orthogonal cut-norm
-     lower bound >= 2(K-R), and Flattening-2 C_4-freeness at Y=1.
-  3. Key #5 Channel II: Exact oracle ratio threshold 1/(ln 2)^2 - 0.5 = 1.5814 < 2, z=N^{1/4}
-     asymptotic failure (ln 3)^2 > 1, and z_crit > 0.3470.
-
-Runs under `python -E -S -B -X utf8 tools/spectral/check_wave1_key_obstructions.py`.
+Finite tests for odd prime-power twists (one nonprincipal exception each),
+the N=128 Boolean example, the normalized signed graph, and oracle arithmetic.
+No zero statistics or asymptotic prime-pair estimate is asserted.
 """
 import cmath
 import math
@@ -28,12 +20,12 @@ import check_mult_circle_hadamard as mc
 
 
 def test_1_key1_and_hybrid1_obstructions():
-    print("[1/3] Key #1 odd-N conductor-preserving twists, y=N/2 shift, & Hybrid 1 f_bool^{mod N}...")
+    print("[1/3] Odd prime-power twists, half cutoff and Boolean idempotence")
     GAMMA = 0.5772156649015329
     psi_half, psi_one = -GAMMA - 2.0 * log(2.0), -GAMMA
     lam, is_p = mc.sieve_lam(400)
 
-    # 1A. Odd N = 243 (3^5, chi_{-3}) and N = 343 (7^3, chi_{-7} with chi_{-7}(2)=+1): 100% SAME_q yet O cancels Main+Diag!
+    # 1A. The conductor-p quadratic character twists to the principal character.
     for N, quad_fn in ((243, lambda a: 1 if (a % 3) == 1 else -1),
                        (343, lambda a: 1 if (a % 7) in (1, 2, 4) else -1)):
         assert quad_fn(N - 1) == -1
@@ -42,7 +34,7 @@ def test_1_key1_and_hybrid1_obstructions():
         chars = mc.all_characters_mod(N)
         phiN = len(chars)
         units = [a for a in range(1, N) if gcd(a, N) == 1]
-        # Verify 100% of non-principal chars with q > 3 (or 7) keep SAME conductor under quad_fn
+        # A full vector of values on units identifies the character.
         main_plus_diag = N / phiN
         diag_signed = 0.0
         o_signed = 0.0
@@ -50,18 +42,21 @@ def test_1_key1_and_hybrid1_obstructions():
         # Build signature -> conductor map
         sig_to_q = {}
         for tbl, q, _, _ in chars:
-            sig = tuple(round(tbl[a].real, 5) + 1j * round(tbl[a].imag, 5) for a in units[:10])
+            sig = tuple((round(tbl[a].real, 7), round(tbl[a].imag, 7)) for a in units)
+            assert sig not in sig_to_q
             sig_to_q[sig] = q
         for tbl, q, parity, tbl_q in chars:
             if q == 1:
                 psi0 = sum(lam[m] for m in units)
                 continue
             sig_tw = tuple(
-                round((tbl[a] * quad_fn(a)).real, 5) + 1j * round((tbl[a] * quad_fn(a)).imag, 5)
-                for a in units[:10]
+                (round((tbl[a] * quad_fn(a)).real, 7), round((tbl[a] * quad_fn(a)).imag, 7))
+                for a in units
             )
             if sig_to_q[sig_tw] == q:
                 same_q += 1
+            else:
+                assert sig_to_q[sig_tw] == 1 and q == (3 if N == 243 else 7)
             total_np += 1
             psi_val = sum(lam[m] * tbl[m] for m in units)
             L1, Lp1 = mc.L_and_Lprime_at_1(q, tbl_q)
@@ -72,8 +67,9 @@ def test_1_key1_and_hybrid1_obstructions():
             o_signed += sign * ((abs(psi_val) ** 2) / N - diag_c) / phiN
         R_cop = sum(lam[m] * lam[N - m] for m in units) / N
         assert abs((psi0 * psi0) / (N * phiN) + diag_signed + o_signed - R_cop) < 1e-9
-        assert same_q >= total_np - 2  # only chi_d itself maps to chi_0
-        assert main_plus_diag > 0.40 and o_signed < -0.35 and R_cop < 0.25
+        assert same_q == total_np - 1 == phiN - 2
+        assert main_plus_diag > 0.40 and o_signed < -0.35 and 0 < R_cop < 0.25
+        print(f"  N={N} unchanged conductors={same_q}/{total_np} R_Lambda^cop/N={R_cop:.9f}")
 
     # 1B. Same-family y = N/2 shift on even N = 256: R(N; y=N/2) == 0 identically!
     N = 256
@@ -104,7 +100,8 @@ def test_1_key1_and_hybrid1_obstructions():
                 f_bool[b] = 0
             deleted += 1
     # Add back `deleted` composites c with f_bool[c] == 0 and f_bool[N_b - c] == 0
-    cands = [a for a in units_b if a < N_b - a and f_bool[a] == 0 and f_bool[N_b - a] == 0]
+    cands = [a for a in units_b if 1 < a < N_b - a and f_bool[a] == 0 and f_bool[N_b - a] == 0]
+    assert len(cands) >= deleted == 3
     for a in cands[:deleted]:
         f_bool[a] = 1
     assert sum(f_bool[a] * f_bool[N_b - a] for a in units_b) == 0
@@ -112,11 +109,21 @@ def test_1_key1_and_hybrid1_obstructions():
     # Check exact even-only boolean identity: r = 2 E_+ - f_hat(chi_0) == 0
     e_plus = sum(abs(sum(f_bool[a] * tbl[a] for a in units_b)) ** 2 for tbl, _, p, _ in chars_b if p == 0) / phi_b
     assert abs(2.0 * e_plus - sum(f_bool.values())) < 1e-10
-    print("  PASS")
+    assert sum(f_bool.values()) == sum(is_p[a] for a in units_b) == 30
+    # Evaluate every normalized dual convolution, not only the parity sum.
+    def sig(row):
+        return tuple((round(row[a].real, 7), round(row[a].imag, 7)) for a in units_b)
+    hats = {sig(t): sum(f_bool[a]*t[a] for a in units_b) for t, *_ in chars_b}
+    assert len(hats) == phi_b
+    for t, *_ in chars_b:
+        conv = sum(hats[sig(u)]*hats[sig({a:t[a]*u[a].conjugate() for a in units_b})]
+                   for u, *_ in chars_b) / phi_b
+        assert abs(conv - hats[sig(t)]) < 1e-10
+    print(f"  y<128 on N=256 gives {abs(R_half):.2e}. N=128 mass=30, 64 idempotence tests, R=0")
 
 
 def test_2_key4_and_hybrid3_obstructions():
-    print("[2/3] Key #4 isometry W=A*J*A*, 100% Goldbach d=1 trap, K_2 extreme-point bound, & C_4-free M^(2)...")
+    print("[2/3] Signed graph identities and C4-free sample")
     # 2A. Exact isometry factorization W_{N,Y}^{cop} = A J_par A^* and A A^* = D on N = 128, Y = 11
     N, Y = 128, 11
     _, is_p = mc.sieve_lam(N)
@@ -179,23 +186,27 @@ def test_2_key4_and_hybrid3_obstructions():
             max_err_AJA = max(max_err_AJA, abs(aja - W[i][j]))
     assert max_err_AA < 1e-11 and max_err_AJA < 1e-11
 
-    # 2B. 100% Goldbach d=1 core-deletion trap on FULL W_{N,Y} (N = 2048, Y = 19)
+    # 2B. Distinct prime endpoints above Y in the full graph.
     N2, Y2 = 2048, 19
     _, is_p2 = mc.sieve_lam(N2)
-    primes_Y2 = [p for p in range(2, Y2 + 1) if is_p2[p]]
     gold_total = gold_d1 = 0
     for p in range(Y2 + 1, N2 // 2):
         q = N2 - p
         if is_p2[p] and is_p2[q]:
             gold_total += 1
             # Since q > N2/2, only s=1 has s*q < N2 => degree of q in full W_{N,Y} is EXACTLY 1!
-            assert 2 * q >= N2
+            assert q > N2 // 2 and (N2 - 1)//q == 1
             gold_d1 += 1
-    assert gold_total > 0 and gold_d1 == gold_total
+    assert gold_d1 == gold_total == 24
+    central = [u for u in range(N2//3+1, (2*N2+2)//3)
+               if all(u % p for p in range(2, Y2+1) if is_p2[p])]
+    edges = [(a, N2-a) for a in central if a < N2-a and N2-a in central]
+    assert len(edges) == 14 and len(set(x for pair in edges for x in pair)) == 28
+    assert all(2*a+b > N2 and a+2*b > N2 for a in central for b in central)
+    print(f"  central matching K={len(edges)}, fixing K-1 edge variables leaves maximum 2")
 
-    # 2C. Central-window K_2 matching check & exact C_4-freeness of Flattening 2 at Y = 1 (N = 256)
+    # 2C. Exact C4-freeness of the product flattening.
     N3 = 256
-    edges = []
     # M^(2): rows (a1, a2), cols (b1, b2) with a1*b1 + a2*b2 = N3, a_i, b_i in [10, 22]
     by_row = {}
     for a1 in range(10, 23):
@@ -219,21 +230,23 @@ def test_2_key4_and_hybrid3_obstructions():
     print(f"  PASS (err_AA={max_err_AA:.1e}, err_AJA={max_err_AJA:.1e}, Goldbach d=1: {gold_d1}/{gold_total}, C_4={c4_count})")
 
 
-def test_3_key5_channel2_asymptotic_walls():
-    print("[3/3] Key #5 Channel II oracle sieve-ratio wall (1.5814 < 2) & z=N^{1/4} failure...")
-    # At z = N^{1/3}, P1 : P2 = 1 : ln(2); oracle ratio required is 1/(ln 2)^2 - 0.5 < 2.0
+def test_3_key5_oracle_arithmetic():
+    print("[3/3] Key #5 oracle model, no Selmer asymptotic inferred")
+    # Conditional on the model ratio 1 : log(2).
     r_oracle = 1.0 / (log(2.0) ** 2) - 0.5
     assert abs(r_oracle - 1.581369) < 1e-4 and r_oracle < 2.0
     # Clearing ratio 2.0 requires beta > 1 / (1 + exp(sqrt(2/5)))
     beta_crit = 1.0 / (1.0 + math.exp(math.sqrt(0.4)))
-    assert abs(beta_crit - 0.34696) < 1e-4 and beta_crit > 1.0 / 3.0
-    # At z = N^{1/4}, |P2+P2| / |P1+P1| -> (ln 3)^2 = 1.2069 > 1.0 (fails asymptotically!)
+    assert 0.3469539 < beta_crit < 0.3469540
+    # The second numerical comparison concerns the assumed model, not prime counts.
     assert (log(3.0) ** 2) > 1.20
-    print(f"  PASS (oracle ratio={r_oracle:.4f} < 2, beta_crit={beta_crit:.4f}, (ln 3)^2={log(3.0)**2:.4f} > 1)")
+    print(f"  ratio={r_oracle:.9f}, beta_crit={beta_crit:.9f}, log(3)^2={log(3)**2:.9f}")
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Assertions must be enabled")
     test_1_key1_and_hybrid1_obstructions()
     test_2_key4_and_hybrid3_obstructions()
-    test_3_key5_channel2_asymptotic_walls()
-    print("All Wave-1 key obstruction checks passed (3/3 suites, 0 errors).")
+    test_3_key5_oracle_arithmetic()
+    print("IP-29 finite checks passed.")

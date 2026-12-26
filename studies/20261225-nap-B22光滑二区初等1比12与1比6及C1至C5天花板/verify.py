@@ -1,16 +1,11 @@
 #!/usr/bin/env python3
 """
 SV-84 Standalone Verification Suite:
-B22Separated Smooth Regime II Elementary 1/12 (Fixed-h) & 1/6 (h-Summed) Records,
-Empirical Cancellation & 6-Kill Parity Contrast, Engines Q1-Q4, and Exact Analytic
-Ceiling Theorems C1-C5.
-
-Honest Parity Notice:
-  Integer binary Goldbach (1+1) and the B22Separated Double Type-II core (target N^{-1/3-delta}
-  at balanced TR) remain OPEN. This script certifies both unconditional elementary bounds
-  (1/12 fixed-h, 1/6 h-summed saturating C1, general-weight 1/24 q-vdC) and the sharp
-  obstruction ceilings C1-C5 sealing all single-sided, outer-CS, 1-/2-step CS, Schatten-2k,
-  and DFI/Blomer-Harcos paths.
+B22Separated smooth regime II. The README proves the fixed-h and h-summed
+averages and gives a single-modulus argument for large, squarefree *effective*
+moduli. These scripts check finite auxiliary identities, exponent comparisons
+and stress examples, not general asymptotic or method-exclusion claims.
+Integer Goldbach 1+1 and the B22Separated core remain open.
 
 Author: nap
 License: Public Research Artifact (Zero-PII, pure Python 3 stdlib, offline, self-contained)
@@ -23,13 +18,13 @@ Part I (Suites 1-7 — Empirical X-Ray, 6-Kill Battery, Elementary q-vdC & Ceili
   [4/14]  6-Kill Adversary Battery on S(h; N) and Regime I (c=mu) vs Smooth Regime II (c=1)
   [5/14]  Exact CRT splitting, reciprocity, Kloosterman multiplicativity & Bombieri-Weil
   [6/14]  Exact Fraction exponent table & elementary CS + q-vdC theorem (1/24 TR, 1/16 TL)
-  [7/14]  Exact Analytic Ceiling Theorems C1-C4 (Fraction LP) & explicit floor witnesses
+  [7/14]  Exponent models C1-C4 (Fraction LP) & explicit floor witnesses
 
 Part II (Suites 8-14 — Engines Q1-Q4, Ceiling Theorem C5 & Elementary 1/12 / 1/6 Records):
   [8/14]  Engine Q1: Double-Kloosterman F(k) ceilings, 4-factor splitting & live cancellation
   [9/14]  Engine Q2: Determinant-N Hecke T_N, DFI delta-method, Blomer-Harcos & [X14] deficits
   [10/14] Engine Q3: Exhaustive 30-subset 5-var Theorem C5-A & smooth-h Bernoulli Theorem C5-B
-  [11/14] Engine Q4 (Thm 4.1): Exact p-adic Euler product general-weight q-vdC (1/36 -> 1/24)
+  [11/14] Engine Q4 (Thm 4.1): Finite p-adic factors for q-vdC (1/36 -> 1/24)
   [12/14] Engine Q4 (Thm 4.2): 6-line elementary fixed-h record 1/12 TR / 3/32 BL & TL
   [13/14] Engine Q4 (Thm 4.3): 5-line elementary h-summed record 1/6 TR / 3/16 BL & TL (C1 sat.)
   [14/14] Engine Q4 (Thm 4.4): Elliptic-curve double q-vdC & Master Exact Rational Exponent Table
@@ -262,7 +257,7 @@ def suite2_multiscale_empirical_cancellation(spf, mu, lam):
             # Primes have extra (log N)^4 thinning; check rms matches E2/L1 to within 2x and beats N^{-1/6}
             assert last[6] < 200004 ** (-1.0 / 3.0)
             assert 0.5 < ratio_last < 2.0
-    print("  PASS (all full-density modes beat N^{-1/3} with gamma_rms in [0.57, 0.70] ~ 2/3)")
+    print("  PASS (sample RMS slopes only, no limiting exponent inferred)")
     return records
 
 
@@ -329,12 +324,18 @@ def suite3_resonance_xray_and_crt_gcd():
         e2_n = math.sqrt(cop_L2_sq) / cop_L1
         gen_n = abs(gen) / cop_L1
         tot_n = abs(tot) / cop_L1
-        print(f"  N={N:6d} h={h:2d}: tot={tot_n:.5f} | res(q0=1)={res1.real/cop_L1:+.5f} (cnt={q1_cnt}) | gen(q0>6)={gen_n:.5f} vs E2/L1={e2_n:.5f} | CRT_cop={abs(S_cop)/L1_cop:.5f}, noncop={abs(S_non)/L1_non:.5f}")
+        rem_n = abs(res_small + gen) / cop_L1
+        assert abs(tot - res1 - res_small - gen) < 1e-9*cop_L1
+        print(f"  N={N:6d} h={h:2d}: tot={tot_n:.5f} | res(q0=1)={res1.real/cop_L1:+.5f} (cnt={q1_cnt}) | rem(q0>1)={rem_n:.8f} | gen(q0>6)={gen_n:.8f} vs E2/L1={e2_n:.8f} | CRT_cop={abs(S_cop)/L1_cop:.5f}, noncop={abs(S_non)/L1_non:.5f}")
         if (N, h) == (40014, 32):
-            assert tot_n > 3.5 * e2_n and res1.real / cop_L1 > 0.04 and gen_n < e2_n
+            assert tot_n > 3.5 * e2_n and res1.real / cop_L1 > 0.04
+            assert gen_n < e2_n < rem_n < tot_n < res1.real/cop_L1
+            for a,b in zip((tot_n,res1.real/cop_L1,rem_n,gen_n,e2_n),
+                           (0.03381627,0.04647715,0.01357247,0.00691575,0.00809923)):
+                assert abs(a-b) < 5.1e-9
         if (N, h) == (60666, 16):
             assert q1_cnt == 0 and abs(tot_n - gen_n) < 1e-12
-    print("  PASS (q0=1 exact phase-1 collapse explains 100% of N=40014 spike; generic q0>6 is pure sqrt)")
+    print("  PASS (N=40014,h=32: q0>1 still above the benchmark, q0>6 below it)")
 
 
 def suite4_six_kill_adversary_battery(spf, mu, lam):
@@ -455,7 +456,7 @@ def suite4_six_kill_adversary_battery(spf, mu, lam):
                    ("f_bool^{mod N}", res_long_modN), ("S_alpha(z=5)", res_long_Salp)]:
         assert r[2] < 2.0 * r[3] and r[2] < N ** (-1.0 / 3.0)
         print(f"  {lbl:>15}: |S(0)|/L1={r[0]:.4f}, max={r[1]:.5f}, rms={r[2]:.5f}, E2/L1={r[3]:.5f} (ratio={r[2]/r[3]:.2f})")
-    print(f"  {'lam^4 (base/w-)':>15}: h=0: {res_lam_base[0]:.4f}->{res_lam_wm[0]:.4f} (186x jump!) | h!=0 rms: {res_lam_base[2]:.5f}->{res_lam_wm[2]:.5f} (sqrt preserved!)")
+    print(f"  {'lam^4 (base/w-)':>15}: h=0: {res_lam_base[0]:.4f}->{res_lam_wm[0]:.4f} (186x jump!) | h!=0 rms: {res_lam_base[2]:.5f}->{res_lam_wm[2]:.5f} (finite RMS)")
     print(f"  {'primes (w-/w+)':>15}: w_-={res_p_wm[1]:.5f} (exact 0), w_+={res_p_wp[2]:.5f} (=2x base {res_p_base[2]:.5f}), w_evil diff=0.0")
 
     # Part B: Physical B22 sum a*m1 + b*m2 = N (N=6006): Regime I (c=mu) vs Smooth Regime II (c=1) under w_-(a*m1, b*m2)
@@ -505,7 +506,13 @@ def suite4_six_kill_adversary_battery(spf, mu, lam):
     assert abs((reg1_base - reg1_wm) - pos_main) < 1e-6  # exact Chowla identity: mu(a)*lam(a) = |mu(a)|!
     assert abs(reg1_wm) > 0.7 * pos_main
     assert abs(reg2_wm) < 0.25 * pos_main
-    print(f"  Physical B22 (N={N2}): pos_main={pos_main:.0f} | RegI(c=mu): base={reg1_base:+.0f}, w_-={reg1_wm:+.0f} (LOCKED!) | RegII(c=1): base={reg2_base:+.0f}, w_-={reg2_wm:+.0f} (FREE!)")
+    assert N2 == 6006 and (reg1_base,reg1_wm,reg2_base,reg2_wm) == (-56,-2224,260,64)
+    # Official truncation has a divisibility condition, unlike either sample.
+    a, N0, U0 = 17, 65536, 2
+    assert U0**16 == N0 and a**3 <= N0 < a**4
+    assert -sum(mu[e] for e in range(1,U0+1) if a%e==0) == -1
+    assert -sum(mu[1:U0+1]) == 0
+    print(f"  Physical B22 (N={N2}): pos_main={pos_main:.0f} | RegI(c=mu): base={reg1_base:+.0f}, w_-={reg1_wm:+.0f} (finite) | RegII(c=1): base={reg2_base:+.0f}, w_-={reg2_wm:+.0f} (finite)")
     print("  PASS")
 
 
@@ -585,7 +592,7 @@ def suite5_crt_reciprocity_kloosterman_and_bombieri_weil():
 
 
 def suite6_exact_fraction_exponents_and_new_qvdc_theorem():
-    print("[6/14] Exact Fraction exponent table & new unconditional CS + q-vdC theorem across B22 triangle...")
+    print("[6/14] Exact Fraction exponent table & CS + q-vdC exponent model across B22 triangle...")
 
     def gamma_target(a, b):
         return 1 - a - b
@@ -671,7 +678,7 @@ def suite6_exact_fraction_exponents_and_new_qvdc_theorem():
 
 
 def suite7_exact_ceiling_theorems_and_floor_witnesses():
-    print("[7/14] Exact Analytic Ceiling Theorems C1-C4 (Fraction) & explicit numerical floor witnesses...")
+    print("[7/14] Exponent models C1-C4 (Fraction) & explicit numerical floor witnesses...")
     # C1: Single-sided operator-norm floor = (1-a)/4 (at TR: 1/6)
     # C2: 1-step & 2-step CS + full sqrt oracle:
     #     - On all integer subsets of balanced {u1,v1,u2,v2} (each N^{1/3}): max <= 1/6
@@ -807,7 +814,7 @@ def suite7_exact_ceiling_theorems_and_floor_witnesses():
     print(f"  Single-sided witness (N={N_w}, q={q_w}): sigma1/U={norm_single:.4f} >= U^(-1/2)={frob_floor_single:.4f} > N^(-1/6)={N_w**(-1/6):.4f}")
     print(f"  Bipartite witness    (N={N_b}, |M|={len(m_set)}): sigma1/(c|M|)={norm_bip:.4f} >= floor={frob_floor_bip:.4f} > N^(-1/3)={N_b**(-1/3):.4f}")
     print(f"  Trilinear witness    (N={N_w}, |M2|={len(m2_items)}): |S|/L1={tri_norm:.4f} > M2^(-1/2)={len(m2_items)**(-0.5):.4f} >> N^(-1/3)={N_w**(-1/3):.4f}")
-    print("  PASS (Theorems C1-C4 exact Fraction proofs & 3 explicit floor witnesses verified)")
+    print("  PASS (C1-C4 exact exponent comparisons & 3 explicit floor witnesses verified)")
 
 # ===========================================================================
 # PART II: Engines Q1-Q4, Ceiling Theorem C5 & Elementary 1/12 / 1/6 Records
@@ -1111,7 +1118,8 @@ def suite2_engine_q2_hecke_tn_and_spectral_deficits():
     assert sum(TR) + F(1, 2) + theta_KS - 1 == F(53, 192)
     assert sum(TR) + F(1, 2) - 1 == F(1, 6)
     assert sum(BL) + F(1, 2) + theta_KS - 1 == F(7, 64)
-    assert sum(BL) + F(1, 2) - 1 == F(0)  # exact tie at BL under Ramanujan theta=0!
+    assert sum(BL) + F(1, 2) - 1 == F(0)  # Exact tie, not a strictly positive Ramanujan loss.
+    print("  BH at BL: Ramanujan loss 0, KS loss 7/64")
     assert (2 - sum(TR)) - F(153, 128) == F(53, 384)
     assert (2 - sum(TR)) - F(5, 4) == F(1, 12)
 
@@ -1236,7 +1244,7 @@ def suite3_engine_q3_five_var_c5_and_bernoulli_floor():
             if phys < best_phys_int:
                 best_phys_int = phys
         if cname == "TR":
-            assert best_phys_int == F(1)  # ALL 14 integer subsets tie N^1 (0 power saving)!
+            assert best_phys_int == F(1)  # Minimum across all 14 subsets is 1.
             # Fractional optimum at TR: Y = (N*H)^{2/3} = N^{8/9} -> N^{17/18}
             Y_opt = F(2, 3) * (1 + H_exp)
             assert Y_opt == F(8, 9) and (1 + Y_opt) / 2 == F(17, 18)
@@ -1342,7 +1350,12 @@ def suite3_engine_q3_five_var_c5_and_bernoulli_floor():
     # Exact theory: for U2 <= H, E[|I|] ~ O(U2) (specifically ~ 1..2 * U2), locking |Sigma_5|/T_5 at H^{-1/2} = N^{-1/6}!
     assert 0.5 * avg_U2 < avg_I < 2.5 * avg_U2
 
-    # 3E: Sparse physical Bezout matrix K_N = A_{G_N} - Delta*1*1^T vs dense fixed-h matrix M_h at N = 60002
+    # 3E: Empirical centering on coprime entries only. Distinguish raw operator
+    # scale from the bilinear comparison after multiplying by sqrt(M1*M2).
+    for a, b, raw, bil in ((F(1,3),F(1,3),F(1,6),F(5,6)), (F(1,4),F(1,4),F(1,8),F(7,8))):
+        assert F(1,2)-min(1-a,1-b)/2 == raw
+        assert raw + (2-a-b)/2 == bil
+    print("  (operator exponent, weighted bilinear exponent): TR (1/6,5/6), BL (1/8,7/8)")
     N_k = 60002  # 2 * 30001: abundant odd coprime factored m1, m2 at TR scales!
     cb = N_k ** (1.0 / 3.0)
     ub = list(range(int(round(0.65 * cb)), int(round(1.30 * cb)) + 1))
@@ -1374,11 +1387,11 @@ def suite3_engine_q3_five_var_c5_and_bernoulli_floor():
     print(f"  Bernoulli 3-regime L^1: " + ", ".join(f"{lb}(Y={ys}): ratio={rt:.3f}" for lb, ys, rt in bern_stats))
     print(f"  Live (h,u2) witness (N={N_u}, H={H_u}, avg U2={avg_U2:.1f}): avg|I|={avg_I:.2f} = {avg_I/avg_U2:.2f}*U2 (locks 1/6!)")
     print(f"  Sparse K_N vs dense M_h (N={N_k}, |M|={n_m}, edges={edge_cnt}, deg={avg_deg:.1f}): sigma1(K_N)={sig_K:.2f} (={sig_K/math.sqrt(avg_deg):.2f}*sqrt(d)) << sigma1(M_h)={sig_M:.2f}")
-    print("  PASS (Theorem C5-A 30 subsets, Theorem C5-B 14 subsets, Bernoulli law & live witnesses)")
+    print("  PASS (C5-A 30 subsets, C5-B 14 subsets at three corners and finite Bernoulli samples)")
 
 
 def suite4_thm41_general_weight_qvdc_euler_product():
-    print("[11/14] Engine Q4 (Thm 4.1): Exact p-adic Euler product upgrading general-weight q-vdC 1/36 -> 1/24...")
+    print("[11/14] Engine Q4 (Thm 4.1): Finite p-adic Euler factors in the q-vdC model 1/36 -> 1/24...")
     # For each prime p and valuation tuple (a, b, c, d) = (v_p(u1), v_p(v1), v_p(u1'), v_p(v1')):
     # - s = gcd(v1, (u1*u1'*v1')^infty) => v_p(s) = b if a+c+d >= 1 else 0
     # - q1 = v1 / s => v_p(q1) = 0 if a+c+d >= 1 else b
@@ -1447,11 +1460,11 @@ def suite4_thm41_general_weight_qvdc_euler_product():
     assert F(1, 24) == F(3, 2) * F(1, 36)  # +50% general-weight upgrade at TR!
     assert g_old_swap(F(1, 4), F(1, 3), F(1, 24), F(5, 8)) == F(1, 48)
     assert g_new_swap(F(1, 4), F(1, 3), F(1, 24), F(5, 8)) == F(1, 32)
-    print(f"  PASS (E[L_p] = 1 + O(p^(-5/4)) with max coeff={max_coeff:.2f}; prod_{{p<=47}}={euler_prod:.3f}; general TR: 1/36 -> 1/24; unbal TL: 1/48 -> 1/32)")
+    print(f"  PASS (sample p^(5/4)*(E[L_p]-1) with max coeff={max_coeff:.2f}; prod_{{p<=47}}={euler_prod:.3f}; general TR: 1/36 -> 1/24; unbal TL: 1/48 -> 1/32)")
 
 
 def suite5_thm42_fixed_h_record_one_twelfth():
-    print("[12/14] Engine Q4 (Thm 4.2): NEW fixed-h record 1/12 TR / 3/32 BL&TL via q-averaged J_4 & Minkowski lattice...")
+    print("[12/14] Engine Q4 (Thm 4.2): fixed-h model 1/12 TR / 3/32 BL&TL via q-averaged J_4 & effective modulus...")
     # 5A: Exact 1-line hyperbola identity 1/v1 + 1/v2 == 1/v3 + 1/v4 <=> (r*v3 - s)(r*v4 - s) == s^2
     # Verify exact count J_4^Q(Y) for Y in {10, 20, 30, 40}
     j4q_ratios = []
@@ -1479,7 +1492,21 @@ def suite5_thm42_fixed_h_record_one_twelfth():
         j4q_ratios.append((Y, j4q / (Y * Y)))
     assert all(1.0 <= rt <= 12.0 for _, rt in j4q_ratios)
 
-    # 5B: Exact Minkowski 2D-lattice pointwise bound I_2(lambda) <= C*q^eps*(1 + Y^{3/2}/q^{1/2} + Y^2/q)
+    # Squarefree q alone does not force cancellation, even at h=1.
+    p,r=1009,1013
+    assert all(all(z%d for d in range(2,math.isqrt(z)+1)) for z in (p,r))
+    q=p*r
+    n=2*(p//4)*q
+    assert n==515146968 and q//math.gcd(n,q)==1
+    while_start=1
+    while while_start**3<=n:
+        while_start+=1
+    candidates=[x for x in range(while_start,2*while_start+1) if x**3<=8*n]
+    assert p in candidates and r in candidates
+    valid=[x for x in candidates if math.gcd(x,q)==1]
+    assert len(valid)**2==640000 and all(n*pow(x,-1,q)%q==0 for x in valid)
+    print("  Counterexample: q=1009*1013 squarefree, q0=1, 640000 unit phases all equal 1")
+    # 5B: samples for the I_2 bound, here q is the effective modulus.
     # Test exhaustively over ALL lambda mod q on composite squarefree q = p1*p2 (including x1=0 multiples of p1, p2!)
     mink_stats = []
     for p1, p2 in [(13, 17), (19, 23), (29, 31), (37, 41), (53, 59)]:
@@ -1502,7 +1529,7 @@ def suite5_thm42_fixed_h_record_one_twelfth():
         j4_val = sum(v * v for v in cnt.values())
         # Compare max_I2 against Y^{3/2}/q^{1/2} = q^{1/4} and J_4 against q^{5/4}
         q14 = q ** 0.25
-        assert max_I2 <= 4.0 * q14  # well within Minkowski O(q^{1/4 + eps})!
+        assert max_I2 <= 4.0 * q14  # well within the model scale q^(1/4+eps)
         assert j4_val <= 4.0 * (q ** 1.25)
         mink_stats.append((q, Y, max_I2, max_I2 / q14, max_mult_p1, j4_val / (Y * Y)))
 
@@ -1582,13 +1609,13 @@ def suite5_thm42_fixed_h_record_one_twelfth():
     assert gamma_avg_j4(F(1, 4), F(1, 4), F(3, 8), F(3, 8)) == F(3, 32)  # 2x 3/64, 2.5x 3/80!
     assert gamma_avg_j4(F(1, 4), F(1, 3), F(3, 8), F(3, 8)) == F(3, 32)  # 1.5x 1/16, 3.75x 1/40, > BC18 h-sum 1/12!
     assert F(3, 32) > gamma_bc18_hsum(F(1, 4), F(1, 3)) == F(1, 12)
-    print(f"  J_4^Q/Y^2={[(y, round(r, 2)) for y, r in j4q_ratios]} | Minkowski max I2/q^(1/4)={[round(x[3], 2) for x in mink_stats]}")
-    print(f"  Exact |S_q|^4<=X^3(q0+X)J4 verified on {ineq_checks} moduli (incl. gcd>1); sum_q J4/(M2*Y^2+Y^4)={avg_J4_ratio:.2f}")
-    print(f"  PASS (NEW fixed-h record: TR=1/12, BL=3/32, TL=3/32 > BC18_hsum=1/12; beats q-vdC & BC18 on all {grid_pts} grid pts)")
+    print(f"  J_4^Q/Y^2={[(y, round(r, 2)) for y, r in j4q_ratios]} | Effective modulus max I2/q^(1/4)={[round(x[3], 2) for x in mink_stats]}")
+    print(f"  Sample |S_q|^4<=X^3(q0+X)J4 verified on {ineq_checks} moduli (incl. gcd>1); sum_q J4/(M2*Y^2+Y^4)={avg_J4_ratio:.2f}")
+    print(f"  PASS (fixed-h model: TR=1/12, BL=3/32, TL=3/32 > BC18_hsum=1/12; beats q-vdC & BC18 on all {grid_pts} grid pts)")
 
 
 def suite6_thm43_hsummed_record_one_sixth():
-    print("[13/14] Engine Q4 (Thm 4.3): NEW h-summed record 1/6 TR / 3/16 BL&TL saturating Theorem C1 floor...")
+    print("[13/14] Engine Q4 (Thm 4.3): h-summed model 1/6 TR / 3/16 BL&TL saturating C1 comparison...")
     # 6A: Live verification of E_x(H, X; q0) and exact 5-line inequality |T_q|^2 <= (q0+Y)*Y*E_x(H, X; q0)
     rng = random.Random(2026122506)
     H_t, X_t, Y_t = 14, 14, 14
@@ -1638,7 +1665,7 @@ def suite6_thm43_hsummed_record_one_sixth():
         checks += 1
     assert max_ex_ratio < 6.0
 
-    # 6B: Exhaustive 45-point Fraction grid verifying Thm 4.3 == (1 - a)/4 == Theorem C1 floor everywhere!
+    # 6B: Exhaustive 45-point Fraction grid verifying Thm 4.3 == (1 - a)/4 == C1 comparison everywhere!
     def gamma_hsum_thm43(a, b, mu1, nu1):
         # min(1 - 2a, nu1, 1 - a - b + mu1, 1 - b) / 2
         return F(1, 2) * min(1 - 2 * a, nu1, 1 - a - b + mu1, 1 - b)
@@ -1722,7 +1749,8 @@ def suite7_thm44_elliptic_double_qvdc_and_master_table():
 
     # 7B: Exact Fraction verification of Double q-vdC exponent (1 + a - 3b)/8 and Master Table ordering at TR
     assert (1 + F(1, 4) - 3 * F(1, 4)) / 8 == F(1, 16)  # BL: 1/16 > 3/64
-    assert (1 + F(1, 3) - 3 * F(1, 4)) / 8 == F(7, 96)  # swapped TL: 7/96 > 1/16 = 6/96
+    assert (1 + F(1, 4) - 3 * F(1, 3)) / 8 == F(1, 32)  # ordered TL
+    assert (1 + F(1, 3) - 3 * F(1, 4)) / 8 == F(7, 96)  # swapped TL, outside ordered domain
     assert (1 + F(1, 3) - 3 * F(1, 3)) / 8 == F(1, 24)  # TR tie with 1-step q-vdC
 
     master_TR = [
@@ -1731,7 +1759,7 @@ def suite7_thm44_elliptic_double_qvdc_and_master_table():
         ("4-fold Gowers box", F(1, 48)),
         ("Old general-weight q-vdC (Rankin)", F(1, 36)),
         ("BC18 fixed-h", F(1, 30)),
-        ("Thm 4.1 general-weight q-vdC / single-q Minkowski", F(1, 24)),
+        ("4.1 model / large effective squarefree modulus", F(1, 24)),
         ("Unbalanced TR q-vdC", F(1, 18)),
         ("NEW Thm 4.2 fixed-h (q-avg J_4) / BC18 h-sum", F(1, 12)),
         ("NEW Thm 4.3 h-sum (arb c_h) == Thm C1 floor", F(1, 6)),
@@ -1750,7 +1778,7 @@ def suite7_thm44_elliptic_double_qvdc_and_master_table():
 def main():
     t0 = time.time()
     print("=" * 84)
-    print("SV-84 — B22 SMOOTH REGIME II ELEMENTARY 1/12 & 1/6 RECORDS + CEILINGS C1-C5")
+    print("SV-84 — B22 SMOOTH REGIME II: 1/12 & 1/6 AVERAGES + C1-C5 MODELS")
     print("=" * 84)
     primes, spf, mu, lam = sieve_basic(210000)
     suite1_b22a_exact_fourier_reconstruction()

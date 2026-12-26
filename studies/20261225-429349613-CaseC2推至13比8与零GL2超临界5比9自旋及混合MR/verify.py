@@ -4,7 +4,8 @@ Suites:
   1. W9-3 C2-Sharp (13/8, 25/16, conditional margins) & B2-Dual (4m1+3m2>6, D<N^{1/6}, exact tau_3 IE).
   2. W9-2 G2-1 (zero-GL2 supercritical D=N^{5/9-eps}, Gauss sums, Cor G2-1b counterexamples).
   3. W9-1 Thm 2 (F_{W0} exact rational cancellation, Q_max=N^{1/loglog N} patch, sqrt(2)*N).
-  4. W9-1 Thm 3 (2D Selberg C_3=32 via G_2(R) up to R=250000, L1 overlap 3/128, bipartite MT).
+  4. Three-column unit-class sieve and a separate auxiliary finite-difference test.
+These are finite calculations. No distribution or spectral estimate is tested.
 """
 
 from __future__ import annotations
@@ -112,7 +113,7 @@ def suite1_c2_sharp_and_b2_dual() -> None:
         if term1[n] != tau3[n]:
             false_naive_mismatches += 1
     assert mismatches == 0
-    assert false_naive_mismatches > 1000
+    assert false_naive_mismatches == 4979
     print(f"  tau_3 on 1..{N_test}, mismatches={mismatches}, naive failures={false_naive_mismatches}", flush=True)
 
 
@@ -206,8 +207,57 @@ def suite3_w9_1_mixed_mr() -> None:
     print("  Local moments 1..5 and BV shell limits passed", flush=True)
 
 
+def triple_sieve() -> None:
+    """Check §3.3 on unit classes, including collisions of the forbidden classes."""
+    F = Fraction
+    R, z, N = 75, 6, 2**40
+    is_prime, spf = build_sieve(200)
+    for columns, at_seven in (((101, 103, 107), 2), ((101, 157, 167), 1), ((101, 157, 199), 0)):
+        assert all(q > R and is_prime[q] for q in columns)
+        g = {}
+        for p in range(z + 1, R + 1):
+            if not is_prime[p] or N * math.prod(columns) % p == 0:
+                continue
+            forbidden = {N * (1 - columns[0] * pow(q, -1, p)) % p for q in columns[1:]} - {0}
+            # Independently reconstruct the forbidden units by testing every m modulo p.
+            direct = {(N - columns[0] * a) % p for a in range(p)
+                      if any((N - q * a) % p == 0 for q in columns[1:])} - {0}
+            assert direct == forbidden
+            g[p] = F(len(forbidden), p - 1)
+        assert g[7] == F(at_seven, 6)
+        if at_seven == 2:
+            assert g[7] / (1 - g[7]) == F(1, 2) != F(2, 5)
+
+        # T contains squarefree products of primes for which g is nonzero.
+        mu, h, gd = {1: 1}, {1: F(1)}, {1: F(1)}
+        for d in range(2, R + 1):
+            p = spf[d]
+            k = d // p
+            if k not in h or k % p == 0 or not g.get(p):
+                continue
+            h[d] = h[k] * g[p] / (1 - g[p])
+            gd[d] = gd[k] * g[p]
+            mu[d] = -mu[k]
+        G = sum(h.values())
+        weight = {d: mu[d] * h[d] / gd[d] *
+                  sum(h[m] for m in h if m*d <= R and math.gcd(d,m) == 1) / G
+                  for d in h}
+        assert weight[1] == 1 and all(abs(x) <= 1 for x in weight.values())
+        for j in h:
+            assert sum(weight[d] * gd[d] for d in h if d % j == 0) == mu[j] * h[j] / G
+        form = sum(weight[d] * weight[e] * gd[d] * gd[e] / gd[math.gcd(d,e)]
+                   for d in h for e in h)
+        assert form == 1 / G
+        if at_seven == 2:
+            assert form == F(7501093600, 21547256539)
+            print(f"  Three columns: r_7=2, h(7)=1/2, R={R}, 1/G={form}", flush=True)
+
+
 def suite4_w9_1_selberg_c3_and_overlap() -> None:
-    print("=== Suite 4: W9-1 Thm 3 (2D Selberg C_3=32, L1 overlap 3/128, bipartite MT) ===", flush=True)
+    print("=== Suite 4: three-column sieve, auxiliary difference and overlap ===", flush=True)
+    triple_sieve()
+    # Separate auxiliary 2D sieve; it uses all residue classes and includes p=2.
+    # Its difference ratio is not evidence for the preceding three-column weights.
     R_max = 250000
     is_prime, spf = build_sieve(R_max)
     S2_exact = 2.0
@@ -238,7 +288,7 @@ def suite4_w9_1_selberg_c3_and_overlap() -> None:
     d2_exact = (math.log(5.0) ** 2) / S2_exact
     ratio = d2_G / d2_exact
     assert abs(ratio - 1.0) < 0.02, f"2D Selberg 2nd-diff ratio={ratio}"
-    # Leading coeff 1/(2*S_2) at R = N^{1/4} => C_3 = 2! / (1/4)^2 = 32
+    # The leading 2! * 4^2 in (8) comes from the analytic shell argument, not this difference.
     C3 = Fraction(2, 1) / (Fraction(1, 4) ** 2)
     assert C3 == 32
 
@@ -253,7 +303,7 @@ def suite4_w9_1_selberg_c3_and_overlap() -> None:
         assert 2*k*J == bound < 2*k*I
     for a,b in ((1,1),(0,5),(3,7),(8,1)):
         assert 3*min(a,b)*max(a,b)**2 <= 2*(a**3+b**3)
-    print(f"  Selberg ratio={ratio:.5f}, C3={C3}, overlap and simplex checks passed",flush=True)
+    print(f"  Auxiliary finite-difference ratio={ratio:.5f}, formal C3={C3}, overlap and simplex passed", flush=True)
 
 
 def main() -> None:
@@ -261,10 +311,12 @@ def main() -> None:
     suite2_zero_gl2_spin_5_9()
     suite3_w9_1_mixed_mr()
     suite4_w9_1_selberg_c3_and_overlap()
-    print("ALL SV-78 CHECKS PASS", flush=True)
+    print("PASS: SV-78 main finite tests.", flush=True)
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("Assertions must be enabled.")
     main()
     from pathlib import Path
     from runpy import run_path

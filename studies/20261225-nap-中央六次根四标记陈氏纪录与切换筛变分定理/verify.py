@@ -1,32 +1,12 @@
 #!/usr/bin/env python3
+"""SV-81. Original author: nap. Standard-library finite checks.
+
+Four-mark Chen costs are conditional on the cited preprints and the
+fixed half-length central window. The signed-weight comparisons and
+the finite Maynard-Tao calculations do not bound all continuous weights.
 """
-Central Sixth-Root 4-Mark Chen Certified Unconditional Record (G + C_{1/6} >= 0.871578 U),
-Lichtman Asymmetric P^- Switching 4.000x Record, SV-59 Non-Multiplicative Variational Theorem,
-3-Way Harman / SV-55 Audit, and Reflected Maynard-Tao Universal Sandwich Theorem (M_{2k} <= 2).
-
-Author: nap
-License: Public Research Artifact (Zero-PII, pure Python 3 stdlib, offline, self-contained)
-
-Run command:
-    python -E -S -B -X utf8 verify.py
-
-Suites:
-  1. O(h^2) directed-integer linear-sieve & Buchstab tables + exact directed-integer log verifier
-  2. 3-Way Harman, w_+/w_evil kills, explicit finite-level A_kill (S=0), s_rev < 2, & SV-55 audit
-  3. Dual-cutoff Identities (I)-(II), 2D Selberg, w_evil d=1 spike, Lichtman asymmetric P^- 4.000x
-     plateau theorem, and 12/5 cap wall
-  4. SV-59 Volterra tightening (0.142479 B), Wright C_{phi_1}, non-multiplicative W_u -> 1^-,
-     and universal variational obstruction R(W) <= 1 (w_evil - w_- = (a-b)^2 >= 0)
-  5. Directed-integer certified 4-mark Buchstab S_cert(1/6) >= 3.152079 U + half-weight Chen
-     G + C_{1/6} >= 0.871578 U (published Lichtman + WZS + SV-70 ONLY) + theta >= 0.985 wall
-  6. Unified real even-N (40014, 60666, 200004) 6-Kill Adversary Battery across all 4 sieve routes
-     + exact 0-error 4-mark selective Buchstab telescoping
-  7. Reflected Maynard-Tao B_k Zero-Crossing Ideal: exact rational P_{0,2}, k=1/2/3 variational
-     eigenvalues (k=3 crash 2.1354 -> 0.8352 << 2), omega_- super-exponential decay, k=3 mod-15
-     admissibility (15/15), and real even-N 6-Kill Battery (S_alpha 100.3%-114.7% cross survival)
-"""
-
-from array import array
+from pathlib import Path
+import runpy
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from fractions import Fraction as Q
@@ -36,355 +16,35 @@ import os
 import random
 import time
 
-# ---------------------------------------------------------------------------
-# Exact global rational constants & directed-integer parameters
-# ---------------------------------------------------------------------------
-SCALE = 10**14
-DEN = 500
-MAX_S = 14
-L = 10**9
-SLACK_L = 500
-VSC = 10**12
-GUARD_MUL = 10**12
-GUARD_V = VSC * GUARD_MUL  # 10^24 exact integer guard scale for log_bounds_int
 
-THETA_KS = Q(7, 32)
-MU = Q(25, 128)
-PEAK = Q(153, 256)
-T0_WZS = Q(49, 100)
-H_WZS = Q(1, 500)
-A6 = Q(1, 6)
-BETA_CHEN = Q(117, 500)  # 0.234 exact rational cutoff
-
-SV70_2K_CERT = Q(67573404, 10**7)
-SV70_K_CERT = SV70_2K_CERT / 2  # 3.3786702
-LICHTMAN_K = Q(3439028, 10**6)
-
-
-def ceil_div(a, b):
-    return -(-a // b)
-
-
-def floor_L(q):
-    return (q.numerator * L) // q.denominator
-
-
-def ceil_L(q):
-    return -(-(q.numerator * L) // q.denominator)
-
-
-MU_LO = floor_L(MU)
-MU_HI = ceil_L(MU)
-PEAK_LO = floor_L(PEAK)
-PEAK_HI = ceil_L(PEAK)
-V_CONST_L = floor_L(Q(57, 64))
-assert V_CONST_L == 890625000 and PEAK_LO == 597656250 and PEAK_HI == 597656250
-
-
-def log_bounds_q(val):
-    """Certified rational bounds (lo, hi) for log(val), val >= 1."""
-    if val == 1:
-        return Q(0), Q(0)
-    y = (val - 1) / (val + 1)
-    y2 = y * y
-    one_m_y2 = 1 - y2
-    p = y
-    lo = Q(0)
-    for k in range(1, 120, 2):
-        lo += 2 * p / k
-        p *= y2
-        rem = 2 * p / ((k + 2) * one_m_y2)
-        if rem.numerator * 10**19 < rem.denominator:
-            return lo, lo + rem
-    return lo, lo + 2 * p / (121 * one_m_y2)
-
-
-def log_bounds_int_V(a, b):
-    """Rigorously certified directed-integer bounds (lo, hi) with
-    lo / VSC <= log(b / a) <= hi / VSC for integers b >= a > 0."""
-    if b == a:
-        return 0, 0
-    u = b - a
-    v = b + a
-    u2 = u * u
-    v2 = v * v
-    den_tail = v2 - u2
-    t_lo = (2 * GUARD_V * u) // v
-    t_hi = ceil_div(2 * GUARD_V * u, v)
-    lo = 0
-    hi = 0
-    k = 1
-    while k <= 301:
-        lo += t_lo // k
-        hi += ceil_div(t_hi, k)
-        t_lo = (t_lo * u2) // v2
-        t_hi = ceil_div(t_hi * u2, v2)
-        rem_hi = ceil_div(t_hi * v2, (k + 2) * den_tail)
-        if rem_hi <= 10**6:
-            hi += rem_hi
-            break
-        k += 2
-    else:
-        hi += ceil_div(t_hi * v2, 303 * den_tail)
-    return lo // GUARD_MUL, ceil_div(hi, GUARD_MUL)
-
-
-def log_lo_V(a, b):
-    return log_bounds_int_V(a, b)[0]
-
-
-def log_hi_V(a, b):
-    return log_bounds_int_V(a, b)[1]
-
-
-# ---------------------------------------------------------------------------
-# Suite 1: O(h^2) directed-integer linear-sieve & Buchstab tables
-# ---------------------------------------------------------------------------
-def build_sieve_grids(den=DEN, s_max=MAX_S):
-    H = 2 * den
-    N = s_max * H
-    bF_lo = array("q", [SCALE]) * (N + 1)
-    bF_hi = array("q", [SCALE]) * (N + 1)
-    bf_lo = array("q", [0]) * (N + 1)
-    bf_hi = array("q", [0]) * (N + 1)
-    F_lo = array("q", [SCALE]) * (N + 1)
-    F_hi = array("q", [SCALE]) * (N + 1)
-    f_lo = array("q", [0]) * (N + 1)
-    f_hi = array("q", [0]) * (N + 1)
-    IF_lo = array("q", [0]) * (N + 1)
-    IF_hi = array("q", [0]) * (N + 1)
-    If_lo = array("q", [0]) * (N + 1)
-    If_hi = array("q", [0]) * (N + 1)
-
-    for k in range(H + 1, 3 * H + 1):
-        F_lo[k] = (SCALE * H) // k
-        F_hi[k] = ceil_div(SCALE * H, k)
-    for k in range(2 * H + 1, 4 * H + 1):
-        lo, hi = log_bounds_q(Q(k - H, H))
-        bf_lo[k] = (lo.numerator * SCALE) // lo.denominator
-        bf_hi[k] = ceil_div(hi.numerator * SCALE, hi.denominator)
-        f_lo[k] = (bf_lo[k] * H) // k
-        f_hi[k] = ceil_div(bf_hi[k] * H, k)
-
-    Mseed = 64
-    HM = H * Mseed
-    s0_lo = s0_hi = 0
-    for m in range(Mseed):
-        qa, qb = Q(2 * HM + m, HM), Q(2 * HM + m + 1, HM)
-        qm = Q(4 * HM + 2 * m + 1, 2 * HM)
-        la, _ = log_bounds_q(qa - 1)
-        lb, _ = log_bounds_q(qb - 1)
-        _, hm = log_bounds_q(qm - 1)
-        fl = (la / qa + lb / qb) / (2 * HM)
-        fh = (hm / qm) / HM
-        s0_lo += (fl.numerator * SCALE) // fl.denominator
-        s0_hi += ceil_div(fh.numerator * SCALE, fh.denominator)
-    bF_lo[3 * H + 1] = SCALE + s0_lo
-    bF_hi[3 * H + 1] = SCALE + s0_hi
-    F_lo[3 * H + 1] = (bF_lo[3 * H + 1] * H) // (3 * H + 1)
-    F_hi[3 * H + 1] = ceil_div(bF_hi[3 * H + 1] * H, 3 * H + 1)
-
-    s1_lo = s1_hi = 0
-    for m in range(Mseed):
-        qa, qb = Q(3 * HM + m, HM), Q(3 * HM + m + 1, HM)
-        qm = Q(6 * HM + 2 * m + 1, 2 * HM)
-        fl = (1 / qm) / HM
-        fh = (1 / qa + 1 / qb) / (2 * HM)
-        s1_lo += (fl.numerator * SCALE) // fl.denominator
-        s1_hi += ceil_div(fh.numerator * SCALE, fh.denominator)
-    bf_lo[4 * H + 1] = bf_lo[4 * H] + s1_lo
-    bf_hi[4 * H + 1] = bf_hi[4 * H] + s1_hi
-    f_lo[4 * H + 1] = (bf_lo[4 * H + 1] * H) // (4 * H + 1)
-    f_hi[4 * H + 1] = ceil_div(bf_hi[4 * H + 1] * H, 4 * H + 1)
-
-    for i in range(3 * H + 2, N + 1):
-        ja, jm, jb = i - 2 - H, i - 1 - H, i - H
-        bF_lo[i] = bF_lo[i - 2] + (f_lo[ja] + f_lo[jb]) // (2 * den)
-        bF_hi[i] = bF_hi[i - 2] + ceil_div(f_hi[jm], den)
-        F_lo[i] = (bF_lo[i] * H) // i
-        F_hi[i] = ceil_div(bF_hi[i] * H, i)
-        if i >= 4 * H + 2:
-            bf_lo[i] = bf_lo[i - 2] + F_lo[jm] // den
-            bf_hi[i] = bf_hi[i - 2] + ceil_div(F_hi[ja] + F_hi[jb], 2 * den)
-            f_lo[i] = (bf_lo[i] * H) // i
-            f_hi[i] = ceil_div(bf_hi[i] * H, i)
-
-    if_seed_lo, if_seed_hi = log_bounds_q(Q(H + 1, H))
-    IF_lo[H + 1] = (if_seed_lo.numerator * SCALE) // if_seed_lo.denominator
-    IF_hi[H + 1] = ceil_div(if_seed_hi.numerator * SCALE, if_seed_hi.denominator)
-    for i in range(H + 2, N + 1):
-        IF_lo[i] = IF_lo[i - 2] + F_lo[i - 1] // den
-        IF_hi[i] = IF_hi[i - 2] + ceil_div(F_hi[i - 2] + F_hi[i], 2 * den)
-
-    if0_lo = if0_hi = 0
-    for m in range(Mseed):
-        qa, qb = Q(2 * HM + m, HM), Q(2 * HM + m + 1, HM)
-        qm = Q(4 * HM + 2 * m + 1, 2 * HM)
-        la, _ = log_bounds_q(qa - 1) if qa > 2 else (Q(0), Q(0))
-        lb, _ = log_bounds_q(qb - 1)
-        _, hm = log_bounds_q(qm - 1)
-        fl = (la / qa + lb / qb) / (2 * HM)
-        fh = (hm / qm) / HM
-        if0_lo += (fl.numerator * SCALE) // fl.denominator
-        if0_hi += ceil_div(fh.numerator * SCALE, fh.denominator)
-    If_lo[2 * H + 1] = if0_lo
-    If_hi[2 * H + 1] = if0_hi
-    for i in range(2 * H + 2, N + 1):
-        If_lo[i] = If_lo[i - 2] + (f_lo[i - 2] + f_lo[i]) // (2 * den)
-        If_hi[i] = If_hi[i - 2] + ceil_div(f_hi[i - 1], den)
-
-    return bF_lo, bF_hi, bf_lo, bf_hi, F_lo, F_hi, f_lo, f_hi, IF_lo, IF_hi, If_lo, If_hi, H
-
-
-def make_sieve_ops(grids):
-    bF_lo, bF_hi, bf_lo, bf_hi, F_lo, F_hi, f_lo, f_hi, IF_lo, IF_hi, If_lo, If_hi, DH = grids
-    MAX_IDX = len(F_lo) - 1
-    f_lo_max = f_lo[MAX_IDX]
-    F_hi_max = F_hi[MAX_IDX]
-    If_lo_max = If_lo[MAX_IDX]
-    If_hi_max = If_hi[MAX_IDX]
-
-    def F_lo_r(num, den):
-        if num <= den:
-            return SCALE
-        if num <= 3 * den:
-            return (SCALE * den) // num
-        nh = num * DH
-        idx = nh // den
-        if idx >= MAX_IDX:
-            return f_lo_max
-        rem = nh - idx * den
-        return ((bF_lo[idx] + (f_lo[idx - DH] * rem) // (den * DH)) * den) // num
-
-    def F_hi_r(num, den):
-        if num <= den:
-            return SCALE
-        if num <= 3 * den:
-            return (SCALE * den + num - 1) // num
-        nh = num * DH
-        idx = nh // den
-        if idx >= MAX_IDX:
-            return F_hi_max
-        rem = nh - idx * den
-        bfh = bF_hi[idx] + ((bF_hi[idx + 1] - bF_hi[idx]) * rem + den - 1) // den
-        return (bfh * den + num - 1) // num
-
-    def f_lo_r(num, den):
-        if num <= 2 * den:
-            return 0
-        nh = num * DH
-        idx = nh // den
-        if idx >= MAX_IDX:
-            return f_lo_max
-        rem = nh - idx * den
-        return ((bf_lo[idx] + ((bf_lo[idx + 1] - bf_lo[idx]) * rem) // den) * den) // num
-
-    def f_hi_r(num, den):
-        if num <= 2 * den:
-            return 0
-        nh = num * DH
-        idx = nh // den
-        if idx >= MAX_IDX:
-            return F_hi_max
-        rem = nh - idx * den
-        bfh = bf_hi[idx] + (F_hi[idx - DH] * rem + den * DH - 1) // (den * DH)
-        return (bfh * den + num - 1) // num
-
-    def If_lo_r(num, den):
-        if num <= 2 * den:
-            return 0
-        nh = num * DH
-        idx = nh // den
-        if idx >= MAX_IDX:
-            return If_lo_max + (f_lo_max * (num - MAX_S * den)) // den
-        rem = nh - idx * den
-        return If_lo[idx] + (f_lo[idx] * rem) // (den * DH)
-
-    def If_hi_r(num, den):
-        if num <= 2 * den:
-            return 0
-        nh = num * DH
-        idx = nh // den
-        if idx >= MAX_IDX:
-            return If_hi_max + ceil_div(F_hi_max * (num - MAX_S * den), den)
-        rem = nh - idx * den
-        return If_hi[idx] + ceil_div((If_hi[idx + 1] - If_hi[idx]) * rem, den)
-
-    def Phi_F_lo(R, a, b):
-        if R <= 3 * a or b <= a:
-            return 0
-        be = b if R >= 3 * b else R // 3
-        if be <= a:
-            return 0
-        va = (F_lo_r(R, a) * L) // a
-        vb = ceil_div(F_hi_r(R, be) * L, be)
-        return va - vb if va > vb else 0
-
-    def Phi_F_hi(R, a, b):
-        if R <= 3 * a or b <= a:
-            return 0
-        be = b if R >= 3 * b else ceil_div(R, 3)
-        if be <= a:
-            return 0
-        va = ceil_div(F_hi_r(R, a) * L, a)
-        vb = (F_lo_r(R, be) * L) // be
-        return va - vb if va > vb else 0
-
-    def Phi_f_lo(R, a, b):
-        if R <= 2 * b or b <= a:
-            return 0
-        va = (f_lo_r(R, a) * L) // a
-        vb = ceil_div(f_hi_r(R, b) * L, b)
-        return va - vb if va > vb else 0
-
-    def Phi_f_hi(R, a, b):
-        if R <= 2 * b or b <= a:
-            return 0
-        va = ceil_div(f_hi_r(R, a) * L, a)
-        vb = (f_lo_r(R, b) * L) // b
-        return va - vb if va > vb else 0
-
-    def Psi_f_lo(A1, A3, a, b):
-        if b <= a:
-            return 0
-        u_star = (A3 - A1) // 2
-        total = 0
-        b1 = min(b, u_star, (2 * A1) // 5)
-        if b1 > a and A1 > 0:
-            v_hi = If_lo_r(2 * A1 - a, 2 * a)
-            v_lo = If_hi_r(2 * A1 - b1, 2 * b1)
-            if v_hi > v_lo:
-                total += ((v_hi - v_lo) * L) // A1
-        a3 = max(a, ceil_div(A3 - A1, 2))
-        b3 = min(b, (2 * A3) // 9)
-        if b3 > a3 and A3 > 0:
-            v_hi = If_lo_r(2 * A3 - 5 * a3, 2 * a3)
-            v_lo = If_hi_r(2 * A3 - 5 * b3, 2 * b3)
-            if v_hi > v_lo:
-                total += ((v_hi - v_lo) * L) // A3
-        return total
-
-    def F_mid(s):
-        if s <= 1.0:
-            return 1.0
-        if s <= 3.0:
-            return 1.0 / s
-        idx = int(s * DH)
-        if idx >= MAX_IDX:
-            return 0.5 * (F_lo[MAX_IDX] + F_hi[MAX_IDX]) / SCALE
-        r = s * DH - idx
-        return (0.5 * (F_lo[idx] + F_hi[idx]) * (1.0 - r) + 0.5 * (F_lo[idx + 1] + F_hi[idx + 1]) * r) / SCALE
-
-    def f_mid(s):
-        if s <= 2.0:
-            return 0.0
-        idx = int(s * DH)
-        if idx >= MAX_IDX:
-            return 0.5 * (f_lo[MAX_IDX] + f_hi[MAX_IDX]) / SCALE
-        r = s * DH - idx
-        return (0.5 * (f_lo[idx] + f_hi[idx]) * (1.0 - r) + 0.5 * (f_lo[idx + 1] + f_hi[idx + 1]) * r) / SCALE
-
-    return (F_lo_r, F_hi_r, f_lo_r, f_hi_r, Phi_F_lo, Phi_F_hi, Phi_f_lo, Phi_f_hi, Psi_f_lo, F_mid, f_mid)
+GEOMETRY = Path(__file__).resolve().parents[2] / 'certificates' / 'finite' / 'geometry'
+TABLE = runpy.run_path(str(GEOMETRY / 'sieve.py'))
+CHECKS = runpy.run_path(str(GEOMETRY / 'limits.py'))
+A6 = TABLE['A6']
+BETA_CHEN = TABLE['BETA_CHEN']
+DEN = TABLE['DEN']
+H_WZS = TABLE['H_WZS']
+L = TABLE['L']
+LICHTMAN_K = TABLE['LICHTMAN_K']
+MAX_S = TABLE['MAX_S']
+MU_LO = TABLE['MU_LO']
+PEAK_HI = TABLE['PEAK_HI']
+PEAK_LO = TABLE['PEAK_LO']
+SCALE = TABLE['SCALE']
+SLACK_L = TABLE['SLACK_L']
+SV70_K_CERT = TABLE['SV70_K_CERT']
+T0_WZS = TABLE['T0_WZS']
+VSC = TABLE['VSC']
+V_CONST_L = TABLE['V_CONST_L']
+build_sieve_grids = TABLE['build_sieve_grids']
+ceil_L = TABLE['ceil_L']
+ceil_div = TABLE['ceil_div']
+floor_L = TABLE['floor_L']
+log_bounds_int_V = TABLE['log_bounds_int_V']
+log_bounds_q = TABLE['log_bounds_q']
+log_hi_V = TABLE['log_hi_V']
+log_lo_V = TABLE['log_lo_V']
+make_sieve_ops = TABLE['make_sieve_ops']
 
 
 def build_buchstab_tables(step=1000, u_max=14):
@@ -431,6 +91,9 @@ def run_suite1(grids, ops, B_val, Bs_val):
     print("=== SUITE 1: O(h^2) Directed-Integer Sieve, Buchstab & Exact Integer Log Bounds ===")
     _, _, _, _, F_lo, F_hi, f_lo, f_hi, IF_lo, IF_hi, _, _, DH = grids
     f_lo_r = ops[2]
+    assert grids[3][4*DH+1] == TABLE['check_seed'](DH)
+    assert ops[7](2*L, L, 2*L) == 0 < ops[7](3*L, L, 2*L)
+    assert ops[7](4*L, L, 2*L) > 0
     d10 = (F_hi[10 * DH] - f_lo[10 * DH]) / SCALE
     if3_lo, if3_hi = IF_lo[3 * DH] / SCALE, IF_hi[3 * DH] / SCALE
     assert if3_lo <= math.log(3.0) <= if3_hi and d10 < 1e-7
@@ -444,7 +107,8 @@ def run_suite1(grids, ops, B_val, Bs_val):
     l53_lo, l53_hi = log_bounds_q(Q(53, 47))
     k1_lo = Q(697, 1000) / (2 * l53_hi)
     assert abs(float(k1_lo) - 2.90067831) < 1e-7
-    print(f"  [PASS] D(10) <= {d10:.2e}, IF(3) encloses log 3, K_1 = {float(k1_lo):.8f}, directed-integer log cross-check OK")
+    print(f"  [PASS] D(10) < 1e-7 (observed gap ≈ {d10:.2e}), IF(3) encloses log 3, "
+          f"K_1 ≈ {float(k1_lo):.8f}, directed-integer log cross-check OK")
 
 
 # ---------------------------------------------------------------------------
@@ -502,37 +166,19 @@ def run_suite2(ops):
     assert abs(K_sw_55 - 2.6553265) < 1e-6 and abs(K_rev_pf - 2.3668639) < 1e-6
     assert abs(K_rev_r2 - 2.28532) < 2e-4 and K_star_55 < 2.0 < K_rev_pf
 
-    # Explicit Finite-Level Type-I Kill Sequence A_kill(theta=0.60, t=0.25) on N=10^6
-    N_toy = 1000000
-    z_lim, D_prime = int(N_toy ** 0.25), int(N_toy ** 0.35)
-    lim = max(2 * int(N_toy ** 0.40), D_prime) + 5
-    spf = list(range(lim + 1))
-    for i in range(2, int(lim ** 0.5) + 1):
-        if spf[i] == i:
-            for j in range(i * i, lim + 1, i):
-                if spf[j] == j:
-                    spf[j] = i
-
-    def omega_cnt(n):
-        c = 0
-        while n > 1:
-            n //= spf[n]
-            c += 1
-        return c
-
-    even_u_gt1 = [u for u in range(2, D_prime + 1) if omega_cnt(u) % 2 == 0]
-    max_pmin = max(spf[u] for u in even_u_gt1)
-    assert max_pmin <= z_lim
+    # Exact products at N=2^20, failure of exact density and an escaped
+    # survivor when t is too small. Also check short-window normalization.
+    CHECKS['counter81']()
     for th in (0.5, 0.59765625, 0.625, 0.845, 0.99):
         for u in (0.25, 0.33, 0.47, 0.50):
             s_rev = (th - u) / (0.5 * (1.0 - u))
             assert abs(s_rev - (2.0 - 2.0 * (1.0 - th) / (1.0 - u))) < 1e-12 and s_rev < 2.0
 
-    print(f"  [PASS] w_evil price={p_L_r2:.5f} (>0.697!), A_kill max P^-={max_pmin} <= z={z_lim} (S=0), SV-55 PF: {K_sw_55:.5f} -> {K_rev_pf:.5f} (-{100*red_pf:.1f}%)")
+    print(f"  [PASS] w_evil price={p_L_r2:.5f} (>0.697!), conditional SV-55: {K_sw_55:.5f} -> {K_rev_pf:.5f} (-{100*red_pf:.1f}%)")
 
 
 # ---------------------------------------------------------------------------
-# Suite 3: Dual-Cutoff Reduction, Lichtman Asymmetric P^- 4.000x Record & 12/5 Cap
+# Suite 3: Dual-Cutoff Reduction, preprint-based switch cost and 12/5 comparison
 # ---------------------------------------------------------------------------
 def solve_2d_selberg_upper(U_val, M_steps=1600):
     u = 1.0 / U_val
@@ -553,7 +199,7 @@ def solve_2d_selberg_upper(U_val, M_steps=1600):
 
 
 def run_suite3(ops, B_val, Bs_val):
-    print("=== SUITE 3: Dual-Cutoff Reduction, Lichtman Asymmetric P^- 4.000x Record & 12/5 Cap ===")
+    print("=== SUITE 3: Dual-Cutoff Reduction, preprint-based switch cost and 12/5 comparison ===")
     F_mid, f_mid = ops[9], ops[10]
 
     U1, W1 = 7.5, 9.0
@@ -572,7 +218,7 @@ def run_suite3(ops, B_val, Bs_val):
         if U2 == 10.0:
             assert abs(L2 - exp_L) < 2e-3 and abs(L2 / CC2 - exp_tol) < 2e-4
 
-    # Algebraic dominance across 100% of 0 < x <= y < 1/2
+    # Decimal grid only. The infimum on the open domain is 2.
     min_ratio = 1e9
     for xi in range(1, 50):
         x = xi / 100.0
@@ -582,11 +228,11 @@ def run_suite3(ops, B_val, Bs_val):
             diff_alg = 2.0 * (1.0 - y) * (1.0 - 2.0 * x) - (1.0 - x - y) ** 2
             assert abs(diff_alg - (a - 0.25 * (a - b) ** 2)) < 1e-12 and diff_alg > 0.0
             min_ratio = min(min_ratio, (8.0 * (1.0 - x) * (1.0 - y) / ((1.0 - x - y) ** 2)) / (4.0 * (1.0 - x) / (1.0 - 2.0 * x)))
-    assert min_ratio > 2.02
+    assert abs(min_ratio - 99/49) < 1e-12
 
     def K_asym_lichtman(x):
         if x < 57.0 / 224.0:
-            vx = min(0.5 * (1.0 + x), 57.0 / 64.0 - 1.5 * x)
+            vx = min(0.5 * (1.0 + x), (32 - 34*x)/39, 57.0 / 64.0 - 1.5 * x)
             return 2.0 * (1.0 - x) / (max(0.5, vx) - x)
         return 4.0 * (1.0 - x) / (1.0 - 2.0 * x)
 
@@ -595,17 +241,17 @@ def run_suite3(ops, B_val, Bs_val):
     for xi in range(1, 254):
         x = xi / 1000.0
         assert K_asym_lichtman(x) < 4.0 * (1.0 - x) / (1.0 - 2.0 * x)
-    assert SV70_K_CERT < Q(200, 53)
+    assert SV70_K_CERT == Q('3.37867021') < Q(200, 53)
 
-    print(f"  [PASS] Dual-cutoff Id(I) tol={100*tol1:.3f}% < w_-/S_alpha {100*wm_def1/CC1:.3f}%; BV beats 2D Selberg on 100% of triangle (min {min_ratio:.4f}x)")
-    print(f"  [PASS] Lichtman P^- switch: exact 4.000x on (0, 25/128] (5.95x vs SV-60/61 at (0.18,0.42)); SV-70 K={float(SV70_K_CERT):.7f} < 200/53")
+    print(f"  [PASS] Dual-cutoff Id(I) tol={100*tol1:.3f}% < w_-/S_alpha {100*wm_def1/CC1:.3f}%; BV/2D comparison on .01 grid (minimum speedup {min_ratio:.4f}x)")
+    print(f"  [PASS] preprint switch cost: plateau 4 on (0, 25/128] (5.95x vs SV-60/61 at (0.18,0.42)); input SV-70 K={float(SV70_K_CERT):.8f} < 200/53")
 
 
 # ---------------------------------------------------------------------------
-# Suite 4: SV-59 Non-Multiplicative Breakthrough -> 1^- & Universal R(W) <= 1
+# Suite 4: SV-59 finite Volterra, weight and square-identity checks
 # ---------------------------------------------------------------------------
 def run_suite4(ops, B_val, Bs_val):
-    print("=== SUITE 4: SV-59 Non-Multiplicative Breakthrough & Universal R(W) <= 1 Obstruction ===")
+    print("=== SUITE 4: SV-59 finite Volterra and signed-weight checks ===")
     F_mid = ops[9]
 
     k_sv59 = 1.0 - math.exp(-0.5)
@@ -666,20 +312,19 @@ def run_suite4(ops, B_val, Bs_val):
         hl, wm, wp, we = (1.0 + a + b) ** 2, 4.0 * (1.0 + a) * b, 2.0 * ((1.0 + a) ** 2 + b ** 2), (a + b) ** 2 + 4.0 * b
         assert abs((we - wm) - (a - b) ** 2) < 1e-11 and abs((hl - wm) - (1.0 + a - b) ** 2) < 1e-11 and abs((wp - hl) - (1.0 + a - b) ** 2) < 1e-11
 
-    print(f"  [PASS] SV-59 Volterra={thresh_sv59:.6f} B, Wright={w1:.6f}, W_u->1^- (Iw U=12:{r_iw[-1][1]:.5f}, Sel U=12:{r_sel[-1][1]:.5f})")
-    print("  [PASS] Universal obstruction R(W) <= 1 & w_evil - w_- = (a-b)^2 >= 0 verified across 500 arbitrary signed/non-mult weights")
+    print(f"  [PASS] approximate SV-59 Volterra={thresh_sv59:.6f} B, Wright={w1:.6f}, sampled ratios (Iw U=12:{r_iw[-1][1]:.5f}, Sel U=12:{r_sel[-1][1]:.5f})")
+    print("  [PASS] square identities on 500 signed marginal examples; ratio comparison needs a positive denominator")
 
 
 # ---------------------------------------------------------------------------
-# Suite 5: Directed-Integer Certified 4-Mark Record G + C_{1/6} >= 0.871578 U
+# Suite 5: Fixed central window, conditional four-mark costs
 # ---------------------------------------------------------------------------
 def _v_lo_L(tl, th):
     return min((L + tl) // 2, (32 * L - 34 * th) // 39, V_CONST_L - (3 * th + 1) // 2)
 
 
 def _v_pt_lo(s):
-    a, c = (L + s) // 2, V_CONST_L - (3 * s + 1) // 2
-    return a if a <= c else c
+    return _v_lo_L(s, s)
 
 
 def _w_lo_L(xl, xh, yl, yh, zl, zh):
@@ -798,6 +443,7 @@ def _cert_s6_g2_g3_g4_row(args):
                 continue
             t3c = _T3_lo_L(x0, x1, y0, y1, z0, z1, t2c)
             if t3c > t2c:
+                assert t3c - P2_lo > 2 * kb
                 d3 = Phi_f_lo(t2c - P2_lo, ka, kb) - Phi_f_hi(t3c - P2_lo, ka, kb)
                 if d3 > 0:
                     g3_acc += ar2 * d3
@@ -873,7 +519,7 @@ def make_lin_grid(qa, qb, n):
 
 
 def run_suite5(grids, ops):
-    print("=== SUITE 5: Certified 4-Mark Unconditional Record G + C_{1/6} >= 0.871578 U & 1.98 U Wall ===")
+    print("=== SUITE 5: Fixed-window four-mark costs, preprint inputs, and flat-level comparison ===")
     t0 = time.perf_counter()
     F_lo_r, F_hi_r, f_lo_r, f_hi_r, Phi_F_lo, Phi_F_hi, Phi_f_lo, Phi_f_hi, Psi_f_lo, F_mid, f_mid = ops
 
@@ -885,6 +531,7 @@ def run_suite5(grids, ops):
     for i in range(len(elo1) - 1):
         ia, ib = ehi1[i], elo1[i + 1]
         if ib > ia:
+            assert _T1_lo_L(elo1[i], ehi1[i+1]) > 2 * ib
             d = Phi_f_lo(T0_lo, ia, ib) - Phi_f_hi(_T1_lo_L(elo1[i], ehi1[i + 1]), ia, ib)
             if d > 0:
                 g1_int += d
@@ -958,7 +605,7 @@ def run_suite5(grids, ops):
         sub_acc += log_hi_V(u0, u1) * F_hi_r(Tu - u1, a6_H)
     sub_cert = (Q(1, 1) / A6) * Q(sub_acc, SCALE * VSC)
 
-    assert BETA_CHEN > Q(5, 24)
+    assert BETA_CHEN > Q(5, 24) and A6 + 4 * BETA_CHEN > 1
     e5_hi = Q(0)
 
     def e3_interval_hi_int(qa, qb, w_num, w_den, lo_mode, n=2400):
@@ -1004,10 +651,16 @@ def run_suite5(grids, ops):
     chen6_sv70 = S6_cert - sub_cert - SV70_K_CERT * E_cert_hi
     chen6_lich = S6_cert - sub_cert - LICHTMAN_K * E_cert_hi
 
-    assert float(S6_cert) >= 3.152079 and float(sub_cert) <= 0.898901 and float(E_cert_hi) <= 0.408920
-    assert float(chen6_sv70) >= 0.871578 and float(chen6_lich) >= 0.846896
 
-    # Sharp 1.98 U obstructions
+    assert (n_g2, n_g3, n_g4) == (344, 9285, 28787)
+    CHECKS['rounding81']()
+    CHECKS['downstream70']()
+    components = (base0, (g1_cert, g2_cert, g3_cert, g4_cert), sub_cert, e3_hi, e4_hi, e5_hi)
+    assert components == CHECKS['fixed_window_costs']()
+    assert CHECKS['budget81'](*components, SV70_K_CERT, LICHTMAN_K) == (S6_cert, chen6_sv70)
+    assert chen6_lich >= Q('.846896')
+    # The midpoint model is diagnostic. The directed calculation below
+    # separately prices the fourth-factor boxes without a fitted constant.
     assert 12.0 * f_mid(6.0) - 2.0 * (0.683682 + 0.074763 + 0.000875) < 1.86 < 1.98
     oracle_req = 1.98 + 2.0 * (0.683682 + 0.000875)
     assert 12.0 * f_mid(6.0 * 0.755) < oracle_req < 12.0 * f_mid(6.0 * 0.757)
@@ -1026,14 +679,16 @@ def run_suite5(grids, ops):
 
     assert hw_flat(0.980) < 1.98 < hw_flat(0.985) < hw_flat(1.000) < 2.00
 
-    print(f"  [PASS] S_cert(1/6) >= {float(S6_cert):.6f} U (g2:{n_g2}, g3:{n_g3}, g4:{n_g4}) in {time.perf_counter()-t0:.2f}s")
-    print(f"  [PASS] sub_cert = {float(sub_cert):.9f} U (<= 0.898901), E_cert_hi = {float(E_cert_hi):.9f} (<= 0.408919, e5=0)")
-    print(f"  [PASS] CERTIFIED UNCONDITIONAL RECORD: G + C_{{1/6}} >= {float(chen6_sv70):.9f} U (SV-70) / >= {float(chen6_lich):.9f} U (Lichtman)")
-    return float(S6_cert), float(chen6_sv70)
+    assert hw_flat(0.9849) > 1.98
+    TABLE['check_flat'](ops)
+    print(f"  [PASS] counts g2={n_g2}, g3={n_g3}, g4={n_g4} in {time.perf_counter()-t0:.2f}s")
+    print("  [PASS] fixed half-window model: S >= 3.15207943, sub <= .89890002, E <= .40891863")
+    print("  [PASS] conditional lower costs >= .871578 (SV-70), >= .846896 (Lichtman)")
+    return S6_cert, chen6_sv70
 
 
 # ---------------------------------------------------------------------------
-# Suite 6: Unified Real Even-N 6-Kill Battery Across Sieve Routes + 4-Mark Telescoping
+# Suite 6: Unified Real Even-N finite weight trials Across Sieve Routes + 4-Mark Telescoping
 # ---------------------------------------------------------------------------
 def sieve_tables(limit):
     spf = list(range(limit + 1))
@@ -1071,7 +726,7 @@ def singular_series_C0_DN(N, spf):
 
 
 def run_suite6(is_p, spf, om, lam):
-    print("=== SUITE 6: Unified Real Even-N (40014, 60666, 200004) 6-Kill Battery & 4-Mark Telescoping ===")
+    print("=== SUITE 6: Unified Real Even-N (40014, 60666, 200004) finite weight trials & 4-Mark Telescoping ===")
     for N in (40014, 60666, 200004):
         rng = random.Random(20261225 + N)
         Q_al = 7 if N < 100000 else 11
@@ -1180,13 +835,14 @@ def run_suite6(is_p, spf, om, lam):
         assert c3["w_evil"] >= c3["w_-"]
 
         # Check 4 (G + C_{1/6} & exact 0-error 4-mark Buchstab telescoping)
-        lo4, hi4, z6 = N // 4, (3 * N) // 4, int(N ** (1.0 / 6.0))
+        lo4, hi4 = (N + 3) // 4, (3 * N) // 4
+        assert 4*lo4 >= N > 4*(lo4-1) and 4*hi4 <= 3*N < 4*(hi4+1)
         for nm in ("w_-", "w_+", "w_evil"):
             gc6 = sum(w_pair(nm, p, N - p) for p in range(lo4, hi4 + 1)
-                      if is_p[p] and N - p >= 2 and (is_p[N - p] or (om[N - p] == 2 and spf[N - p] > z6))) / U_half
+                      if is_p[p] and N - p >= 2 and (is_p[N - p] or (om[N - p] == 2 and spf[N - p]**6 > N))) / U_half
             assert gc6 > 1.98
         gc6_Sa = sum(S_alpha[m] for m in range(lo4, hi4 + 1)
-                     if S_alpha[m] and (S_alpha[N - m] or (om[N - m] == 2 and spf[N - m] > z6))) / U_half
+                     if S_alpha[m] and (S_alpha[N - m] or (om[N - m] == 2 and spf[N - m]**6 > N))) / U_half
         assert gc6_Sa < 1.98
 
         ps_test = [3, 5, 7, 11, 13]
@@ -1216,11 +872,11 @@ def run_suite6(is_p, spf, om, lam):
                 else:
                     rhs -= S_cnt(p1, p1)
             assert lhs == rhs
-        print(f"  [PASS] N={N:6d}: Harman/DualCutoff/W_u/Chen6 6-Kill checks & 0-error 4-mark telescoping passed (S_a={gc6_Sa:.3f} U < 1.98 U)")
+        print(f"  [PASS] N={N:6d}: Harman/DualCutoff/W_u/Chen6 finite checks & 0-error 4-mark telescoping passed (S_a={gc6_Sa:.3f} U < 1.98 U)")
 
 
 # ---------------------------------------------------------------------------
-# Suite 7: Reflected Maynard-Tao B_k Zero-Crossing Ideal & Universal Sandwich M_{2k} <= 2
+# Suite 7: Reflected Maynard-Tao finite-dimensional examples
 # ---------------------------------------------------------------------------
 _FACT = [math.factorial(i) for i in range(40)]
 
@@ -1350,7 +1006,7 @@ def squarefree_divisors(n, spf, max_d):
 
 
 def run_suite7(is_p, spf, lam, primes):
-    print("=== SUITE 7: Reflected Maynard-Tao Zero-Crossing Ideal & Universal Sandwich M_{2k} <= 2 ===")
+    print("=== SUITE 7: Reflected Maynard-Tao finite-dimensional examples ===")
     # 7.1 Delta_2 benchmark M_2^{Delta_2} = 1.38593328
     basis = []
     for s in range(9):
@@ -1453,7 +1109,7 @@ def run_suite7(is_p, spf, lam, primes):
     k3_d3_dim, k3_d3_M = solve_Bk_ideal(3, 3)
     assert M6_unc > 2.135 and k3_d3_dim == 19 and 0.834 < k3_d3_M < 0.836 < 2.0
 
-    # 7.4 Signed Buchstab omega_-(u) super-exponential decay
+    # 7.4 Signed Buchstab omega_-(u) numerical samples
     h_st, n_st = 0.002, 4500
     wm_arr = [0.0] * (n_st + 1)
     for idx in range(n_st + 1):
@@ -1465,13 +1121,14 @@ def run_suite7(is_p, spf, lam, primes):
             wm_arr[idx] = ((u - h_st) * wm_arr[idx - 1] - 0.5 * h_st * (wm_arr[ilag] + wm_arr[ilag - 1])) / u
     assert abs(wm_arr[2500]) < 5e-4 and abs(wm_arr[4000]) < 1e-6
 
-    # 7.5 k=3 mod-15 admissibility (15/15 even classes mod 30) & real-even 6-Kill Battery
+    # 7.5 k=3 mod-15 admissibility (15/15 even classes mod 30) & real-even finite weight trials
     for r30 in range(0, 30, 2):
         r15 = r30 % 15
         cand = ((0, 2, 6) if (r15 % 5 in (0, 1, 4)) else (0, 2, 12)) if (r15 % 3 == 0) else ((0, 6, 18) if (r15 % 5 not in (1, 4)) else (0, 6, 12))
         for p in (2, 3, 5):
             assert len({(-h) % p for h in cand} | {(r30 - h) % p for h in cand}) < p
 
+    cross_rows = []
     for N in (40014, 60666, 60668, 200002, 200004):
         h = 2 if (N % 3 == 0) else 6
         R = int(N ** 0.35)
@@ -1508,6 +1165,7 @@ def run_suite7(is_p, spf, lam, primes):
 
         for coprime_mode in ((False, True) if N in (40014, 60666, 200004) else (False,)):
             cross_sym_t = cross_sym_sa = match_sym_sa = cross_p02_t = 0.0
+            sum_true = sum_sa = diff_true = diff_sa = 0.0
             s1_t = s2_t = s1_sa = s2_sa = 0.0
             for mv in range(lo if lo % 2 == 1 else lo + 1, hi + 1, 2):
                 f1, f2, f3, f4 = mv, N - mv, mv + h, N - mv - h
@@ -1544,16 +1202,35 @@ def run_suite7(is_p, spf, lam, primes):
                 s1_t += wp
                 s2_t += wp * (p1 + p2 + p3 + p4)
                 a1, a2, a3, a4 = S_alpha[f1], S_alpha[f2], S_alpha[f3], S_alpha[f4]
+                # (1,4),(2,3) have sums N-h,N+h. The other pairings
+                # (1,3),(2,4) have fixed separation h.
+                sum_true += ws * (p1*p4 + p2*p3)
+                sum_sa += ws * (a1*a4 + a2*a3)
+                diff_true += ws * (p1*p3 + p2*p4)
+                diff_sa += ws * (a1*a3 + a2*a4)
                 match_sym_sa += ws * (a1 * a2 + a3 * a4)
                 cross_sym_sa += ws * (a1 * a3 + a2 * a4 + a1 * a4 + a2 * a3)
                 s1_sa += wp
                 s2_sa += wp * (a1 + a2 + a3 + a4)
             assert cross_p02_t == 0.0 and match_sym_sa == 0.0 and cross_sym_sa > 0.90 * cross_sym_t
             assert abs((s2_sa / s1_sa) - (s2_t / s1_t)) < 0.05
+            assert sum_true > 0 and diff_true > 0
+            assert math.isclose(sum_true + diff_true, cross_sym_t, rel_tol=1e-10)
+            assert math.isclose(sum_sa + diff_sa, cross_sym_sa, rel_tol=1e-10)
+            row = (N, coprime_mode, sum_sa/sum_true, diff_sa/diff_true,
+                   cross_sym_sa/cross_sym_t, s2_sa/s1_sa - s2_t/s1_t)
+            cross_rows.append(row)
+            print(f"  N={N}, pairwise={coprime_mode}, sum={row[2]:.8f}, "
+                  f"diff={row[3]:.8f}, total={row[4]:.8f}, single shift={row[5]:+.8f}")
+    assert len(cross_rows) == 8
+    assert [r[0] for r in cross_rows if r[4] < 1] == [200002]
+    for i, lo, hi in ((2, .9601848634, 1.0323208526), (4, .9754515942, 1.0756303889)):
+        assert abs(min(r[i] for r in cross_rows)-lo) < 1e-8
+        assert abs(max(r[i] for r in cross_rows)-hi) < 1e-8
 
-    print(f"  [PASS] M_2^{{Delta_2}}={M2_d2:.8f}, P_{{0,2}} exact (1/4032, 16/45, 0, 2/75), k=2 deg<=5: {k2_d5_M:.6f} (<2)")
-    print(f"  [PASS] k=3 crash: unconstrained S_6={M6_unc:.6f} (>2) -> I_cross^(3)={k3_d3_M:.6f} (<<2); omega_-(9)={wm_arr[4000]:+.2e}")
-    print("  [PASS] k=3 mod-15 admissibility (15/15) & real even-N 6-Kill Battery (S_alpha >=90% cross survival, match=0, P02 Cross=0)")
+    print(f"  [PASS] sampled M_2^{{Delta_2}}={M2_d2:.8f}, P_{{0,2}} exact (1/4032, 16/45, 0, 2/75), k=2 deg<=5: {k2_d5_M:.6f} (<2)")
+    print(f"  [PASS] approximate k=3 examples: unconstrained S_6={M6_unc:.6f} (>2) -> I_cross^(3)={k3_d3_M:.6f} (<<2); omega_-(9)={wm_arr[4000]:+.2e}")
+    print("  [PASS] k=3 mod-15 admissibility (15/15) & eight S_alpha trials: match=0, P02 Cross=0, sums and differences separated")
 
 
 def main():
@@ -1572,7 +1249,8 @@ def main():
     run_suite7(is_p, spf, lam, primes)
 
     elapsed = time.perf_counter() - t0
-    print(f"\nALL 7 SUITES PASSED | S_cert(1/6) >= {S6_cert:.6f} U | G+C_{{1/6}} >= {chen6_cert:.6f} U | elapsed = {elapsed:.2f}s (exit 0).")
+    assert S6_cert >= Q('3.15207943') and chen6_cert >= Q('.871578')
+    print(f"SV-81: 7 finite suites passed. Conditional fixed-window cost >= .871578. Elapsed {elapsed:.2f}s.")
 
 
 if __name__ == "__main__":

@@ -1,29 +1,24 @@
 #!/usr/bin/env python3
 """
-Multiplicative-Sidon Exponential Rigidity, Universal Primality-Witness Trilemma,
-and Beurling L2 Phase-Boundary Verification Suite.
+Finite checks of multiplicative Sidon bounds, seven primality tests and Beurling L2 examples.
 
 Author: nap
 Policy: Pure Python 3 standard library only, zero external deps, zero PII.
 Run:    python -E -S -B -X utf8 verify.py
 
-Verifies:
-  Part 1: Multiplicative-Sidon Exponential Rigidity (Theorem W2.1), sharpness witness
-          A_ext(y), QuadProd equivalence (W2.2), 6-Kill Adversary Battery + IP-30
-          upper-half P2/P3 replacement adversaries + 7th Kill Adversary A_del(N).
-  Part 2: Unified (theta, alpha) Boolean-GRH phase transition (0.280438 / 0.457212 /
-          0.468791 / 0.470620), linear-sieve e^{-gamma} u F(u) correction at theta=1
-          (0.310046), Circularity Metatheorem C4, exact DFT 1/L minor-arc wall, and
-          large-N GRH witness f_bool^{pair}.
-  Part 3: Open desk problem L-sieve-parity-u4-beurling-capacity-obstruction (Beurling
-          L2 Theorems 1.1-1.3, Semiprime-Shadow M2 bound, and collision-free S_UF).
-  Part 4: Complete 7-route anti-template non-factoring primality-witness audit
+Finite tests, with no assertion of an asymptotic theorem:
+  Part 1: A_ext (including the fixed-C counterexample), QuadProd, P2/P3
+          samples, and the modulus-3 bias of A_del.
+  Part 2: Conditional threshold calculations, sampled DFT and Boolean moments.
+  Part 3: Beurling L2, semiprime shadows and five feasible S_UF choices.
+  Part 4: Seven finite non-factoring primality-witness examples
           (Kronecker-Hurwitz/Gauss genus, weight-1 S_3 level-23 cusp form, Artin order,
           split/Fibonacci 2-torus, binary quadratic norm diff, mod-3 arithmetic
           derivative, and Joint-Product Euler / Dual-Torus W_JointFL).
 """
 import cmath
-from collections import defaultdict
+from collections import Counter, defaultdict
+from itertools import product
 from fractions import Fraction
 import math
 import random
@@ -363,30 +358,74 @@ def count_quad_prod(A_arr, N, spf):
     return diag, cross
 
 
+def character_max(diff, limit, spf):
+    """Enumerate the full finite unit-group dual, imprimitive characters included."""
+    best = (0.0, 0, ())
+    for q in range(3, limit + 1):
+        parts = []
+        for p, e in factorize(q, spf).items():
+            modulus = p**e
+            if p != 2:
+                order = (p-1) * p**(e-1)
+                g = next(a for a in range(2, modulus) if a % p and
+                         all(pow(a, order//r, modulus) != 1 for r in factorize(order, spf)))
+                parts.append((modulus, order, {pow(g, k, modulus): k for k in range(order)}))
+            elif e >= 2:
+                order = modulus // 4
+                sign, powers = {}, {}
+                for k in range(order):
+                    u = pow(5, k, modulus)
+                    sign[u], sign[modulus-u] = 0, 1
+                    powers[u] = powers[modulus-u] = k
+                parts.extend([(modulus, 2, sign), (modulus, order, powers)])
+        units = [a for a in range(1, q) if math.gcd(a, q) == 1]
+        coords = {a: tuple(table[a % m] for m, _, table in parts) for a in units}
+        assert len(set(coords.values())) == len(units) == math.prod(k for _, k, _ in parts)
+        counts = Counter()
+        for x, weight in diff.items():
+            counts[x % q] += weight
+        orders = [k for _, k, _ in parts]
+        for ks in product(*(range(k) for k in orders)):
+            if not any(ks):
+                continue
+            s = sum(counts[a] * cmath.exp(2j * math.pi * sum(
+                v*k/d for v, k, d in zip(coords[a], ks, orders))) for a in units)
+            best = max(best, (abs(s), q, ks))
+    return best
+
+
 def verify_part1_sidon(spf, mu, lam, omega, is_p, adv_cache):
     t0 = time.perf_counter()
     print("=" * 78)
     print("PART 1: Multiplicative-Sidon Rigidity (W2.1-W2.3), Enemy E**(P2/P3) & A_del")
     print("=" * 78)
 
-    # 1.1 Sharp Sidon extremal witness A_ext(y) on N = 40014
-    N_ext = 40014
-    sqrt_N = math.isqrt(N_ext)
-    for y, q0 in [(7, 11), (19, 23), (50, 53)]:
-        A_ext = [0] * N_ext
-        for p in range(y + 1, N_ext):
-            if is_p[p]:
-                if p <= sqrt_N or p > N_ext // q0:
-                    A_ext[p] = 1
-                else:
-                    A_ext[q0 * p] = 1
-        tri_ext, eoff_ext, sz_ext = count_triples_and_eoff(A_ext, N_ext, eoff_cap=12000)
-        comp_cnt = sum(1 for x in range(2, N_ext) if A_ext[x] and not is_p[x])
-        expected_comp = sum(1 for p in range(sqrt_N + 1, N_ext // q0 + 1) if is_p[p])
-        assert eoff_ext == 0 and tri_ext == 0 and comp_cnt == expected_comp
-        print(f"  [1A] Sharp A_ext(y={y:2d}, q0={q0:2d}) on N={N_ext}: |C|={comp_cnt}=pi(N/q0)-pi(sqrtN), T_x=0, E_x^off=0")
+    # The unique large factor of each inserted product identifies that
+    # generator in every factorization. Then recover the remaining primes.
+    for N_ext, y, size, diff in ((40014, 7, 463, 930), (40014, 19, 224, 456),
+                                  (40014, 50, 87, 189), (40014, 10, 463, 930),
+                                  (60666, 11, 578, 1161), (200004, 12, 1712, 3429)):
+        true = {p for p in range(2, N_ext) if is_p[p]}
+        q0 = min(p for p in true if p > y)
+        replaced = {p for p in true if p*p > N_ext and p*q0 < N_ext}
+        composite = {q0*p for p in replaced}
+        A = {p for p in true-replaced if p > y} | composite
+        assert all(factorize(q0*p, spf) == {q0: 1, p: 1} and p not in A for p in replaced)
+        assert len(true)-len(A) == sum(p <= y for p in true)
+        assert len(A ^ true) == diff and len(composite) == size and min(spf[m] for m in A) > y
+        if N_ext == 40014 and y != 10:
+            arr = [int(x in A) for x in range(N_ext)]
+            assert count_triples_and_eoff(arr, N_ext, eoff_cap=12000) == (0, 0, len(A))
+        print(f"  [1A] A_ext N={N_ext} y={y} q0={q0} |C|={size} symdiff={diff} private-factor test passed")
 
-    # 1.2 Full 6-Kill + IP-30 Enemy E**(tilt-P2/P3) + 7th Kill A_del(N)
+    for N, expected in ((65536, (-435, -435)), (131072, (749, 749)), (200002, (-1171, -1170))):
+        chi3 = (0, 1, -1)
+        options = [(chi3[p%3], chi3[(N-p)%3]) for p in range(2, N//2+1) if is_p[p] and is_p[N-p]]
+        lo, hi = sum(map(min, options)), sum(map(max, options))
+        assert (lo, hi) == expected and lo*hi > 0 and min(abs(lo), abs(hi)) >= len(options)-2
+        print(f"  [1A] A_del N={N} K={len(options)} all choices: deleted chi3 sum in [{lo},{hi}]")
+
+    # Comparison on the three samples divisible by 3.
     for N, _ in [(40014, 7), (60666, 7), (200004, 11)]:
         f_flip, f_bool, S_alpha, _ = adv_cache[N]
         P_arr = [1 if is_p[x] else 0 for x in range(N)]
@@ -412,47 +451,25 @@ def verify_part1_sidon(spf, mu, lam, omega, is_p, adv_cache):
         assert sum(A_del[m] * A_del[N - m] for m in range(1, N)) == 0
         assert pi_N - sum(A_del) == r_pairs + diag_P
 
-        # GRH non-principal check for A_del on prime moduli q <= 47
-        max_chi_ratio = 0.0
-        for q in (3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47):
-            g = 2
-            while mult_order(g, q, spf) != q - 1:
-                g += 1
-            dlog = {}
-            cur = 1
-            for k in range(q - 1):
-                dlog[cur] = k
-                cur = (cur * g) % q
-            cls_diff = [0] * (q - 1)
-            for x in range(2, N):
-                if A_del[x] != P_arr[x]:
-                    r = x % q
-                    if r != 0:
-                        cls_diff[dlog[r]] += A_del[x] - P_arr[x]
-            for j in range(1, q - 1):
-                ang = 2.0 * math.pi * j / (q - 1)
-                s_chi = sum(cls_diff[k] * cmath.exp(1j * ang * k) for k in range(q - 1))
-                max_chi_ratio = max(max_chi_ratio, abs(s_chi) / math.sqrt(N))
-        assert max_chi_ratio < 2.2
+        diff = {x: 1 for x in range(2, N) if P_arr[x] and not A_del[x]}
+        mx, qmax, _ = character_max(diff, 47, spf)
+        max_chi_ratio = mx / math.sqrt(N)
+        expected = {40014: 1.178627928, 60666: 1.097285382, 200004: 1.905368046}
+        assert abs(max_chi_ratio - expected[N]) < 1e-8
 
-        # IP-30 Upper-Half P2 & P3 replacement sets (T_x == 0 since all added c > N/2, YET E_x^off >> 0!)
+        # Only the selected upper-half subsets enter the collision counts.
         K_need = r_pairs + diag_P
         p_cut_3 = int(N ** (1.0 / 3.0))
         upper_P2 = [m for m in range(N // 2 + 1, N) if mu[m] != 0 and omega[m] == 2 and spf[m] > p_cut_3 and not is_p[N - m]]
         upper_P3 = [m for m in range(N // 2 + 1, N) if mu[m] != 0 and omega[m] == 3 and spf[m] > 7 and not is_p[N - m]]
-        # Even restricted strictly to (N/2, N), P2/P3 composites produce huge C_4 energy in E_x^{off}(A)!
+        assert len(upper_P2) >= K_need
+        assert len(upper_P3) == {40014: 279, 60666: 405, 200004: 1836}[N] < K_need
         eoff_P2_c4 = count_c4_eoff_upper_composites(upper_P2[:K_need], spf)
-        # Also include direct prime-composite products p1*q2 vs p2*q1 when primes <= sqrt(N) remain in A!
-        # For any c = q1*q2 in upper_P2 (q1, q2 in P cap A), (q1)*(q2*p) etc.; even inside upper_P2 alone or with primes:
-        # Specifically for c = p1*p2 in upper_P2, p1, p2 are ALREADY in A (since p1, p2 <= N/2 are undeleted primes!),
-        # giving IMMEDIATE E_x^{off} collisions via c_1 * p_2' = (p_1*p_2)*p_2' = (p_1*p_2')*p_2 for every shared prime factor!
-        # Count exact E_x^{off}(A) on the upper-half replacement set A_{P2}:
-        # For every pair (c1, c2) in C_add with c1 = a*b, c2 = a*d (common factor a) where b, d in A:
-        #   c1 * d = a*b*d = c2 * b  => off-diagonal quadruple (c1, d, c2, b) in A^4!
-        # Let's verify exact off-diagonal quadruples in A_{P2} and A_{P3} directly!
         A_P2_set = {p for p in range(2, N // 2 + 1) if is_p[p]} | set(upper_P2[:K_need])
         A_P3_set = {p for p in range(2, N // 2 + 1) if is_p[p]} | set(upper_P3[:K_need])
-        # Count shared-factor quadruples (c1, b2, c2, b1) with c1*b2 == c2*b1 in A^4
+        # Every inserted squarefree P2 gives a retained prime-factor triple.
+        assert all(spf[c] in A_P2_set and c//spf[c] in A_P2_set for c in upper_P2[:K_need])
+        # Count shared-factor quadruples in this subset.
         def count_shared_factor_quads(C_sub, A_set):
             by_p = defaultdict(list)
             for c in C_sub:
@@ -482,6 +499,8 @@ def verify_part1_sidon(spf, mu, lam, omega, is_p, adv_cache):
         _, eoW, _ = count_triples_and_eoff(wm_supp, N, eoff_cap=cap)
         assert tP == 0 and eoP == 0 and tD == 0 and eoD == 0
         assert tS > 0 and eoS > 0 and tB > 0 and eoB > 0 and eoW > 0
+        if N == 40014:
+            assert (sum(f_bool), tB, eoB) == (4201, 388, 30352)
 
         # f_flip^rand L^2 - L^1 == r_ord and weighted E_x excess
         l2_l1 = sum(x * x - x for x in f_flip)
@@ -501,7 +520,8 @@ def verify_part1_sidon(spf, mu, lam, omega, is_p, adv_cache):
             qp_s = "QuadProd verified at 40k/60k"
 
         print(f"  [1B] N={N:6d}: T_x[P/bool/Sa/Adel]={tP}/{tB}/{tS}/{tD} | E_x^off(<=10k)={eoP}/{eoB:,}/{eoS:,}/{eoD} | "
-              f"E**(P2/P3) E_x^off>={q_P2:,}/{q_P3:,} | A_del GRH={max_chi_ratio:.4f} | {qp_s}")
+              f"P2 T_x>={K_need}, P3 available={len(upper_P3)}/{K_need}, subset E_x^off>={q_P2:,}/{q_P3:,} | "
+              f"A_del max q<=47: {max_chi_ratio:.9f} at q={qmax} | {qp_s}")
     print(f"  Part 1 passed in {time.perf_counter() - t0:.2f}s.\n")
 
 
@@ -631,7 +651,7 @@ def verify_part2_boolean_phase(spf, is_p, primes):
     print(f"  [2A] Thresholds: alpha_*={eta_crit:.6f} | EH_lin(e^-g u F)={eta_eh_lin:.6f} (C_lin(u*)={c_lin_ustar:.4f}) | "
           f"GRH(rich D_z)={eta_grh:.6f} | Selberg(th=1/2)={eta_sel_half:.6f} | Selberg(th=eta)={eta_sel_diag:.6f}")
 
-    # 2.2 Exact DFT 1/L Minor-Arc Wall + Fejer Smearing on N = 1002, 2004, 4002
+    # 2.2 Numerical DFT and Fejer smearing on three samples.
     for N, z, Q in ((1002, 2, 5), (2004, 3, 6), (4002, 3, 7)):
         f_pair, _, _, _ = build_pair_coupled_boolean(N, z, spf, is_p)
         pts_P = [n for n in range(1, N) if is_p[n]]
@@ -676,11 +696,11 @@ def verify_part2_boolean_phase(spf, is_p, primes):
             if label.startswith("PAIR"):
                 H_fej = 4
                 moll_val = sum((abs(sum(w[(j * k) % N] for j in range(H_fej))) ** 2 / H_fej) * (S_F[k] * S_F[k]).real for k in range(N)) / N
-                assert moll_val > 25.0
+                assert abs(moll_val - {1002: 43, 2004: 59.5, 4002: 108}[N]) < 1e-7
                 print(f"  [2B] DFT N={N:4d} {label}: G_maj={maj_G:6.2f}, G_min={min_G:+6.2f}, "
                       f"sup_min/sqrtN={sup_min/math.sqrt(N):.2f}, L4_slack={min_L4/h_L4:.1f}x, Fejer(H=4)={moll_val:.1f}>0")
 
-    # 2.3 Large-N GRH compliance of f_bool^{pair} at N = 50004, z = 11
+    # 2.3 Character samples and an explicit failure of exact nearby equality.
     N_big, z_big = 50004, 11
     f_big, alpha_big, _, pi_big = build_pair_coupled_boolean(N_big, z_big, spf, is_p)
     for ell in primes:
@@ -694,9 +714,16 @@ def verify_part2_boolean_phase(spf, is_p, primes):
         sP = sum(legendre(n, q) for n in range(2, N_big) if is_p[n] and n % q != 0)
         sF = sum(legendre(n, q) for n in range(2, N_big) if f_big[n] == 1 and n % q != 0)
         max_ratio = max(max_ratio, abs(sF - sP) / (math.sqrt(N_big) * math.log(N_big)))
-    assert max_ratio < 0.25
-    print(f"  [2C] f_bool^pair(N={N_big}, z={z_big}, alpha={alpha_big:.4f}): |F|={sum(f_big)} (pi={pi_big}), "
-          f"r=0, max_{{q<=100}} |Delta chi_q|/(sqrtN*L)={max_ratio:.4f}")
+    assert abs(max_ratio - 0.0409177033) < 1e-9
+    diff = {x: f_big[x]-is_p[x] for x in range(2, N_big) if f_big[x] != is_p[x]}
+    mx, qmax, ks = character_max(diff, 100, spf)
+    full = mx / (math.sqrt(N_big) * math.log(N_big))
+    assert abs(full - 0.06983546858) < 1e-9 and qmax == 89 and ks in ((41,), (47,))
+    def nearby(a):
+        return sum(a[m] * a[N_big+2-m] for m in range(3, N_big))
+    assert (nearby(is_p), nearby(f_big)) == (790, 796)
+    print(f"  [2C] Pair(N={N_big}, z={z_big}, alpha={alpha_big:.4f}): |F|={sum(f_big)} (pi={pi_big}), "
+          f"r=0, r(N+2) prime/pair=790/796, quadratic={max_ratio:.10f}, all q<=100={full:.11f} at q={qmax}")
     print(f"  Part 2 passed in {time.perf_counter() - t0:.2f}s.\n")
 
 
@@ -821,7 +848,7 @@ def build_bal_hi_and_S_UF(N, is_p, spf, primes, Z_uf):
             added += 1
     assert added == H_del
 
-    # S_UF (Theorem 1.2)
+    # Conditional S_UF construction. Delete a prime midpoint as well.
     uf_ind = [1 if (n >= 2 and is_p[n]) else 0 for n in range(N)]
     if is_p[N // 2]:
         uf_ind[N // 2] = 0
@@ -854,7 +881,8 @@ def build_bal_hi_and_S_UF(N, is_p, spf, primes, Z_uf):
         if uf_ind[N - m] == 0 and uf_ind[m] == 0:
             uf_ind[m] = 1
             uf_added.append(m)
-    assert len(uf_added) == tot_del
+    if len(uf_added) != tot_del:
+        raise ValueError(f"insufficient compatible S_UF pool: {len(uf_added)} < {tot_del}")
     assert all(uf_ind[p] == 1 for p in primes if p <= Q)
     for m in uf_added:
         p1 = spf[m]
@@ -869,6 +897,16 @@ def verify_part3_beurling(is_p, spf, primes):
     print("=" * 78)
     print("PART 3: Beurling L2 Capacity Phase Boundary (Theorems 1.1-1.3 & S_UF)")
     print("=" * 78)
+    assert 199**4 > 40014 and not any(199 < p <= 200 for p in primes)
+    try:
+        build_bal_hi_and_S_UF(40014, is_p, spf, primes, 199)
+    except ValueError as exc:
+        assert "insufficient compatible S_UF pool: 0 <" in str(exc)
+    else:
+        raise AssertionError("empty inventory was accepted")
+    assert is_p[1009] and 2 * 1009 == 2018
+    assert sum(65536//84 < p < 65536 for p in primes) == 6405
+    print("  [3A] N=40014 Z=199 empty pool rejected; N=2018 prime midpoint; prefix-only loss 6405 at N=65536")
 
     for N, Z_uf in ((40014, 23), (50004, 29), (60666, 29), (100004, 41), (200004, 53)):
         Q = math.isqrt(N - 1)
@@ -894,9 +932,9 @@ def verify_part3_beurling(is_p, spf, primes):
         assert r_adel["r_S"] == 0 and r_adel["n_coll"] == 0 and r_adel["W_Q_sum"] == 0.0
         assert r_adel["chi0_def"] == 0 and r_adel["M2"] == r_adel["D_len"]
         print(f"  [3A] N={N:6d} (Q={Q:3d}, H={r_bal['H']:4d}): "
-              f"BAL_HI(W_net={r_bal['W_Q_net']:+6.2f}, M2={r_bal['M2']:5d}, coll={r_bal['n_coll']:4d}) | "
-              f"S_UF(W_net={r_uf['W_Q_net']:+6.2f}, M2={r_uf['M2']:5d}, coll=0, prefQ=0, E_x^off={ex_off_N2:,}) | "
-              f"A_del^hi(M2={r_adel['M2']}=H, coll=0, chi0=0)")
+              f"BAL_HI(W_net={r_bal['W_Q_net']:+.5f}, M2={r_bal['M2']:5d}, coll={r_bal['n_coll']:4d}) | "
+              f"S_UF(Z={Z_uf}, W_net={r_uf['W_Q_net']:+.5f}, M2={r_uf['M2']:5d}, coll=0, prefQ=0, E_x^off>={ex_off_N2:,}) | "
+              f"A_del^hi(M2={r_adel['M2']}=H, coll=0, chi0=0, W_net={r_adel['W_Q_net']:+.4f})")
     print(f"  Part 3 passed in {time.perf_counter() - t0:.2f}s.\n")
 
 
@@ -1020,18 +1058,20 @@ def compute_f23_coeffs(limit):
 def verify_part4_antitemplate(spf, mu, lam, omega, is_p, primes, adv_cache):
     t0 = time.perf_counter()
     print("=" * 78)
-    print("PART 4: Complete 7-Route Anti-Template Primality-Witness Settlement")
+    print("PART 4: Seven finite primality-witness checks")
     print("=" * 78)
 
     # --- Route 1: Kronecker-Hurwitz & Gauss Genus 2-adic Valuation ---
     redei_checked = 0
-    for N in (210, 400, 1002, 2004, 4002):
+    for N in (*range(2, 33, 2), 210, 400, 1002, 2004, 4002):
         M = N // 2
         h_ev, H12_ev = compute_h_and_H_even(M)
         re, rop = kh_closed_forms(M)
         S_ev = Fraction(H12_ev[0] + 2 * sum(H12_ev[1:]), 12)
         S_op = Fraction((H12_ev[0] if (M & 1) else 0) + 2 * sum(H12_ev[t] for t in range(1, M) if ((t ^ M) & 1)), 12)
         assert S_ev == re and S_op == rop
+        if N <= 32:
+            continue
         r_min_h = 2 if (N % 4 == 2) else 1
         r_min_H = 3 if (N % 8 == 4) else 2
         f_flip_s, _, _, _ = build_6_adversaries(N, is_p, lam, spf, 3)
@@ -1066,7 +1106,10 @@ def verify_part4_antitemplate(spf, mu, lam, omega, is_p, primes, adv_cache):
                 non_sqf_leak += 1
         assert p_ind_T == p_ind_fl
         if N == 400:
-            assert pp_hits == 0  # Even-square Redei total vanishing!
+            assert pp_hits == 0
+        if N == 4002:
+            assert (non_sqf_leak, pp_hits) == (170, 52)
+    assert redei_checked == 234
     # Hecke T_{ell^2} mod-2 degeneracy (90 cases)
     def H12_single(D):
         if D == 0:
@@ -1089,7 +1132,8 @@ def verify_part4_antitemplate(spf, mu, lam, omega, is_p, primes, adv_cache):
             kr = 0 if (k % ell == 0) else legendre(-k, ell)
             lhs = H12_single(ell * ell * D) + kr * H12_single(D) + (ell * H12_single(D // (ell * ell)) if D % (ell * ell) == 0 else 0)
             assert lhs == (ell + 1) * H12_single(D) and (ell + 1) % 2 == 0
-    print(f"  [4.1] Kronecker-Hurwitz/Gauss genus: 5 targets S_op exact, {redei_checked}/{redei_checked} Redei matches (N=400: 0/28), 90/90 Hecke T_{{l^2}}==0 (mod 2).")
+    print(f"  [4.1] KH M=1..16 and 5 targets exact, {redei_checked} Redei matches; N=400: 0/28, "
+          "N=4002: 170 leaks vs 52 hits; 90 Hecke tests.")
 
     # --- Route 2: Weight-1 S_3 Level-23 Artin Cusp Form ---
     N_s3 = 20004
@@ -1115,8 +1159,10 @@ def verify_part4_antitemplate(spf, mu, lam, omega, is_p, primes, adv_cache):
                 nxt[v * vp] = nxt.get(v * vp, Fraction(0)) + pr * pp
         cur = nxt
         assert sum((-v**4 + 3*v**3 + 6*v**2 - 8*v) * pr for v, pr in cur.items()) == 9 - 3**j
-    # 23 | 4002 exact vanishing & 20004 5-kill check
-    assert all(a23[m] * a23[4002 - m] == 0 for m in range(1, 4002) if m % 23 != 0)
+    for n, coeff in ((46, 1), (4002, -3)):
+        assert sum(a23[m]*a23[n-m] for m in range(1, n)) == coeff
+        assert all(a23[m]*a23[n-m] == 0 for m in range(1, n) if m % 23)
+    print("  [4.2] eta product square at 46/4002: full 1/-3, units 0/0")
     f_fl20, f_bo20, _, _ = build_6_adversaries(20004, is_p, lam, spf, 7)
     z5_20 = int(20004 ** 0.2)
     h_T = h_wm = h_fl = h_bo = 0
@@ -1169,7 +1215,7 @@ def verify_part4_antitemplate(spf, mu, lam, omega, is_p, primes, adv_cache):
     pp_8000 = [m for m in range(8000 // 3 + 1, 16000 // 3) if is_p[m] and is_p[8000 - m]]
     assert sum(1 for m in pp_8000 if mult_order(-8000, m, spf) == m - 1) == 0
     assert sum(1 for m in pp_8000 if mult_order(-20, m, spf) == m - 1) > 0
-    print("  [4.3] Artin order: 1/2 & 1/4 gaps verified, 100% l=2 semiprime pass, 4|N 2-sided 0/792, q^2/q^3 loopholes & N=20^3 confirmed.")
+    print("  [4.3] Artin order: 1/2 & 1/4 gaps verified, l=2 semiprime samples pass, N=200004 two-sided 0/792, prime powers and N=20^3 checked.")
 
     # --- Route 4: Split/Non-Split 2-Torus Fermat-Lucas (g-torus-orthogonal-fermat-lucas) ---
     N_sv, q1_sv, q2_sv = 2 * (3 ** 13), 829, 1657
@@ -1197,7 +1243,7 @@ def verify_part4_antitemplate(spf, mu, lam, omega, is_p, primes, adv_cache):
         assert res[1] == 0.0 and res[3] == 0.0 and res[4] > 0.8 * res[0] and res[6] > 0.7 * res[0]
     for N_van in (40018, 200002):
         assert sum(1 for m in range(3, N_van // 2, 2) if (m % 5 in (2, 3)) and ((N_van - m) % 5 in (2, 3))) == 0
-    print("  [4.4] 2-Torus Fermat-Lucas W_FL: 0 full-range leaks on 40k/60k/200k, SV-44 MR counterexample killed, 6-adv & mod-5 vanishing verified.")
+    print("  [4.4] 2-Torus Fermat-Lucas W_FL: no composite leaks in three tested ranges, SV-44 and mod-5 samples checked.")
 
     # --- Route 5: Binary Quadratic Norm Difference (g-normform-quad-annihilator) ---
     r4 = [0] * 200005
@@ -1278,6 +1324,7 @@ def verify_part4_antitemplate(spf, mu, lam, omega, is_p, primes, adv_cache):
         pp_tot = pp_jf = ps_jf = ss_jf = jf_adm = jk_tot = jk_ok = ps_carm = 0
         e2_1s_T = e2_1s_fl = jf_1s_T = jf_1s_fl = jf_1s_Sa = 0.0
         h0_main = 0.0
+        by_omega = Counter()
         for m in range(3, M, 2):
             n = N - m
             if math.gcd(m, N) != 1:
@@ -1298,6 +1345,7 @@ def verify_part4_antitemplate(spf, mu, lam, omega, is_p, primes, adv_cache):
                 c = n if is_p[m] else m
                 lam_c = carmichael_lambda(c, spf)
                 L_c = lam_c // math.gcd(lam_c, c - 1)
+                by_omega[sum(factorize(c, spf).values()), int(is_c)] += 1
                 jk_tot += 1
                 if is_c == ((N - c - 1) % L_c == 0):
                     jk_ok += 1
@@ -1326,12 +1374,17 @@ def verify_part4_antitemplate(spf, mu, lam, omega, is_p, primes, adv_cache):
         assert pp_jf == jf_adm and ps_jf == 0 and ss_jf == 0
         assert e2_1s_T == e2_1s_fl and jf_1s_T == jf_1s_fl and jf_1s_Sa > 0.35 * jf_1s_T
         assert h0_main < 2e-4
-    print("  [4.7] Joint-Product Euler & Dual-Torus W_JointFL: 100% Joint-Korselt equivalence, 0 PS/SS leaks on W_JointFL, 0-err f_flip & h=0 decay verified.")
+        if N == 200004:
+            assert (jk_tot, ps_carm) == (254, 132)
+            assert by_omega == {(2, 0): 66, (2, 1): 70, (3, 0): 52, (3, 1): 52, (4, 0): 4, (4, 1): 10}
+            print("  [4.7] N=200004 PS all-base/base-2=132/254, Omega 2/3/4: 70/136, 52/104, 10/14")
+    print("  [4.7] Joint-Korselt and dual-torus sample checks passed on off-diagonal pairs.")
     print(f"  Part 4 passed in {time.perf_counter() - t0:.2f}s.\n")
 
 
 def main():
     t0 = time.perf_counter()
+    cpu0 = time.process_time()
     spf, mu, lam, omega, is_p, primes = sieve_tables(200010)
     adv_cache = {
         N: build_6_adversaries(N, is_p, lam, spf, Q_cut)
@@ -1342,9 +1395,11 @@ def main():
     verify_part3_beurling(is_p, spf, primes)
     verify_part4_antitemplate(spf, mu, lam, omega, is_p, primes, adv_cache)
     dt = time.perf_counter() - t0
-    assert dt < 60.0, f"Exceeded 60s budget: {dt:.2f}s"
+    cpu = time.process_time() - cpu0
+    print(f"Runtime: CPU {cpu:.2f}s, wall {dt:.2f}s")
+    assert cpu < 60.0, f"Exceeded 60s CPU budget: {cpu:.2f}s"
     print("=" * 78)
-    print(f"ALL SIDON-RIGIDITY, BEURLING-L2 & PRIMALITY-WITNESS CHECKS PASSED (0 errors) in {dt:.2f}s.")
+    print(f"Finite IP-34 checks passed in {dt:.2f}s.")
     print("=" * 78)
 
 

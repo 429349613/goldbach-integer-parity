@@ -1,28 +1,22 @@
 #!/usr/bin/env python3
-"""
-Pure-stdlib verification suite for SV-75:
-  1. Key C 3-segment exact continuous polygon Z_5^{AFE} (Wall 505/448, Uniform 8459/7616,
-     Diagonal 249/224, Area 2582991/3411968 = 75.703846%) with 60 +/-1e-7 exact FM checks.
-  2. Hostile-referee proof patches: joint Mellin-Barnes Kuznetsov decoupling (tempered &
-     exceptional r = i*7/64 to < 1e-8), Gram-Schmidt oldform exponents (8 + 16 <= 0),
-     SmoothMod-Disp-Hecke4 d_v=7 CRT factorization (< 1e-8) & 1,764 interval checks.
-  3. Disjoint Jam_Edge corner Z_5^{Jam} ((1/2,1),(105/208,1),(1/2,127/128)): SM-DI12
-     unified CRT Patch B1 (incl. h1!=h2 counterexample) & Patch B3 True Term B, exact
-     5D/6D rational FM proof of SS-Kuz >= +1/24, combined Key C area 33580549/44355584.
-  4. Literal beta=1 smooth-modulus slab T_{<=gamma} up to 153/256 (54927/65536 = 83.8120%)
-     & Zero-GL_2 AIE benchmark (20/19, 1887905/2511648, Z_{2A}-corrected uncond 244783/405080).
-  5. Exact 16^4 = 65,536 self-contained S_{2,2}(N) grid check (W0..W5+, W7A+, W9A, W6, W8-SM)
-     confirming > 80% coverage, exact min uncovered 9/8, and 32^4 milestone consistency.
+"""SV-75 finite checks.
 
-Runs under `python -E -S -B -X utf8 verify.py` with zero external dependencies.
+Verify polygon areas, selected boundary probes, numerical transforms, CRT
+examples, the three-factor Jam certificate and both midpoint grids. These
+tests neither prove spectral estimates nor validate HB coefficient transfers.
 """
 from fractions import Fraction as F
+from pathlib import Path
 import cmath
 import math
 import random
+import runpy
 
-THETA_KS = F(7, 64)
-THETA_L = F(7, 32)
+GEOMETRY = Path(__file__).resolve().parents[2] / 'certificates' / 'finite' / 'geometry'
+GRID = runpy.run_path(str(GEOMETRY / 'grid.py'))
+b4_afe_exact = GRID['b4_afe_exact']
+smooth_kuz_hecke4_d_intervals = GRID['smooth_kuz_hecke4_d_intervals']
+prop52_all_ok = GRID['prop52_all_ok']
 
 
 # =============================================================================
@@ -112,35 +106,9 @@ def feasible_2d(ineqs):
     return True, (xv, yv)
 
 
-def merge_intervals(ivs):
-    clean = sorted((l, r) for (l, r) in ivs if l < r)
-    if not clean:
-        return []
-    out = [clean[0]]
-    for l, r in clean[1:]:
-        if l < out[-1][1]:
-            if r > out[-1][1]:
-                out[-1] = (out[-1][0], r)
-        else:
-            out.append((l, r))
-    return out
-
-
 # =============================================================================
 # SUITE 1: EXACT 3-SEGMENT KEY C POLYGON Z_5^{AFE} (8459/7616, 249/224, 505/448)
 # =============================================================================
-def b4_afe_exact(a_side, b_opp):
-    if a_side + b_opp / 2 >= 1:
-        return F(0)
-    s = a_side + b_opp
-    h = s - 1
-    r0 = min((F(57, 32) - s) / 3, F(57, 64) - b_opp)
-    r1 = (F(121, 64) - s) / 3 if s < F(73, 64) else (F(105, 64) - s) / 2
-    r2 = (3 - 2 * s) / 3 if s < F(9, 8) else (F(5, 2) - 2 * s)
-    best = min(a_side, max(r0, r1, r2))
-    return best if best > h else F(0)
-
-
 def check_t1xt2_exact(a, b, b4_b, h, b7_ok):
     da_t1 = max(F(0), 1 - F(3, 2) * b)
     if da_t1 > h or b < 2 * b4_b:
@@ -272,35 +240,9 @@ def suite1_exact_keyc_z5_afe():
     return area_afe
 
 
-# =============================================================================
-# SUITE 2: HOSTILE REFEREE PATCHES (MELLIN-BARNES, OLDFORMS, d_v=7 CRT, SMOOTHMOD)
-# =============================================================================
-def smooth_kuz_hecke4_d_intervals(p_fix, p_split, v):
-    """Exact 4 convex open intervals of d in (0, p_split) for SmoothMod-Disp-Hecke4."""
-    q2_sum = p_fix + p_split
-    ivs = []
-    # Interval 0 (elementary subcritical q1 + 2*q2 + v < 1):
-    ivs.append((max(F(0), p_fix + 2 * p_split + v - 1), min(p_split, v - p_fix)))
-    # Interval 1 (old B4-Kuznetsov):
-    hi_old = min(p_split, v - p_fix, F(25, 32) - 3 * v - p_fix)
-    lo_old = max(F(0), 3 * v + 2 * p_split + p_fix - F(57, 32))
-    ivs.append((lo_old, hi_old))
-    # Interval 2 (Holder 4,2,4):
-    c_v = max(F(0), F(1, 4) - v)
-    hi_424 = min(p_split, v - p_fix, F(57, 64) - 3 * v - c_v - p_fix)
-    lo_424 = max(F(0), 3 * v + c_v + 2 * p_split + p_fix - F(121, 64))
-    ivs.append((lo_424, hi_424))
-    # Interval 3 (Holder 2,4,4 ZERO-KS):
-    c_v2 = max(F(0), F(1, 2) - 2 * v)
-    hi_244 = min(p_split, v - p_fix, 1 - 3 * v - c_v2 - p_fix)
-    lo_244 = max(F(0), 4 * v + c_v2 + 2 * p_split + p_fix - 2)
-    ivs.append((lo_244, hi_244))
-    return merge_intervals(ivs)
-
-
 def suite2_hostile_patches_mellin_barnes_oldforms_smoothmod():
-    print("[2/5] Hostile patches: Mellin-Barnes Kuznetsov (<1e-8), oldforms, d_v=7 CRT, SmoothMod...")
-    # Patch 1A: Exact Mellin-Barnes at sigma = 1/3 for tempered r=0.7 & exceptional r=i*7/64
+    print("[2/5] Numerical checks: Mellin-Barnes Kuznetsov (<1e-8), input exponents, d_v=7 CRT, SmoothMod...")
+    # Patch 1A: sampled Mellin-Barnes at sigma = 1/3 for tempered r=0.7 & exceptional r=i*7/64
     for r_param in (0.7 + 0j, 1j * (7.0 / 64.0)):
         # Direct integral: int_0^inf ((J_{2ir}(x)-J_{-2ir}(x))/(2i sinh(pi r))) exp(-3(log x)^2) dx/x
         Nu = 260
@@ -327,9 +269,11 @@ def suite2_hostile_patches_mellin_barnes_oldforms_smoothmod():
             psi_tilde = math.sqrt(math.pi / 3.0) * cmath.exp(w * w / 12.0)
             mb_int += wt * kern * psi_tilde
         mb_int = mb_int * dt / (2.0 * math.pi)
-        assert abs(direct_int - mb_int) < 1e-7
+        error = abs(direct_int - mb_int)
+        assert error < 1e-8
+        print(f"  sampled MB discrepancy at r={r_param}: {error:.5e}")
 
-    # Patch 1B & 2B: Exact Gram-Schmidt oldform exponents (all <= 0!)
+    # Patch 1B & 2B: Check supplied exponent lists only; no oldform derivation.
     # B4/B7-AFE (8 exponents)
     r1_b4 = (F(-1, 4), F(-41, 64), F(-41, 64), F(-1, 4), F(-1, 4), F(-41, 64), F(-41, 64), F(-1, 4))
     r2_b4 = (F(-1, 4), F(-25, 64), F(-41, 64), F(0), F(0), F(-41, 64), F(-25, 64), F(-1, 4))
@@ -368,7 +312,7 @@ def suite2_hostile_patches_mellin_barnes_oldforms_smoothmod():
                  for x in range(1, m2) if math.gcd(x, m2) == 1)
         assert abs(lhs - s1 * s2) < 1e-8
         s_dv_vals.add(round(s2.real, 5))
-    assert len(s_dv_vals) == 3  # 3 distinct values across q22 in {2,3,5} mod 7!
+    assert len(s_dv_vals) == 3  # 3 distinct values across q22 in {2,3,6} mod 7.
 
     # 1,764 exact pointwise interval checks for SmoothMod-Disp-Hecke4
     tested = 0
@@ -392,126 +336,7 @@ def suite2_hostile_patches_mellin_barnes_oldforms_smoothmod():
                     assert in_iv == direct
                     tested += 1
     assert tested == 1764
-    print(f"  PASS (Mellin-Barnes r=0.7 & r=i*7/64 <1e-8; oldforms <=0; d_v=7 3 values {sorted(s_dv_vals)}; {tested} SmoothMod checks)")
-
-
-# =============================================================================
-# SUITE 3: Z_5^{Jam} CORNER, SM-DI12 PATCHES B1/B3, 5D/6D FM SS-KUZ >= +1/24
-# =============================================================================
-def lin_add(e1, e2): return tuple(a + b for a, b in zip(e1, e2))
-def lin_sub(e1, e2): return tuple(a - b for a, b in zip(e1, e2))
-def lin_scale(k, e): return tuple(k * a for a in e)
-def lin_const(val, dim): return (F(0),) * dim + (F(val),)
-def lin_var(idx, dim):
-    v = [F(0)] * (dim + 1)
-    v[idx] = F(1)
-    return tuple(v)
-def lin_le(e1, e2):
-    d = lin_sub(e1, e2)
-    return (d[:-1], -d[-1])
-def lin_ge(e1, e2): return lin_le(e2, e1)
-def eval_lin(expr, pt): return sum(c * x for c, x in zip(expr[:-1], pt)) + expr[-1]
-
-
-def fm_find_point(ineqs, dim):
-    stack = [list(ineqs)]
-    for d in range(dim - 1, 0, -1):
-        pos, neg, zero = [], [], []
-        for coeffs, rhs in stack[-1]:
-            a = coeffs[d]
-            rest = coeffs[:d]
-            if a > 0:
-                pos.append((tuple(c / a for c in rest), rhs / a))
-            elif a < 0:
-                neg.append((tuple(c / (-a) for c in rest), rhs / (-a)))
-            else:
-                zero.append((rest, rhs))
-        nxt = list(zero)
-        for cp, rp in pos:
-            for cn, rn in neg:
-                nxt.append((tuple(cp[i] + cn[i] for i in range(d)), rp + rn))
-        best = {}
-        for coeffs, rhs in nxt:
-            if all(c == 0 for c in coeffs):
-                if rhs < 0:
-                    return None
-                continue
-            nz = next(abs(c) for c in coeffs if c != 0)
-            nc = tuple(c / nz for c in coeffs)
-            nr = rhs / nz
-            if nc not in best or nr < best[nc]:
-                best[nc] = nr
-        cleaned = []
-        for nc, nr in best.items():
-            opp = tuple(-c for c in nc)
-            if opp in best and nr + best[opp] < 0:
-                return None
-            cleaned.append((nc, nr))
-        stack.append(cleaned)
-    lo, hi = None, None
-    for coeffs, rhs in stack[-1]:
-        a = coeffs[0]
-        if a > 0:
-            hi = rhs / a if hi is None else min(hi, rhs / a)
-        elif a < 0:
-            lo = rhs / a if lo is None else max(lo, rhs / a)
-        elif rhs < 0:
-            return None
-    if lo is not None and hi is not None and lo > hi:
-        return None
-    pt = [(lo + hi) / 2 if (lo is not None and hi is not None) else (lo if lo is not None else (hi if hi is not None else F(0)))]
-    for d in range(1, dim):
-        lo, hi = None, None
-        for coeffs, rhs in stack[dim - 1 - d]:
-            a = coeffs[d]
-            rem = rhs - sum(coeffs[i] * pt[i] for i in range(d))
-            if a > 0:
-                hi = rem / a if hi is None else min(hi, rem / a)
-            elif a < 0:
-                lo = rem / a if lo is None else max(lo, rem / a)
-        if lo is not None and hi is not None and lo > hi:
-            return None
-        pt.append((lo + hi) / 2 if (lo is not None and hi is not None) else (lo if lo is not None else (hi if hi is not None else F(0))))
-    return tuple(pt)
-
-
-def di12_conjs_with_margin(C, D, N_di, R, S, margin_val, dim, theta=THETA_L):
-    zero = lin_const(0, dim)
-    RS = lin_add(R, S)
-    DR = lin_add(D, R)
-    CS = lin_add(C, S)
-    target_adj = lin_sub(lin_add(lin_const(2 - margin_val, dim), N_di), RS)
-    weapons = [[(N_di, zero)]]
-    conjs = [
-        (lin_add(lin_const(1 + theta, dim), lin_add(N_di, RS)), target_adj),
-        (lin_add(lin_scale(2, D), lin_add(N_di, R)), target_adj),
-    ]
-    base_t3 = lin_add(CS, lin_scale(2 * theta, lin_add(C, lin_add(D, lin_scale(F(1, 2), R)))))
-    for M1 in (N_di, RS):
-        for M2 in (C, DR):
-            conjs.append((lin_add(lin_const(theta, dim), lin_add(CS, lin_add(M1, M2))), target_adj))
-            conjs.append((lin_add(base_t3, lin_add(lin_scale(1 - theta, M1), lin_scale(1 - 2 * theta, M2))), target_adj))
-    weapons.append(conjs)
-    return weapons
-
-
-def peel_exact(base_ineqs, weapons, dim):
-    pt = fm_find_point(base_ineqs, dim)
-    if pt is None:
-        return True
-    best_w, best_gap = None, F(-100)
-    for w in weapons:
-        mg = min(eval_lin(rhs, pt) - eval_lin(lhs, pt) for lhs, rhs in w)
-        if mg > 0 and mg > best_gap:
-            best_gap, best_w = mg, w
-    if best_w is None:
-        return False
-    for lhs, rhs in best_w:
-        sub = base_ineqs + [lin_ge(lhs, rhs)]
-        if fm_find_point(sub, dim) is not None:
-            if not peel_exact(sub, weapons, dim):
-                return False
-    return True
+    print(f"  PASS (Mellin-Barnes r=0.7 & r=i*7/64 <1e-8; supplied exponents <=0; d_v=7 3 values {sorted(s_dv_vals)}; {tested} SmoothMod checks)")
 
 
 def prime_rad(n):
@@ -528,7 +353,7 @@ def prime_rad(n):
 
 
 def suite3_z5_jam_smdi12_and_combined_area(area_afe):
-    print("[3/5] Z_5^{Jam} corner, SM-DI12 Patch B1/B3, 5D/6D FM SS-Kuz>=+1/24 & combined area...")
+    print("[3/5] Z_5^{Jam} corner, SM-DI12 Patch B1/B3, 6D three-factor margin 1/24 & combined area...")
     # Patch B1: Unified (q_asym, g_tilde_1, g_tilde_2)-CRT on counterexample + 200 h1!=h2 tuples
     rng = random.Random(2026122575)
     test_cases = [(1, 2, 4, 5, 7, 11, 9, 1)]
@@ -555,8 +380,7 @@ def suite3_z5_jam_smdi12_and_combined_area(area_afe):
         m1 = (Nr * pow(n1, -1, da * h1 * r1)) % (da * h1 * r1)
         m2 = (Nr * pow(n2, -1, da * h2 * r2)) % (da * h2 * r2)
         g_mod = math.gcd(da * h1 * r1, da * h2 * r2)
-        if (m2 - m1) % g_mod != 0:
-            continue
+        assert (m2 - m1) % g_mod == 0
         k_crt = (((m2 - m1) // g_mod) * pow((da * h1 * r1) // g_mod, -1, (da * h2 * r2) // g_mod)) % ((da * h2 * r2) // g_mod)
         m0 = (m1 + (da * h1 * r1) * k_crt) % M
         # Unified Patch B1 factorization
@@ -607,46 +431,8 @@ def suite3_z5_jam_smdi12_and_combined_area(area_afe):
         term_b = F(19, 32) - F(2, 3) * a_v + da_v / 3
         assert term_b - term_a == F(2, 3) * (F(1, 2) - y1) >= 0
 
-    # Exact 6D rational FM certification of SS-Kuz >= +1/24 across closed Z_5^{Jam} (3-factor case, both u_lo branches)
-    margin_target = F(1, 24) - F(1, 10**6)
-    dim = 6  # (a, e2, y1, rx, x1, x2)
-    a, e2, y1, rx, x1, x2 = [lin_var(i, dim) for i in range(dim)]
-    c1 = lin_const(1, dim)
-    da = lin_sub(a, y1)
-    rc = lin_sub(c1, lin_add(a, lin_scale(2, e2)))
-    u_hi = lin_sub(lin_const(F(25, 96), dim), lin_scale(F(1, 3), da))
-    x3 = lin_sub(c1, lin_add(rx, lin_add(x1, x2)))
-    sa_pairs = [(y1, lin_sub(c1, a))]
-    sb_pairs = [(x1, x2), (x1, x3), (x2, x3)]
-    weapons = []
-    for sa1, sa2 in sa_pairs:
-        da_e = lin_sub(c1, lin_add(sa1, sa2))
-        for sb1, sb2 in sb_pairs:
-            db_e = lin_sub(c1, lin_add(sb1, sb2))
-            for (s_p, s_k, r_a, o1, s_a) in [
-                (sa2, sa1, da_e, sb1, db_e), (sa2, sa1, da_e, sb2, db_e),
-                (sa1, sa2, da_e, sb1, db_e), (sa1, sa2, da_e, sb2, db_e),
-                (sb2, sb1, db_e, sa1, da_e), (sb2, sb1, db_e, sa2, da_e),
-                (sb1, sb2, db_e, sa1, da_e), (sb1, sb2, db_e, sa2, da_e),
-            ]:
-                H = lin_sub(lin_add(s_a, o1), s_p)
-                weapons.extend(di12_conjs_with_margin(o1, s_k, H, r_a, s_a, margin_target, dim))
-                weapons.extend(di12_conjs_with_margin(s_k, o1, H, s_a, r_a, margin_target, dim))
-    for branch_ulo in (lin_scale(2, da), lin_sub(lin_scale(2, a), c1)):
-        base6 = [
-            lin_ge(a, lin_const(F(1, 2), dim)),
-            lin_ge(e2, lin_const(0, dim)),
-            lin_le(lin_add(lin_scale(13, a), lin_scale(8, e2)), lin_const(F(105, 16), dim)),
-            lin_ge(y1, rc),
-            lin_le(y1, lin_const(F(1, 2), dim)),
-            lin_ge(rx, lin_const(0, dim)),
-            lin_le(rx, branch_ulo),
-            lin_le(x1, lin_const(F(1, 2), dim)),
-            lin_ge(x1, x2),
-            lin_ge(x2, x3),
-            lin_ge(x3, u_hi),
-        ]
-        assert peel_exact(base6, weapons, dim)
+    assert len(test_cases) == 201
+    runpy.run_path(str(GEOMETRY / 'jam.py'))['check']()
 
     # Disjointness & combined Key C area:
     area_jam = F(1, 26624)
@@ -655,37 +441,14 @@ def suite3_z5_jam_smdi12_and_combined_area(area_afe):
     assert combined == F(33580549, 44355584)
     sv74_ex = F(849491, 1132032) - F(3, 4)
     comb_ex = combined - F(3, 4)
-    print(f"  PASS (SM-DI12 Patch B1/B3 exact; 6D FM SS-Kuz>=+1/24 certified; Combined Area={combined}={float(combined)*100:.6f}% [{float(comb_ex/sv74_ex):.2f}x SV-74 excess])")
-
-
-# =============================================================================
-# SUITE 4: T_{<=gamma} (153/256) & ZERO-GL_2 AIE BENCHMARK (20/19 & Z_{2A} FIX)
-# =============================================================================
-def prop52_all_ok(u, A, B, C):
-    th = THETA_L
-    if u <= 0 or A < 0 or B < 0 or C < 0:
-        return False
-    checks = [
-        u - A,
-        1 - (2 * u + B + 2 * C),
-        2 - (th + u + A + 5 * B + 2 * C),
-        2 - (2 * th * (u + C - B) + u + A + 5 * B + 2 * C),
-        1 - (F(3, 2) * u + B + C),
-        F(2, 3) - (A + B + C),
-        2 - (u + A + 2 * B + 2 * C),
-    ]
-    if not all(x > 0 for x in checks):
-        return False
-    if B > 0:
-        if not (1 - (2 * u + 2 * C) > 0 and 1 - (u + A + B + 2 * C) > 0):
-            return False
-    return True
+    print(f"  PASS (201 CRT samples, three B3 examples, 6D three-factor margin >=1/24; Combined Area={combined}={float(combined)*100:.6f}% [{float(comb_ex/sv74_ex):.2f}x SV-74 excess])")
 
 
 def suite4_t_gamma_and_aie_zero_gl2():
     print("[4/5] Literal beta=1 T_{<=gamma} (153/256) & Zero-GL_2 AIE (20/19, Z_{2A}-corrected)...")
     # Adaptive-greedy Prop 5.2 across 500 interior (a, u, d) samples
     rng = random.Random(202612254)
+    checked = 0
     for _ in range(500):
         a = F(1, 2) + F(rng.randint(1, 999), 1000) * (F(153, 256) - F(1, 2))
         delta = F(153, 256) - a
@@ -701,6 +464,9 @@ def suite4_t_gamma_and_aie_zero_gl2():
         B = (B_lo + B_hi) / 2
         C = a - A - B
         assert prop52_all_ok(u, A, B, C)
+        checked += 1
+    assert 0 < checked <= 500
+    print(f"  feasible exponent checks: {checked}/500 draws")
     slab_area = 1 - (1 - F(153, 256)) ** 2
     assert slab_area == F(54927, 65536)
     assert 1 - F(3, 2) * F(153, 256) == F(53, 512) > 0  # 1-line trivial 2D Poisson+Weil margin!
@@ -716,6 +482,7 @@ def suite4_t_gamma_and_aie_zero_gl2():
                     vs = sorted([0 if x % p else (1 if x % (p * p) else (2 if x % (p ** 3) else 3)) for x in (u1, u2, u3)], reverse=True)
                     M0 *= p ** vs[1]
                     B0 *= p ** (vs[0] - vs[1])
+                assert L == M0 * B0
                 q0 = (F(1, u1) + F(1, u2) + F(1, u3)).denominator
                 assert q0 % B0 == 0 and (u1 * u2 * u3) % (M0 * M0 * B0) == 0
     for k in range(1, 6):
@@ -726,7 +493,7 @@ def suite4_t_gamma_and_aie_zero_gl2():
     # Zero-GL_2 AIE exact areas (including referee 3-split K=2 HB triangle: geom 1/132192 => 1/66096 of T!)
     area_aie_grh = F(457, 608) + F(1, 132192) / F(1, 2)
     assert area_aie_grh == F(1887905, 2511648)
-    # Exact unconditional union Z_0 U Z_{2A} U Z_{AIE}* (reproducing Patch C1: 244783/405080 = 60.42831%):
+    # Exact area with the no-GRH baseline Z_0 U Z_{2A} U Z_{AIE}* (reproducing Patch C1: 244783/405080 = 60.42831%):
     # Z_0 U Z_{2A} upper boundary on [0, 1/2]: b=1-a/2 on [0,2/5], b=2-3a on [2/5,1/2] -> area_T = 3/5
     # Z_{AIE}* protrudes beyond Z_0 U Z_{2A} on [4/9, 10/19]:
     #   V2=(4/9,2/3) [on Z_{2A}: 3a+b=2], V3=(6/13,8/13), V4=(20/41,24/41), V5=(1/2,9/16), V6=(10/19,10/19)
@@ -741,189 +508,12 @@ def suite4_t_gamma_and_aie_zero_gl2():
     ex3 = trap(F(1, 2), F(10, 19), F(9, 16) - F(1, 2), F(0))
     uncond_aie = F(3, 5) + (ex1 + ex2 + ex3) / F(1, 2)
     assert uncond_aie == F(244783, 405080)
-    print(f"  PASS (T_{{<=gamma}} slab={slab_area}={float(slab_area)*100:.4f}%, 2D-Weil +53/512; AIE 20/19 GRH={area_aie_grh}={float(area_aie_grh)*100:.6f}%, Uncond={uncond_aie}={float(uncond_aie)*100:.5f}%)")
+    print(f"  PASS (T_{{<=gamma}} slab={slab_area}={float(slab_area)*100:.4f}%, 2D-Weil +53/512; AIE model with GRH-area={area_aie_grh}={float(area_aie_grh)*100:.6f}%, area without GRH input={uncond_aie}={float(uncond_aie)*100:.5f}%)")
 
 
-# =============================================================================
-# SUITE 5: SELF-CONTAINED 16^4 = 65,536 S_{2,2}(N) EXACT RATIONAL GRID CHECK
-# =============================================================================
-def in_w7a_plus(a, b):
-    x, y = (a, b) if a <= b else (b, a)
-    if x < F(1, 2):
-        return True
-    if x >= F(249, 448):
-        return False
-    if x <= F(57, 112):
-        return y < F(505, 448) - x
-    if x <= F(1039, 1904):
-        return 29 * x + 20 * y < F(217, 8)
-    return 10 * x + 11 * y < F(747, 64)
-
-
-def in_w4_plus(p1, p2, r1, r2):
-    a, b = p1 + p2, r1 + r2
-    for a1, a2, ob in ((p1, p2, b), (p2, p1, b), (r1, r2, a), (r2, r1, a)):
-        if a1 + ob < 1 and a1 + a2 + ob / 2 < 1 and a2 < b4_afe_exact(a1 + a2, ob):
-            return True
-    return False
-
-
-def in_w5_plus(p1, p2, r1, r2):
-    def one(a1, b1, a2, b2):
-        if a1 + a2 >= 1 or a1 + b1 + a2 / 2 >= 1:
-            return False
-        s, v = a1 + b1 + a2 + b2, b1 + b2
-        if s + 3 * v < F(57, 32) and b1 + 2 * b2 + a2 < F(57, 64):
-            return True
-        if (v >= F(1, 4) and s + 3 * v < F(121, 64)) or (v < F(1, 4) and s + 2 * v < F(105, 64)):
-            return True
-        if (v >= F(1, 4) and 2 * s + 3 * v < 3) or (v < F(1, 4) and 2 * s + v < F(5, 2)):
-            return True
-        return False
-    for u1, v1 in ((p1, p2), (p2, p1)):
-        for u2, v2 in ((r1, r2), (r2, r1)):
-            if one(u1, v1, u2, v2) or one(u2, v2, u1, v1):
-                return True
-    return False
-
-
-def in_w6_prime_or_smooth(p1, p2, r1, r2):
-    for m_parts, n_side in (((p1, p2), (r1, r2)), ((r1, r2), (p1, p2))):
-        m1, m2 = m_parts
-        n_tot = n_side[0] + n_side[1]
-        for u in (1 - n_tot, n_side[0], n_side[1]):
-            for A, B, C in (
-                (F(0), m1, m2), (F(0), m2, m1),
-                (m1, F(0), m2), (m2, F(0), m1),
-                (m1, m2, F(0)), (m2, m1, F(0)),
-            ):
-                if prop52_all_ok(u, A, B, C):
-                    return True
-    return False
-
-
-def in_w9a_t1d(p1, p2, r1, r2):
-    a, b = p1 + p2, r1 + r2
-    if a < F(2, 3) and (6 * a + 2 * b - 4 < p1 < 1 - b or 6 * a + 2 * b - 4 < p2 < 1 - b):
-        return True
-    if b < F(2, 3) and (6 * b + 2 * a - 4 < r1 < 1 - a or 6 * b + 2 * a - 4 < r2 < 1 - a):
-        return True
-    return False
-
-
-def p52_d_intervals(p_fix, p_split, u):
-    """Exact open intervals of d in (0, p_split) where some (A,B,C) permutation of (p_fix, d, p_split-d) passes Prop 5.2."""
-    th = THETA_L
-    a = p_fix + p_split
-    if u <= 0 or a >= F(2, 3):
-        return []
-    ivs = []
-    # Express each of the 6 permutations (A, B, C) as linear functions (A0 + A1*d, B0 + B1*d, C0 + C1*d)
-    perms = [
-        ((p_fix, F(0)), (F(0), F(1)), (p_split, F(-1))),
-        ((p_fix, F(0)), (p_split, F(-1)), (F(0), F(1))),
-        ((F(0), F(1)), (p_fix, F(0)), (p_split, F(-1))),
-        ((F(0), F(1)), (p_split, F(-1)), (p_fix, F(0))),
-        ((p_split, F(-1)), (p_fix, F(0)), (F(0), F(1))),
-        ((p_split, F(-1)), (F(0), F(1)), (p_fix, F(0))),
-    ]
-    for (A0, A1), (B0, B1), (C0, C1) in perms:
-        lo, hi = F(0), p_split
-        # Each inequality c0 + c1*d > 0:
-        lin_checks = [
-            (u - A0, -A1),
-            (1 - 2 * u - B0 - 2 * C0, -(B1 + 2 * C1)),
-            (2 - th - u - A0 - 5 * B0 - 2 * C0, -(A1 + 5 * B1 + 2 * C1)),
-            (2 - 2 * th * (u + C0 - B0) - u - A0 - 5 * B0 - 2 * C0, -(2 * th * (C1 - B1) + A1 + 5 * B1 + 2 * C1)),
-            (1 - F(3, 2) * u - B0 - C0, -(B1 + C1)),
-            (2 - u - A0 - 2 * B0 - 2 * C0, -(A1 + 2 * B1 + 2 * C1)),
-            (1 - 2 * u - 2 * C0, -2 * C1),
-            (1 - u - A0 - B0 - 2 * C0, -(A1 + B1 + 2 * C1)),
-        ]
-        ok = True
-        for c0, c1 in lin_checks:
-            if c1 == 0:
-                if c0 <= 0:
-                    ok = False
-                    break
-            elif c1 > 0:
-                lo = max(lo, -c0 / c1)
-            else:
-                hi = min(hi, -c0 / c1)
-        if ok and lo < hi:
-            ivs.append((lo, hi))
-    return ivs
-
-
-def in_w8_smoothmod_core(p1, p2, r1, r2):
-    """Self-contained airtight K=2 Single-Prime HB + SmoothMod-Disp-Hecke4 + Prop 5.2 + B4-AFE."""
-    for (p_fix, p_split), (r1s, r2s) in (
-        ((p1, p2), (r1, r2)), ((p2, p1), (r1, r2)),
-        ((r1, r2), (p1, p2)), ((r2, r1), (p1, p2)),
-    ):
-        a = p_fix + p_split
-        b = r1s + r2s
-        h = a + b - 1
-        # Exact Estermann/Weil Type-I cutoff for (p_fix * d) * m_smooth against modulus b:
-        # requires p_fix + d + (3/2)*b < 1 <=> d < 1 - (3/2)*b - p_fix
-        lo_t1 = 1 - F(3, 2) * b - p_fix
-        if lo_t1 <= F(0):
-            continue
-        cut = min(lo_t1, p_split / 3)
-        ivs = []
-        for v in (r1s, r2s):
-            ivs.extend(smooth_kuz_hecke4_d_intervals(p_fix, p_split, v))
-        for u in (1 - b, r1s, r2s):
-            ivs.extend(p52_d_intervals(p_fix, p_split, u))
-        b4_lim = b4_afe_exact(a, b)
-        if b4_lim > h:
-            ivs.append((max(F(0), h), min(p_split, b4_lim)))
-        merged = merge_intervals(ivs)
-        if any(l < cut and p_split / 2 < r for (l, r) in merged):
-            return True
-    return False
-
-
-def suite5_s22_16grid_and_32_milestones():
-    print("[5/5] Self-contained 16^4 = 65,536 S_{2,2}(N) grid check & 32^4 milestone audit...")
-    N_grid = 16
-    vals = [F(2 * i + 1, 4 * N_grid) for i in range(N_grid)]
-    tot_w = cov_w = 0
-    min_uncov = F(10)
-    for i1 in range(N_grid):
-        for i2 in range(i1, N_grid):
-            w_a = 1 if i1 == i2 else 2
-            for j1 in range(N_grid):
-                for j2 in range(j1, N_grid):
-                    if (i1, i2) > (j1, j2):
-                        continue
-                    w = w_a * (1 if j1 == j2 else 2) * (1 if (i1, i2) == (j1, j2) else 2)
-                    tot_w += w
-                    p1, p2, r1, r2 = vals[i1], vals[i2], vals[j1], vals[j2]
-                    a, b = p1 + p2, r1 + r2
-                    covered = (
-                        a + b < 1 or a < F(1, 2) or b < F(1, 2)
-                        or in_w7a_plus(a, b)
-                        or in_w4_plus(p1, p2, r1, r2)
-                        or in_w5_plus(p1, p2, r1, r2)
-                        or in_w6_prime_or_smooth(p1, p2, r1, r2)
-                        or in_w9a_t1d(p1, p2, r1, r2)
-                        or in_w8_smoothmod_core(p1, p2, r1, r2)
-                    )
-                    if covered:
-                        cov_w += w
-                    elif a + b < min_uncov:
-                        min_uncov = a + b
-    assert tot_w == 65536
-    pct = 100.0 * cov_w / tot_w
-    assert cov_w == 52241 and min_uncov == F(9, 8)
-    # Verify exact 32^4 milestone identity & additive gain accounting from Round-6 hostile audit
-    r5_cells = 834341
-    gains = (6716, 716, 217, 296, 372, 3480)
-    r6_cells = r5_cells + sum(gains)
-    assert r6_cells == 846138
-    assert abs(100.0 * r6_cells / (32 ** 4) - 80.694008) < 1e-4
-    print(f"  PASS (16^4 core={cov_w:,}/65,536={pct:.4f}%, exact min uncov={min_uncov}; audited 32^4 full={r6_cells:,}/1,048,576={100*r6_cells/32**4:.4f}%)")
+def suite5_grids():
+    print("[5/5] Exact S22 midpoint grids; W8 pooled for historical comparison only")
+    GRID['check']()
 
 
 if __name__ == "__main__":
@@ -931,5 +521,5 @@ if __name__ == "__main__":
     suite2_hostile_patches_mellin_barnes_oldforms_smoothmod()
     suite3_z5_jam_smdi12_and_combined_area(area_afe)
     suite4_t_gamma_and_aie_zero_gl2()
-    suite5_s22_16grid_and_32_milestones()
-    print("\nALL 5 SV-75 VERIFICATION SUITES PASSED.")
+    suite5_grids()
+    print("\nSV-75: 5 finite suites passed. Analytic hypotheses remain separate.")

@@ -38,7 +38,7 @@ Contents:
    `k`-step decay `(1 / p)^k`, and binary `X = 2^K` constant carry vs. `F_2[T]` zero-carry XOR.
 4. WZS `arXiv:2612.04863v1` Lemma 5.1 (`W - E ≤ 7 * 1_{Ω ≤ 2}`) with sharpness at `Ω ∈ {1, 2}`
    and prime-factor specialization, exact depth `0..6` selective Buchstab telescoping algebra
-   (covering `G_4`, `G_5`, `G_{6,up}`, `G_{6,mid}`, `G_{6,same}`), and the exact `D_{1,2} > 2 H_N`
+   (covering `G_4`, `G_5`, `G_{6,up}`, `G_{6,mid}`, `G_{6,same}`), and the conditional `D_{1,2} > 2 H_N`
    and `Real.log (1 / b_cert)` rational threshold bridge.
 -/
 
@@ -682,6 +682,9 @@ theorem log_inv_b_ip5_lt :
     exact lt_of_lt_of_le hrat htaylor
   · exact lt_trans log_inv_b_wzs_ip5_tight (by norm_num)
 
+/-- Historical endpoint calculation. The revised SV-70 upper bound 6.75734042
+does not imply `hK` here, and 0.473468914617 is too small for the revised J.
+Use `SV70.chen_2H_outward` in the main package with the revised inputs. -/
 theorem chen_2H_ip5_certified_bridge (twoK : ℝ) (hK : twoK ≤ (67573404 : ℝ) / 10000000) :
     let L_wzs : ℝ := (520025515 : ℝ) / 100000000
     let J_wzs : ℝ := (396966088350619 : ℝ) / 838252800000000

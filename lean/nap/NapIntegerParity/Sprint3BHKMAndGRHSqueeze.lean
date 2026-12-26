@@ -45,15 +45,13 @@ Contents:
      admissibility, universal `w_BHKM ≥ w_lich` dominance, exact `1/24` 6th-moment ceiling at `5/8`,
      exact negative `hol_eis` margins, slope `-7/12` Buchstab kink algebra, Level 1b `233/384` wall,
      and Repaired Lemma 1.1 Pure Selberg boundary check.
-2. Section 2 (Certified `8/13` Chen / `2K` / `D_{1,2}` / `1.00 U` Central Milestone & Obstructions):
-   - Certified `2K_cert_8_13 = 65653411/10^7` shattering infinite-mark flat `3/5` (`20/3`) and flat
-     `153/256`; upgraded `D_{1,2}/H_N > 2.230548` (`> 111.5%` of `U`) and fixed-`SV-70 L` `> 2.097242`.
-   - Rigorous `Real.log` bridge for unbalanced Chen `b_cert = 711952/10^6` (`1 + 1.711952`).
-   - Historic `1.00 U` central Chen milestone `S6 - sub - K * E > 1.020508 U > 1` (capturing
-     `> 99.57%` of its 40-bin convex KKT ceiling), exact `ρ = 1/5` & `β* = 1/4` admissibility,
-     rigorous `Real.log (53/47)` flat-`5/8` balanced `[0.47, 0.50]` obstruction (`> 0.7689 > 0.697`),
-     certified `8/13` balanced upper bound (`< 0.788789`), pure `x^η`-smooth interpolation kinks
-     (`13/1210` and `16/3003`), `(2, 4, 4)` saturation identities, and KKT barrier separation.
+2. Section 2 (Rational Chen comparisons at `8/13` and obstructions):
+   - Historical numerical inputs for `2K`, `L` and the central comparison.
+     For the revised `2K ≤ 6.5653412`, `L ≥ 5.33903290`, see the main package's
+     `SV70.eight_thirteenths_outward` and `SV70.central_prices_outward`.
+   - Logarithmic thresholds for `b = 0.711952` and the balanced interval,
+     admissibility of `ρ = 1/5` and `β = 1/4`, smooth interpolation kinks
+     (`13/1210` and `16/3003`), `(2, 4, 4)` saturation identities and grid comparisons.
 3. Section 3 (Proved-GRH `θ = 1/2` Variational Squeeze, 2-Prime `Z_0`-Annihilation & LR Hybrid):
    - Exact 3-stratum Billingsley kernel `h_△` bounds & orthogonality, universal all-`k` `Finset`
      bounds for `V*` and `V_lin`, and complete 5-line proof of the `M = 8/5` (`M_{+, two} ≤ 16/13`,
@@ -829,11 +827,12 @@ theorem bhkm_repaired_lemma11_pure_selberg_boundary :
       min_le_right _ _
     linarith
 
-/-! ## Section 2: Certified `8/13` Chen / `2K` / `D_{1,2}` / `1.00 U` Central Milestone & Obstructions -/
+/-! ## Section 2: Historical Chen inputs at `8/13` and obstructions -/
 
-/-- Certified 6-mark upper sieve `2K_cert_8_13 = 65653411/10^7` shatters infinite-mark flat `3/5`
-(`20/3`) and infinite-mark flat `153/256` (`66928105/10^7`), landing within `+0.0653412` of
-infinite-mark flat `8/13` (`13/2`). -/
+/-- Historical comparison of the rational 6.5653411 with flat thresholds.
+At the revised upper endpoint 6.5653412 the gap from 13/2 is exactly 0.0653412
+and half the price equals 3.2826706. The final strict comparisons below
+are specific to the old rational. -/
 theorem chen_8_13_twoK_shatters_flat_three_fifths :
     let twoK_8_13 : ℚ := 65653411 / 10 ^ 7
     let K_8_13 : ℚ := 32826706 / 10 ^ 7
@@ -850,12 +849,10 @@ theorem chen_8_13_twoK_shatters_flat_three_fifths :
       twoK_8_13 / 2 < K_8_13) := by
   norm_num
 
-/-- Certified classical Chen constant `D_{1,2}(N)/H_N` under audited `8/13` distribution:
-1. Even from the conservative display bounds `L_cert_8_13 = 533903291/10^8`,
-   `twoK = 65653411/10^7`, and `J = 473468915/10^9`, `D_{1,2}/H_N > 2.2305479 > 111.5% * U` (`U = 2`);
-2. With fixed `SV-70 L_cert = 520572726/10^8`: `D_{1,2}/H_N > 2.097242 > 2`;
-3. Exact upgrade `L_cert_8_13 - L_sv70 = 13330565/10^8 > 0.1333`, and strict milestone chain
-   `2.006337 < 2.033498 < 2.097242 < 2.230548`. -/
+/-- Exact arithmetic with the historical 5.33903291 and 6.5653411.
+The final chain only orders display values. The revised inputs give a lower
+bound of 2.2305479 via `SV70.eight_thirteenths_outward` in the main package.
+Rounding that lower bound up to 2.230548 would lose the guarantee. -/
 theorem chen_8_13_d12_exceeds_two_point_two_three :
     let L_8_13 : ℚ := 533903291 / 10 ^ 8
     let L_sv70 : ℚ := 520572726 / 10 ^ 8
@@ -870,11 +867,9 @@ theorem chen_8_13_d12_exceeds_two_point_two_three :
       (2097242 / 10 ^ 6 : ℚ) < 2230548 / 10 ^ 6) := by
   norm_num
 
-/-- Rigorous `Real.log` rational threshold bridge for the upgraded unbalanced Chen exponent
-`1 + 1.711952` (`b_cert = 711952/10^6`) under `8/13`:
-1. `Real.log (1 / (711952 / 10^6)) < 339745 / 10^6` (via exact 7-term Taylor lower bound on `exp`);
-2. `L_cert_8_13 - twoK * (J + Real.log (1 / (711952 / 10^6))) > 0`;
-3. Strict progression `0.711952 < 0.726555 < 0.738224 < 0.743110 < 0.745928`. -/
+/-- Logarithmic threshold at `b = 0.711952` with the historical inputs.
+The revised lower endpoint for L and upper endpoint for twoK are handled
+by `SV70.eight_thirteenths_outward` in the main package. -/
 theorem chen_8_13_unbalanced_b_cert_log_bridge :
     let L_8_13 : ℝ := 533903291 / 10 ^ 8
     let twoK : ℝ := 65653411 / 10 ^ 7
@@ -901,13 +896,10 @@ theorem chen_8_13_unbalanced_b_cert_log_bridge :
     exact lt_of_lt_of_le hrat htaylor
   refine ⟨hlog, by nlinarith, by norm_num⟩
 
-/-- Historic `1.00 U` central sixth-root Chen milestone smashed under audited `8/13`:
-1. Even from the 6-digit conservatively rounded endpoint components (`S6 = 3189712/10^6`,
-   `sub = 1027723/10^6`, `E = 347730/10^6`, `K_8_13 = 65653411 / (2 * 10^7)`),
-   `S6 - sub - K_8_13 * E > 1.020505 U > 1 U` (strict margin `+0.020505 U` past unity!);
-2. Even with old `SV-70 K`: `S6 - sub - K_sv70 * E > 0.987124 U`;
-3. `S6 > 3.185038 U` and `1.020508 U > 0.996031 U` unconditionally beat infinite-mark flat `3/5`;
-4. Captures `> 99.57%` of its exact 40-bin convex KKT global ceiling (`1.024821 U`). -/
+/-- The six-decimal inputs give a central value above 1.020505.
+The quotient involving 1.020508 and 1.024821 compares two display values.
+For a bound of 1.020508 use the eight-decimal inputs in the main package's
+`SV70.central_prices_outward`. No continuous optimum follows from this quotient. -/
 theorem chen_8_13_central_smashes_one_U :
     let S6 : ℚ := 3189712 / 10 ^ 6
     let sub : ℚ := 1027723 / 10 ^ 6
@@ -922,8 +914,8 @@ theorem chen_8_13_central_smashes_one_U :
     ((9957 / 10 ^ 4 : ℚ) < (1020508 / 10 ^ 6) / (1024821 / 10 ^ 6)) := by
   norm_num
 
-/-- Exact admissibility of the optimal 6-mark splitting threshold `ρ = 1/5` (at `Θ_ref = 8/13`)
-and optimal central switching cutoff `β* = 1/4` (zero `e₅`, zero `w = 1` `e₄`, exact 40-bin grid
+/-- Exact admissibility of the 6-mark splitting threshold `ρ = 1/5` (at `Θ_ref = 8/13`)
+and central switching cutoff `β* = 1/4` (zero `e₅`, zero `w = 1` `e₄`, exact 40-bin grid
 alignment without straddling the `t = 1/4` jump). -/
 theorem chen_8_13_rho_one_fifth_and_beta_quarter_admissibility :
     ((1 - 3 * (1 / 5 : ℚ)) / 2 = 1 / 5 ∧
@@ -968,7 +960,7 @@ theorem chen_balanced_flat_five_eighths_obstruction :
     linarith
   exact ⟨by linarith, by linarith⟩
 
-/-- Certified `8/13` balanced `[0.47, 0.50]` semiprime upper bound (`< 0.788789 H_N`) beating
+/-- Arithmetic for the `8/13` balanced `[0.47, 0.50]` price (`< 0.788789 H_N`) beating
 infinite-mark flat `3/5` (`> 0.80096 H_N`) via rigorous `Real.log (53/47)` upper bound:
 1. `Real.log (53 / 47) < 12014432 / 10^8` (via 6-term Taylor lower bound on `exp`);
 2. `2 * Real.log (53 / 47) * (32826706 / 10^7) < 788789 / 10^6 < 2 * Real.log (53 / 47) * (10 / 3)`. -/
@@ -1027,9 +1019,8 @@ theorem chen_five_eighths_engine_saturation_identities (ϑ q₂ F : ℝ) :
   dsimp only
   exact ⟨by ring, by ring, by ring, by ring, fun hF hd hv => by linarith⟩
 
-/-- Strict rational separation between the `8527/14080` convex KKT ceilings (`< 1.00 U`) and the
-certified `8/13` central milestone (`> 1.00 U`), together with the `t = 1/4` marked-curve ladder
-`33/64 < 9/16 < 3/5 < 29/48 < 8/13`. -/
+/-- The first chain orders historical grid values without proving optimality.
+The second compares values of the marked curves at `t = 1/4`. -/
 theorem chen_central_convex_kkt_barriers_vs_eight_thirteenths :
     ((933868 / 10 ^ 6 : ℚ) < 963148 / 10 ^ 6 ∧
       (963148 / 10 ^ 6 : ℚ) < 970383 / 10 ^ 6 ∧

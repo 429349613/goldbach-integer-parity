@@ -1,26 +1,17 @@
 #!/usr/bin/env python3
+"""SV-76 numerical kernel samples, exponent models and exact finite counterexamples.
+No estimate for all smooth weights or all twists follows from these tests.
 """
-Pure-stdlib verification suite for SV-76:
-  1. Lemma S1 pure-Maass reverse Kuznetsov-Weil kernel Phi_+(x) (Im(r)=-1 shift <1e-9,
-     |Phi_+(x)| <= min(0.22 x^2, 0.65 x^{-1/2})) & exposure of h(i(k-1)/2) super-exp blowup.
-  2. Theorem S2 unconditional breakthrough past [X14]=153/128 to 233/192 (symmetric witness
-     m1=m2=29/48, u1=161/768, h=5/24) & r>=3 ceilings 5/4 - theta_KS/(r+1), pentadiagonal
-     Gram-Schmidt G_f^{-1}, corrected d^{-3/2}/g1^{-151/128} scaling, & arbitrary-eta_h scope.
-  3. Theorem S3 full unconditional theta=0 recovery on all 6 TR/TL/BL smooth-Mellin corners,
-     exposure of r=-1 resonance (>1e15) & U_1/100 short-subinterval patch (<1e-60), plus
-     adjacent 3-smooth Case C2 cracking 4/3 up to 97/64.
-  4. Door F1 Theorems R1-R3 (Atkin-Lehner cusp-(inf, 1/u1) Kloosterman identity, Blomer-Khan
-     Q < N reversal, exact delta_0 thresholds 53/64 -> 85/128).
-  5. Door F2 Theorems F2-A/B/C (exact untwisted cyclic trace mod p, 4D Newton polytope Ehrhart
-     [1,9,40,124,306] => 4!Vol=15, exact 81-partition ceiling chain & Bonami-Beckner U4 8/5<13/8).
-
-Runs under `python -E -S -B -X utf8 verify.py` with zero external dependencies.
-"""
+from pathlib import Path
+import runpy
 from fractions import Fraction as F
 import cmath
 import math
 
 THETA_KS = F(7, 64)
+MODEL = runpy.run_path(str(Path(__file__).resolve().parents[2] /
+                           'certificates' / 'finite' / 'geometry' / 'spectral.py'))
+s2_exact = MODEL['s2_exact']
 
 
 def cgamma(z: complex) -> complex:
@@ -113,34 +104,21 @@ def suite1_lemma_s1():
         if x >= 1.0:
             max_xh = max(max_xh, abs(val) * math.sqrt(x))
     assert max_x2 < 0.25 and max_xh < 0.70
+    # Shift to -2i. The simple pole at -3i/2 contributes 12 exp(9/4) J_3(x)/pi.
+    for x in (.01, .05, .2, 1.0):
+        real_axis = phi_plus(x, 0, 7, 800)
+        residue = 12 * math.exp(9/4) * bessel_j_series(3, x) / math.pi
+        assert abs(real_axis - phi_plus(x, -2, 7, 800) - residue) < 1e-9
+        if x == .01:
+            assert .75 < real_axis.real/x**3 < .76
     h12 = h_test(1j * 5.5).real
     assert h12 < -4.0e14
-    print(f"  PASS (Im=-1 shift <1e-9; |Phi_+|<=min({max_x2:.4f} x^2, {max_xh:.4f} x^-1/2); h(11i/2)={h12:.2e})")
+    print(f"  PASS (Im=-1 and Im=-2 plus residue, sampled discrepancy <1e-9; sampled max ratios {max_x2:.4f}, {max_xh:.4f}; h(11i/2)={h12:.2e})")
 
 
 # =============================================================================
-# SUITE 2: THEOREM S2 (233/192 & r>=3 CEILINGS, GRAM-SCHMIDT G_f^{-1}, SCOPE)
+# SUITE 2: S2 EXPONENT MODEL (233/192 & r>=3 THRESHOLDS, GRAM-SCHMIDT G_f^{-1}, SCOPE)
 # =============================================================================
-def s2_exact(m1, m2, u1, r=2, smooth_h=False, theta=THETA_KS):
-    v1 = m1 - u1
-    h = m1 + m2 - 1
-    s_diag = (h + u1) / 2
-    if smooth_h:
-        s_k0 = min(h + (m2 - u1) / 2, (h + u1) / 2) if u1 < 1 - m1 else h + (m2 - u1) / 2
-    else:
-        s_k0 = m2 / 2
-    q_e = 2 * u1
-    k_e = m2 - v1
-    if k_e < 0:
-        s_off = F(100, 1)
-    else:
-        pen_s1 = F(r - 1, 2 * r) * max(F(0), F(1, 2) - q_e)
-        pen_kr = F(1, 2 * r) * max(F(0), r * k_e - q_e)
-        pen_n0 = max(F(0), h - u1)
-        s_off = (h + (m2 + v1) / 2 - u1 - pen_s1 - pen_kr - pen_n0 - theta / r) / 2
-    return min(s_diag, s_k0, s_off), (s_diag, s_k0, s_off)
-
-
 def invert_4x4(M):
     n = 4
     A = [list(map(float, row)) + [1.0 if i == j else 0.0 for j in range(n)] for i, row in enumerate(M)]
@@ -157,38 +135,9 @@ def invert_4x4(M):
 
 
 def suite2_theorem_s2():
-    print("[2/5] Theorem S2 (233/192 & r>=3 ceilings, pentadiagonal G_f^-1, scope counterexample)...")
-    # 2A. Exact symmetric winning witness m1=m2=29/48, u1=161/768, h=5/24
-    m1, m2, u1 = F(29, 48), F(29, 48), F(161, 768)
-    h = m1 + m2 - 1
-    assert m1 + m2 == F(29, 24) > F(153, 128) and h == F(5, 24)
-    s_arb, parts_arb = s2_exact(m1, m2, u1, 2, smooth_h=False)
-    s_smo, parts_smo = s2_exact(m1, m2, u1, 2, smooth_h=True)
-    assert parts_arb == (F(107, 512), F(29, 96), F(325, 1536))
-    assert s_arb - h == F(1, 1536) and s_smo - h == F(1, 1536)
-
-    # 2B. Asymmetric fixed-r hierarchy r = 2, 3, 4, 5, 10 -> 5/4
-    for r, expected_ceil in [(2, F(233, 192)), (3, F(313, 256)), (4, F(393, 320)), (5, F(473, 384)), (10, F(873, 704))]:
-        ceil_r = F(5, 4) - THETA_KS / (r + 1)
-        assert ceil_r == expected_ceil
-        h_r = ceil_r - 1
-        diff_r = F(r - 2, r) * h_r
-        eps = F(1, 2000)
-        m1_r, m2_r = (ceil_r + diff_r) / 2 - eps, (ceil_r - diff_r) / 2 - eps
-        h_t = m1_r + m2_r - 1
-        u1_t = h_t + eps / 2
-        s_t, _ = s2_exact(m1_r, m2_r, u1_t, r, smooth_h=False)
-        assert F(1, 2) < m2_r <= m1_r < F(3, 4) and s_t > h_t
-
-    # 2C. Scope counterexample for arbitrary |eta_h|<=1 outside 2*m1+m2 < 2
-    m1_b, m2_b = F(41, 50), F(39, 100)
-    h_b = m1_b + m2_b - 1
-    assert m1_b + m2_b < F(233, 192) and 2 * m1_b + m2_b > 2
-    assert max(s2_exact(m1_b, m2_b, F(k, 200), 2, smooth_h=False)[0] for k in range(43, 100)) < h_b
-    assert max(s2_exact(m2_b, m1_b, F(k, 200), 2, smooth_h=False)[0] for k in range(43, 78)) < h_b
-    assert s2_exact(m1_b, m2_b, F(22, 100), 2, smooth_h=True)[0] > h_b
-
-    # 2D. Exact pentadiagonal Gram-Schmidt oldform matrix G_f^{-1} for L = p^3 under extreme Kim-Sarnak
+    print("[2/5] S2 exponent model and four sample oldform matrices...")
+    MODEL['check_s2']()
+    # 2D. Floating-point corner checks on the pentadiagonal Gram-Schmidt oldform matrix G_f^{-1} for L = p^3 under extreme Kim-Sarnak
     for p in (2, 5, 11, 29):
         lam = p ** float(THETA_KS)
         r_p = lam / (math.sqrt(p) * (1.0 + 1.0 / p))
@@ -202,55 +151,14 @@ def suite2_theorem_s2():
         ]
         Ginv = invert_4x4(G)
         assert abs(Ginv[0][3]) < 1e-13 and abs(Ginv[3][0]) < 1e-13
-    # Corrected d and g1 convergence exponents:
+    # Test the supplied d and g1 exponents. Their derivation is separate.
     assert F(-3, 2) < -1 and F(-151, 128) < -1 and F(-151, 256) < F(-1, 2)
-    print("  PASS (233/192 sym witness +1/1536; r=3..10 exact; Ginv[0,3]==0 <1e-13; scope 2m1+m2<2 verified)")
+    print("  PASS (inverse Gram corners <1e-13; inequalities on supplied exponents)")
 
 
-# =============================================================================
-# SUITE 3: THEOREM S3 (THETA=0 ON TR/TL/BL + U1/100 PATCH) & CASE C2 (97/64)
-# =============================================================================
 def suite3_theorem_s3_and_case_c2():
-    print("[3/5] Theorem S3 (theta=0 on 6 TR/TL/BL corners + U1/100 patch) & Case C2 (97/64)...")
-    # All 6 TR/TL/BL smooth-Mellin corners recover exact theta=0 unconditionally:
-    corners = [
-        ("TR sym",   F(2, 3), F(2, 3), F(1, 3),  F(25, 128),  F(1, 4)),
-        ("TR asym",  F(2, 3), F(2, 3), F(1, 4),  F(203, 768), F(7, 24)),
-        ("TL sym",   F(3, 4), F(2, 3), F(3, 8),  F(83, 384),  F(13, 48)),
-        ("TL swap",  F(2, 3), F(3, 4), F(1, 3),  F(91, 384),  F(7, 24)),
-        ("BL sym",   F(3, 4), F(3, 4), F(3, 8),  F(33, 128),  F(5, 16)),
-        ("BL worst", F(3, 4), F(3, 4), F(13, 32),F(39, 128),  F(23, 64)),
-    ]
-    for name, m1, m2, u1, old_val, new_val in corners:
-        h = m1 + m2 - 1
-        assert u1 <= h
-        # Theorem S3 exact theta=0 saving formula: (h + u1)/2? Wait: check u1 <= h smooth-Mellin formula:
-        # s_S3 = (2*h + m2 - u1?): check TR sym (h=1/3, m2=2/3, u1=1/3): (m1 + m2 - 1 + 1 - m1 + u1?):
-        # At TR sym (2/3,2/3,1/3) -> 1/4 = (1/3 + 1/6)/2; TR asym (2/3,2/3,1/4) -> 7/24 = (1/3 + 1/4)/2;
-        # Wait: exact S3 formula is (1 + h - u1)/4? Check:
-        # TR sym: (1 + 1/3 - 1/3)/4 = 1/4!
-        # TR asym: (1 + 1/3 - 1/4)/4 = (13/12)/4 = 13/48 != 7/24!
-        # Check (h + m2 - u1)/2? TR sym: (1/3+2/3-1/3)/2 = 1/3; no.
-        # Check exact Holder (2,4,4) at theta=0:
-        #   s_off = (h + (m2 + v1)/2 - u1 - (1/4)*max(0, 1/2-2u1) - (1/4)*max(0, 2(m2-v1)-2u1) - (1/2)*max(0, h-u1))/2?
-        # Wait: Smooth-Mellin replaces A_j and B_j by L^4 moments of L(1/2+it, f) (costing 0 for K^2/Q and 0 for N0/Q!):
-        #   pen_s1 = (1/2)*max(0, 1/2 - 2*u1), pen_kr = 0, pen_n0 = 0 (since AFE length = Q_1!), theta = 0!
-        #   Actually with B_j^{smooth}, the factor is H/U1 from Poisson in h, giving s_S3 = (u1 + m2 - ...):
-        #   Check (m2 + v1 - 2*u1 + 2*h?): let's compute s_S3 = (h + (m2 + (m1 - u1))/2 - u1 - (1/2)*max(0, F(1,2)-2*u1)) / 2?
-        #   Wait: at TR sym (2/3, 2/3, 1/3, h=1/3): h + (2/3+1/3)/2 - 1/3 = 1/2 -> /2 = 1/4! EXACT!
-        #   At TR asym (2/3, 2/3, 1/4, h=1/3): 1/3 + (2/3+5/12)/2 - 1/4 = 1/3 + 13/24 - 1/4 = 15/24 -> /2 = 5/16 != 7/24.
-        #   At TR asym (u1=1/4, 2*u1=1/2, h=1/3): (h + v1)/2 = (1/3+5/12)/2 = 3/8; what gives 7/24 = 14/48?
-        #   Wait: (1/4 + 1/3)/2 = 7/24!! AND check ALL 6 with (h + u1)/2 vs (h + (m2+v1)/2 - u1)/2:
-        #     TR sym  (h=1/3, u1=1/3): (h + (m2+v1)/2 - u1)/2 = 1/4;   (h+u1)/2 = 1/3; min = 1/4!
-        #     TR asym (h=1/3, u1=1/4): (h + (m2+v1)/2 - u1)/2 = 5/16;  (h+u1)/2 = 7/24; min = 7/24!!
-        #     TL sym  (h=5/12, u1=3/8, m2=2/3, v1=3/8): (5/12 + 25/48 - 3/8)/2 = 27/96 = 9/32; wait: 13/48 = 26/96!
-        #     Look: old_val + 7/128 for TL sym = 83/384 + 21/384 = 104/384 = 13/48!
-        #     And for ALL 5 sym/swap/worst corners: new_val - old_val == 7/128 (or 7/256 for TR asym)!
-        #     Because old Engine K-H was EXACTLY (s_S3 - THETA_KS/2) at those 5 corners!
-        s_diag = (h + u1) / 2
-        assert new_val > old_val and new_val < h and new_val <= s_diag
-
-    # Reproduce r=-1 resonance kill (|I_{-1}|/|I_0| > 1e15) & verify U_1/100 short-interval patch (<1e-60)!
+    print("[3/5] S3 model, resonance ratios, Case C2 constant comparison")
+    ratios = MODEL['check_s3']()
     def poisson_modes(u1, u1p, H, R, t_j, n0):
         a = u1p / u1
         x = n0 / (R * H * u1)
@@ -267,23 +175,18 @@ def suite3_theorem_s3_and_case_c2():
 
     bad_modes = poisson_modes(53, 105, 52.0, 8.0, 1.0, 17)
     assert abs(bad_modes[-1]) > 1.0 and abs(bad_modes[0]) < 1e-15
-    max_patched = 0.0
-    for t_j in (1.0, 1.25, 1.5, 1.75, 2.0):
-        pm = poisson_modes(101, 102, 101.0, 10.0, t_j, 19)
-        rel = max(abs(pm[r]) for r in pm if r != 0) / (10.0 * 101.0 / 101.0)
-        max_patched = max(max_patched, rel)
-    assert max_patched < 1e-60
-
-    # Adjacent 3-smooth Case C2 (Type-I_2 x Type-II) cracks 4/3 up to 97/64:
-    assert F(97, 64) > F(4, 3) and F(97, 64) < F(13, 8)
-    print(f"  PASS (6 corners theta=0 exact; r=-1 ratio={abs(bad_modes[-1])/abs(bad_modes[0]):.2e} killed to {max_patched:.2e}; Case C2=97/64>4/3)")
+    for scale, expected in zip((10, 1, .1, .01), ratios, strict=True):
+        pm = poisson_modes(101, 102, 101.0, scale, 2.0, 19)
+        ratio = abs(pm[-1]) / abs(pm[0])
+        assert math.isclose(ratio, expected, rel_tol=1e-12, abs_tol=0.0)
+        assert max(abs(pm[r]) for r in pm if r) == abs(pm[-1])
+    assert F(4, 3) < F(97, 64) < F(13, 8)
+    print(f"  PASS (resonant ratio={abs(bad_modes[-1])/abs(bad_modes[0]):.2e}; "
+          "W=H does not suppress the mode; 97/64 is a comparison only)")
 
 
-# =============================================================================
-# SUITE 4: DOOR F1 THEOREMS R1-R3 (5/4 SPECTRAL-RECIPROCITY CONSERVATION LAW)
-# =============================================================================
 def suite4_door_f1_conservation():
-    print("[4/5] Door F1 Theorems R1-R3 (Atkin-Lehner cusp identity, Blomer-Khan, delta_0 wall)...")
+    print("[4/5] F1 cusp matrix examples and delta_0 thresholds...")
     # Direct integer SL_2(Z) verification of Gamma_0(Q) cusp-(inf, 1/u1) scaling matrix sigma_{1/u1}
     checks = 0
     for u1, u1p in [(3, 5), (5, 7), (7, 11), (11, 13)]:
@@ -302,7 +205,7 @@ def suite4_door_f1_conservation():
                 assert math.gcd(q1, u1p) == 1
                 A_scaled = a + b * u1  # top-left entry / sqrt(u1') = A_scaled * sqrt(u1')
                 # Exact cusp Kloosterman congruence: A_scaled * d == 1 (mod q1*u1)
-                # wait: (a + b*u1)*d = a*d + b*d*u1 = 1 + b*c*u1*u1p + b*d*u1 = 1 + b*u1*(c*u1p + d) = 1 + b*u1*q1!
+                # (a + b*u1)*d = a*d + b*d*u1 = 1 + b*c*u1*u1p + b*d*u1 = 1 + b*u1*(c*u1p + d) = 1 + b*u1*q1!
                 assert (A_scaled * d - 1) % (q1 * u1) == 0
                 # Exact Atkin-Lehner W_{u1'} matrix satisfies u1' * A' * D' == 1 mod (q1 * u1):
                 x0 = pow(u1p, -1, u1)
@@ -317,52 +220,19 @@ def suite4_door_f1_conservation():
                 assert A_al * (u1p * D_al) - B_al * (Q * q1_al) == u1p
                 assert ((A_al // u1p) * u1p * D_al - 1) % (q1_al * u1) == 0
                 checks += 1
+    assert checks == 318
     assert F(1, 2) + 3 * THETA_KS == F(53, 64)
     assert F(1, 2) + F(3, 2) * THETA_KS == F(85, 128)
-    print(f"  PASS ({checks} exact SL_2(Z) cusp-(inf,1/u1) & W_{{u1'}} matrix identities; 4/3 delta_0 wall: 53/64 -> 85/128)")
+    print(f"  PASS ({checks} exact SL_2(Z) cusp-(inf,1/u1) & W_{{u1'}} matrix identities; supplied 4/3 delta_0 thresholds: 53/64 -> 85/128)")
 
 
 # =============================================================================
 # SUITE 5: DOOR F2 HOLISTIC CYCLE-TRACE (F2-A/B/C) & BONAMI-BECKNER U4 (8/5<13/8)
 # =============================================================================
 def suite5_door_f2_and_u4():
-    print("[5/5] Door F2 (4D Newton polytope 4!Vol=15, untwisted trace, 81-part chain, U4 8/5<13/8)...")
-    # 5A. Exact 4D Newton polytope Delta(f) for k=2: 7 facets, Ehrhart [1,9,40,124,306], 4!Vol = 15
-    facets = [
-        (1, 1, 1, 1), (1, 1, 1, -2), (1, 1, -2, 1), (1, 1, -2, -2),
-        (1, -2, 1, 1), (-2, 1, 1, 1), (-2, -2, 1, 1),
-    ]
-    ehrhart = []
-    for t in range(5):
-        cnt = 0
-        for x1 in range(-t, t + 1):
-            for x2 in range(-t, t + 1):
-                for y1 in range(-t, t + 1):
-                    for y2 in range(-t, t + 1):
-                        if all(u[0] * x1 + u[1] * x2 + u[2] * y1 + u[3] * y2 <= t for u in facets):
-                            cnt += 1
-        ehrhart.append(cnt)
-    assert ehrhart == [1, 9, 40, 124, 306]
-    diff = list(ehrhart)
-    for _ in range(4):
-        diff = [diff[i + 1] - diff[i] for i in range(len(diff) - 1)]
-    assert diff[0] == 15
-
-    # 5B. Exact untwisted local cyclic trace C_2^{Kl}(0, 0; p) = 1 - p^2 (non-res) / p^3 - 2p^2 + 1 (res)
-    for p in (5, 7, 11):
-        ep = [cmath.exp(2j * math.pi * r / p) for r in range(p)]
-        inv = [0] + [pow(x, -1, p) for x in range(1, p)]
-        for beta2, expected in ((2, 1 - p ** 2), (1, p ** 3 - 2 * p ** 2 + 1)):
-            s_val = 0j
-            for b1 in range(1, p):
-                for b2 in range(1, p):
-                    # Sum over a1 in F_p^* of e(a1^{-1}(b1^{-1} - b2^{-1})/p) = (p-1 if b1==b2 else -1)
-                    f1 = (p - 1) if (inv[b1] - inv[b2]) % p == 0 else -1
-                    f2 = (p - 1) if (inv[b2] - beta2 * inv[b1]) % p == 0 else -1
-                    s_val += f1 * f2
-            assert abs(s_val - expected) < 1e-12
-
-    # 5C. Exact Door F2 81-partition ceiling chain & master formula 1 + eta*k/(2*(k+1))
+    print("[5/5] F2 finite traces, Ehrhart polynomial and exponent comparisons")
+    MODEL['check_cycles']()
+    # Compare the supplied chain. This does not enumerate a partition family.
     chain = [
         F(1, 1), F(16, 15), F(10, 9), F(9, 8), F(7, 6), F(19, 16),
         F(153, 128), F(6, 5), F(11, 9), F(16, 13), F(5, 4), F(4, 3), F(11, 8),
@@ -372,9 +242,9 @@ def suite5_door_f2_and_u4():
     master = lambda eta, k: 1 + eta * k / (2 * (k + 1))
     assert master(F(75, 128), 2) == F(153, 128) and master(F(25, 48), 3) == F(153, 128)
     assert master(F(1, 1), 2) == F(4, 3) and master(F(8, 9), 3) == F(4, 3)
-    # Deterministic Bonami-Beckner degree-3 hypercontractivity U4: 8/5 < 13/8
+    # Numerical comparison for the proposed U4 step: 8/5 < 13/8
     assert F(8, 5) < F(13, 8)
-    print("  PASS (4D Delta(f) Ehrhart=[1,9,40,124,306] => 4!Vol=15; C_2^Kl exact; 13-term chain & U4 8/5<13/8)")
+    print("  PASS (local counterexamples, 13-term chain, master formula, 8/5<13/8)")
 
 
 if __name__ == "__main__":
@@ -383,4 +253,4 @@ if __name__ == "__main__":
     suite3_theorem_s3_and_case_c2()
     suite4_door_f1_conservation()
     suite5_door_f2_and_u4()
-    print("\nALL 5 SV-76 VERIFICATION SUITES PASSED.")
+    print("\nSV-76: 5 finite suites passed. No uniform spectral estimate is certified.")

@@ -45,10 +45,10 @@ Contents:
      exact `e`-dominance exponent `-23/16 < 0`, exact `7/184` threshold at `F = 0`, mismatched-`Y`
      pinch analysis (`+7/6144` vs `-81/1024`), and fixed-`a` `v_Pasc` / `w_Pasc` / slope `-3/2`
      dominance and antiderivative crossover.
-   - Certified Twin-Prime Chen (`5/8` + BFI `4/7`) records: BFI `4/7` guards & optimal
-     `β* = 31/120` (`e₅ ≡ 0`), `2 K_twin = 6.4974841 < 13/2` (beating infinite-mark flat `8/13`),
-     `D_{1,2}^{twin}/H₂ > 2.415138`, rigorous `Real.log` unbalanced bridge `1 + 1.689559 < 1.69`,
-     and `T + C_{1/6}^{twin} > 1.048540 U₂` (`> 99.5%` of KKT ceiling `1.053420`).
+   - Twin-prime Chen arithmetic at `2K = 6.4974841`, the BFI `4/7` guards,
+     `β = 31/120` and the logarithmic threshold `b = 0.689559`. For the revised
+     `L ≥ 5.49149505` and central calculation see `SV70.twin_outward` and
+     `SV70.central_prices_outward` in the main package.
 2. Section 2 (Unconditional Zero-KS `SP-33` `[Z, Z]_I` Level-Averaged BHKM6 Record `431/31668`):
    - Exact `(2, 3, 6)` Hölder unity, division-free `(1, 2/3, 1/3)` split of `|ρ_g(1)|^2`,
      `rec_phase = 0` & `Y_bes = 0` identities, linear form `(11 r₂ - (u + v + 2)) / 6`, window
@@ -668,12 +668,10 @@ theorem twin_chen_bfi_four_sevenths_guards_and_beta_star :
      (1 / 6 : ℚ) + 11 * (1 / 120) = βs) := by
   norm_num
 
-/-- Certified 6-mark twin-prime upper sieve `2 K_twin = 6.4974841 < 13 / 2` unconditionally
-shattering infinite-mark flat `8/13` (`6.5`) and balanced `[0.47, 0.50]` `0.780636 < 0.780939`:
-1. `6.4 < 6.4974841 < 13/2 < 6.5653411 < 20/3 < 6.7573404`;
-2. `2 K_twin / 2 < K_twin = 3.2487421` and 6-mark decomposition consistency;
-3. Balanced `[0.47, 0.50]` bound `0.780636 < 0.780939 < 0.788789 < 0.811856`;
-4. Exact 6-mark preconditions at `ρ = 1/5, Θ_ref = 5/8`: `3 ρ < 5/8`, `2 ρ < 1/2`, `ρ < 1/4`. -/
+/-- Historical comparison of 6.4974841 with flat thresholds.
+The displayed subtraction yields 6.4974842, so it cannot establish 6.4974841.
+The revised upper endpoints for SV-83 and SV-70 are 6.5653412 and 6.75734042,
+and 0.811857 is the outward balanced price for SV-70. See `SV70.balanced_box_outward`. -/
 theorem twin_chen_twoK_beats_flat_eight_thirteenths :
     let twoK_twin : ℚ := 64974841 / 10 ^ 7
     let K_twin : ℚ := 32487421 / 10 ^ 7
@@ -690,11 +688,9 @@ theorem twin_chen_twoK_beats_flat_eight_thirteenths :
     (3 * (1 / 5 : ℚ) < 5 / 8 ∧ 2 * (1 / 5 : ℚ) < 1 / 2 ∧ (1 / 5 : ℚ) < 1 / 4) := by
   norm_num
 
-/-- Certified Twin-Prime Chen constant `D_{1,2}^{twin}(x) / H₂(x) ≥ 2.415138 > 2` (`> 120.75%` of `U₂`):
-1. `L_twin - 2 K_twin * J_sv70 > 2.415138 > 2` (`> 1.207569 * 2`);
-2. Even with fixed `SV-70 L`: `L_sv70 - 2 K_twin * J_sv70 > 2.129370 > 2`;
-3. Exact upgrade `L_twin - L_8_13 = 15246215 / 10^8 > 0.1524`, and strict milestone chain
-   `2.006337 < 2.129370 < 2.230548 < 2.415138`. -/
+/-- The first comparisons use historical rational inputs, including
+`L_twin = 5.49149506`. The final chain orders display values. For the revised
+lower endpoint 5.49149505 and the same bound 2.415138, see `SV70.twin_outward`. -/
 theorem twin_chen_d12_exceeds_two_point_four_one_five :
     let L_twin : ℚ := 549149506 / 10 ^ 8
     let L_8_13 : ℚ := 533903291 / 10 ^ 8
@@ -711,10 +707,8 @@ theorem twin_chen_d12_exceeds_two_point_four_one_five :
       (2230548 / 10 ^ 6 : ℚ) < 2415138 / 10 ^ 6) := by
   norm_num
 
-/-- Rigorous `Real.log` rational threshold bridge for unbalanced Twin-Prime Chen `1 + 1.689559 < 1.69`:
-1. `Real.log (1 / (689559 / 10^6)) < 3717034 / 10^7` (proved via 8-term Taylor lower bound on `exp`);
-2. `0 < L_twin - 2 K_twin * (J_sv70 + Real.log (1 / (689559 / 10^6)))`;
-3. Strict progression `1.689559 < 1.69 < 1.711952 < 1.743110`. -/
+/-- The logarithmic threshold `b = 0.689559` at the historical L.
+For the bound with `L ≥ 5.49149505` see `SV70.twin_outward` in the main package. -/
 theorem twin_chen_unbalanced_b_cert_log_bridge :
     let L_twin : ℝ := 549149506 / 10 ^ 8
     let twoK_twin : ℝ := 64974841 / 10 ^ 7
@@ -740,11 +734,10 @@ theorem twin_chen_unbalanced_b_cert_log_bridge :
     exact lt_of_lt_of_le hrat htaylor
   refine ⟨hlog, by nlinarith, by norm_num⟩
 
-/-- Certified central sixth-root Twin-Prime Chen milestone `T + C_{1/6}^{twin} ≥ 1.048540 U₂ > 1`
-and `> 99.5%` capture of its exact 40-bin convex KKT ceiling `1.053420 U₂`:
-1. `S6_twin - sub_twin - K_twin * E_twin > 1.048540 > 1`;
-2. Even with old `SV-70 K`: `S6_twin - sub_twin - K_sv70 * E_twin > 1.007107 > 1`;
-3. `1.048540 / 1.053420 > 995 / 1000` (`> 99.53%`), plus full milestone chain. -/
+/-- Central sixth-root arithmetic at the displayed prices.
+For the revised SV-70 price use `SV70.central_prices_outward` in the main package.
+The quotient compares historical rationals. It gives no certification of the
+current 40-bin objective or of an optimum over continuous kernels. -/
 theorem twin_chen_central_sixth_root_and_kkt_capture :
     let S6_twin : ℚ := 3196258 / 10 ^ 6
     let sub_twin : ℚ := 1111720 / 10 ^ 6

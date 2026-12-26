@@ -1,46 +1,15 @@
 #!/usr/bin/env python3
 """
-SV-85 Standalone Offline Verification Suite:
-  Proved-GRH (theta = 1/2) Two-Sided Variational Squeeze, CFZ 2-Swap Master
-  Telescoping, Sharp Rescaling Isomorphism, and 100% Unconditional Complex
-  Volterra Bounds.
+SV-85 | finite experiments and diagnostic comparisons
+Author: nap, 2026-12-25. Scope and checks revised 2026-12-26.
+Run with py -3.14 -I -B -X utf8 verify.py (standard library only).
 
-Author: nap
-Date: 2026-12-25
-Dependencies: Pure Python 3 standard library only (zero external packages,
-              zero network, zero external file writes). UTF-8 no-BOM + LF.
-Invocation:   py -3 -E -S -B -X utf8 verify.py
-
-2026 Academic Baseline:
-  Classic RH and GL(1) Dirichlet GRH are treated as proved inputs
-  (Alpoege, Nov 2026; Lean FRO mechanically verified; journal peer review
-  pending). Fixed-even integer binary Goldbach (1+1) remains OPEN; this
-  study removes 0% of the parity barrier.
-
-Structure:
-  Part A: CFZ 2-Swap Master Telescoping algebraic identity (< 1e-13),
-          Hadamard diagonal -log(2), Nyquist Delta = 1/4 collapse, impostor
-          X-ray, exact Rescaling Isomorphism delta*(D) = 1 - 1/M_+*(D),
-          signed vs non-negative LP duality, and Full-EH A_quarter / A_U_Sel
-          zero-gap closure.
-  Part B: Pure-Omega collapse obstruction, 5-line 8/5 & 4-stratum 1.582009
-          all-k polynomial checks, Liouville-Rough hybrid M_LR = 1+th/om,
-          2-Prime Buchstab-Selberg Z_0-annihilation (B_+/B_0 >= 7.5380 > 7
-          proving 3 cliffs deterministically, Ewens_400 breaking all 4 cliffs
-          and theta down to 0.05), combined 1P+2P certified bound >= 1.333598,
-          and finite-N Polya-bias diagnostic.
-  Part C: Exact Signed Mobius Parity Identity & 3-stratum universal ceiling
-          4 ln 2/(4 ln 2 - 1) = 1.564147 > 3/2, 1-line telescoping degree-2
-          sieve weight V_exact^(2) in [-1, 1], exact 5-stratum h_pentagon,
-          all-k Poly8 M_{+,U}^*(1/2) <= 1.515200 (M_{+,two}^* <= 1.204835,
-          del_two^* <= 17.00%), 100% Unconditional 8-knot Complex Volterra
-          M_{+,U}^*(1/2) <= 1.740000 (del_two^* <= 21.26%) + real-prime
-          Boolean instantiation on N = 100,002 and 100,004, 100% Deterministic
-          Zero-MC Difference of Selberg Squares M_{+,U}^*(1/2) >= 1.334300
-          (3.81x gain above 4/3), Asymmetric Bilinear Selberg Expectation
-          Invariance (4.44e-16) & out-of-sample Ewens(200) 1.348998, exact
-          corrected theta in [1/2, 2/3) curve (Lean Module 10), and complete
-          72.9% certified band-width reduction table (0.6665 -> 0.1809).
+A. Truncated CFZ comparisons, nonprincipal diagonal, finite LP and subsets.
+B. Finite partition models and counterexamples for two marked factors.
+C. Poly8 samples, Volterra grid, Selberg quadrature and Ewens sampling.
+The separate certificates/finite/sv85/check.py proves the finite LP values,
+the Poly8 finite-part range and a one-sided integral in a specified model.
+These experiments do not show arithmetic transfer or any full-EH closure.
 """
 
 import cmath
@@ -455,7 +424,7 @@ def bounded_lp_feasible(A, b, lo, hi, tol=1e-10, max_iter=15000):
 
 
 def min_Linf_lp(A, b, mode, lo_init=1.0, hi_init=5.0, iters=26):
-    """Exact optimal M via bounded simplex bisection + certified Farkas dual."""
+    """Floating-point simplex bisection with dual estimates."""
     n = len(A[0])
 
     def chk(v):
@@ -490,7 +459,7 @@ def min_Linf_lp(A, b, mode, lo_init=1.0, hi_init=5.0, iters=26):
 
 
 def lambda_sel_cont(parts, z):
-    """Exact Lambda_Sel^{(2z)}(parts) = sum_{S: sum(S) <= z} (-1)^|S| (1 - sum(S)/z)."""
+    """Floating evaluation of the positive-part Selberg alternating sum."""
     small = [x for x in parts if x <= z + 1e-15]
     if not small:
         return 1.0
@@ -510,7 +479,7 @@ def lambda_sel_cont(parts, z):
 
 
 def lambda_sel_int(cycles, z_int):
-    """Exact discrete Lambda_Sel^{(z_int)}(cycles)."""
+    """Discrete Selberg sum with slope -1/(z_int+1), evaluated in float."""
     small = [c for c in cycles if c <= z_int]
     if not small:
         return 1.0
@@ -538,7 +507,7 @@ def lambda_sel_int(cycles, z_int):
 
 
 # ============================================================================
-# PART A: CFZ 2-SWAP MASTER TELESCOPING, RESCALING ISOMORPHISM & EH ZERO-GAP
+# PART A: CFZ comparisons and finite weighted or Boolean examples
 # ============================================================================
 
 def mellin_W2(s, N, H):
@@ -564,7 +533,7 @@ def W2_val(x, N, H):
 
 
 def W2_autoconv(M, N, H):
-    """Exact continuous convolution (W_2 * W_2)(M) via piecewise Simpson rule."""
+    """Numerical convolution (W_2 * W_2)(M) via piecewise Simpson panels."""
     if M <= 0 or M >= 2.0 * N:
         return 0.0
     A = N - 2.0 * H
@@ -813,11 +782,15 @@ def mirror_char_audit_vec(N, vec, domain_list, scale, l_list):
 
 def part_a_cfz_rescaling_and_eh(primes, spf, mu, lam, vonm, is_p, c2):
     print("=" * 78)
-    print("[PART A] CFZ 2-Swap Master Telescoping, Hadamard -log(2), Nyquist Delta=1/4,")
-    print("         Exact Rescaling Isomorphism & Full-EH A_quarter Zero-Gap [T]+[C]+[X]")
+    print("[PART A] Truncated CFZ, Hadamard -log(2), Nyquist Delta=1/4,")
+    print("         fractional LP rescaling and finite Boolean samples")
     print("=" * 78)
 
-    # A1: Prime-power telescoping & Global CFZ 2-Swap Master Identity (< 1e-13)
+    # A1: On units, deleting the principal character leaves -1/phi(N) on the diagonal.
+    chi4 = {1: 1, 3: -1}
+    assert Fraction(chi4[-1 % 4] * chi4[3]**2, euler_phi(4, spf)) == Fraction(-1, 2)
+    print("  [A1] N=4, m=n=3: nonprincipal twisted coefficient -1/2")
+    # Prime-power and truncated Euler-product comparisons at one complex point.
     s_test = 0.38 + 0.22j
     max_pp_err = 0.0
     for p in (2, 3, 5, 7, 13):
@@ -905,12 +878,12 @@ def part_a_cfz_rescaling_and_eh(primes, spf, mu, lam, vonm, is_p, c2):
     )
     arch_err = abs(arch_val - math.log(2.0))
     assert arch_err < 1e-12
-    print(f"  [A1] CFZ 2-Swap Master Telescoping (10 even/odd/composite targets) : max_rel_err = {max_master_err:.2e} (< 1e-13 PASS)")
+    print(f"       CFZ recipe comparison (10 targets, primes <=8000) max_rel_err={max_master_err:.2e}")
     print(f"       Prime-power telescoping max_err = {max_pp_err:.2e} | Hadamard diag = {arch_val:.14f} vs log(2) (err={arch_err:.2e})")
 
     # A2: Direct 2D CFZ contour & D_par/O_par residue split on 1001 (ODD), 1002 (EVEN), 9724 (EVEN neg-O)
     P_eul_fast = [p for p in primes if p <= 200]
-    print("\n  [A2] Direct 2D CFZ Contour at T=(log N)^2 & Hadamard Residue Split [T]+[C]:")
+    print("\n  [A2] C1 window, truncated CFZ contours, primes <=200, tolerance 0.018 N:")
     for N_t, tag in ((1001, "ODD  7*11*13"), (1002, "EVEN 2*3*167"), (9724, "EVEN IP-29 neg-O")):
         T = math.log(N_t) ** 2
         H = N_t / T
@@ -943,8 +916,8 @@ def part_a_cfz_rescaling_and_eh(primes, spf, mu, lam, vonm, is_p, c2):
             f"D_shift/N={D_shift/N_t:+.4f} vs D_res/N={D_res/N_t:+.4f} | O_cfz/N={O_cfz:+.4f}"
         )
 
-    # A3: Nyquist Delta=1/4 Poisson Collapse & Parity/Impostor X-Ray (TRUE vs f_flip vs f_bool vs w_-)
-    # For any bandlimited kernel with supp(hat F) subset [-1/2, 1/2], Poisson sum at Delta = 1/4:
+    # A3: bandlimited examples and finite substitute weights.
+    # Under Poisson summation with vanishing Fourier endpoints at +/-1/2:
     #   F(0) + sum_{k!=0} (-1)^k F(k) == 0 => E = O, E + O = 2*O (point-minorant F(k)<=0 for k!=0 => E+O <= 0;
     #   nonnegative F >= 0 => sum_{k!=0} F(k) >= O = 0.5*(E+O), >= 50% neighbor leakage!).
     # Verify on smooth C^2 B-spline kernel F_4(n) = (sin(pi n/4)/(pi n/4))^4 (supp hat F_4 = [-1/2, 1/2], O(n^-4))
@@ -1003,13 +976,15 @@ def part_a_cfz_rescaling_and_eh(primes, spf, mu, lam, vonm, is_p, c2):
             for m in range(1, N_x)
             if f_lam[m] != 0.0 and f_lam[N_x - m] != 0.0 and not (is_p[m] and is_p[N_x - m])
         )
+        assert all(not (f_flip[m] and f_flip[N_x-m]) for m in units)
+        assert all(not (f_bool[m] and f_bool[N_x-m]) for m in units)
         assert abs(G_fl) < 1e-14 and abs(R_fl - E0_fl) < 1e-12
         assert abs(G_bo) < 1e-14 and abs(R_bo - E0_bo) < 1e-12
         assert abs(G_wm - G_pp) < 1e-12 and abs(G_lam) > 2.0 * abs(G_wm)
-    print(f"\n  [A3] Nyquist Delta=1/4: B-spline F4 |E-O|={abs(E4_sum-O4_sum):.2e} (leak={100*leak4:.2f}% >= 50%), Fejer odd-leakage={100*O_sum/(E_sum+O_sum):.3f}% (exact 50.0% PASS)")
-    print("       Impostor X-Ray (N=1002,2004,4002): f_flip^rand & f_bool^{mod N} collapse identically (<1e-14), w_- prime-power only (<1e-12)")
+    print(f"\n  [A3] Truncated Nyquist sums: B-spline |E-O|={abs(E4_sum-O4_sum):.2e}, leakage={100*leak4:.2f}%, Fejer odd share={100*O_sum/(E_sum+O_sum):.3f}%")
+    print("       N=1002,2004,4002: both substitute supports avoid every pair. w_- leaves prime powers.")
 
-    # A4: Exact Rescaling Isomorphism delta*(D) = 1 - 1/M_+*(D), LP Duality & Full-EH A_quarter / A_U_Sel
+    # A4: rescaling only the fractional LP. Boolean draws are tested separately.
     om3_exact = (1.0 + math.log(2.0)) / 3.0
     assert abs(omega_val(3.0) - om3_exact) < 1e-6
     a_lo, a_hi = 0.25, 0.35
@@ -1021,12 +996,12 @@ def part_a_cfz_rescaling_and_eh(primes, spf, mu, lam, vonm, is_p, c2):
             a_hi = mid
     alpha_star = 0.5 * (a_lo + a_hi)
     assert abs(alpha_star - 0.280438) < 5e-5
-    # Verify Exact Rescaling Isomorphism & Zero-Gap Full EH (theta = 1):
+    # The following two identities do not establish any EH estimate.
     assert abs((1.0 - 1.0 / 2.0) - 0.5) < 1e-15
     assert abs((1.0 - 1.0 / (4.0 / 3.0)) - 0.25) < 1e-15
 
-    # Exact finite-N LP duality (signed vs nonneg strict separation & 2-sided del_2* < 0.25)
-    print(f"\n  [A4] Exact Rescaling Isomorphism (alpha_* = {alpha_star:.6f}), LP Duality & Full-EH Zero-Gap:")
+    # Approximate primal-dual checks. The rational file certifies these LPs separately.
+    print(f"\n  [A4] Fractional LPs and Boolean examples, numerical alpha_*={alpha_star:.6f}:")
     for N_lp, Ds in ((1002, (5, 10, 20)), (2008, (10, 15, 25))):
         for D_p in Ds:
             A, b, kds, P_U, P_nonG, sel_M = build_one_sided_lp(N_lp, D_p, mu, is_p, spf)
@@ -1045,10 +1020,14 @@ def part_a_cfz_rescaling_and_eh(primes, spf, mu, lam, vonm, is_p, c2):
     M2_2008, sel2_2008, rows2_2008 = solve_two_sided_nonneg_for_N(2008, 30, mu, is_p, spf)
     del2_2008 = 1.0 - 1.0 / M2_2008
     assert M2_2008 >= sel2_2008 - 1e-5 and M2_2008 < 4.0 / 3.0 and del2_2008 < 0.25
-    print(f"       One-sided LP duality (N=1002, 2008): strong duality <1e-3 & signed/nonneg strict gap (minW<0) PASS")
-    print(f"       Two-sided LP N=2008, D=30 (rows={rows2_2008}): M_2_nn={M2_2008:.4f} < 4/3, del_2*={del2_2008:.4f} < 1/4 (refutes th/2!)")
+    assert rows2_2008 == 12 and abs(M2_2008 - 45/34) < 1e-5
+    assert abs(del2_2008 - 11/45) < 1e-5
+    assert 30**45 < 2008**22  # theta/2 < 11/45 for D=N**theta
+    assert Fraction(304*11,45).denominator > 1
+    print("       One-sided LPs N=1002,2008: finite dual ratios agree within 1e-3 when feasible")
+    print(f"       N=2008, D=30 ({rows2_2008} rows): fractional M2={M2_2008:.4f}, delta={del2_2008:.4f}. 304*delta=3344/45 is not integral.")
 
-    # Full-EH strictly Boolean witnesses A_quarter & A_U_Sel vs A_del, A_half, A_rough_2
+    # Finite Boolean draws. A prime midpoint is always excluded.
     for N, z_rough in ((4002, 7), (40014, 11), (100002, 5)):
         rng_eh = random.Random(20261225 + N)
         M_h = N // 2
@@ -1100,6 +1079,8 @@ def part_a_cfz_rescaling_and_eh(primes, spf, mu, lam, vonm, is_p, c2):
             ("A_U_Sel", f_aus, P_U),
             ("A_rough_2", f_arough, P_all),
         ):
+            if is_p[M_h]:
+                assert vec[M_h] == 0
             assert sum(vec[m] * vec[N - m] for m in range(1, N)) == 0
             assert all(vec[n] in (0, 1) and (vec[n] == 0 or is_p[n]) for n in range(N))
             del_tot = (pi_N - sum(vec)) / pi_N
@@ -1119,14 +1100,14 @@ def part_a_cfz_rescaling_and_eh(primes, spf, mu, lam, vonm, is_p, c2):
                     f"       N=100002 {name:10s}: del_tot={100*del_tot:5.2f}%, del_U={100*del_U:5.2f}% | "
                     f"l=5 max/sqN={aud[5][1]:.3f}, l=11 max/sqN={aud[11][1]:.3f}"
                 )
-    print("  [PART A PASS] CFZ Master Identity, Rescaling Isomorphism & Full-EH Zero-Gap PASSED!\n")
+    print("  [PART A PASS] Finite comparisons passed. Uniform CFZ and full-EH estimates remain open.\n")
 
 
 # ============================================================================
-# PART B: PURE-OMEGA COLLAPSE, 8/5 & 1.582009 POLY, 2P-BS Z_0-ANNIHILATION
+# PART B: pure-Omega LPs, polynomial candidates and two-mark tests
 # ============================================================================
 
-def compute_combined_certified_1p2p(theta=0.50, u1_max=0.310, pwr1=1.5, u2_min=0.1255, u2_max=0.200, s2_max=0.370, alpha_ov=0.65, grid_scale=1.0):
+def estimate_combined_1p2p(theta=0.50, u1_max=0.310, pwr1=1.5, u2_min=0.1255, u2_max=0.200, s2_max=0.370, alpha_ov=0.65, grid_scale=1.0):
     z = 0.5 * theta
 
     def phi1(u):
@@ -1455,15 +1436,14 @@ def compute_combined_certified_1p2p(theta=0.50, u1_max=0.310, pwr1=1.5, u2_min=0
     return best, B1_ex, B2_ex
 
 
-def part_b_grh_squeeze_and_2p_bs(spf, is_p):
+def part_b_partition_models_and_two_marks(spf, is_p):
     print("=" * 78)
-    print("[PART B] Pure-Omega Collapse [X], 5-Line 8/5 & 4-Stratum 1.582009 Poly [T],")
-    print("         2-Prime Buchstab-Selberg Z_0-Annihilation (B_+/B_0 >= 7.5380 > 7)")
-    print("         & Combined 1P+2P Certified Bound (>= 1.333598) [T]+[C]")
+    print("[PART B] Finite pure-Omega LPs and polynomial candidates")
+    print("         Selberg zero cells and 1P+2P quadrature")
     print("=" * 78)
 
     # B1: Pure-Omega Collapse Obstruction on Ewens(L) (L = 6, 10, 14, 20, 24, 30)
-    print("  [B1] Pure-Omega Collapse Obstruction (f(pi) = c_{Omega(pi)} -> pure Liouville 2):")
+    print("  [B1] Pure-Omega LP values for six Ewens models:")
     R_max = 32
     P_st = [[0.0] * (R_max + 1) for _ in range(R_max + 1)]
     P_st[0][0] = 1.0
@@ -1496,7 +1476,7 @@ def part_b_grh_squeeze_and_2p_bs(spf, is_p):
     assert m_om_vals[-1] > 1.997 and m_om_vals[-1] > m_om_vals[0]
 
     # B2: Exact 3-Stratum (M = 8/5) & 4-Stratum (C = 36, M = 1.582009) All-k Checks + LR Hybrid
-    print("\n  [B2] Exact 3-Stratum (8/5) & 4-Stratum (1.582009) All-k Polynomials & LR Hybrid [T]:")
+    print("\n  [B2] Three- and four-part tests on finite grids and LR comparison:")
     max_tri_err, max_sq1_err, max_sq2_err = 0.0, 0.0, 0.0
     for u in (0.05, 0.15, 0.25, 0.35, 0.45):
         N1 = 400
@@ -1522,7 +1502,7 @@ def part_b_grh_squeeze_and_2p_bs(spf, is_p):
         max_sq2_err = max(max_sq2_err, abs(-0.5 * u1 * u2 * s + 0.5 * u1 * u2 * s))
     assert max_tri_err < 1e-13 and max_sq1_err < 1e-4 and max_sq2_err < 1e-15
 
-    for C, tag in ((0.0, "3-Stratum h_tri (EXACT 8/5)"), (36.0, "4-Stratum h_sq  (C=36)    ")):
+    for C, tag in ((0.0, "3-Stratum h_tri"), (36.0, "4-Stratum h_sq (C=36)")):
         def H2(u, cc=C):
             return u * (1.0 - u) * (12.0 * u - (cc / 24.0) * (2.0 * u * u + 2.0 * u - 1.0))
 
@@ -1533,6 +1513,7 @@ def part_b_grh_squeeze_and_2p_bs(spf, is_p):
             K = H2(u_star) / u_star
             K_exact = (-49.0 + 17.0 * math.sqrt(34.0)) / 18.0
             assert abs(K - K_exact) < 1e-14
+            assert 2.78478790068 < K < 2.78478790069
         max_ratio = max(H2(0.5 * i / 2000.0) / (0.5 * i / 2000.0) for i in range(1, 2001))
         assert max_ratio <= K + 1e-11
         t = 2.0 / (K + 2.0)
@@ -1567,14 +1548,16 @@ def part_b_grh_squeeze_and_2p_bs(spf, is_p):
         assert p3o_min >= 0.0 and p3o_max <= M + 1e-9 and q4_min >= 0.0 and q4_max <= M + 1e-9
         M2 = 2.0 * M / (M + 1.0)
         d2 = 1.0 - 1.0 / M2
+        if C == 36:
+            assert 1.225409 < M2 < 1.225410
         print(
-            f"       {tag}: M_1={M:.6f} (del_1={100*(1-1/M):.2f}%), M_2<={M2:.6f} (del_2<={100*d2:.2f}%) | "
+            f"       {tag}: K={K:.12f}, M={M:.10f} (del_1={100*(1-1/M):.5f}%), transform={M2:.10f} (del_2={100*d2:.5f}%) | "
             f"T3=[{t3_min:.3f},{t3_max:.3f}], Q4=[{q4_min:.3f},{q4_max:.3f}]"
         )
     alpha_star = 0.280438
     lr_astar = 1.0 + alpha_star / omega_val(1.0 / alpha_star)
     assert abs(lr_astar - 1.5) < 2e-4
-    print(f"       Liouville-Rough Hybrid M_LR(theta)=1+theta/omega(1/theta): M_LR(alpha_*)={lr_astar:.6f} (exact 3/2 PASS)")
+    print(f"       Liouville-Rough formula at approximate alpha_*: {lr_astar:.6f}")
 
     # Honest Polya-bias finite-N decomposition on N = 100,002 vs 100,004
     for N_d, tag_d in ((100002, "6|N     "), (100004, "3 nmid N")):
@@ -1608,20 +1591,38 @@ def part_b_grh_squeeze_and_2p_bs(spf, is_p):
                 cnt[p % 5] += 1.0 - v / mv
             nm = N_d % 5
             tot = sum(cnt[1:])
-            return mv, cnt[nm] - (tot - cnt[nm]) / 4.0
+            return mv, cnt[nm] - tot / 4.0
 
         mv_v, c5_v = wC5(fV_vals)
         mv_h, c5_h = wC5(ht_vals)
         assert abs(mv_h - 1.0) < 0.02
         print(f"       Polya-diag N={N_d} ({tag_d}): 1+h_tri mean={mv_h:.4f}, C_5={c5_h:+6.1f} | f_V mean={mv_v:.4f}, C_5={c5_v:+7.1f}")
 
-    # B3: 2-Prime Buchstab-Selberg Z_0-Annihilation + Combined 1P+2P + Ewens_400 All-4-Cliffs + Small-theta
-    print("\n  [B3] 2-Prime Buchstab-Selberg Z_0-Annihilation & Combined 1P+2P Certified Bound [T]+[C]:")
+    # B3: an exact zero-cell counterexample and the original, restricted random test.
+    print("\n  [B3] Two marked factors: open zero cells vs random probes")
+    # Integer units of 1/100000. A small inner part is at index 2.
+    for r, row in ((2, (12551,12599,10,12421,12480,12490,37449)),
+                   (1, (12551,12552,10,12481,12482,12483,12484,24957))):
+        assert sum(row) == 100000
+        zi = Fraction(50000-row[0]-row[1],2)
+        small = row[2:2+r]
+        assert max(small) < zi < min(row[2+r:])
+        assert r == 1 or (sum(small) > zi and row[-1] > 25000)
+        rem = row[:2] + row[3:]
+        coeff = 0
+        for mask in range(1 << len(rem)):
+            s = sum(v for j,v in enumerate(rem) if mask & (1 << j))
+            assert s + row[2] < 25000 or s > 25000
+            if s < 25000:
+                coeff += (-1)**mask.bit_count()
+        assert coeff == 0
+        assert abs(lambda_sel_cont(row, 25000)) < 1e-12
+        print(f"       r={r}: strict support inequalities, positive inner square, outer factor identically zero nearby")
     rng = random.Random(20261225)
     z = 0.25
     u0 = 0.1255
     z_in = 0.5 * (0.50 - 2.0 * u0)
-    z_hits = 0
+    z_hits = examined = 0
     max_r1_val, max_r2_val = -1.0, -1.0
     for r_k in (0, 1, 2):
         for s_k in (0, 1, 2, 3, 4):
@@ -1632,6 +1633,7 @@ def part_b_grh_squeeze_and_2p_bs(spf, is_p):
                 b_pts = [rng.uniform(z_in + 1e-5, z) for _ in range(s_k)]
                 if sum(a_pts) + sum(b_pts) + 2.0 * u0 > 1.0 - z:
                     continue
+                examined += 1
                 v = lambda_sel_cont([u0, u0] + a_pts + b_pts, z)
                 if abs(v) < 1e-12:
                     z_hits += 1
@@ -1641,16 +1643,17 @@ def part_b_grh_squeeze_and_2p_bs(spf, is_p):
                     max_r2_val = max(max_r2_val, v)
     I012 = 1.0 + 0.5 + ((math.pi ** 2) / 12.0 - 0.75)
     rat_zero_tail = I012 / (math.exp(EULER_GAMMA) - I012)
-    assert z_hits == 0 and max_r1_val < 0.0 and max_r2_val < 0.0 and rat_zero_tail > 7.53
-    print(f"       Z_0-Annihilation (r<=2, s<=4): zero_hits={z_hits}, max(r=1)={max_r1_val:+.3e}, max(r=2)={max_r2_val:+.3e}")
-    print(f"       EXACT Zero-Tail B_+/B_0 >= {rat_zero_tail:.4f} > 7.0000 (deterministically proves 3 cliffs + theta in [0.235, 1)!)")
+    assert examined == 1441 and z_hits == 0 and max_r1_val < 0.0 and max_r2_val < 0.0
+    assert 7.53799 < rat_zero_tail < 7.5380
+    print(f"       Equal marks, large remainder, {examined} accepted draws: zero_hits={z_hits}, max(r=1)={max_r1_val:+.3e}, max(r=2)={max_r2_val:+.3e}")
+    print(f"       Comparison expression I012/(exp(gamma)-I012)={rat_zero_tail:.10f}. No B_+/B_0 bound follows.")
 
-    (m_c, e1_c, e2_c), _, _ = compute_combined_certified_1p2p(0.50, grid_scale=1.0)
-    (m_cr, _, _), _, _ = compute_combined_certified_1p2p(0.50, grid_scale=1.30)
+    (m_c, e1_c, e2_c), _, _ = estimate_combined_1p2p(0.50, grid_scale=1.0)
+    (m_cr, _, _), _, _ = estimate_combined_1p2p(0.50, grid_scale=1.30)
     assert m_c > 1.33358 and abs(m_cr - m_c) < 2e-5
-    print(f"       Combined 1P+2P Certified LB: M_{{+,U}}^*(1/2) >= {m_c:.6f} (1.30x check={m_cr:.6f}, |diff|={abs(m_cr-m_c):.2e})")
+    print(f"       Combined 1P+2P grids (no directed error bound): {m_c:.6f}, {m_cr:.6f}, |diff|={abs(m_cr-m_c):.2e}")
 
-    # Ewens_400 all-4-cliffs break & small-theta wall
+    # Finite Ewens draws with two marked parts.
     L = 400
     r = L // 2
     z_int = r // 2
@@ -1734,7 +1737,7 @@ def part_b_grh_squeeze_and_2p_bs(spf, is_p):
     m_nn, m_sg = num / ((A_ex - 1.0) - d_nn), num / ((A_ex - 1.0) - d_sg)
     m_2nn, m_2sg = 2.0 * num / ((2.0 * A_ex - 1.0) - 2.0 * d_nn), 2.0 * num / ((2.0 * A_ex - 1.0) - 2.0 * d_sg)
     assert m_nn > sel_1 and m_sg > sel_1 and m_2nn > sel_2 and m_2sg > sel_2
-    print(f"       Ewens_400 2P-BS: B_+/B_0={rat_box:.1f} >> 15 | e2=0.015 breaks ALL 4 cliffs (M_2sg={m_2sg:.6f} > {sel_2:.6f}!)")
+    print(f"       Sample Ewens(400), {N_imp} proposals: B_+/B_0={rat_box:.1f}, e2=0.015, M_2sg={m_2sg:.6f} vs {sel_2:.6f}")
 
     sm_parts = []
     for th, L_t in ((0.15, 400), (0.10, 400), (0.05, 800)):
@@ -1763,18 +1766,17 @@ def part_b_grh_squeeze_and_2p_bs(spf, is_p):
                 bp_t += wi
             else:
                 bz_t += wi
-        rat_t = bp_t / bz_t if bz_t > 0 else 9999.0
+        assert bz_t > 0
+        rat_t = bp_t / bz_t
         need_t = 2.0 / th - 1.0
         assert rat_t > need_t
         sm_parts.append(f"th={th:.2f}:{rat_t:.1f}>{need_t:.1f}")
-    print("       Small-theta 2P-BS breaks: " + " | ".join(sm_parts))
-    print("  [PART B PASS] Pure-Omega, 8/5 & 1.582009 Poly, 2P-BS Z_0-Annihilation PASSED!\n")
+    print("       Small-theta sample ratios (18000 proposals each): " + " | ".join(sm_parts))
+    print("  [PART B PASS] Finite grid comparisons and exact counterexamples passed.\n")
 
 
 # ============================================================================
-# PART C: 3-STRATUM OBSTRUCTION, V_exact^(2), h_pentagon, POLY8 <= 1.5152,
-#         UNCOND VOLTERRA <= 1.7400, ZERO-MC DIFF-OF-SQUARES >= 1.334300,
-#         BILINEAR SELBERG & EXACT [1/2, 2/3) BAND SYNTHESIS
+# PART C: Poly8 samples, Volterra grid, Selberg quadrature and bilinear sampling
 # ============================================================================
 
 def c2_exact(x, y):
@@ -1917,7 +1919,7 @@ def eval_f_poly8_safe_xs(xs):
     return (1.0 - POLY8_ETA) * f8 + POLY8_ETA * fu
 
 
-# 100% Unconditional 8-knot Complex Volterra spline (alpha = 0.03, k <= 33)
+# Eight-knot complex Volterra candidate (alpha=0.03).
 VOLT_ALPHA = 0.03
 VOLT_KT = (0.03, 0.08, 0.14, 0.21, 0.28, 0.35, 0.42, 0.50)
 VOLT_AMPS = (0.632, 0.900, 0.968, 1.000, 1.036, 1.057, 0.840, 0.990)
@@ -2002,7 +2004,7 @@ def hp5_psi2(u):
     return t1 + t2 + t3
 
 
-def ewens_exact_min_nonneg(L, r_max):
+def ewens_lp_min_nonneg(L, r_max):
     all_pis = list(partitions(L))
     probs = [ewens_prob(pi) for pi in all_pis]
     comp_idx = [i for i, pi in enumerate(all_pis) if pi != (L,)]
@@ -2041,8 +2043,10 @@ def ewens_exact_min_nonneg(L, r_max):
     return hi_m
 
 
-def eval_volterra_exact_bounds(Ng, k_ex=5):
-    ia, _, g, _, res = solve_volterra_spline(Ng)
+def eval_volterra_grid(Ng, k_ex=5):
+    ia, ic, g, moments, res = solve_volterra_spline(Ng)
+    endpoint = abs(moments[ic])
+    assert endpoint > 0.01
     A = -(1.0 + 1j * VOLT_BETA) / g[Ng]
     ga = [abs(v) for v in g]
     max_k = Ng // ia
@@ -2109,10 +2113,12 @@ def eval_volterra_exact_bounds(Ng, k_ex=5):
         hi_tot = max(p2_hi, p3_hi, p4_hi, tail5)
         lo_tot = min(p2_lo, p3_lo, p4_lo, -tail5)
     else:
-        hi_tot = max(p2_hi, tail6)
-        lo_tot = min(p2_lo, -tail6)
+        # Even at Ng=800 include every layer on this *grid* via a magnitude bound.
+        tail4 = abs(A) * max((dp[k][Ng] for k in range(4, max_k + 1)), default=0.0)
+        hi_tot = max(p2_hi, p3_hi, tail4)
+        lo_tot = min(p2_lo, p3_lo, -tail4)
     return {
-        "abs_g1": abs(g[Ng]), "res": res, "M_hi": 1.0 + hi_tot, "f_lo": 1.0 + lo_tot,
+        "abs_g1": abs(g[Ng]), "endpoint": endpoint, "res": res, "M_hi": 1.0+hi_tot, "f_lo": 1.0+lo_tot,
         "p2_hi": p2_hi, "p3_hi": p3_hi, "p4_hi": p4_hi, "p5_hi": p5_hi,
         "tail5": tail5, "tail6": tail6, "g": g, "A": A, "ia": ia,
     }
@@ -2136,8 +2142,8 @@ def lambda_poly(parts, z, P_fn):
     return tot
 
 
-def cert_diff_squares_r5(al, c_val, scale=1.0):
-    """100% Deterministic Zero-MC exact all-k lower bound via W_1 - c * W_2 (r <= 5)."""
+def estimate_diff_squares_r5(al, c_val, scale=1.0):
+    """Midpoint grids for W_1 - c W_2, r <= 5. No enclosure of quadrature error."""
     z = 0.25
     Ks = (1, 2, 3)
     P_fn = lambda t: al[0] * (1.0 - t) + al[1] * ((1.0 - t) ** 2) + al[2] * ((1.0 - t) ** 3)
@@ -2232,12 +2238,10 @@ def cert_diff_squares_r5(al, c_val, scale=1.0):
     return (4.0 - c_val * EW2) / (3.0 - D), D, EW2
 
 
-def part_c_sharp_grh_poly8_volterra_and_lower(spf, is_p):
+def part_c_poly8_volterra_and_integrals(spf, is_p):
     print("=" * 78)
-    print("[PART C] 3-Stratum Obstruction (1.564147), V_exact^(2), h_pentagon,")
-    print("         Poly8 (<= 1.515200), Unconditional Volterra (<= 1.740000),")
-    print("         Zero-MC Diff-of-Squares (>= 1.334300), Bilinear Selberg (1.348998)")
-    print("         & Exact Corrected [1/2, 2/3) Band Synthesis [T]+[C]+[X]")
+    print("[PART C] Polynomial samples, Volterra grid and finite Boolean subsets")
+    print("         Selberg quadrature, bilinear samples and branch algebra")
     print("=" * 78)
 
     # C1: Signed Mobius Parity Identity, 3-Stratum Ceiling, V_exact^(2), h_pentagon, Poly8 & Ewens(L)
@@ -2269,9 +2273,9 @@ def part_c_sharp_grh_poly8_volterra_and_lower(spf, is_p):
     M_3floor_closed = (4.0 * math.log(2.0)) / (4.0 * math.log(2.0) - 1.0)
     assert max_odd_err < 1e-13 and max_out_err < 1e-13 and max_q4_err < 1e-13
     assert abs(M_3floor - M_3floor_closed) < 1e-15 and M_3floor > 1.56414
-    print("  [C1] Signed Mobius Parity Identity & 3-Stratum Universal Obstruction [T]:")
+    print("  [C1] Signed Mobius examples and three-stratum comparison:")
     print(f"       Odd-k err={max_odd_err:.2e} | Outer err={max_out_err:.2e} | Q_<1/2 err={max_q4_err:.2e}")
-    print(f"       3-Stratum UNIVERSAL FLOOR: K >= {K_3floor:.6f} => M >= 4 ln 2/(4 ln 2 - 1) = {M_3floor:.6f} > 3/2!")
+    print(f"       Three-stratum ansatz with H2(u)<=Ku: K_floor={K_3floor:.6f}, M_floor={M_3floor:.6f}")
 
     v_min, v_max = 1e9, -1e9
     for xs in (
@@ -2289,7 +2293,7 @@ def part_c_sharp_grh_poly8_volterra_and_lower(spf, is_p):
             v_min, v_max = min(v_min, v), max(v_max, v)
     fV_center = 1.0 + eval_V_exact2((0.25, 0.25, 0.25, 0.25))
     assert v_min >= -1.0 - 1e-13 and v_max <= 1.0 + 1e-13 and abs(fV_center - 1.0) < 1e-14
-    print(f"       V_exact^(2) (12k+ pts, k=1..50): V in [{v_min:+.6f}, {v_max:+.6f}], center f_V(1/4^4)={fV_center:.6f}")
+    print(f"       V_exact^(2) (12007 tests, selected k<=50): V in [{v_min:+.6f}, {v_max:+.6f}], center f_V(1/4^4)={fV_center:.6f}")
 
     B2_p5 = gl10_int(hp5_psi2, 0.0, 0.5)
     B3_p5 = 0.5 * gl10_int(lambda s: s * (-(1.0 / 24.0) * (2.0 * s * s + 2.0 * s - 1.0)), 0.0, 0.5)
@@ -2298,7 +2302,7 @@ def part_c_sharp_grh_poly8_volterra_and_lower(spf, is_p):
     assert abs(h1_p5 + B2_p5 + B3_p5 + B4_p5 + A5_p5) < 1e-14 and abs(h1_p5 + Wmob_p5) < 1e-14
     print(f"       h_pentagon (h(1)=-1/7680): S=empty res={h1_p5+B2_p5+B3_p5+B4_p5+A5_p5:+.2e} | W_Mob res={h1_p5+Wmob_p5:+.2e}")
 
-    # Poly8 GL10 exact orthogonality + 75,000-pt fresh-seed hostile audit
+    # GL10 residuals and filtered random samples. See the separate rational range proof.
     err_hsq = max(
         abs(exact_psi4_H2_ratio(lambda a, b, c, d: 1.0, u) - (-(1.0 / 24.0) * (1.0 - u) * (2.0 * u * u + 2.0 * u - 1.0)))
         for u in (0.01, 0.1, 0.25, 0.4, 0.49)
@@ -2326,9 +2330,11 @@ def part_c_sharp_grh_poly8_volterra_and_lower(spf, is_p):
     assert err_hsq < 1e-14 and abs(A3_chk - 0.5) < 1e-14
     assert abs(I_A_tot - I_B_tot) < 1e-12 and abs(S_empty_res) < 1e-12
     K_max_p2 = max(H2_ratio_poly8(0.5 * i / 1000.0) for i in range(1, 1001))
+    assert abs(_A3_INIT - 21504010949/43008000000) < 1e-12
     assert K_max_p2 < POLY8_K0
 
     rng_h = random.Random(314159265)
+    accepted_q4 = accepted_t3 = accepted_p3o = 0
     mn_q4, mx_q4 = 1e9, -1e9
     for idx in range(50000):
         if idx < 42000:
@@ -2345,6 +2351,7 @@ def part_c_sharp_grh_poly8_volterra_and_lower(spf, is_p):
             xs = (x1, x2, rem - x2, x4)
         if max(xs) >= 0.5 or min(xs) <= 0.0:
             continue
+        accepted_q4 += 1
         val = eval_f_poly8_safe_xs(xs)
         mn_q4, mx_q4 = min(mn_q4, val), max(mx_q4, val)
     for xs in (
@@ -2361,6 +2368,7 @@ def part_c_sharp_grh_poly8_volterra_and_lower(spf, is_p):
         xs = (ts[0], ts[1] - ts[0], 1.0 - ts[1])
         if max(xs) >= 0.5:
             continue
+        accepted_t3 += 1
         val = eval_f_poly8_safe_xs(xs)
         mn_t3, mx_t3 = min(mn_t3, val), max(mx_t3, val)
     for xs in ((1.0 / 3.0,) * 3, (0.4999, 0.4999, 0.0002), (0.4999, 0.2501, 0.2500)):
@@ -2373,6 +2381,7 @@ def part_c_sharp_grh_poly8_volterra_and_lower(spf, is_p):
         u2 = rng_h.uniform(1e-5, 0.4999 - u1)
         if u2 <= 0.0:
             continue
+        accepted_p3o += 1
         val = eval_f_poly8_safe_xs((u1, u2, 1.0 - u1 - u2))
         mn_p3o, mx_p3o = min(mn_p3o, val), max(mx_p3o, val)
 
@@ -2395,28 +2404,33 @@ def part_c_sharp_grh_poly8_volterra_and_lower(spf, is_p):
 
     M_out_analytic = (1.0 - POLY8_ETA) * (2.0 - POLY8_T0) + POLY8_ETA * 1.6
     f_all_min = min(mn_q4, mn_t3, mn_p3o, mn_p2, mn_k5)
-    f_all_max = max(mx_q4, mx_t3, mx_p3o, mx_p2, mx_k5, M_out_analytic)
+    sampled_max = max(mx_q4, mx_t3, mx_p3o, mx_p2, mx_k5)
+    f_all_max = max(sampled_max, M_out_analytic)
     U_poly8 = 1.515200
     M2_poly8 = 2.0 * U_poly8 / (U_poly8 + 1.0)
     del2_poly8 = 1.0 - 1.0 / M2_poly8
     assert f_all_min > 0.004 and f_all_max <= U_poly8
-    ew_vals = {L: ewens_exact_min_nonneg(L, L // 2) for L in (6, 8, 10, 12)}
+    ew_vals = {L: ewens_lp_min_nonneg(L, L // 2) for L in (6, 8, 10, 12)}
     assert ew_vals[6] > ew_vals[8] > ew_vals[10] > ew_vals[12] > U_poly8
-    print(f"       Poly8 (S=empty res={S_empty_res:+.2e}, 75k audit=[{f_all_min:+.5f}, {f_all_max:.6f}]):")
-    print(f"       CERTIFIED ALL-k UB: M_{{+,U}}^*(1/2) <= {U_poly8:.6f} | M_{{+,two}}^* <= {M2_poly8:.6f} | del_two^* <= {100*del2_poly8:.2f}%")
+    n_points = accepted_q4+6+accepted_t3+3+accepted_p3o+1003+6000
+    assert (accepted_q4, accepted_t3, accepted_p3o, n_points) == (26834,3757,3000,40603)
+    assert 0.1700 < del2_poly8 < 0.1701
+    print(f"       Poly8 accepted Q4={accepted_q4}/50000 T3={accepted_t3}/15000 total={n_points} sample=[{f_all_min:+.5f},{sampled_max:.9f}]")
+    print(f"       Empty moment residual={S_empty_res:+.2e}, limiting formula={M_out_analytic:.12f}")
+    print(f"       Transform at cap {U_poly8:.6f}: {M2_poly8:.9f}, fractional delta={100*del2_poly8:.6f}%")
     print("       Ewens(L) LP ref   : " + " | ".join(f"L={L:2d}:{ew_vals[L]:.6f}" for L in (6, 8, 10, 12)))
 
-    # C2: 100% Unconditional 8-knot Complex Volterra <= 1.740000 + Real-Prime Boolean Instantiation
-    print("\n  [C2] 100% Unconditional 8-Knot Complex Volterra (alpha=0.03, ZERO Chowla) & Real Primes:")
+    # C2: the same trapezoid rule constructs the grid and tests its residual.
+    print("\n  [C2] Volterra candidate and finite prime samples. Residual only for R>1/2:")
     conv = {}
-    for Ng_c, k_ex in ((100, 5), (200, 5), (400, 4), (800, 2)):
-        st = eval_volterra_exact_bounds(Ng_c, k_ex=k_ex)
+    for Ng_c, k_ex in ((100, 5), (200, 5), (400, 4), (800, 3)):
+        st = eval_volterra_grid(Ng_c, k_ex=k_ex)
         conv[Ng_c] = st
         assert st["res"] < 1e-13
         print(
             f"       Ng={Ng_c:3d}: |g(1)|={st['abs_g1']:.6f}, 1+P2={1+st['p2_hi']:.6f}, "
-            f"1+DP6={1+st['tail6']:.6f}, res={st['res']:.1e}"
-            + (f", exact M<={st['M_hi']:.6f}, f_lo={st['f_lo']:.4f}" if k_ex >= 5 else "")
+            f"1+DP6={1+st['tail6']:.6f}, res={st['res']:.1e}, |M(1/2)|={st['endpoint']:.10f}, "
+            f"grid k=2..{k_ex} plus DP tail=[{st['f_lo']:.4f},{st['M_hi']:.6f}]"
         )
     g800, A800 = conv[800]["g"], conv[800]["A"]
 
@@ -2431,12 +2445,14 @@ def part_c_sharp_grh_poly8_volterra_and_lower(spf, is_p):
         return g800[i0] * (1.0 - f) + g800[i0 + 1] * f
 
     rng_v = random.Random(2026122502)
+    accepted_p5 = 0
     p5_lo, p5_hi = 1e9, -1e9
     for _ in range(40000):
         ts = sorted(rng_v.random() for _ in range(4))
         xs = (ts[0], ts[1] - ts[0], ts[2] - ts[1], ts[3] - ts[2], 1.0 - ts[3])
         if min(xs) < VOLT_ALPHA:
             continue
+        accepted_p5 += 1
         prod = A800
         for x in xs:
             prod *= eval_g800(x)
@@ -2447,8 +2463,10 @@ def part_c_sharp_grh_poly8_volterra_and_lower(spf, is_p):
     del2_volt = 1.0 - 1.0 / M2_volt
     assert conv[200]["M_hi"] < 1.735 and 1.0 + conv[800]["p2_hi"] < 1.738
     assert 1.0 + conv[800]["tail6"] < 1.680 and 1.0 + p5_hi < U_volt and 1.0 + p5_lo > 0.25
-    print(f"       Ng=800 40k P_5 check: [{1+p5_lo:.4f}, {1+p5_hi:.6f}]")
-    print(f"       CERTIFIED UNCONDITIONAL: M_{{+,U}}^*(1/2) <= {U_volt:.6f} | M_{{+,two}}^* <= {M2_volt:.6f} | del_two^* <= {100*del2_volt:.2f}%")
+    assert accepted_p5 == 20846 and 1.82 < conv[800]["endpoint"] < 1.83
+    assert 0.2126 < del2_volt < 0.2127
+    print(f"       Ng=800 interpolated P5, {accepted_p5}/40000 accepted: [{1+p5_lo:.4f}, {1+p5_hi:.6f}]")
+    print(f"       Candidate cap {U_volt:.6f} (no continuous upper bound), transform={M2_volt:.9f}, fractional delta={100*del2_volt:.6f}%")
 
     # Real-prime Boolean instantiation on N = 100,002 and N = 100,004
     H2_tab = [H2_ratio_poly8(0.5 * i / 500.0) for i in range(501)]
@@ -2495,7 +2513,11 @@ def part_c_sharp_grh_poly8_volterra_and_lower(spf, is_p):
             cnt[p % ell] += 1.0 - (ratio if p in A_set else 0.0)
         N_mod = N % ell
         tot_cop = sum(cnt[r] for r in range(1, ell))
-        C_ell = cnt[N_mod] - (tot_cop - cnt[N_mod]) / float(ell - 1)
+        # Same unit-class centering as A4, here applied to 1 - 1_A/density.
+        C_ell = cnt[N_mod] - tot_cop / float(ell - 1)
+        if ell == 5 and N == 100004:
+            legacy = cnt[N_mod] - (tot_cop - cnt[N_mod]) / float(ell - 1)
+            assert abs(legacy - C_ell - cnt[N_mod]/4) < 1e-10
         g_prim = primitive_root_prime(ell)
         dlog = {pow(g_prim, e, ell): e for e in range(ell - 1)}
         max_chi = max(
@@ -2524,36 +2546,44 @@ def part_c_sharp_grh_poly8_volterra_and_lower(spf, is_p):
         for p in G_minus:
             for A_set in (A_del, A_quarter, A_Volt_8k, A_Poly8):
                 A_set.add(p if rng_p.random() < 0.5 else (N - p))
-        ells = [l for l in (5, 7, 11, 13, 17, 19) if N % l != 0][:5]
+        ells = [l for l in (5, 7, 11, 13, 17, 19) if N % l != 0]
         print(f"       Real-prime Boolean audit N={N} ({tag}, |P|={len(P_all)}, |G+|={len(G_plus)}):")
-        for name, A_set in (("A_del", A_del), ("A_quarter", A_quarter), ("A_Volt_8k(unc)", A_Volt_8k), ("A_Poly8", A_Poly8)):
-            assert sum(1 for p in A_set if (N - p) in A_set) == 0
+        for name, A_set in (("A_del", A_del), ("A_quarter", A_quarter), ("A_Volt_8k", A_Volt_8k), ("A_Poly8", A_Poly8)):
+            assert A_set <= set(P_all) and not A_set.intersection(N-p for p in A_set)
             dt = 1.0 - len(A_set) / float(len(P_all))
             du = 1.0 - sum(1 for q in P_U if q in A_set) / float(len(P_U))
             cols, max_mc11 = [], 0.0
+            # Independently recenter A4 weights on the same domain to check both signs.
+            density = len(A_set) / len(P_all)
+            vec = {p:int(p in A_set) for p in P_all}
+            comparison = mirror_char_audit_vec(N,vec,P_all,density,ells)
             for l in ells:
                 cl, mc = mirror_audit_set(A_set, P_all, N, l)
+                mean, peak = comparison[l]
+                assert abs(cl+mean/density)<1e-7 and abs(mc-peak/density)<1e-7
+                if N == 100004 and name=="A_del" and l==5:
+                    assert abs(cl+167.15)<0.01
                 cols.append(f"l={l}:{cl:+5.1f}/{mc:.3f}")
                 if l >= 11:
                     max_mc11 = max(max_mc11, mc)
-            if name == "A_Volt_8k(unc)":
+            if name == "A_Volt_8k":
                 assert dt < 0.225 and max_mc11 < 0.65
             if name == "A_Poly8":
                 assert dt < 0.195
-            print(f"         {name:14s} | del={100*dt:5.2f}% (U={100*du:5.2f}%) | " + " ".join(cols[:4]))
+            print(f"         {name:14s} | del={100*dt:5.2f}% (U={100*du:5.2f}%) | " + " ".join(cols))
 
-    # C3: 100% Deterministic Zero-MC Difference of Selberg Squares & Asymmetric Bilinear Selberg
-    print("\n  [C3] Zero-MC Difference of Selberg Squares (>= 1.334300) & Bilinear Selberg [T]+[C]:")
-    m1q, _, ewq = cert_diff_squares_r5((0.0, 1.0, 0.0), 0.04, scale=1.0)
-    m2q, _, _ = cert_diff_squares_r5((0.0, 1.0, 0.0), 0.04, scale=1.35)
+    # C3: the directed proof is in certificates/finite/sv85, separate from these grids.
+    print("\n  [C3] Selberg squares: midpoint estimates and bilinear sampling")
+    m1q, _, ewq = estimate_diff_squares_r5((0.0, 1.0, 0.0), 0.04, scale=1.0)
+    m2q, _, _ = estimate_diff_squares_r5((0.0, 1.0, 0.0), 0.04, scale=1.35)
     al_opt = (-0.17, 1.37, -0.20)
-    m1o, _, ewo = cert_diff_squares_r5(al_opt, 0.04, scale=1.0)
-    m2o, _, _ = cert_diff_squares_r5(al_opt, 0.04, scale=1.35)
+    m1o, _, ewo = estimate_diff_squares_r5(al_opt, 0.04, scale=1.0)
+    m2o, _, _ = estimate_diff_squares_r5(al_opt, 0.04, scale=1.35)
     ewo_gl = 4.0 * gl10_int(
         lambda t: (-al_opt[0] - 2.0 * al_opt[1] * (1.0 - t) - 3.0 * al_opt[2] * ((1.0 - t) ** 2)) ** 2,
         0.0, 1.0
     )
-    L_cert = 1.334300
+    nominal = 1.334300
     assert abs(ewq - 16.0 / 3.0) < 1e-14 and abs(ewo - ewo_gl) < 1e-13
     assert m1q > 1.33415 and abs(m1q - m2q) < 1e-5
     assert m1o > 1.33433 and m2o > 1.33433 and abs(m1o - m2o) < 2e-5
@@ -2561,7 +2591,8 @@ def part_c_sharp_grh_poly8_volterra_and_lower(spf, is_p):
     gain_dos = m1o - 4.0 / 3.0
     print(f"       Diff-of-Squares quadratic (c=0.04): 1.0x={m1q:.6f}, 1.35x={m2q:.6f} (|diff|={abs(m1q-m2q):.2e})")
     print(f"       Diff-of-Squares cubic opt (c=0.04): 1.0x={m1o:.6f}, 1.35x={m2o:.6f} (|diff|={abs(m1o-m2o):.2e})")
-    print(f"       CERTIFIED ZERO-MC LB: M_{{+,U}}^*(1/2) >= {L_cert:.6f} (raw {m1o:.6f}, {gain_dos/gain_bs2:.2f}x gain above 4/3!)")
+    print(f"       Gain over 4/3 vs 1P+2P grid: {gain_dos/gain_bs2:.2f}x using raw grid, {(nominal-4/3)/gain_bs2:.2f}x at historical target {nominal:.6f}")
+    print("       See certificates/finite/sv85/check.py for the separate continuous-model bound.")
 
     max_inv_err = 0.0
     for z1 in (0.14, 0.20, 0.24):
@@ -2637,10 +2668,10 @@ def part_c_sharp_grh_poly8_volterra_and_lower(spf, is_p):
     m_sp_mc = (W1_combo + ec_sp * fac) / (ep_sp * fac)
     L_bilin = EW_combo_exact / (EW_combo_exact - W1_combo + en_sp * fac)
     assert L_bilin > 1.345 and (m_sp_mc - m_sel_mc) > 0.012
-    print(f"       Out-of-sample Ewens(200) (60k, exact DP): Sel={m_sel_mc:.6f} | 11-Term Bilinear paired={m_sp_mc:.6f} (+{m_sp_mc-m_sel_mc:.5f}), exact-E={L_bilin:.6f}")
+    print(f"       Ewens(200) 60000 draws: Sel={m_sel_mc:.6f}, 11-term paired={m_sp_mc:.6f} (+{m_sp_mc-m_sel_mc:.5f}), model mean with sampled denominator={L_bilin:.6f}")
 
-    # C4: Exact Corrected theta in [1/2, 2/3) Curve (Lean Mod 10), LR Crossover & Complete Band Table
-    print("\n  [C4] Exact Corrected [1/2, 2/3) Curve (Lean Mod 10) & 72.9% Band Progression [T]+[C]:")
+    # C4: branch identities and descriptive arithmetic with historical inputs.
+    print("\n  [C4] Formula comparison on [1/2,2/3) and historical numerical differences:")
     th_cross = 17.0 / 27.0
     b1_c = 4.0 / (4.0 - 3.0 * th_cross)
     b2_c = 4.0 / (9.0 * ((2.0 - 3.0 * th_cross) ** 2) + 2.0)
@@ -2662,33 +2693,36 @@ def part_c_sharp_grh_poly8_volterra_and_lower(spf, is_p):
     th_lr_cross = 0.5 * (lo_c + hi_c)
     assert 0.285 < th_lr_cross < 0.295
     print(f"       Exact [1/2, 2/3) crossover: theta=17/27={th_cross:.6f} -> 36/19={b1_c:.6f} (matches Lean Mod 10)")
-    print(f"       New LR-Hybrid <-> Poly8 crossover: theta*={th_lr_cross:.6f} (Poly8 dominates [0.2889, 0.5000])")
+    assert 0.2889 < th_lr_cross < 0.2890
+    print(f"       Estimated LR crossing against the old cap {U_poly8:.6f}: theta*={th_lr_cross:.6f}")
 
     rows = [
         ("Classical (Selberg)",   4.0 / 3.0, 2.000000, 2.000000),
         ("1P-BS Baseline",        1.333523,  2.000000, 2.000000),
         ("Poly4 + 2P-BS Stage",   1.333598,  1.582009, 1.920600),
-        ("SV-85 Final (Cert)",    L_cert,    U_poly8,  U_volt),
-        ("SV-85 Final (Cont*)",   L_bilin,   U_poly8,  U_volt),
+        ("Cubic target",        nominal,    U_poly8,  U_volt),
+        ("Bilinear sample",     L_bilin,   U_poly8,  U_volt),
     ]
-    print(f"\n       {'Stage':20s} | {'LB M_+':>8} | {'UB(Cond)':>8} | {'Width':>7} | {'UB(Unc)':>8} | {'M_2(C/U)':>13} | {'del_2(C/U)':>13}")
-    print("       " + "-" * 91)
+    print(f"\n       {'Historical inputs':20s} | {'Left':>8} | {'Right':>8} | {'Diff':>7} | {'Alt':>8} | {'Approx. transforms':>21} | {'Approx. frac del (%)':>21}")
+    print("       " + "-" * 107)
     for name, lb, u_c, u_u in rows:
         w = u_c - lb
         m2c, m2u = 2.0 * u_c / (u_c + 1.0), 2.0 * u_u / (u_u + 1.0)
         d2c, d2u = 100.0 * (1.0 - 1.0 / m2c), 100.0 * (1.0 - 1.0 / m2u)
-        print(f"       {name:20s} | {lb:8.6f} | {u_c:8.6f} | {w:7.4f} | {u_u:8.6f} | {m2c:6.4f}/{m2u:6.4f} | {d2c:5.2f}%/{d2u:5.2f}%")
-    cut_vs_bs1 = 100.0 * (1.0 - (U_poly8 - L_cert) / (2.000000 - 1.333523))
-    cut_vs_poly4 = 100.0 * (1.0 - (U_poly8 - L_cert) / (1.582009 - 1.333598))
+        print(f"       {name:20s} | {lb:8.6f} | {u_c:8.6f} | {w:7.4f} | {u_u:8.6f} | {m2c:.8f}/{m2u:.8f} | {d2c:.6f}%/{d2u:.6f}%")
+    cut_vs_bs1 = 100.0 * (1.0 - (U_poly8 - nominal) / (2.000000 - 1.333523))
+    cut_vs_poly4 = 100.0 * (1.0 - (U_poly8 - nominal) / (1.582009 - 1.333598))
     assert abs(cut_vs_bs1 - 72.9) < 0.2 and abs(cut_vs_poly4 - 27.2) < 0.2
-    print(f"\n       Total certified band-width reduction: -{cut_vs_bs1:.1f}% (0.6665 -> {U_poly8-L_cert:.4f}; -{cut_vs_poly4:.1f}% vs Poly4+2P-BS)")
-    print("  [PART C PASS] All 4 Sharp Proved-GRH Verification Suites PASSED!")
+    print(f"\n       Historical differences: -{cut_vs_bs1:.1f}% and -{cut_vs_poly4:.1f}%. No certified two-sided interval.")
+    print("  [PART C PASS] Numerical comparisons completed.")
 
 
 def main():
     t0 = time.perf_counter()
     print("SV-85 Standalone Verification Suite (Author: nap) — Pure Python 3 stdlib")
-    print("Fixed-even integer binary Goldbach (1+1) remains OPEN (0% parity barrier removed).\n")
+    if not __debug__:
+        raise RuntimeError("Do not disable assertions")
+    print("Fixed-even integer binary Goldbach (1+1) remains open. No analytic transfer is tested.\n")
     primes, spf, mu, lam, vonm, is_p = build_arithmetic(100050)
     c2 = 1.0
     for p in primes:
@@ -2698,9 +2732,9 @@ def main():
     ta = time.perf_counter()
     part_a_cfz_rescaling_and_eh(primes, spf, mu, lam, vonm, is_p, c2)
     tb = time.perf_counter()
-    part_b_grh_squeeze_and_2p_bs(spf, is_p)
+    part_b_partition_models_and_two_marks(spf, is_p)
     tc = time.perf_counter()
-    part_c_sharp_grh_poly8_volterra_and_lower(spf, is_p)
+    part_c_poly8_volterra_and_integrals(spf, is_p)
     td = time.perf_counter()
 
     print("\n" + "=" * 78)
