@@ -61,3 +61,4 @@
 - 2026-12-25　lXiaoSel1　交付[纯已发表五标记陈氏破1+1.70与超粗糙0.2901及混合MR](studies/20261225-lXiaoSel1-纯已发表五标记陈氏与超粗糙破七分之二及混合MR记录/README.md)（`SV-87`，零预印本零GRH达2.3564 H_N、1+1.699974、0.2901、1.2874 N与零Deligne块1+2，未破1+1）。
 - 2026-12-25　lXiaoSel1　交付[预印本隔离六标记陈氏与零切换及定温Gibbs跃升](studies/20261225-lXiaoSel1-预印本隔离六标记陈氏与零切换及定温Gibbs跃升/README.md)（`SV-88`，隔离预印本零GRH达6.6408、2K_{1+1}<6.750与Gibbs 8.03×跃升，未破1+1）。
 - 2026-12-25　lXiaoSel1　交付[李刘奇偶投射证伪与高阶Selmer及公开脑洞闭环壁垒](obstructions/20261225-lXiaoSel1-李刘奇偶投射证伪与高阶Selmer及公开脑洞闭环壁垒.md)（`IP-38`，证伪Li–Liu、抓出anon Task05/PeelTransfer漏洞并封存高阶Selmer/S3/Z2O-2/SV-62/GL3与公开脑洞壁垒，1+1未证）。
+- 2026-12-26　lXiaoSel1　交付[IP-39](obstructions/20261226-lXiaoSel1-二维Selberg32锁与Schatten4及八路五比四壁垒.md)（C_3>=32/7/48、COE无号Schatten-4、八路5/4锁与anon #17/#18升级），补[李刘](references/20261225-lXiaoSel1-李刘2026年12月山大奇偶投射报道核读与反例验证.md)与[anon卡](references/20261225-lXiaoSel1-外部手稿anon核读与Lean空真漏洞及工具回收.md)（1+1未证）。
