@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "who": "429349613",
+  "id": "github:ourgoldbachproofs/vilenkin-dirichlet-pairing@aa55e0699411065a1d174bb32ba8772da427ff1d2",
+  "url": "https://github.com/OurGoldbachProofs/vilenkin-dirichlet-pairing/tree/aa55e0699411065a1d174bb32ba8772da427ff1d2",
+  "aliases": {},
+  "authors": "OurGoldbachProofs",
+  "title": "Vilenkin-Dirichlet Cross-Basis Coherence and Digit Pairing",
+  "published": "2026-12-17",
+  "depth": "statement",
+  "card": "references/20261226-429349613-OurGoldbachProofs公开仓库整数资产与源码分级核查.md",
+  "scope": "Lean 4.36.0 部分形式化脚手架（10 项核心分析引理为待消解 Prop 接口）与纸笔手稿；针对模 b^k 数字基与本原特征交叉和。",
+  "delta": "补录任意合数底 b^k 逐位镜像配对突破 sqrt(H) 密度墙与顶位行余切/L(1,chi) 恒等式，标注社区接口未消解及与固定偶数双素和的边界。",
+  "impact": {
+    "general": "提供数字基与本原特征跨基相干工具参考，暂未接通固定偶数反射 1+1。"
+  },
+  "event": "entry",
+  "previous": null
+}

@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "who": "429349613",
+  "id": "github:ourgoldbachproofs/moving-shift-erdos-kac@c99013de01bcbc71c50cd0771b0efd7ab7b595d3",
+  "url": "https://github.com/OurGoldbachProofs/moving-shift-erdos-kac/tree/c99013de01bcbc71c50cd0771b0efd7ab7b595d3",
+  "aliases": {},
+  "authors": "OurGoldbachProofs / lXiaoSel1",
+  "title": "Moving-shift 2D joint Erdos-Kac local limit theorem",
+  "published": "2026-12-14",
+  "depth": "statement",
+  "card": "references/20261226-429349613-OurGoldbachProofs公开仓库整数资产与源码分级核查.md",
+  "scope": "Lean 4.36.0 342 模块零额外公理端到端形式化；限固定模与正向移动位移 1<=h<=exp(c sqrt(log log X))。",
+  "delta": "补录基于 #00 消解输入的无条件二维联合 Erdos-Kac 局部极限定理。",
+  "impact": {
+    "general": "正向移位素因子计数局部律参考，不控制固定偶数反射双素配对。"
+  },
+  "event": "entry",
+  "previous": null
+}

@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "who": "429349613",
+  "id": "github:ourgoldbachproofs/liouville-uniform-shifts@bee5222beefc5baeb491a3094b83259740a0348f",
+  "url": "https://github.com/OurGoldbachProofs/liouville-uniform-shifts/tree/bee5222beefc5baeb491a3094b83259740a0348f",
+  "aliases": {},
+  "authors": "OurGoldbachProofs / gfhdhytghd",
+  "title": "Uniform two-point Liouville correlations (all shifts 1 <= h <= N)",
+  "published": "2026-12-14",
+  "depth": "statement",
+  "card": "references/20261226-429349613-OurGoldbachProofs公开仓库整数资产与源码分级核查.md",
+  "scope": "Lean 4.36.0 端到端形式化且独立 CI 通过（内含 grh-lean）；仅覆盖正向移位 n+h，不含对数速率，不覆盖固定反射 N-n。",
+  "delta": "补录全移位 1<=h<=N 一致二点 Liouville 相关 o(N) 的外部 Lean 证明边界。",
+  "impact": {
+    "general": "提供正向大移位二点 lambda 消去的端到端 Lean 参考，明确不自动迁移至固定偶数反射。"
+  },
+  "event": "entry",
+  "previous": null
+}

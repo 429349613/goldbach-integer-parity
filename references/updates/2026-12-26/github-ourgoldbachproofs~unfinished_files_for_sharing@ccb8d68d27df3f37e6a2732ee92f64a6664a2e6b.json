@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "who": "429349613",
+  "id": "github:ourgoldbachproofs/unfinished_files_for_sharing@ccb8d68d27df3f37e6a2732ee92f64a6664a2e6b",
+  "url": "https://github.com/OurGoldbachProofs/unfinished_files_for_sharing/tree/ccb8d68d27df3f37e6a2732ee92f64a6664a2e6b",
+  "aliases": {},
+  "authors": "lXiaoSel1",
+  "title": "lXiaoSel1 哥德巴赫与孪生素数公开研究日志快照",
+  "published": "2026-12-14",
+  "depth": "abstract",
+  "card": "references/20261226-429349613-OurGoldbachProofs公开仓库整数资产与源码分级核查.md",
+  "scope": "2026-12-13/14 公开工作快照（含 Goldbach/Twin-Primes/Bounded-Gaps 目录与复算索引）；明确未证明强哥猜与孪生素数。",
+  "delta": "登记组织公开工作快照位置以便历史路线溯源，引用前须回查原稿与后续更正。",
+  "impact": {
+    "general": "历史工作记录索引，不作直接正向定理输入。"
+  },
+  "event": "entry",
+  "previous": null
+}

@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-26",
+  "hits": [
+    "github:ourgoldbachproofs/anon-manuscript@64351e263307a37777b35af18f2f4e1e7356331c",
+    "github:ourgoldbachproofs/nappuhidda-fq-goldbach-tools@7a46e5bbddab7a4dac6f8fabec8e1d79dab8a4cf",
+    "github:ourgoldbachproofs/liouville-uniform-shifts@bee5222beefc5baeb491a3094b83259740a0348f",
+    "github:ourgoldbachproofs/fi-prime-plus-p6@a12943ee69820f720a0f977bab0fc35298652552",
+    "github:ourgoldbachproofs/vilenkin-dirichlet-pairing@aa55e0699411065a1d174bb32ba8772da427ff1d2",
+    "github:ourgoldbachproofs/moving-shift-erdos-kac@c99013de01bcbc71c50cd0771b0efd7ab7b595d3",
+    "github:ourgoldbachproofs/adjacent-divisor-ratio@9077c0164f620460eb93f409b26751aecdef6f3a",
+    "github:ourgoldbachproofs/unfinished_files_for_sharing@ccb8d68d27df3f37e6a2732ee92f64a6664a2e6b"
+  ],
+  "outcome": "found",
+  "query": "截至 2026-12-26 23:05 UTC+8 全量盘点 OurGoldbachProofs 35 个公开仓库（不含任何私有仓），重点抽读 anon-manuscript#20/#18 Lean 源码并登记 8 个整数相关公开仓。",
+  "site": "github",
+  "who": "429349613"
+}

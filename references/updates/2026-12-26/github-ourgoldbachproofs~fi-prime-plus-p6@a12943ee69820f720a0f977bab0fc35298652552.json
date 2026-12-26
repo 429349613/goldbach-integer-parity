@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "who": "429349613",
+  "id": "github:ourgoldbachproofs/fi-prime-plus-p6@a12943ee69820f720a0f977bab0fc35298652552",
+  "url": "https://github.com/OurGoldbachProofs/fi-prime-plus-p6/tree/a12943ee69820f720a0f977bab0fc35298652552",
+  "aliases": {},
+  "authors": "OurGoldbachProofs / wcwishson",
+  "title": "Fouvry-Iwaniec prime plus a rough P_6 (Anon12RoughEven)",
+  "published": "2026-12-14",
+  "depth": "statement",
+  "card": "references/20261226-429349613-OurGoldbachProofs公开仓库整数资产与源码分级核查.md",
+  "scope": "Lean 4.36.0 端到端形式化且独立 CI 通过（内含 grh-lean）；覆盖全部充分大偶数，但余项为 P_6 合数（P^-(r)>=X^{1/56}）。",
+  "delta": "补录每个充分大偶数表为 FI 素数加粗糙 P_6 的独立 Lean 仓库及 1+6 奇偶边界。",
+  "impact": {
+    "general": "记录薄素数 1+6 端到端形式化基准，未突破筛法奇偶墙。"
+  },
+  "event": "entry",
+  "previous": null
+}

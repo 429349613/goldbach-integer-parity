@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "who": "429349613",
+  "id": "github:ourgoldbachproofs/nappuhidda-fq-goldbach-tools@7a46e5bbddab7a4dac6f8fabec8e1d79dab8a4cf",
+  "url": "https://github.com/OurGoldbachProofs/NappuHidda-fq-goldbach-tools/tree/7a46e5bbddab7a4dac6f8fabec8e1d79dab8a4cf",
+  "aliases": {},
+  "authors": "nap (CappuChira)",
+  "title": "NappuHidda-fq-goldbach-tools (03 Anatomical-Selberg-Mobius L2 与 04 整数奇偶工具箱)",
+  "published": "2026-12-23",
+  "depth": "statement",
+  "card": "references/20261226-429349613-OurGoldbachProofs公开仓库整数资产与源码分级核查.md",
+  "scope": "核读 03-z-mobius-ap-anatomical-l2 与 04-z-parity-toolkit 说明及定理陈述；仅计公开仓整数部分，不涉及函数域 01/02；未破固定偶数 Term II。",
+  "delta": "登记 03 的全范围 q<=x^{1/2} 与窄条带至 x^{1-gamma} 的移位素数莫比乌斯一致取消（永久封杀二元哥猜 Term I）及 04 抗自欺权台与 Waves 1-7 障碍总账。",
+  "impact": {
+    "general": "确认在全 q Laplace-Mellin 剖解中 Term I 已无条件封顶，剩余单一障碍落在 Term II (I_q^{np})。"
+  },
+  "event": "entry",
+  "previous": null
+}

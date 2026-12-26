@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "who": "429349613",
+  "id": "github:ourgoldbachproofs/anon-manuscript@64351e263307a37777b35af18f2f4e1e7356331c",
+  "url": "https://github.com/OurGoldbachProofs/anon-manuscript/tree/64351e263307a37777b35af18f2f4e1e7356331c",
+  "aliases": {},
+  "authors": "OurGoldbachProofs",
+  "title": "anon-manuscript (#00/#11/#12/#18/#20 源码分级与 GRHClassical..GRHSynthesisV2 290 模块栈)",
+  "published": "2026-12-26",
+  "depth": "proof",
+  "card": "references/20261226-429349613-OurGoldbachProofs公开仓库整数资产与源码分级核查.md",
+  "scope": "直接抽读 #20 GRHClassical/GRHDeepExt/GRHApex/GRHSynthesisV2 与 FixedResidueHughes/TwoModulusFibres/PrimeSignWindows 及 #18 ThinQuadratic 实际 .lean 源码；不复制外部库至本仓 lean/，均不证逐点 1+1。",
+  "delta": "确认 #20 的 GRHClassical..GRHSynthesisV2（290 模块，Apache-2.0，仅依 PrimitiveGRH）为端到端真实解析数论 Lean 底座（含 APSelberg.variance、GoldbachSingular、goldbach_short_asymptotic、PV 20）；同时隔离 12 月 26 日快迭代有理/代数记账包以防误用。",
+  "impact": {
+    "general": "将 GRHClassical..GRHSynthesisV2 扩入外部已形式化 GRH 推论栈，同时对有理记账包立源码级防误用红线；逐偶数 1+1 仍缺固定中心带号相消。"
+  },
+  "event": "entry",
+  "previous": null
+}

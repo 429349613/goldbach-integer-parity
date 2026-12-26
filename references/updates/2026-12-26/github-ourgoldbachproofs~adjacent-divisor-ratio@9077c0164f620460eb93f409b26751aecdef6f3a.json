@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "who": "429349613",
+  "id": "github:ourgoldbachproofs/adjacent-divisor-ratio@9077c0164f620460eb93f409b26751aecdef6f3a",
+  "url": "https://github.com/OurGoldbachProofs/adjacent-divisor-ratio/tree/9077c0164f620460eb93f409b26751aecdef6f3a",
+  "aliases": {},
+  "authors": "OurGoldbachProofs / lXiaoSel1",
+  "title": "Adjacent divisor ratios quantitative local limit theorem",
+  "published": "2026-12-14",
+  "depth": "statement",
+  "card": "references/20261226-429349613-OurGoldbachProofs公开仓库整数资产与源码分级核查.md",
+  "scope": "Lean 4.36.0 349 模块零额外公理端到端形式化；固定互素奇数 a,b 与正向相邻移位 n+1。",
+  "delta": "补录全整数指数 m 一致的相邻约数比局部极限定理独立仓库。",
+  "impact": {
+    "general": "正向相邻除数比局部律参考，不控制固定偶数反射双素配对。"
+  },
+  "event": "entry",
+  "previous": null
+}
