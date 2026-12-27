@@ -2,7 +2,7 @@
 
 本目录包含有限组合恒等式、筛法中的条件归约、反例及数值证书。证明的适用范围由各定理的假设决定。**这里没有证明强哥德巴赫猜想。**
 
-主包 [IntegerParity](IntegerParity.lean) 含 **112 个证明模块、734 条公开定理及引理、152 条私有辅助引理**。协作者 `nap` 维护的独立伴随包 [NapIntegerParity](nap/README.md) 含 **11 个模块、422 条公开定理及引理、55 条私有辅助引理**。计数只含显式声明，自动生成的方程和结构投影等不计入这两组公开条数。
+主包 [IntegerParity](IntegerParity.lean) 含 **115 个证明模块、784 条公开定理及引理、192 条私有辅助引理**。协作者 `nap` 维护的独立伴随包 [NapIntegerParity](nap/README.md) 含 **11 个模块、422 条公开定理及引理、55 条私有辅助引理**。计数只含显式声明，自动生成的方程和结构投影等不计入这两组公开条数。
 
 ## 编译与公理审计
 
@@ -24,7 +24,15 @@ lake --wfail build NapIntegerParity
 lake --wfail env lean -DwarningAsError=true CheckAxioms.lean
 ```
 
-版本对照可由源码复核。基线 `ef34544` 有 87 个主包模块和 484 条公开声明，`d6415a9` 增加 [平方自由短除数见证](IntegerParity/Rough/SquarefreeShortDivisorWitness.lean) 的 9 条公开声明。前批合入 IP-40、SV-89 和 SV-90 的 11 个模块、70 条公开声明，并补充六标记陈氏计算的 1 个模块、6 条公开声明。随后依次新增 SV-91 至 SV-93（3 模块、39 公开定理、6 私有引理）、SV-94 至 SV-96（3 模块、42 公开定理、1 私有引理）、SV-97 至 SV-99（3 模块、36 公开定理、11 私有引理），以及本批 SV-100、SV-101 和 SV-102 的 3 个模块（`SV100LambdaConeAndDarkMatter`、`SV101ZeroKSAndComb`、`SV102SignedGapAndIsoL`），计 48 条公开定理及 9 条私有辅助引理，全部通过 `CheckAxioms.lean` 标准公理核验（112 模块、2,209 条去重定理）。
+版本对照可由源码复核。基线 `ef34544` 有 87 个主包模块和 484 条公开声明，`d6415a9` 增加 [平方自由短除数见证](IntegerParity/Rough/SquarefreeShortDivisorWitness.lean) 的 9 条公开声明。前批合入 IP-40、SV-89 和 SV-90 的 11 个模块、70 条公开声明，并补充六标记陈氏计算的 1 个模块、6 条公开声明。随后依次新增 SV-91 至 SV-93（3 模块、39 公开定理、6 私有引理）、SV-94 至 SV-96（3 模块、42 公开定理、1 私有引理）、SV-97 至 SV-99（3 模块、36 公开定理、11 私有引理）、SV-100 至 SV-102（3 模块、48 公开定理、9 私有引理），以及本批 SV-109、SV-110 和 SV-111 的 3 个模块（`SV109SignedGapQuarterAndThreeTenths`、`SV110SplitYAndCofactor`、`SV111V9PhaseAndComb`），计 50 条公开定理及 40 条私有辅助引理，全部通过 `CheckAxioms.lean` 标准公理核验（115 模块、2,643 条去重定理）。
+
+## SV-109、SV-110 和 SV-111 的形式化范围
+
+| 原文与模块 | 公开定理 | 已证范围和保留输入 |
+|---|---:|---|
+| [SV-109](../studies/20261227-mars102574-max-带号短除数破四分之一与推翻三分之一天花板至十分之三/README.md) · [破四分与十分之三](IntegerParity/Obstructions/SV109SignedGapQuarterAndThreeTenths.lean) | 16 | **端到端形式化推翻 `1/3` 天花板**：直接在真 `shortDivisorSum N w n` 上形式化 6 行 Farkas 对偶（对任意带号含非无平方因子权 `g ≤ 3/10 + 6/(5M)`）、纯 Bertrand（零 PNT）全大 $N$ 存在性定理及具象实例化 $M=37$（`primes37 = [29..199]`），端到端证出对**一切 $N \ge (3\Pi'_{37})^2$** 必有 $g(Z_w) \le \frac{123}{370} < \frac{1}{3}$；同时无条件形式化 Proth 素性定理、Erdős–Chebyshev 二项式支撑、`SHARP_23` 7 情形鸽巢引理、无穷尾强归纳 `3072·4^m·2^(2^m-1) ≤ infD m`、`cosh(4/5)` 与 `103/125` 抛物围道常数、移心 `c=3` 多元自排余量、Master LP 锐度证人 `F*(t)`、素数平方下界与 `C_div < 34`、`cosh(log 3) = 5/3 < 783/467`、精确零核不变、Rayleigh 逆能量与 $w_-$/四次根奇偶失明。未形式化 6,481 态逐态 Bernstein 与大整数 Proth 算例。 |
+| [SV-110](../studies/20261227-mars102574-max-分裂Y色散破单侧锥与反向Poisson协因子新纪录及顶壳暗物质/README.md) · [分裂 Y 与双协因子](IntegerParity/Rough/SV110SplitYAndCofactor.lean) | 18 | **无条件 `ℝ` 实数认证** Tier 0（`c_H < 1889729/10^6 < 2`，`α_* > 58353/10^6`）与 Tier I-Strict `I_H4`（5 顶点峰 `4/7`，`c_H < 1836338/10^6`，`α_* > 89124/10^6`，三带 `+0.20582`）闭式对数积分、全纯支配 `F_DI0 ≤ F_H4`、完整 8 维连续子盒单调性 `expH4 ≤ 0`、非无平方因子 `natRad` 互素（含 `(15,9,7)` 反例）与素数幂主项欧拉恒等式；素数阶乘互素等价、Tier 0/Tier I-Strict 反向 Poisson 拼接与**无条件 `ℝ` 证出两项协因子新纪录**（`a_Tier0^{O2} ∈ (0.3618910, 0.3618911)`、`a_GL2^{O2} ∈ (0.3421651, 0.3421652)` 及精确 **`1/3` KS 鸿沟闭合恒等式**）；精确 `C_4((1-t)_+) = 3/4` Laurent 恒等式与四元 Selberg Euler 因子，以及有限群顶壳奇偶反模型。未形式化 Kuznetsov 与围道积分。 |
+| [SV-111](../studies/20261227-mars102574-max-无预印本GL2闭合V9与CoreI全相图破十成及互素梳常数二/README.md) · [V9 全相图与互素梳](IntegerParity/Sieve/SV111V9PhaseAndComb.lean) | 16 | 非无平方因子尖点 `1/w` Atkin–Lehner `2×2` 矩阵恒等式、对称 Type I `137/192`、V9 引擎 1 全部五档与闭式 `(1-2θ_p)²/168`、引擎 2 五边形 `293/36960`（峰 `4/7`）、粗糙 `a` 精确阈值 `11/36` 与 `(1/3,1/6)` 接触壁垒；`c_1` 缺口五线共点（`2/25`）与 `SV-101` `7/76` 六线共点修正、全区间 `[0,1/4]` 12 段 `c_0`/M3 与 16 段 4-块全局 `C¹` 光滑性及全部四档穿越根；**Bonus 定理 P2.3 新纪录**（零 KS `625/6336`、`Sym⁴` `274375/2694384`、Tier I-B **`874375/8515584`** 击穿 `5x+4y=5`）；以及复离散 Fourier 拉回、单余类 `Q/p_min(Q)`、Laplacian 格林范数与 `7π/2 < 11` Neumann 正性、2 行 PNT 证 `sup = 2` 代数步及 Vaaler `sin(πt)/π` 精确消去与 `4/π², 1/π²` 界。未形式化 Kuznetsov 与 PNT。 |
 
 ## SV-100、SV-101 和 SV-102 的形式化范围
 
@@ -113,9 +121,9 @@ $$
 
 | 子目录 | 模块数 | 内容与入口 |
 | --- | ---: | --- |
-| [Obstructions](IntegerParity/Obstructions) | 20 | [投影后权重的精确合并](IntegerParity/Obstructions/Pushforward.lean)、[SV-93 对偶与零核](IntegerParity/Obstructions/SV93Duality.lean)、[SV-96 布尔格障碍](IntegerParity/Obstructions/SV96BooleanChebyshev.lean)、[SV-99 带号天花板](IntegerParity/Obstructions/SV99SignedCeilingAndLookup.lean)、[SV-102 谱隙与同 L 分类](IntegerParity/Obstructions/SV102SignedGapAndIsoL.lean) |
-| [Sieve](IntegerParity/Sieve) | 18 | [陈氏权的逐点及加权恒等式](IntegerParity/Sieve/ChenIdentity.lean)、[SV-91 几何](IntegerParity/Sieve/SV91Geometry.lean)、[SV-94 双向尖点对](IntegerParity/Sieve/SV94AttackB1.lean)、[SV-97 V9 与 ASDA](IntegerParity/Sieve/SV97V9AndASDA.lean)、[SV-101 零 KS 与互素梳](IntegerParity/Sieve/SV101ZeroKSAndComb.lean) |
-| [Rough](IntegerParity/Rough) | 41 | [五次根粗糙数分层](IntegerParity/Rough/FiniteLayers.lean)、[SV-92 多带归约](IntegerParity/Rough/SV92Sieve.lean)、[SV-95 筛法常数](IntegerParity/Rough/SV95SieveConstants.lean)、[SV-98 自举与全阶圈](IntegerParity/Rough/SV98BootstrapAndCycles.lean)、[SV-100 单侧锥与暗物质](IntegerParity/Rough/SV100LambdaConeAndDarkMatter.lean) |
+| [Obstructions](IntegerParity/Obstructions) | 21 | [投影后权重的精确合并](IntegerParity/Obstructions/Pushforward.lean)、[SV-99 带号天花板](IntegerParity/Obstructions/SV99SignedCeilingAndLookup.lean)、[SV-102 谱隙与同 L 分类](IntegerParity/Obstructions/SV102SignedGapAndIsoL.lean)、[SV-109 破四分与十分之三](IntegerParity/Obstructions/SV109SignedGapQuarterAndThreeTenths.lean) |
+| [Sieve](IntegerParity/Sieve) | 19 | [陈氏权的逐点及加权恒等式](IntegerParity/Sieve/ChenIdentity.lean)、[SV-94 双向尖点对](IntegerParity/Sieve/SV94AttackB1.lean)、[SV-101 零 KS 与互素梳](IntegerParity/Sieve/SV101ZeroKSAndComb.lean)、[SV-111 V9 全相图与互素梳](IntegerParity/Sieve/SV111V9PhaseAndComb.lean) |
+| [Rough](IntegerParity/Rough) | 42 | [五次根粗糙数分层](IntegerParity/Rough/FiniteLayers.lean)、[SV-98 自举与全阶圈](IntegerParity/Rough/SV98BootstrapAndCycles.lean)、[SV-100 单侧锥与暗物质](IntegerParity/Rough/SV100LambdaConeAndDarkMatter.lean)、[SV-110 分裂 Y 与双协因子](IntegerParity/Rough/SV110SplitYAndCofactor.lean) |
 | [Boxes](IntegerParity/Boxes) | 7 | [短分块及覆盖](IntegerParity/Boxes/ShortBlocks.lean)、[盒边界计数](IntegerParity/Boxes/TripleEdgeCount.lean)、[步数为 1500 的有理上界](IntegerParity/Boxes/GridCert1500.lean) |
 | [Buchstab](IntegerParity/Buchstab) | 15 | [Buchstab 函数的构造](IntegerParity/Buchstab/WuBuchstabConstruct.lean)、[积分上界](IntegerParity/Buchstab/WuPsiIntegral.lean)、[严格余量的估计](IntegerParity/Buchstab/WuSharperPsi.lean) |
 | [Quadrature](IntegerParity/Quadrature) | 9 | [网格端点的整数计算](IntegerParity/Quadrature/Grid30000Data.lean)、[成对凸性上界](IntegerParity/Quadrature/GridConvex.lean)、[40 段之和的核验](IntegerParity/Quadrature/GridNumerical.lean) |
