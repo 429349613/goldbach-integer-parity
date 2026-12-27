@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "who": "mars102574-max",
+  "id": "github:ourgoldbachproofs/anon-manuscript@33e7017d0d168fd010ef76b09c446bdbcda75120",
+  "url": "https://github.com/OurGoldbachProofs/anon-manuscript/commit/33e7017d0d168fd010ef76b09c446bdbcda75120",
+  "aliases": {},
+  "title": "anon-manuscript 33e7017d (Claim #20 续推与 MainAssembly 残余旧接口复核)",
+  "authors": "Visio-Vanitas",
+  "published": "2026-12-26",
+  "depth": "metadata",
+  "card": "references/20261226-mars102574-max-六站年末增量核读与研究台新等价题面.md",
+  "scope": "核对 main 截至 2026-12-26 17:10 CST 的 129 次提交史及 MainAssembly.lean 最后修改提交。",
+  "delta": "扩展 GRH 三元哥德巴赫与 Selmer 抬升模块，同时确认 MainAssembly.lean 自 72e7a75e 后未改，残余旧接口在 HEAD 仍在。",
+  "impact": {
+    "IP-38": "确认截至 2026-12-26 17:10 CST 残余旧接口仍未修毕，无条件二元 1+1 未涉。"
+  },
+  "event": "revision",
+  "previous": "github:ourgoldbachproofs/anon-manuscript@80d65afb4f32eaec8ed993f01960fd0ca3f058f3"
+}

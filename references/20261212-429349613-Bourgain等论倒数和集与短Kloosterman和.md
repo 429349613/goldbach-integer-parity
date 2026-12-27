@@ -27,7 +27,7 @@ https://arxiv.org/abs/1211.4184
 - **未做（均为 $\mathbb{Z}$ 上素模或强力模，且不覆盖无平方因子模的任意平移单变量短和 $\eta \le 1/2$）**：
   1. Bourgain–Garaev `1211.4184` 仅处理整数素模 $\mathbb{F}_p$，且其单变量短和 Theorem 10 仅对无平移 $[1, N]$ 成立；
   2. Korolev `1604.02300` 虽允许任意平移 $c$，但要求 $q$ 为强力模（$d \le q^{1/30}$），对 R1 中所需的**无平方因子模 $v \in \mathbb{F}_2[T]$**（$d = q$）完全失效；
-  3. 对任意平移 $f_r \neq 0$ 与无平方因子模 $v \in \mathbb{F}_2[T]$ 的单变量短逆加性指数和 $\sum_{\deg s < t} (-1)^{\operatorname{Tr}(B_r/(f_r+s))}$ 在 $t \le \frac12\deg v$ 处的界，上述文献**均未解决**（这正是整数上 Hooley 假设 $R^*$ 的函数域固定 $q=2$ 对应物）。
+  3. 对任意平移 $f_r \neq 0$ 与无平方因子模 $v \in \mathbb{F}_2[T]$ 的单变量短逆加性指数和 $\sum_{\deg s < t} (-1)^{\mathrm{Tr}(B_r/(f_r+s))}$ 在 $t \le \frac12\deg v$ 处的界，上述文献**均未解决**（这正是整数上 Hooley 假设 $R^*$ 的函数域固定 $q=2$ 对应物）。
 
 ## 证据等级
 

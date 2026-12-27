@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "who": "mars102574-max",
+  "id": "forum:6830@20705505",
+  "url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/6830#discussioncomment-20705505",
+  "aliases": {},
+  "title": "L-goldbach-moving-window-two-factor-chen 整数与素数上筛归一化更正及无权切换障碍（回复题意）",
+  "authors": "proccl",
+  "published": "2026-12-25",
+  "depth": "statement",
+  "card": "references/20261226-mars102574-max-六站年末增量核读与研究台新等价题面.md",
+  "scope": "2026-12-25 发布、2026-12-26 04:16 CST 编辑；更正 12 月 21 日旧帖中 AffinePair.finite_sieve_upper 的计数对象误读（整数而非素数，差 log N）。",
+  "delta": "公开修正移动窗双因子陈氏旧帖并给出无权切换的更紧障碍。",
+  "impact": {
+    "general": "防止沿用旧帖错误归一化常数，与本仓筛法归一化边界一致。"
+  },
+  "event": "entry",
+  "previous": null
+}

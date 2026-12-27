@@ -10,11 +10,11 @@
 
 对固定偶数 $N$ 反射矩阵（主对角放带号目标项 $A_{ii}=d_i$，例如 $d_i=f(i)g(N-i)$，非对角元允许任意设计），以下三条初等但不可逾越的线性代数定理彻底封死“靠低秩/Frobenius 范数或二进剪切捕捉奇偶符号抵消”的路径：
 
-1. **秩–Frobenius 界对符号抵消 100% 失明（精确恒等式）**：对任意实对角向量 $d=(d_1,\dots,d_m)\in\mathbb R^m$，记 $D=\operatorname{diag}(\operatorname{sgn}(d_1),\dots,\operatorname{sgn}(d_m))$。对任意满足 $A_{ii}=d_i$ 的矩阵 $A\in\mathbb R^{m\times m}$，由核范数–Frobenius 不等式与 $\|D\|_{\mathrm{op}}\le 1$ 恒有：
-   $$\sum_{i=1}^m |d_i| = \operatorname{tr}(D A) \le \|A\|_* \le \sqrt{\operatorname{rank}(A)}\,\|A\|_F.$$
-   另一方面，取秩 1 矩阵 $A_{ij}=\operatorname{sgn}(d_i)\sqrt{|d_i d_j|}$ 精确满足 $A_{ii}=d_i$、$\operatorname{rank}(A)=1$ 且 $\|A\|_F=\sum_{i=1}^m|d_i|$！因此精确成立：
-   $$\inf_{A_{ii}=d_i} \sqrt{\operatorname{rank}(A)}\,\|A\|_F = \sum_{i=1}^m |d_i|.$$
-   推论：哪怕允许完全自由地设计非对角项甚至张量升幂 $A^{\otimes b}$（仍为 $(\sum|d_i|)^b$），只要两端可分别读出 $\Omega\bmod 2$，任何形如 $\sqrt{\operatorname{rank}(A)}\|A\|_F$ 的上界**在数学上永远无法优于绝对值之和 $\sum|d_i|$**，对奇偶符号抵消 100% 失明。
+1. **秩–Frobenius 界对符号抵消 100% 失明（精确恒等式）**：对任意实对角向量 $d=(d_1,\dots,d_m)\in\mathbb R^m$，记 $D=\mathrm{diag}(\mathrm{sgn}(d_1),\dots,\mathrm{sgn}(d_m))$。对任意满足 $A_{ii}=d_i$ 的矩阵 $A\in\mathbb R^{m\times m}$，由核范数–Frobenius 不等式与 $\|D\|_{\mathrm{op}}\le 1$ 恒有：
+   $$\sum_{i=1}^m |d_i| = \mathrm{tr}(D A) \le \|A\|_* \le \sqrt{\mathrm{rank}(A)}\,\|A\|_F.$$
+   另一方面，取秩 1 矩阵 $A_{ij}=\mathrm{sgn}(d_i)\sqrt{|d_i d_j|}$ 精确满足 $A_{ii}=d_i$、$\mathrm{rank}(A)=1$ 且 $\|A\|_F=\sum_{i=1}^m|d_i|$！因此精确成立：
+   $$\inf_{A_{ii}=d_i} \sqrt{\mathrm{rank}(A)}\,\|A\|_F = \sum_{i=1}^m |d_i|.$$
+   推论：哪怕允许完全自由地设计非对角项甚至张量升幂 $A^{\otimes b}$（仍为 $(\sum|d_i|)^b$），只要两端可分别读出 $\Omega\bmod 2$，任何形如 $\sqrt{\mathrm{rank}(A)}\|A\|_F$ 的上界**在数学上永远无法优于绝对值之和 $\sum|d_i|$**，对奇偶符号抵消 100% 失明。
 2. **二进剪切平均的等距不变性**：在固定加性关系（如 $m+n=N$ 或 $n+2$）下，均匀剪切变换平均满足 $\mathbb E_M\langle A^M, B^M\rangle = \langle A, B\rangle + s\sum_v\sum_{g\ne h}\overline A_{vg}\overline B_{vh}$；去均值后算子范数恒为 $1$（等距映射），Cauchy–Schwarz 仍全额支付原对角线。
 3. **Ramanujan 升模矩阵全信号离对角**：对双粗糙支撑构造的升模矩阵 $(w_q w_r\sum A K_q K_r)=C_A w w^\top$，几乎全部主信号落在非对角位置，剔除对角不能缩减核心余项。
 

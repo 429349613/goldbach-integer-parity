@@ -70,3 +70,38 @@
 数值检验覆盖指定的恒等式、有限构造和样本。渐近结论与条件推导见各篇证明，不能仅由脚本通过推出。这些专题没有给出整数二元哥德巴赫猜想的证明。
 
 全部 `20261225-nap-*` 专题的 Lean 4.36.0 独立伴随形式化包（11 模块、422 条公开定理）见 [独立 Lean 包说明](../lean/nap/README.md)。
+
+## 本批次整合专题（2026-12-27）
+
+以下条目均保留原专题的假设、有限证书和作者署名。编号是本地整合后的账本编号。
+
+- SV-92：[20261226-mars102574-max-双边Vaughan破十三分之七至十一分之六与预分解CoreI](./20261226-mars102574-max-双边Vaughan破十三分之七至十一分之六与预分解CoreI/README.md)，专题脚本见同目录 verify.py。
+- SV-93：[20261226-mars102574-max-W25五全局最优与多分带钳夹及显式B6上筛常数](./20261226-mars102574-max-W25五全局最优与多分带钳夹及显式B6上筛常数/README.md)，专题脚本见同目录 verify.py。
+- SV-94：[20261226-mars102574-max-IP40非线性相变与高导子谱聚集及短窗平方对数阈值](./20261226-mars102574-max-IP40非线性相变与高导子谱聚集及短窗平方对数阈值/README.md)，专题脚本见同目录 verify.py。
+- SV-95：[20261226-mars102574-max-双向尖点对Kuznetsov破CoreI十成与十一分之六七引擎障碍](./20261226-mars102574-max-双向尖点对Kuznetsov破CoreI十成与十一分之六七引擎障碍/README.md)，专题脚本见同目录 verify.py。
+- SV-96：[20261226-mars102574-max-大筛色散猛降B6常数与二维Buchstab曲率及八分之三协因子](./20261226-mars102574-max-大筛色散猛降B6常数与二维Buchstab曲率及八分之三协因子/README.md)，专题脚本见同目录 verify.py。
+- SV-97：[20261226-mars102574-max-短除数布尔格Chebyshev障碍与对数密度闭合及V9奇偶定位](./20261226-mars102574-max-短除数布尔格Chebyshev障碍与对数密度闭合及V9奇偶定位/README.md)，专题脚本见同目录 verify.py。
+- SV-98：[20261226-mars102574-max-V9超半分布与CoreI全K锐度及ASDA四象限奇偶分解](./20261226-mars102574-max-V9超半分布与CoreI全K锐度及ASDA四象限奇偶分解/README.md)，专题脚本见同目录 verify.py。
+- SV-99：[20261226-mars102574-max-跨机制B6减半与一致GL2协因子破八分之三及全阶本原圈](./20261226-mars102574-max-跨机制B6减半与一致GL2协因子破八分之三及全阶本原圈/README.md)，专题脚本见同目录 verify.py。
+- SV-100：[20261226-mars102574-max-短窗对关联与带号短除数三分之一天花板及多元查表坍塌](./20261226-mars102574-max-短窗对关联与带号短除数三分之一天花板及多元查表坍塌/README.md)，专题脚本见同目录 verify.py。
+- SV-101：[20261227-mars102574-max-单侧lambda锥连续最优钳夹与高导子暗物质推至导子一](./20261227-mars102574-max-单侧lambda锥连续最优钳夹与高导子暗物质推至导子一/README.md)，专题脚本见同目录 verify.py。
+- SV-102：[20261227-mars102574-max-零KS尖点对相图与无素数进位净空及互素阶乘梳最小度数](./20261227-mars102574-max-零KS尖点对相图与无素数进位净空及互素阶乘梳最小度数/README.md)，专题脚本见同目录 verify.py。
+- SV-103：[20261227-mars102574-max-带号短除数谱隙收口与一致GL2协因子及同L族完备分类](./20261227-mars102574-max-带号短除数谱隙收口与一致GL2协因子及同L族完备分类/README.md)，专题脚本见同目录 verify.py。
+- SV-104：[20261227-nap-已证GRH破二分之三与超GRH指数裂隙收紧](./20261227-nap-已证GRH破二分之三与超GRH指数裂隙收紧/README.md)，专题脚本见同目录 verify.py。
+- SV-105：[20261227-nap-超立方体Delsarte分类与二维零求积下界及破一三上界](./20261227-nap-超立方体Delsarte分类与二维零求积下界及破一三上界/README.md)，专题脚本见同目录 verify.py。
+- SV-106：[20261227-nap-非加性无孪生权与BV相变及进位深度一级悬崖](./20261227-nap-非加性无孪生权与BV相变及进位深度一级悬崖/README.md)，专题脚本见同目录 verify.py。
+- SV-107：[20261227-nap-固定N二阶SDP壁垒与Wasserstein三分及彗星半高斯](./20261227-nap-固定N二阶SDP壁垒与Wasserstein三分及彗星半高斯/README.md)，专题脚本见同目录 verify.py。
+- SV-108：[20261227-nap-全维PDkappa相变曲线与MachineC全相图及半Dickman更新](./20261227-nap-全维PDkappa相变曲线与MachineC全相图及半Dickman更新/README.md)，专题脚本见同目录 verify.py。
+- SV-109：[20261227-nap-Harman二类相变区间收紧与超经典三折叶对偶](./20261227-nap-Harman二类相变区间收紧与超经典三折叶对偶/README.md)，专题脚本见同目录 verify.py。
+- SV-110：[20261226-nap-超GRH奇偶裂隙双侧突破与Putinar层次](./20261226-nap-超GRH奇偶裂隙双侧突破与Putinar层次/README.md)，专题脚本见同目录 verify.py。
+- SV-111：[20261226-nap-双边Vaughan零KS十六比二十九与解析包络极限](./20261226-nap-双边Vaughan零KS十六比二十九与解析包络极限/README.md)，专题脚本见同目录 verify.py。
+- SV-112：[20261226-nap-Hooley与Harman二型相界及VaughanL1裂隙](./20261226-nap-Hooley与Harman二型相界及VaughanL1裂隙/README.md)，专题脚本见同目录 verify.py。
+- SV-113：[20261226-nap-光滑粗糙PD1精确相面与陈氏小短近素相图](./20261226-nap-光滑粗糙PD1精确相面与陈氏小短近素相图/README.md)，专题脚本见同目录 verify.py。
+- SV-114：[20261226-nap-高维PDkappa与Linnik半维守恒及超立方体相律](./20261226-nap-高维PDkappa与Linnik半维守恒及超立方体相律/README.md)，专题脚本见同目录 verify.py。
+- SV-115：[20261226-nap-后GRH林尼克K6与机器C地板及华林PS哥猜](./20261226-nap-后GRH林尼克K6与机器C地板及华林PS哥猜/README.md)，专题脚本见同目录 verify.py。
+- SV-116：[20261226-nap-哥猜彗星半泊松方差与TV跃变及连续Bombieri](./20261226-nap-哥猜彗星半泊松方差与TV跃变及连续Bombieri/README.md)，专题脚本见同目录 verify.py。
+- SV-117：[20261226-nap-代数数字结构桥梁与孪生哥猜双向分离](./20261226-nap-代数数字结构桥梁与孪生哥猜双向分离/README.md)，专题脚本见同目录 verify.py。
+- SV-118：[20261226-nap-后2026七猜想总矩阵与自守对称幂数值证据](./20261226-nap-后2026七猜想总矩阵与自守对称幂数值证据/README.md)，专题脚本见同目录 verify.py。
+- SV-119：[20261226-lXiaoSel1-纯已发表一般偶数破170与超粗糙02946及中央陈氏](./20261226-lXiaoSel1-纯已发表一般偶数破170与超粗糙02946及中央陈氏/README.md)，专题脚本见同目录 verify.py。
+- SV-120：[20261226-lXiaoSel1-零GRH合数8355与零GL2超7625及二对偶RI闭环](./20261226-lXiaoSel1-零GRH合数8355与零GL2超7625及二对偶RI闭环/README.md)，专题脚本见同目录 verify.py。
+- SV-121：[20261226-lXiaoSel1-连续Volterra15222与SV79短区间及Z2O缝隙](./20261226-lXiaoSel1-连续Volterra15222与SV79短区间及Z2O缝隙/README.md)，专题脚本见同目录 verify.py。

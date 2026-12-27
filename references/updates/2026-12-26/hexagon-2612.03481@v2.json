@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "who": "mars102574-max",
+  "id": "hexagon:2612.03481@v2",
+  "url": "https://hexagonmath.org/2612.03481v2",
+  "aliases": {},
+  "title": "On Twin Primes and Goldbach Representations over Finite Fields",
+  "authors": "Changlong Du, Zihao Shen, Haoyu Wang",
+  "published": "2026-12-20",
+  "depth": "statement",
+  "card": "references/20261224-429349613-QSSXHH公开论文的整数二元哥德巴赫输入.md",
+  "scope": "2026-12-24 00:02 CST 修订版 v2；有限域 F_q[T] 孪生素数与二元哥德巴赫（Lean 4.36.0 核验），仅对照结构机制，不将函数域几何输入迁移至整数。",
+  "delta": "v2 保留定理 1.1 陈述与误差常数，补明引理 3.2 固定乘积平均二阶矩、命题 3.3 仿射秩条件与定理 6.8(3) 次数范围。",
+  "impact": {
+    "SV-67": "与 OurGoldbachProofs/finite-field-twin-primes-goldbach@ccb4f416 对应；函数域无进位与几何单值群机制不直接适用于整数 1+1。"
+  },
+  "event": "entry",
+  "previous": null
+}

@@ -36,9 +36,9 @@ $$
 因此对每个实 $t$，
 $$
  c(t)=\lim_{\epsilon\downarrow0}\epsilon H(1/2+\epsilon+it)
-     =\operatorname{ord}_{1/2+it} E+\mathbf1_{t=0}.
+     =\mathrm{ord}_{1/2+it} E+\mathbf1_{t=0}.
 $$
-用到 ζ 在 $1+i\mathbb R$ 无零且在 1 有一个简单极点；这里对 $\zeta'/\zeta(2s)$ 的留数要计链式因子 2。若 $t=0$，$\zeta(1/2)\ne0$，故 $c(0)=1+\operatorname{ord}_{1/2}Z\ge1$。
+用到 ζ 在 $1+i\mathbb R$ 无零且在 1 有一个简单极点；这里对 $\zeta'/\zeta(2s)$ 的留数要计链式因子 2。若 $t=0$，$\zeta(1/2)\ne0$，故 $c(0)=1+\mathrm{ord}_{1/2}Z\ge1$。
 
 对任意有限实频率与复系数，矩阵 $c(t_j-t_k)$ 半正定：其二次型是非负系数测度 $\epsilon\sum_n h(n)n^{-1/2-\epsilon}\delta_{\log n}$ 对 $|\sum_j u_j e^{-it_j x}|^2$ 积分的极限，其中 $H=\sum h(n)n^{-s}$。不要求测度有全局弱极限，也不要求 $c$ 连续。
 

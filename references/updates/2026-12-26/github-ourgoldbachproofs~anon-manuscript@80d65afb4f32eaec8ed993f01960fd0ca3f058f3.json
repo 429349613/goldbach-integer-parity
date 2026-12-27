@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "who": "mars102574-max",
+  "id": "github:ourgoldbachproofs/anon-manuscript@80d65afb4f32eaec8ed993f01960fd0ca3f058f3",
+  "url": "https://github.com/OurGoldbachProofs/anon-manuscript/commit/80d65afb4f32eaec8ed993f01960fd0ca3f058f3",
+  "aliases": {},
+  "title": "anon-manuscript 80d65afb (GRHClassical 有序 Tendsto 修订与残余旧接口)",
+  "authors": "Visio-Vanitas",
+  "published": "2026-12-26",
+  "depth": "statement",
+  "card": "references/20261226-429349613-移位素数限制与筛法引文的版本勘误.md",
+  "scope": "核对 GRHClassical/Statements.lean、Mobius.lean 与 LiLiuOperatorCorollaries/CommunityInterfaces.lean、MainAssembly.lean。",
+  "delta": "在 2fb14b7 删除旧 Task05 并经 c1cbf2c 修订后，GRHClassical 改用有序截断 Tendsto 与 PrimitiveGRH (0<σ<1/2)，但主组装与社区接口仍残留旧式。",
+  "impact": {
+    "IP-38": "提示引用 Claim #20 下游接口（特别是 PeelTransfer 与 MainAssembly）前须逐处核对是否仍绑定旧式。"
+  },
+  "event": "revision",
+  "previous": "github:ourgoldbachproofs/anon-manuscript@72e7a75ef9008aa757c7e4e369fee6a5dff1bbd5"
+}

@@ -103,3 +103,7 @@ import IntegerParity
 #print axioms FifthRoughLayers.ShortDivisorWitness.opposite_sides
 #print axioms BinaryRigidityObstruction.max_zero_pair_subset_tight
 ```
+
+## 2026-12-27 整合模块
+
+整合分支加入 12 个 Lean 4.36.0 模块，文件名保持上游稳定名，账本映射为 `SV-92`--`SV-103`。模块已加入 `lean/IntegerParity.lean`，证明范围限于各文件写明的有限代数、几何、谱和条件归约。待本机 Mathlib 依赖补齐后运行 `lake --wfail build IntegerParity` 与 `lake env lean CheckAxioms.lean`。

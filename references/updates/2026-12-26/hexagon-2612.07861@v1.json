@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "who": "mars102574-max",
+  "id": "hexagon:2612.07861@v1",
+  "url": "https://hexagonmath.org/2612.07861v1",
+  "aliases": {},
+  "title": "Inverse Residue Symmetry and Dense Poisson Frequencies in the Binary Goldbach Problem",
+  "authors": "Muhamad Wakid",
+  "published": "2026-12-25",
+  "depth": "statement",
+  "card": "references/20261226-429349613-移位素数限制与筛法引文的版本勘误.md",
+  "scope": "核对第 12 页定理 7.2 与第 19 页定理 11.1；AI 生成未审预印本，固定偶数 N，区分完整半圆量与排除半素数和指定三因子配对后的受限集合。",
+  "delta": "建立反剩余对称与短弧一致估计（GRH 下延至 0<h<1/3），但完整半圆门槛 0.165 与受限集合未证条件 L(3/10)<=0.163 均未闭合且不可互换。",
+  "impact": {
+    "SV-66": "作为 2612.07831v1 姐妹稿，密集带带号总贡献仍未定且作者给出特征反例说明仅靠范数与支撑界不足以抵消，不破固定 N 奇偶。"
+  },
+  "event": "entry",
+  "previous": null
+}

@@ -1,5 +1,6 @@
 """Independent finite replay. Run with Python 3.14 -I -B. No external data."""
 from cmath import exp
+import gc
 from collections import Counter
 from fractions import Fraction as Q
 from math import fsum, gcd, isqrt, log, prod, sqrt
@@ -387,6 +388,7 @@ def main():
         crt(n, I, V, P)
         local(n)
         boxes(n, I)
+        gc.collect()
     print("Fourier and exponent checks")
     require(fourier(6) == fourier(12) and fourier(30) == fourier(60), "prime powers")
     for a in (210, 2310):

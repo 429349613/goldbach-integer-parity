@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "who": "mars102574-max",
+  "id": "zenodo:25631809@record",
+  "url": "https://zenodo.org/records/25631809",
+  "aliases": {},
+  "title": "From Almost All to All but Finitely Many: Barriers and a Spectral Reduction for Restricted Goldbach Sums",
+  "authors": "Ibar Federico Anderson",
+  "published": "2026-12-25",
+  "depth": "reproduced",
+  "card": "references/20261226-429349613-移位素数限制与筛法引文的版本勘误.md",
+  "scope": "核对第 2 页式 (1)-(2) 与第 7 页定理 6.2；受限同余 p_1 ≡ a (mod q) 的哥德巴赫例外集，取全体偶数而未排除 (N-a,q)>1。",
+  "delta": "显式无穷反例族 (a,q)=(1,3)、N=30k+28 给出至少 X/30+O(1) 个例外，直接否定按原定义的次线性例外集结论。",
+  "impact": {
+    "IP-14": "记录受限哥德巴赫例外集漏排 (N-a,q)>1 同余障碍的显式反例，不构成可用证明输入。"
+  },
+  "event": "entry",
+  "previous": null
+}

@@ -12,7 +12,7 @@
 
 ### 1.1 B4、B7 与 AFE
 
-B4 用 $\Gamma_0(r_0)$ 的尖点对 $(\infty,0)$，其中 $r_0=\operatorname{lcm}(v_1,v_2)$。B7 用 $\Gamma_0(r_0s_0)$ 的 $(\infty,1/s_0)$。下面记下原方案及尚需核对的步骤。
+B4 用 $\Gamma_0(r_0)$ 的尖点对 $(\infty,0)$，其中 $r_0=\mathrm{lcm}(v_1,v_2)$。B7 用 $\Gamma_0(r_0s_0)$ 的 $(\infty,1/s_0)$。下面记下原方案及尚需核对的步骤。
 
 1. $X_{k,m}=4\pi\sqrt{kmN}/(b\sqrt{r_0})$ 耦合 $k,b$。方案先对固定 $(k,m)$ 施 Kuznetsov，令 $y=b/B$，在 $\Re w=\Re s_2=1/3$ 对同号 Bessel 核作联合 Mellin–Barnes 展开，再把 $k$ 聚合成 $L(1/2+it,\overline{u_j})$。Maass AFE 所用长度为 $d^{1/2}N^\varepsilon$。两组单核积分差在默认网格上约为 $1.68\times10^{-10}$ 和 $7.87\times10^{-10}$，脚本对每组实际检查 $<10^{-8}$。这两点没有验证无限和交换、例外谱一致性或扭曲导子。
 2. 原估计需先以 Hecke 平方、Minkowski 与 Deshouillers–Iwaniec (1982) 定理 2 控制四阶矩，再用纯 Maass 逆 Kuznetsov–Weil 取得 $\sum_{|\kappa_f|\ll1}|\nu_f^{(d)}(N_r)|^2\ll (dN_r)^\varepsilon(1+N_r^{1/2}/d)$。系数、尖点归一化和旧层展开须与 [SV-76](../20261225-429349613-B22双TypeII无条件突破233比192与双门谱循环封堵/README.md) 的输入一致。不能由单核数值试验推出此均方界。

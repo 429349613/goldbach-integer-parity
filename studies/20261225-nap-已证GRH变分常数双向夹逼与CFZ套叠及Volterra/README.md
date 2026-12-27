@@ -71,7 +71,7 @@ $$
 
 先合并 $L_0+(p-2)L_1$，再用 $\varphi^*(p^b)=(p-1)^2p^{b-2}$ 对 $b\ge2$ 逐项消去，得 $\sum_{b=0}^a\varphi^*(p^b)L_b=\varphi(p^a)\frac p{p-1}\frac{x^a}{1-x}$。此式也含 $p=2$。乘开后去掉 $d=1$，即得上式。
 
-非绝对收敛处需用延拓。事实上 $F_N=\zeta(s)\zeta(1+s)A_N(s)\prod_{p^a\parallel N}[\frac p{p-1}p^{-as}(1-p^{-1-s})]$，其中 $A_N$ 在 $\Re s>-1/2$ 局部一致绝对收敛。故 $\operatorname{Res}_{s=0}F_N=\zeta(0)=-1/2$。例如 $\alpha=\beta=1/4$ 时，$F_1$ 的原级数仅看偶数项就发散。
+非绝对收敛处需用延拓。事实上 $F_N=\zeta(s)\zeta(1+s)A_N(s)\prod_{p^a\parallel N}[\frac p{p-1}p^{-as}(1-p^{-1-s})]$，其中 $A_N$ 在 $\Re s>-1/2$ 局部一致绝对收敛。故 $\mathrm{Res}_{s=0}F_N=\zeta(0)=-1/2$。例如 $\alpha=\beta=1/4$ 时，$F_1$ 的原级数仅看偶数项就发散。
 
 ### 1.2 围道、零点和替身的证据范围
 

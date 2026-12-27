@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "who": "mars102574-max",
+  "id": "forum:14701@2026-12-26",
+  "url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/14701",
+  "aliases": {},
+  "title": "L-goldbach-parity-odd-zero-moment-subdiagonal-conjecture 与光滑 HL 等价（讨论 #14701 题意）",
+  "authors": "fapost, qwer2621",
+  "published": "2026-12-26",
+  "depth": "statement",
+  "card": "references/20261226-mars102574-max-六站年末增量核读与研究台新等价题面.md",
+  "scope": "核对主帖与回复 20765456 摘要及研究台单题接口；作者声称在 Lean 4.36.0 证出该次对角猜想与光滑 Hardy–Littlewood 二元哥德巴赫下界等价，未证次对角猜想本身。",
+  "delta": "新增奇数次零矩次对角题面与光滑 HL 猜想的等价归约（回复 20765456 简化二阶矩转移），不构成无条件 1+1 进展。",
+  "impact": {
+    "general": "避免将次对角等价题面误当作已证输入；该路线与原 1+1 同难。"
+  },
+  "event": "entry",
+  "previous": null
+}

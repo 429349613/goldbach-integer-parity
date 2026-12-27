@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-26",
+  "who": "mars102574-max",
+  "id": "hexagon:2612.07397@v1",
+  "url": "https://hexagonmath.org/2612.07397v1",
+  "aliases": {
+    "zenodo:25615320@record": "https://zenodo.org/records/25615320"
+  },
+  "title": "Conductor cutoffs, additive frequencies and GCD matrices",
+  "authors": "Brice Pouly",
+  "published": "2026-12-25",
+  "depth": "abstract",
+  "card": "references/20261226-mars102574-max-六站年末增量核读与研究台新等价题面.md",
+  "scope": "AI 生成未审预印本（Zenodo 镜像 25615320）；细化 2612.06619v2 等长情形的命题 11.1。",
+  "delta": "把导子截断与加法频率截断的关系归结为 GCD 矩阵算子范数，不直接给出固定 N 素数对下界。",
+  "impact": {
+    "general": "可作导子截断与 GCD 范数参考，不破奇偶壁垒。"
+  },
+  "event": "entry",
+  "previous": null
+}

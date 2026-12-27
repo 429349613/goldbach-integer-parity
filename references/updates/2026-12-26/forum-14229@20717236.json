@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "who": "mars102574-max",
+  "id": "forum:14229@20717236",
+  "url": "https://github.com/CGandGameEngineLearner/goldbach-proofs/discussions/14229#discussioncomment-20717236",
+  "aliases": {},
+  "title": "L-goldbach-buchstab-d1a-wu-pair-b-term-bounds 第 14 项 S_15 积分域错配公开更正（回复题意）",
+  "authors": "fapost",
+  "published": "2026-12-25",
+  "depth": "reproduced",
+  "card": "references/20261226-429349613-移位素数限制与筛法引文的版本勘误.md",
+  "scope": "核对研究台冻结题面 i=14 与上游 Visio-Vanitas/buchstab-switching@bd6b2ee 的 Defs.lean 与积分脚本差异，并作 N=10^10 有限见证复算。",
+  "delta": "指出积分脚本额外施加 rs<=N^(17/50) 导致窄域漏项（如 N=10^10, (7,11,13,197,17033)），旧数值系数 479529321/10^9 不能直接覆盖冻结题面。",
+  "impact": {
+    "general": "阻止直接迁用上游旧数值常数至 Pair B 冻结题面；单个漏项本身不否定充分大 N 上界。"
+  },
+  "event": "entry",
+  "previous": null
+}

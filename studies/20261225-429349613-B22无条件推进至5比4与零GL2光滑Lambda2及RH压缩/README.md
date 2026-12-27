@@ -49,7 +49,7 @@ $$
 2. **Poisson 与层数。** 在上述互素支，$a u_1^*-a'(u_1^*)'=(m_0/s)q$，$|m_0|\ll U_1/H$。先取 $v_1$ 的 Poisson 和，再在 $q$ 上按 CRT 提取固定类相位。完整和为 $S(m',kN\overline{u_1''};a u_1)$。专题脚本使用 $(s,d^*,\delta',u_1'')=(4,3,5,7)$ 检验一组高斯权，比较容差 $10^{-10}$。这不验证一般尖点的谱估计。对 $Q_{\rm eff}\asymp U_1^2/(s d^*)$、$M'_{\rm eff}=M'/(d^*\delta')$ 且归一化 $X_{\rm eff}=1$ 的预算，两类系数的求和分别为 $\zeta(3)\zeta(5/2)$ 和 $\zeta(5/2)^2<1.80$，无须把 $t$ 算成一次额外损失。
 3. **密度与旧形式。** 写 $g_q=(q,N)$，$\widetilde q=q/g_q$，$\widetilde N=N/g_q$。对 $v\equiv1\bmod\widetilde q$ 且 $(v,q)=1$，容斥密度为 $\sum_{e\mid g_q,\ (e,\widetilde q)=1}\mu(e)/(e\widetilde q)$。去掉互素条件，在指定的 240 组中错 71 组。$g_q=g_{q,a}g_{q,u}g_{q,v}$ 的分拆数至多 $\tau_3(g_q)$。再展开 $\mathbf1_{(\widetilde q,\widetilde N)=1}=\sum_{c\mid\widetilde N,\ c\mid\widetilde q}\mu(c)$ 和 $\mathbf1_{(\widetilde a,c)=1}=\sum_{r\mid c,\ r\mid\widetilde a}\mu(r)$。在层 $reQ$、长 $ceM'$ 的模型中，两项系数分别是 $g_q^{-1/2}e^{1/4}r^{-1/4}\le g_q^{-1/4}$ 和 $g_q^{-3/4}e^{-1/4}c^{-1/4}r^{-3/4}$。固定 $(u_1,u_1')$ 的旧形式对角 $L_2$ 峰为 $-1/2+3/4=+1/4$，必须实际取得外层 $u_1'$ 的 $L_2^{-1}$ 收缩后才是 $-3/4$。
 4. **解耦与 Hecke 平方。** 目标是在 $y=AU_1/(a u_1)$ 上用固定光滑窗做 Fourier 反演，再以 Mellin 反演分开 $(a,k,m')$ 及 $X_{m',k}$，保留 $m',k$ 的四种符号与零频。对 $|c_i|\le1$、$i\le M'$，Hecke 平方的粗上界遍历**全部** $d\mid(i,j)$。令 $i=dr_1,j=dr_2,r_1r_2=m$，则 $d\le M'/\max(r_1,r_2)\le M'/\sqrt m$。因此 $|c_m^{(2)}|\le 2M'\tau(m)/\sqrt m$，配合 $\sum_{m\le(M')^2}\tau(m)^2/m\ll\log^4(2M')$ 给出平方范数上界。只取 $d=(i,j)$ 会漏项。该粗计数不能替代坏素数处的 Hecke 关系、$(k_{\rm cop},N_{\rm cop})$ 提取、$e_{2,N}\le N^{2\eta}$ 的限制及旧形式 Gram 逆的分析。
-5. **谱输入。** 使用 SV-76 的 `Lemma S1` 时保留 $(N,Q)=1$。小参数围道移至 $\operatorname{Im}r=-1$ 仅给 $O(x^2)$，要 $O(x^3)$ 须移至 $-2$ 并处理越过的 $-3i/2$ 留数。若这些层的估计均可用，且 $(2,4,4)$ Hölder 中 $\nu_f(1)$ 的归一化一致，则 Maass 项除以 $N/(HU_1)$ 后使用的预算为
+5. **谱输入。** 使用 SV-76 的 `Lemma S1` 时保留 $(N,Q)=1$。小参数围道移至 $\mathrm{Im}r=-1$ 仅给 $O(x^2)$，要 $O(x^3)$ 须移至 $-2$ 并处理越过的 $-3i/2$ 留数。若这些层的估计均可用，且 $(2,4,4)$ Hölder 中 $\nu_f(1)$ 的归一化一致，则 Maass 项除以 $N/(HU_1)$ 后使用的预算为
 $$
  \frac{U_1H}{N^{1/2}}\left(1+\frac{N^{1/4}}{U_1}\right)
  \left(\frac{U_1}{H}\right)^{3/2}
@@ -178,7 +178,7 @@ $$
 $$
 最后一步写 $d=ga,e=gb,(a,b)=1$，以 $\sum_{g,a,b\le Q}1/(gab)$ 控制。
 
-不带 $\lambda$ 的和由 (S) 及取整得 $N/G_1+O(Q^2)$。按根基 $r=\operatorname{rad}(n)$ 分组，$\sum_{\operatorname{rad}(n)=r}1/n=1/\varphi(r)$，故 $G_1\ge\sum_{n\le Q}1/n\ge\log Q$。在 $n\le Q$ 的素数上单独计费，在合数上用 $w^2\le b_-$，由 [Rosser–Schoenfeld 1962，第 69 页推论 1 式 (3.5)](https://denisevellachemla.eu/Rosser-Schoenfeld-1962.pdf#page=6) 对 $N\ge17$ 的下界 $\pi(N)>N/L$ 得
+不带 $\lambda$ 的和由 (S) 及取整得 $N/G_1+O(Q^2)$。按根基 $r=\mathrm{rad}(n)$ 分组，$\sum_{\mathrm{rad}(n)=r}1/n=1/\varphi(r)$，故 $G_1\ge\sum_{n\le Q}1/n\ge\log Q$。在 $n\le Q$ 的素数上单独计费，在合数上用 $w^2\le b_-$，由 [Rosser–Schoenfeld 1962，第 69 页推论 1 式 (3.5)](https://denisevellachemla.eu/Rosser-Schoenfeld-1962.pdf#page=6) 对 $N\ge17$ 的下界 $\pi(N)>N/L$ 得
 $$
  \begin{aligned}
  \sum_{n\le N}|w(n)-\mathbf1_{\mathbb P}(n)|^2

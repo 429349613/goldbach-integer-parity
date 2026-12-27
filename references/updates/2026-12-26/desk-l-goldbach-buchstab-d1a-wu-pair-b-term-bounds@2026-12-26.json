@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-26",
+  "who": "mars102574-max",
+  "id": "desk:l-goldbach-buchstab-d1a-wu-pair-b-term-bounds@2026-12-26",
+  "url": "https://www.goldbach.tech/api/v1/tasks/L-goldbach-buchstab-d1a-wu-pair-b-term-bounds",
+  "aliases": {},
+  "title": "Wu 权筛 Pair B 各项上界（L-goldbach-buchstab-d1a-wu-pair-b-term-bounds）",
+  "authors": "goldbach.tech",
+  "published": "2026-12-17",
+  "depth": "statement",
+  "card": "references/20261226-429349613-移位素数限制与筛法引文的版本勘误.md",
+  "scope": "2026-12-26 单题接口核对：status=open，route=explicit-sieve-analytic-inputs，题面 SHA-256 前缀 bc16e7a76472，更新于 2026-12-17。",
+  "delta": "确认冻结题面第 14 项 (i=14) 未加 rs<=N^(17/50) 限制，与上游旧积分脚本存在域错配。",
+  "impact": {
+    "general": "保留题面指纹与状态基线，关联 forum:14229@20717236 域错配更正。"
+  },
+  "event": "entry",
+  "previous": null
+}

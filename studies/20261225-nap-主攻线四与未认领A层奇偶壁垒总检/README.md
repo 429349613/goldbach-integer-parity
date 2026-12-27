@@ -54,7 +54,7 @@
 
 ## 四、套件 4：复围道、Buchstab–Ingham、Kloosterman 互反与 Harper GMC `[T]`/`[C]`/`[X]`
 
-- **Newman 围道。** $W_x(m)=\sum_{d\mid m,\ d\le x}\mu(d)$。令 $r=\operatorname{rad}(m)$，对 $m>1,x>0$，用无平方因子除数配对 $d\leftrightarrow r/d$ 得 $\lambda(m)W_x(m)=-\lambda(m/r)W_{(r/x)^-}(m)$，右端上限严格。省略修正仅对无平方因子 $m$ 保证成立。$40014$ 窗内 $m=26675=5^2\cdot11\cdot97$，$x=1$ 时旧式左右为 $1,0$。
+- **Newman 围道。** $W_x(m)=\sum_{d\mid m,\ d\le x}\mu(d)$。令 $r=\mathrm{rad}(m)$，对 $m>1,x>0$，用无平方因子除数配对 $d\leftrightarrow r/d$ 得 $\lambda(m)W_x(m)=-\lambda(m/r)W_{(r/x)^-}(m)$，右端上限严格。省略修正仅对无平方因子 $m$ 保证成立。$40014$ 窗内 $m=26675=5^2\cdot11\cdot97$，$x=1$ 时旧式左右为 $1,0$。
 - 按[原设想](../../notes/ideas/20261225-mars102574-max-固定反射除数级数纽曼围道与复零点带坍塌.md)取 $s=-1/L$。表中列为 $\widetilde Q_N(s)=Q_N(s)\mathfrak S(N)/E_N(s)$，$E_N(s)=H_N(s)/(s\zeta(1+s))$。$Q_N$ 分母为 $s\mathfrak S(N)|A_N|$，$S_\alpha$ 列相应改用其自身点数。令 $x=1+s$，在 $M=200004$ 截断，$\sum_{j\le M}j^{-x}-M^{1-x}/(1-x)$ 与再减 $M^{-x}$ 夹住 $\zeta(x)$。$H_N$ 尾因子为 $1-1/((p-1)(p^x-1))$，尾积亏量至多 $4M^{-x}/x$。浮点核算的归一因子约为 $.8254,.8676,.8495$。$40014$ 的 72 点绕数仅是采样。[独立整数证书](../../certificates/finite/rigidity/newman.py)证明三个目标的真源、翻转和 $S_\alpha$ 共九个**原始** $Q_N(z/L)$ 在闭盘 $|z|\le5$ 无零点。
 - **Buchstab–Ingham。** 数值核对 $u(\omega_{\rm odd}-\omega_{\rm even})=\rho(u-1)$ 与实根 $s_0\approx-0.3725074108$。Ingham 的 $w_-$ 列虽小仍为正。
 - **Kloosterman。** 实际素因子 $q,s<X/3$，两端都在中央开窗时，必为合数。若 $Q,S$ 只是分块左端，须再控制右端。活跃对为 $10,10,34$。实部真源 $9.03759,9.09397,30.41404$，`IP-21` 公式给 $-.35745,-1.49751,-.49211$。四个保留合数支撑的权在该带上相等。DFI97 与 Bettin–Chandee 输入能否覆盖所需全部参数仍待核对。

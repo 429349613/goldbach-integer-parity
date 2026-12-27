@@ -67,3 +67,7 @@ $$\bigl|U_1^{(q_\chi \le X)}(N)\bigr| \;\ll_\varepsilon\; N^{\frac{1+\theta_1(\g
 2. **互素素数阶乘梳对径余弦 = Kloosterman 互反**：取与 $N$ 互素的素数阶乘 $Q = \prod_{p\le\sqrt N,\, p\nmid N} p$（修补原未过滤梳在 $m=0$ 处被合数三角尖峰绕过的漏洞），在环面 $\mathbb R/Q\mathbb Z$ 互素梳 $\mathcal G_Q^{\star}$ 的精确 Poisson 展开中，每个频率 $D\mid Q$ 的对径余弦乘积严格满足代数恒等式：
    $$\prod_{p\mid D}\!\left(2(-1)^{m_p}\cos\frac{\pi m_p}{p}\right) \;=\; e\!\left(-\frac{sN}{2D}\right)\sum_{d_1 d_2 = D} e\!\left(\frac{sN\,\overline{d_1}^{(d_2)}}{d_2}\right),$$
    直接把环面梳与 `SV-89` / 模块 A 的 Kloosterman 互反统一起来（实测误差 `< 1e-13`）。但其过渡壳取消在翻号权 $\mu^2\otimes\mu^2$ 上同样成立（$\lambda$-盲视），非带限对偶仍被 [IP-41](../../obstructions/20261226-429349613-同L函数双生与连续非线性预测地板及过渡壳奇偶守恒壁垒.md) 过渡壳奇偶守恒律彻底锁死。
+
+## 勘误回链
+
+SV-100 的精确复算确认本专题旧版两处小峰记录应改读为 `359/512 < 1123/1600`（差 `9/12800`）与 `711/1024 < 491/704`（差 `35/11264`）。主结论和开放的高导子相位缺口不变，详见整合账本中的 `SV-101` 勘误记录。

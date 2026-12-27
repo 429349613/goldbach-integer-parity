@@ -69,3 +69,10 @@
 - 2026-12-26　429349613　[逐项勘误与有限证书](certificates/finite/README.md)覆盖 SV-75 至 90、IP-28 至 40，并订正 SV-70 舍入。[10 篇设想](notes/ideas/README.md)采纳 3 项有限工具、暂存 5 项、否决 2 项。[Lean 主包](lean/README.md)纳入反射、Vaughan、ASDA 和矩归约。逐偶数 1+1 未证。
 - 2026-12-26　429349613　核查 [OurGoldbachProofs 35 个公开仓](references/20261226-429349613-OurGoldbachProofs公开仓库整数资产与源码分级核查.md)，将 `anon-manuscript#20` 290 模块真实 `GRH*` 栈挂入[GRH 引用范围](references/20261212-429349613-RH与狄利克雷GRH的Lean定理及引用范围.md)，吸收 `NappuHidda` 整数引擎及 4 项端到端 Lean 仓，并隔离快迭代有理记账包。逐偶数 1+1 未证。
 - 2026-12-26　429349613　归档 Wave 26–27 过双敌对反审专题 [SV-91](studies/20261226-429349613-双边Vaughan零KS推至6比11与单侧lambda锥及高导子暗物质等价/README.md)（零 KS 6/11、单侧 λ-锥剥离 T₁₀、GL(1) GRH 等价压至 q_χ>N^(1123/1600)）与 [IP-41](obstructions/20261226-429349613-同L函数双生与连续非线性预测地板及过渡壳奇偶守恒壁垒.md)（(q,2q) 双生、Lock 13 结案、连续非线性 1/18、过渡壳 w_- 守恒），撤回 5 项 REJECT。w_- 与 1+1 未破。
+
+## 2026-12-27 整合审核
+- 基于 main@a1f9df0 建立 integrate/wave-queue-and-rough-surplus-20261227。独立复跑 PR#16/#18/#19 的 12 个专题脚本、PR#17 的 9 个专题脚本、PR#20 的 6 个专题脚本及谱检查，均退出码 0。12 个 Lean 模块静态审计无 sorry、admit、native_decide 或自定义公理声明。
+- PR#16/#18/#19 旧 SV-91--102 重编为 SV-92--103。PR#20 重编为 SV-104--109 与 IP-42。PR#17 重编为 SV-110--118 与 IP-43--47。PR#11--13 的净增登记为 SV-119--121，PR#14 的二维 Selberg 净增登记为 IP-48。
+- 公开 rough-surplus@1b92fb7c 与 goldbach-proofs@4a9ca228 核对为 37 项登记、34 个社区 SurplusAffine 模块和 joint、untwisted、twisted 三项缺口。有限复算通过，未把登记写成整数 1+1 证明。
+- PR#14 Windows 失败复现为既有半程除数权专题的 MemoryError，加入逐样本 gc.collect() 修补。研究主包 Lean 门禁仍需在依赖完整的环境中复跑，当前不宣称通过。
+- 门禁实测：verify.py --audit --fast 退出 0，30 个新增专题脚本与 7 个谱脚本逐一退出 0。Lean 4.36.0 在本机补建 Mathlib 后仍因项目 .lake 缺少分散的 .olean/.private 依赖退出 1，未观察到新增源码错误，CheckAxioms 因 IntegerParity.olean 缺失退出 1。

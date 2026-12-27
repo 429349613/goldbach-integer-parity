@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-26",
+  "who": "mars102574-max",
+  "site": "desk",
+  "outcome": "unavailable",
+  "query": "[window 7f1669d3410e487f 2026-12-24..2026-12-26] 北京时间 2026-12-26 18:45，经 gzip 接口核 /api/v1/desks/goldbach（84 路线，12-24 新增路线 power-of-two-goldbach）及 ledger/desk.json 全部 26 题（0 变动，最新更新 12-21）和 6 道讨论区单题（含 L-goldbach-parity-odd-zero-moment-subdiagonal-conjecture 与 L-goldbach-buchstab-d1a-wu-pair-b-term-bounds）；但 GET /api/v1/tasks 返回 HTTP 401 需贡献者鉴权，无法完整枚举全部公开新题。",
+  "hits": []
+}

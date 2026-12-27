@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-26",
+  "who": "mars102574-max",
+  "site": "zenodo",
+  "outcome": "found",
+  "query": "[window 1f44c391aa24acd5 2026-12-24..2026-12-26] 北京时间 2026-12-24 00:00 至 2026-12-26 18:50，Zenodo API 查 Goldbach、Liouville、Chowla、陈氏筛及布尔式 parity AND (sieve/Goldbach/Liouville)、Chen AND sieve 均翻过窗口起点，并复核全部 37 个已引记录及概念 DOI（20255521 维持 HTTP 410；concept 6784019 三次重传无数学增量）。裸词 parity 跨学科超 4.3 万条未全翻。",
+  "hits": [
+    "zenodo:25615320@record",
+    "zenodo:25615716@record",
+    "zenodo:25631809@record"
+  ]
+}
