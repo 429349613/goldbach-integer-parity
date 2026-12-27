@@ -76,3 +76,4 @@
 - 公开 rough-surplus@1b92fb7c 与 goldbach-proofs@4a9ca228 核对为 37 项登记、34 个社区 SurplusAffine 模块和 joint、untwisted、twisted 三项缺口。有限复算通过，未把登记写成整数 1+1 证明。
 - PR#14 Windows 失败复现为既有半程除数权专题的 MemoryError，加入逐样本 gc.collect() 修补。研究主包 Lean 门禁仍需在依赖完整的环境中复跑，当前不宣称通过。
 - 门禁实测：verify.py --audit --fast 退出 0，30 个新增专题脚本与 7 个谱脚本逐一退出 0。Lean 4.36.0 在本机补建 Mathlib 后仍因项目 .lake 缺少分散的 .olean/.private 依赖退出 1，未观察到新增源码错误，CheckAxioms 因 IntegerParity.olean 缺失退出 1。
+- 2026-12-27　429349613　归档 Wave 28 双反审成果 [SV-122](studies/20261227-429349613-粗补数仿射联合归约解剖与无标记简化及GL1顶导子坍缩/README.md)（无标记 $R_\mu>-1$ 简化、奇偶盲地板 $\ge 1$、$\mathrm{GL}(1)$-GRH 顶导子坍缩、全偶奇斜坡桥与 $3*_1 v$ 律，附社区备忘）与 [IP-49](obstructions/20261227-429349613-粗补数联合归约障碍与双敌对反审四项证伪壁垒.md)（`(O4)/(O6)` 陷阱及 4 项 `REJECT` 证伪）。1+1 与 $w_-$ 未破。

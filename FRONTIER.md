@@ -1,6 +1,6 @@
 # 整数二元哥德巴赫前沿作战图
 
-更新时间：2026-12-27。本分支基于 `main@a1f9df0`，整合账本为 403 条，覆盖 `SV-1` 至 `SV-121` 与 `IP-1` 至 `IP-48`。逐偶数整数二元哥德巴赫仍未证明，固定偶数的
+更新时间：2026-12-27。当前主线账本为 405 条，覆盖 `SV-1` 至 `SV-122` 与 `IP-1` 至 `IP-49`。逐偶数整数二元哥德巴赫仍未证明，固定偶数的
 \[
 w_- = 1-\lambda\ast\lambda
 \]
@@ -28,7 +28,7 @@ D/M=1-b_c+R_{\delta,\varepsilon}-[P,B_{>c}]
 \]
 `rough-surplus` 的 `statements/index.json` 有 37 项，其中 `joint`、`untwisted`、`twisted` 是唯一三项未解核心。社区仓 `CGandGameEngineLearner/goldbach-proofs@4a9ca2285ad9b1681081f4e91dcf9d821c609998` 当前有 34 个 `SurplusAffine*.lean` 顶层模块。树核查和 `notes/verify_joined_affine.py`、`verify_dense_angular.py` 的有限复算均通过，有限检查没有证明 (1115) 或整数 1+1。可复用的解析组件按 `LEAN-INDEX.md` 分为 marks/rows/thin-rows/split/trim，marked-log/hinge/real，tail/move，prime-BV/product-BV，unit/totient/marked-mean/zero-mode，phase/discrepancy，identity/transfer/endpoint，以及 optional 的 product、twist、signed-split、rectangle、untwisted、twisted 分支。
 
-本地 V9 线承接 `SV-98`，现已重编为 `SV-99`。零 GL₂、ASDA 四象限和短窗资料只给出可检验的估计、障碍和条件桥。下一步应把仿射联合归约的三个核心目标逐项接到 V9 的 (B>1/2) 区域，保留所有参数范围与有限性说明。
+本地 Wave 28 双敌对反审已对该归约完成解剖（[SV-122](studies/20261227-429349613-粗补数仿射联合归约解剖与无标记简化及GL1顶导子坍缩/README.md)、[IP-49](obstructions/20261227-429349613-粗补数联合归约障碍与双敌对反审四项证伪壁垒.md)）：① 无标记特化 $c_1\equiv 1$ 已无条件给出 $[P,P]=1+R_{\mu,\varepsilon}+O(\varepsilon^{0.01})+o_\varepsilon(1)$（仅证 $R_\mu>-1$ 即得 `1+1`）；② `OPTIONAL (O4)` 引入 $w_+$ 壁垒，`(O6)` 矩形 $T(0.4N,0.4N)$ 以 $-\Theta(L^2)$ 爆炸；③ `SV-93`/`SV-96` 大-$(a,b)$ 色散仅覆盖 `0.0184%`–`0.0307%` 二次权且对 $w_-$ 为 `0%`，无符号 $S_{a,b}$ 中心化同理；④ 形式化 $\mathrm{GL}(1)$-GRH 下经二次 $\mathcal{A}$-标记分解将 `100%` 缺口压至顶导子 $q_\chi > N\exp(-C\log N/\log\log N)$，但普遍奇偶盲地板 $\|E_0\|_2^2/M\ge 1$ 与 `ZL-35`/`IP-29`/`IP-41`/`IP-46` 共同封死 $L^2$、`1/L` 负二阶矩、Ratios、GUE 与 $N=2^k$ 偶奇对称路径。本地 V9 线承接 `SV-99`，相关社区避坑要点见[技术备忘](studies/20261227-429349613-粗补数仿射联合归约解剖与无标记简化及GL1顶导子坍缩/20261227-429349613-致粗补数社区技术备忘.md)。
 
 ### 主靶 2：顶导子暗物质与进位结构
 
@@ -48,7 +48,7 @@ N^{1-\delta}<q_\chi\le N
 
 ## 当前障碍和边界
 
-`IP-42` 至 `IP-47` 汇总纯单参数 \(3/2\) 墙、Harman 双侧区间、Sarnak/Hankel、Siegel/GUE、代数张量和进位悬崖。`IP-48` 是 PR#14 的二维 Selberg、Schatten-4 和八路五比四障碍净增卡。PR#14 的两张外部文献卡保留核读与空真漏洞定位，并注明与既有 `IP-38` 资料的重复范围。任何 `Tier I`、GRH、零 RH、零 GL₂ 或函数域模块都必须在标题和正文标出假设，不能写成无条件整数 1+1。
+`IP-42` 至 `IP-47` 汇总纯单参数 \(3/2\) 墙、Harman 双侧区间、Sarnak/Hankel、Siegel/GUE、代数张量和进位悬崖。`IP-48` 是 PR#14 的二维 Selberg、Schatten-4 和八路五比四障碍净增卡。`IP-49` 封存 Wave 28 对 `goldbach-rough-surplus` 的双反审障碍与 4 项 `REJECT`（素数阶乘 $\max(a,b)\le L^2$ 截断发散、奇 $q$ $O(1/L^2)$ 证伪、`Lock_Leg` $q=1$ 击穿、跨 $N$ Fejér 多对数带幻觉与相盲对角墙）。PR#14 的两张外部文献卡保留核读与空真漏洞定位，并注明与既有 `IP-38` 资料的重复范围。任何 `Tier I`、GRH、零 RH、零 GL₂ 或函数域模块都必须在标题和正文标出假设，不能写成无条件整数 1+1。
 
 ## 本批次重编与复算记录
 

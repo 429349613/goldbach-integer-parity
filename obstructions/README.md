@@ -56,3 +56,4 @@
 - IP-46：[新增壁垒卡](20261226-nap-Siegel零点悖论与FujiiGUE及双侧反常壁垒.md)，有限复算脚本按账本 refs 执行。
 - IP-47：[新增壁垒卡](20261226-nap-代数张量SL2Witt切片秩与广义维数奇偶壁垒.md)，有限复算脚本按账本 refs 执行。
 - IP-48：[新增壁垒卡](20261226-lXiaoSel1-二维Selberg32锁与Schatten4及八路五比四壁垒.md)，有限复算脚本按账本 refs 执行。
+- IP-49：[粗补数联合归约障碍与双敌对反审四项证伪壁垒](20261227-429349613-粗补数联合归约障碍与双敌对反审四项证伪壁垒.md) · [标准库复算](../tools/spectral/check_rough_surplus_joint_walls.py)
