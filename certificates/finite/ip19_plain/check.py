@@ -186,6 +186,7 @@ def verify(case, factor):
     assert len(labels) == 494
     print(f"N={n}: P={P}, composites={sum(classes.values())}, classes={len(keys)}")
     first_cutoff(n, P, classes, target)
+    runpy.run_path(str(HERE / "cutoff.py"))["audit"](n, P, classes)
     overlap(n, factor)
     singles, edges, bonus, cost = two_tails(n, target, factor)
     phi = P+sum(classes.values())-singles+edges
