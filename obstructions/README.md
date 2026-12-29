@@ -58,6 +58,7 @@
 - IP-48：[新增壁垒卡](20261226-lXiaoSel1-二维Selberg32锁与Schatten4及八路五比四壁垒.md)，有限复算脚本按账本 refs 执行。
 - IP-49：[粗补数联合归约障碍与双敌对反审四项证伪壁垒](20261227-429349613-粗补数联合归约障碍与双敌对反审四项证伪壁垒.md) · [标准库复算](../tools/spectral/check_rough_surplus_joint_walls.py)
 - IP-50：[第29至31轮第二圈跨范式禁行定理与六类永久壁垒](20261227-429349613-第29至31轮第二圈跨范式禁行定理与六类永久壁垒.md) · [标准库复算](../tools/spectral/check_wave29_31_second_ring_walls.py)
+- IP-51：[固定偶数行列式引擎的多项式移植、Hecke 对应与高斯相位](20261228-429349613-固定偶数行列式引擎多项式移植与Hecke流形及高斯相位壁垒.md) · [标准库复算](../tools/spectral/check_engine5_poly_and_hecke_walls.py)
 
 ### 独立审签新增壁垒卡（2026-12-27，lXiaoSel1，待总账统一编号）
 
