@@ -1,4 +1,5 @@
 """Two Boolean IP-19 interval trades. Exact, offline, no search or solver."""
+from bisect import bisect_right
 from collections import Counter
 from fractions import Fraction
 from itertools import combinations
@@ -29,6 +30,68 @@ def factor(m, primes):
     if m > 1:
         out.append(m)
     return tuple(out)
+
+
+def is_prime(x, primes):
+    if x < 2:
+        return False
+    for p in primes:
+        if p*p > x:
+            return True
+        if x % p == 0:
+            return False
+    return True
+
+
+def full_shape(n):
+    D = isqrt(n)
+    primes = primes_to(D)
+    pool = [p for p in primes if p**5 > n]
+    top = (3*n-1)//4
+    counts = Counter()
+    for i, a in enumerate(pool):
+        if a**4 > top:
+            break
+        for j in range(i+1, len(pool)):
+            b = pool[j]
+            if a*b**3 > top:
+                break
+            for index in range(j+1, len(pool)):
+                c = pool[index]
+                abc = a*b*c
+                if abc*c > top:
+                    break
+                # Each fourth prime is < n^(2/5), hence included in pool.
+                left = bisect_right(pool, n//(4*abc), lo=index+1)
+                right = bisect_right(pool, top//abc, lo=left)
+                for d in pool[left:right]:
+                    if not is_prime(n-abc*d, primes):
+                        continue
+                    splits = [(a*b, c*d), (a*c, b*d), (a*d, b*c)]
+                    s = sum(4*D*min(u, v) <= n for u, v in splits)
+                    z = sum(max(u, v) <= D for u, v in splits)
+                    assert s+z <= 3
+                    assert s >= 1 or d < 12*a
+                    assert s >= 2 or (b < 12*a and d < 12*c)
+                    assert s == 3 or (4*D*b*c > n and b*c < 3*D)
+                    for k in range(1, 4):
+                        assert 3*(3-z-s) <= (3-k)*(3+z) + 3*max(k-s, 0) - (6-k)*z
+                    counts[s, z] += 1
+    return counts
+
+
+def check_scale(n, expected, k):
+    """Enumerate every admissible four-prime product, with no chosen-subset filter."""
+    hist = full_shape(n)
+    Q = sum(hist.values())
+    h = sum(s*w for (s, z), w in hist.items())
+    Z = sum(z*w for (s, z), w in hist.items())
+    U = 3*Q-h-Z
+    costs = tuple(sum(max(j-s, 0)*w for (s, z), w in hist.items()) for j in (1, 2, 3))
+    assert (Q, h, Z, U, *costs, hist[0, 0]) == expected
+    assert costs[2] == U+Z
+    assert hist[0, 0] >= 2*k and hist[0, 3] >= k
+    print(f"N={n} full four-factor layer Q={Q} h={h} Z={Z} U={U} costs={costs} s=z=0 count={hist[0, 0]}")
 
 
 def measure(n, D, primes, points):
@@ -81,6 +144,11 @@ def measure(n, D, primes, points):
     assert counts["J"] == I + 3*counts[1]
     assert 2*E == 6*counts[4] + counts["2Z"]
     assert G == counts["J"] + counts["2Z"]
+    h = sum(C[d]-O[d] for d in pairs if 4*D*d <= n)
+    U = 3*counts[4]-counts["2Z"]//2-h
+    assert counts["2Z"] % 2 == 0 and U >= 0
+    assert G-I-E+h+U == 3*counts[1]
+    counts["U"] = U
     assert G-I-2*E == 3*counts[1] - 6*counts[4]
     assert G-counts["B"]-2*I == 6*counts[1]
     assert G-I-E <= 3*counts[1] <= G-I
@@ -121,6 +189,7 @@ def check(case, expected):
     assert invariants == other == (0, 6*k, 6*k)
     assert a[1] == 2*k and b[1] == 0
     assert (a[4], b[4]) == (2*k, k)
+    assert (a["U"], b["U"]) == (6*k, 0)
     assert (a["B"], b["B"]) == (-6*k, 6*k)
     assert all(c["F0"] == c["F1"] == 0 for c in (a, b))
     assert k == len(case["cycle"])
@@ -156,4 +225,6 @@ if __name__ == "__main__":
     expected = [(130, 3, (2, 3, 5, 7, 11, 13, 17, 19, 23)), (185, 4, (2, 227603483))]
     for case, params in zip(cases, expected, strict=True):
         check(case, params)
-    print("PASS: selected subsets only. No asymptotic conclusion.")
+    check_scale(223092870, (12397, 5628, 11886, 19677, 7687, 19354, 31563, 2312), 3)
+    check_scale(455206966, (4723, 2281, 4484, 7404, 2784, 7266, 11888, 771), 4)
+    print("PASS: finite subsets and two full four-factor layers only.")
