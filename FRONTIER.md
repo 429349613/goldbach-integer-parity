@@ -63,6 +63,8 @@ Wave 29–31 经零共享代码 12-陷阱双独立敌对反审（[SV-123](studie
 
 ## 当前障碍和边界
 
+[全区间混合零](notes/sieve/20261230-mars102574-max-小模投影补偿与全区间混合表示的消去.md)。固定集合在稀疏富中心上同时消去与自身、与真素数的全部表示，恢复每个目标的总数，保留超半程指定行与全局小模前缀。低端按素数幂坐标投影，逐阶扣除禁用点。新增合数仍违背源端素性。 [有限投影](certificates/finite/ip19_boolean/projection.py)
+
 [固定集合与完整区间](notes/sieve/20261230-mars102574-max-固定零一集的稀疏替换与整段无表示.md)给出与素数对称差 $O(x/\log^2x)$ 的可判定整数集，在一列两倍奇素数上全段无自表示且保中央精确行。混合表示仅在中段排除。集合含新增合数。[有限接续](certificates/finite/ip19_boolean/splice.py)
 
 [奇数余类的必要代价](notes/sieve/20261230-mars102574-max-互补除数奇路径与零一替换的删点代价.md)用互补分法的交替迹给出逐中心删点下界，在密度一范围构造匹配的对数阶余项，并同时控制额外多对数模的联合前缀。对照仍允许移入合数。[图形](certificates/finite/ip19_boolean/parity.py) · [有限最优值](certificates/finite/ip19_boolean/odd.py)
