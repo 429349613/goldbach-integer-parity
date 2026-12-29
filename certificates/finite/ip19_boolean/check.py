@@ -11,7 +11,7 @@ def check():
     for module in (
         "orientation.py", "source.py", "parity.py", "odd.py", "splice.py",
         "projection.py", "primitive.py", "block_sieve.py", "balance.py", "chains.py",
-        "primitive_splice.py", "reflected.py",
+        "primitive_splice.py", "reflected.py", "prefix.py",
     ):
         runpy.run_path(str(HERE / module))["check"]()
 
