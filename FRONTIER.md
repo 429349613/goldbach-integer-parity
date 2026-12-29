@@ -63,6 +63,8 @@ Wave 29–31 经零共享代码 12-陷阱双独立敌对反审（[SV-123](studie
 
 ## 当前障碍和边界
 
+[奇数余类的必要代价](notes/sieve/20261230-mars102574-max-互补除数奇路径与零一替换的删点代价.md)用互补分法的交替迹给出逐中心删点下界，在密度一范围构造匹配的对数阶余项，并同时控制额外多对数模的联合前缀。对照仍允许移入合数。[图形](certificates/finite/ip19_boolean/parity.py) · [有限最优值](certificates/finite/ip19_boolean/odd.py)
+
 [零一源替换与双向冲突](notes/sieve/20261230-mars102574-max-双合数的反射定向与零一源替换.md)在密度一中心上删尽中央真素数对，并保留至 $N^{0.507}$ 的整除行及一个辅助模的分余类读数。允许加入五次根粗合数，补数也须为合数，故未保留真素数支撑。[有限核验](certificates/finite/ip19_boolean/check.py)
 
 [全部合数可动的局部二次行阈值](notes/sieve/20261230-mars102574-max-全体合数可动时的局部二次行阈值与五素积长边.md)在上限 2 和完整普通短行下，用五素积长边图区分补偿符号，推导密度一最少附加行数的指数约 0.1450319010。未证指定偶数正性。[根区间](certificates/finite/ip19_source/five.py) · [条件容量](certificates/finite/ip19_source/capacity.py)
