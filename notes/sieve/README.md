@@ -2,6 +2,7 @@
 
 [全部笔记](../README.md) · [研究记录](../../ledger/README.md)
 
+- [固定偶数上真素数簇的等幂替换与联合反射零解](20261230-mars102574-max-固定偶数上真素数簇的等幂替换与联合反射零解.md) · [固定中心的全候选穷举](../../certificates/finite/ml27_coverage/exchanges.py)
 - [同一中央素数簇的粗合数反射和三种局部表示数](20261230-mars102574-max-同一中央素数簇的粗合数反射和三种局部表示数.md) · [实际中心全分类](../../certificates/finite/ml27_coverage/sidon.py)
 - [同一批真素数在等差中心上的全部乘法模式](20261230-mars102574-max-同一批真素数在等差中心上的全部乘法模式.md) · [九个中心的重选](../../certificates/finite/ml27_coverage/switch.py)
 - [同一素数簇的平移与恰好任意枚小素数反射](20261230-mars102574-max-同一素数簇的平移与恰好任意枚小素数反射.md) · [后缀平移与真实分配](../../certificates/finite/ml27_coverage/suffix.py)

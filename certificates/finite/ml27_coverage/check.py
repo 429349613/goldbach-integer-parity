@@ -12,7 +12,7 @@ def check():
         "reflection.py", "moments.py", "mass.py", "events.py", "reciprocal.py",
         "factor_edges.py", "twelve.py", "pair_mass.py", "single.py", "ranking.py",
         "small_parts.py", "common_power.py", "anchor_curve.py", "odd_cover.py",
-        "suffix.py", "switch.py", "sidon.py",
+        "suffix.py", "switch.py", "sidon.py", "exchanges.py",
     ):
         runpy.run_path(str(HERE / module))["check"]()
 
