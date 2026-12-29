@@ -2,6 +2,7 @@
 
 [全部笔记](../README.md) · [研究记录](../../ledger/README.md)
 
+- [乘法覆盖最小缺口的两类主项与中心分布](20261230-mars102574-max-乘法覆盖最小缺口的两类主项与中心分布.md) · [共享中心的两阶矩](../../certificates/finite/ml27_coverage/moments.py)
 - [同一偶数的反射禁令与乘法覆盖最小缺口](20261230-mars102574-max-同一偶数的反射禁令与乘法覆盖最小缺口.md) · [逐个偶数重选与闭包](../../certificates/finite/ml27_coverage/reflection.py)
 - [偶数乘法覆盖的正密度缺口与原始性](20261230-mars102574-max-偶数乘法覆盖的正密度缺口与原始性.md) · [乘法覆盖与配对图](../../certificates/finite/ip19_boolean/products.py)
 - [有理指数配平到实际短除数的共同边际构造](20261230-mars102574-max-有理指数配平到实际短除数的共同边际构造.md) · [两张分拆表与单份障碍](../../certificates/finite/ip19_boolean/grid21.py)
