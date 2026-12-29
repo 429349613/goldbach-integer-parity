@@ -2,6 +2,7 @@
 
 [全部笔记](../README.md) · [研究记录](../../ledger/README.md)
 
+- [全素因子约束与正幂反射行的四重对数界](20261230-mars102574-max-全素因子约束与正幂反射行的四重对数界.md) · [精确行和六条乘法约束](../../certificates/finite/ip19_boolean/reflected.py)
 - [原始集的稀疏反射零点与临界删除预算](20261230-mars102574-max-原始集的稀疏反射零点与临界删除预算.md) · [预见三个目标的回填与代价](../../certificates/finite/ip19_boolean/primitive_splice.py)
 - [保留全部素因子检验时的删除量与整除链](20261230-mars102574-max-保留全部素因子检验时的删除量与整除链.md) · [分层倒数权与整除链](../../certificates/finite/ip19_boolean/chains.py)
 - [平方根以下因子检验与反射行的线性尺度](20261230-mars102574-max-平方根以下因子检验与反射行的线性尺度.md) · [全段平衡二素积替换](../../certificates/finite/ip19_boolean/balance.py)
