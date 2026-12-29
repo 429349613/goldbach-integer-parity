@@ -2,6 +2,7 @@
 
 [全部笔记](../README.md) · [研究记录](../../ledger/README.md)
 
+- [全体合数可动时的局部二次行阈值与五素积长边](20261230-mars102574-max-全体合数可动时的局部二次行阈值与五素积长边.md) · [长边图和全层临界根](../../certificates/finite/ip19_source/five.py)
 - [局部二次行的自选条数与四因子临界指数](20261230-mars102574-max-局部二次行的自选条数与四因子临界指数.md) · [分段线性概率与指数证书](../../certificates/finite/ip19_source/profile.py)
 - [六次根局部幂等下的五素积补偿和最优损失](20261230-mars102574-max-六次根局部幂等下的五素积补偿和最优损失.md) · [积分与标签容量](../../certificates/finite/ip19_source/sixth.py)
 - [真反射行阻止整数清零所需的局部二次精度](20261230-mars102574-max-真反射行阻止整数清零所需的局部二次精度.md) · [局部二次误差与整数反测](../../certificates/finite/ip19_source/idempotent.py)
