@@ -2,6 +2,7 @@
 
 [全部笔记](../README.md) · [研究记录](../../ledger/README.md)
 
+- [完整带号短行的零一重配与平方根附近的素数损失](20261230-mars102574-max-完整带号短行的零一重配与平方根附近的素数损失.md) · [全窗容量与取等解](../../certificates/finite/ip19_full/check.py)
 - [反射三素积的整数流与短素数行精确配平](20261230-mars102574-max-反射三素积的整数流与短素数行精确配平.md) · [真反射子图的割与整数流](../../certificates/finite/ip19_balance/transport.py)
 - [短素数带号行的四素积损失与真实边际配平](20261230-mars102574-max-短素数带号行的四素积损失与真实边际配平.md) · [17 点反测与有理网格](../../certificates/finite/ip19_balance/check.py)
 - [去掉模一带号行后的逐点界与高段计数](20261230-mars102574-max-去掉模一带号行后的逐点界与高段计数.md) · [整数复算](../../certificates/finite/ip19_proper/check.py)
