@@ -1,6 +1,8 @@
 name = "integer_parity"
 version = "0.1.0"
 defaultTargets = ["IntegerParity"]
+# The proofs use Lean's traditional imports, as does the companion package.
+allowNonModules = true
 
 [[require]]
 name = "mathlib"

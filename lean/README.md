@@ -2,15 +2,16 @@
 
 本目录包含有限组合恒等式、筛法中的条件归约、反例及数值证书。证明的适用范围由各定理的假设决定。**这里没有证明强哥德巴赫猜想。**
 
-主包 [IntegerParity](IntegerParity.lean) 含 **100 个证明模块、569 条公开定理及引理、125 条私有辅助引理**。协作者 `nap` 维护的独立伴随包 [NapIntegerParity](nap/README.md) 含 **11 个模块、422 条公开定理及引理、55 条私有辅助引理**。计数只含显式声明，自动生成的方程和结构投影等不计入这两组公开条数。
+主包 [IntegerParity](IntegerParity.lean) 含 **112 个证明模块、734 条公开定理及引理、153 条私有辅助引理**。协作者 `nap` 维护的独立伴随包 [NapIntegerParity](nap/README.md) 含 **11 个模块、422 条公开定理及引理、55 条私有辅助引理**。计数只含显式声明，自动生成的方程和结构投影等不计入这两组公开条数。
 
 ## 编译与公理审计
 
 使用 Lean 4.36.0 与 Mathlib v4.36.0（本次核验的提交为 `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`）。在各自项目中准备匹配的依赖与编译缓存。两个包有独立的 `lakefile.toml`，依次构建。
 
-在本目录运行主包检查。
+在本目录运行主包检查。首次构建先按锁定的版本获取缓存。两个包都沿用传统的 `import` 写法，`allowNonModules = true` 只关闭 Lake 针对缺少 `module` 文件头的兼容性提示。其他构建警告仍按错误处理。
 
 ```sh
+lake exe cache get
 lake --wfail build IntegerParity
 lake --wfail env lean -DwarningAsError=true CheckAxioms.lean
 ```
@@ -81,9 +82,9 @@ $$
 
 | 子目录 | 模块数 | 内容与入口 |
 | --- | ---: | --- |
-| [Obstructions](IntegerParity/Obstructions) | 16 | [投影后权重的精确合并](IntegerParity/Obstructions/Pushforward.lean)、[反射定向的方差与尾界](IntegerParity/Obstructions/OrientationVariance.lean)、[有限观测与零表示模型](IntegerParity/Obstructions/ParityRelativization.lean) |
-| [Sieve](IntegerParity/Sieve) | 14 | [陈氏权的逐点及加权恒等式](IntegerParity/Sieve/ChenIdentity.lean)、[局部筛水平](IntegerParity/Sieve/CentralChenLocalLevels.lean)、[Richert 权](IntegerParity/Sieve/WindowRichertBudget.lean) |
-| [Rough](IntegerParity/Rough) | 37 | [五次根粗糙数分层](IntegerParity/Rough/FiniteLayers.lean)、[纤维二阶矩归约](IntegerParity/Rough/FiberEnergy.lean)、[七次多项式的符号](IntegerParity/Rough/SeventhMomentDetector.lean)、[端点不等式](IntegerParity/Rough/TripleOddEndpoint.lean) |
+| [Obstructions](IntegerParity/Obstructions) | 20 | [投影后权重的精确合并](IntegerParity/Obstructions/Pushforward.lean)、[反射定向的方差与尾界](IntegerParity/Obstructions/OrientationVariance.lean)、[有限观测与零表示模型](IntegerParity/Obstructions/ParityRelativization.lean) |
+| [Sieve](IntegerParity/Sieve) | 18 | [陈氏权的逐点及加权恒等式](IntegerParity/Sieve/ChenIdentity.lean)、[局部筛水平](IntegerParity/Sieve/CentralChenLocalLevels.lean)、[Richert 权](IntegerParity/Sieve/WindowRichertBudget.lean) |
+| [Rough](IntegerParity/Rough) | 41 | [五次根粗糙数分层](IntegerParity/Rough/FiniteLayers.lean)、[纤维二阶矩归约](IntegerParity/Rough/FiberEnergy.lean)、[七次多项式的符号](IntegerParity/Rough/SeventhMomentDetector.lean)、[端点不等式](IntegerParity/Rough/TripleOddEndpoint.lean) |
 | [Boxes](IntegerParity/Boxes) | 7 | [短分块及覆盖](IntegerParity/Boxes/ShortBlocks.lean)、[盒边界计数](IntegerParity/Boxes/TripleEdgeCount.lean)、[步数为 1500 的有理上界](IntegerParity/Boxes/GridCert1500.lean) |
 | [Buchstab](IntegerParity/Buchstab) | 15 | [Buchstab 函数的构造](IntegerParity/Buchstab/WuBuchstabConstruct.lean)、[积分上界](IntegerParity/Buchstab/WuPsiIntegral.lean)、[严格余量的估计](IntegerParity/Buchstab/WuSharperPsi.lean) |
 | [Quadrature](IntegerParity/Quadrature) | 9 | [网格端点的整数计算](IntegerParity/Quadrature/Grid30000Data.lean)、[成对凸性上界](IntegerParity/Quadrature/GridConvex.lean)、[40 段之和的核验](IntegerParity/Quadrature/GridNumerical.lean) |
@@ -106,4 +107,4 @@ import IntegerParity
 
 ## 2026-12-27 整合模块
 
-整合分支加入 12 个 Lean 4.36.0 模块，文件名保持上游稳定名，账本映射为 `SV-92`--`SV-103`。模块已加入 `lean/IntegerParity.lean`，证明范围限于各文件写明的有限代数、几何、谱和条件归约。待本机 Mathlib 依赖补齐后运行 `lake --wfail build IntegerParity` 与 `lake env lean CheckAxioms.lean`。
+整合分支加入 12 个 Lean 4.36.0 模块，文件名保持上游稳定名，账本映射为 `SV-92`--`SV-103`。模块已加入 `lean/IntegerParity.lean`，证明范围限于各文件写明的有限代数、几何、谱和条件归约。这 12 个模块包含 165 条显式公开定理及引理和 28 条私有辅助引理，已计入页首统计。编译和公理检查使用上方的主包命令。
