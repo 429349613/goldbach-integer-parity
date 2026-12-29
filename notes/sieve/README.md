@@ -2,6 +2,7 @@
 
 [全部笔记](../README.md) · [研究记录](../../ledger/README.md)
 
+- [完整带号短行下的全窗损失常数与整数化](20261230-mars102574-max-完整带号短行下的全窗损失常数与整数化.md) · [有限格与容量复算](../../certificates/finite/ip19_full/mesh.py)
 - [完整短行下的无上限重配与三素积刚性](20261230-mars102574-max-完整短行下的无上限重配与三素积刚性.md) · [全窗最优值与最小点权上限](../../certificates/finite/ip19_full/unbounded.py)
 - [完整带号短行的零一重配与平方根附近的素数损失](20261230-mars102574-max-完整带号短行的零一重配与平方根附近的素数损失.md) · [全窗容量与取等解](../../certificates/finite/ip19_full/check.py)
 - [反射三素积的整数流与短素数行精确配平](20261230-mars102574-max-反射三素积的整数流与短素数行精确配平.md) · [真反射子图的割与整数流](../../certificates/finite/ip19_balance/transport.py)

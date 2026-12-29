@@ -211,7 +211,8 @@ def check():
     for case in cases:
         verify(case, prime)
     transfer_grid()
-    print("PASS: bounded trades in two windows and one index grid.")
+    runpy.run_path(str(HERE / "mesh.py"))["check"]()
+    print("PASS: bounded trades in two windows and finite grids.")
     runpy.run_path(str(HERE / "rigidity.py"))["check"](sieve, odd_layer)
     runpy.run_path(str(HERE / "unbounded.py"))["check"](prime, odd_layer)
 
