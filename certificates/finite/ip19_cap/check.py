@@ -1,10 +1,15 @@
 """Exact reoptimization for a fixed signed score on two full windows."""
+from collections import Counter
 from fractions import Fraction as F
 from itertools import combinations, permutations, product
 from math import factorial, gcd, isqrt, prod
+from pathlib import Path
+import runpy
+
+marks = runpy.run_path(str(Path(__file__).with_name("marks.py")))
 
 
-def census(n):
+def census(n, hist=None):
     d = isqrt(n)
     z = d//2
     sieve = bytearray([1]) * (n+1)
@@ -47,6 +52,8 @@ def census(n):
         r = len(fs)
         b = sum(p <= z for p in fs)
         v = sum(a*c <= z for a, c in combinations(fs, 2))
+        if hist is not None:
+            hist[r, b, v] += 1
         signed = (-1)**r * (b-2)
         cost = 2 - signed + v
         assert 1 <= r <= 4 and all(p**5 > n for p in fs)
@@ -174,7 +181,10 @@ def local_identities():
 
 
 def check(n, expected, at_two, threshold, integer_solution):
-    M, K, V, P, counts = census(n)
+    hist = Counter()
+    M, K, V, P, counts = census(n, hist)
+    assert marks["readings"](hist)[:3] == (M, K, V)
+    marks["check"](n, hist, threshold)
     assert (M, K, V, P, counts) == expected
     score = K-V
     critical = max([F(1)]+[F((j-2)*M+score, capacity(counts, j)) for j in range(1, 5)])
@@ -192,6 +202,7 @@ def check(n, expected, at_two, threshold, integer_solution):
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without -O so assertions remain enabled.")
+    marks["constants"]()
     small_integer_checks()
     local_identities()
     check(9699690, (299041, 56372, 2608, 118980, [29, 139, 5122, 165149, 9622]),

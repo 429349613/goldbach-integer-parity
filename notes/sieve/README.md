@@ -2,6 +2,7 @@
 
 [全部笔记](../README.md) · [研究记录](../../ledger/README.md)
 
+- [带号单标记与普通双标记的重配相变](20261229-mars102574-max-带号单标记与普通双标记的重配相变.md) · [误差与取等检验](../../certificates/finite/ip19_cap/marks.py)
 - [几乎所有中心的四素积容量与临界权重](20261229-mars102574-max-几乎所有中心的四素积容量与临界权重.md) · [原对偶与整数复算](../../certificates/finite/ip19_cap/check.py)
 - [全窗带号读数的权重上限与平均反测](20261229-mars102574-max-全窗带号读数的权重上限与平均反测.md) · [有限复算](../../certificates/finite/ip19_cap/check.py)
 - [等和四元组与两层二阶矩的零一配平](20261229-mars102574-max-等和四元组与两层二阶矩的零一配平.md) · [整数复算](../../certificates/finite/ip19_squares/check.py)
