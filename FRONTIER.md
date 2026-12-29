@@ -63,6 +63,8 @@ Wave 29–31 经零共享代码 12-陷阱双独立敌对反审（[SV-123](studie
 
 ## 当前障碍和边界
 
+[零一源替换与双向冲突](notes/sieve/20261230-mars102574-max-双合数的反射定向与零一源替换.md)在密度一中心上删尽中央真素数对，并保留至 $N^{0.507}$ 的整除行及一个辅助模的分余类读数。允许加入五次根粗合数，补数也须为合数，故未保留真素数支撑。[有限核验](certificates/finite/ip19_boolean/check.py)
+
 [全部合数可动的局部二次行阈值](notes/sieve/20261230-mars102574-max-全体合数可动时的局部二次行阈值与五素积长边.md)在上限 2 和完整普通短行下，用五素积长边图区分补偿符号，推导密度一最少附加行数的指数约 0.1450319010。未证指定偶数正性。[根区间](certificates/finite/ip19_source/five.py) · [条件容量](certificates/finite/ip19_source/capacity.py)
 
 [自选局部二次行](notes/sieve/20261230-mars102574-max-局部二次行的自选条数与四因子临界指数.md)在普通行固定、点权上限 2 且只改至多四因子位置时，最少行数在密度一范围为 $\Theta(N^{a_*}/\log N)$，其中 $a_*\approx0.138501014$。增加五素积就严格越过这个指数。未获逐中心正性。[有理复算](certificates/finite/ip19_source/profile.py)

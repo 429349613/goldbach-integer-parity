@@ -1,0 +1,16 @@
+"""Run the offline tests of the Boolean source construction."""
+from pathlib import Path
+import runpy
+
+HERE = Path(__file__).resolve().parent
+
+
+def check():
+    if not __debug__:
+        raise SystemExit("Run without -O so assertions remain enabled.")
+    for module in ("orientation.py", "source.py"):
+        runpy.run_path(str(HERE / module))["check"]()
+
+
+if __name__ == "__main__":
+    check()
