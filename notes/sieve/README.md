@@ -2,6 +2,7 @@
 
 [全部笔记](../README.md) · [研究记录](../../ledger/README.md)
 
+- [平方根内的保留素因子与反射清零代价](20261230-mars102574-max-平方根内的保留素因子与反射清零代价.md) · [旧段冲突与重选](../../certificates/finite/ip19_boolean/primitive.py)
 - [小模投影补偿与全区间混合表示的消去](20261230-mars102574-max-小模投影补偿与全区间混合表示的消去.md) · [有限余类投影与三阶补偿](../../certificates/finite/ip19_boolean/projection.py)
 - [固定零一集的稀疏替换与整段无表示](20261230-mars102574-max-固定零一集的稀疏替换与整段无表示.md) · [三阶段接续](../../certificates/finite/ip19_boolean/splice.py)
 - [互补除数奇路径与零一替换的删点代价](20261230-mars102574-max-互补除数奇路径与零一替换的删点代价.md) · [余类删点最优值](../../certificates/finite/ip19_boolean/odd.py)
