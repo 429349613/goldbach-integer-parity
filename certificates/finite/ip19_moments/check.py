@@ -68,6 +68,48 @@ def lagrange(nodes, rhs):
     return coeffs
 
 
+def check_boolean_first_moment(case, ref, zero, primes, fs):
+    """Match both layer means without scaling. Recompute every expanded row."""
+    n, D = case["N"], case["D"]
+    before = [0, 0]
+    for sign, points in ((1, ref), (-1, zero)):
+        for m in points:
+            before[len(fs[m]) % 2] += sign*m
+    adj = Counter()
+    additions = [0, 0]
+    ref, zero = ref.copy(), zero.copy()
+    for line in (Path(__file__).parent / f"first_{n}.txt").read_text().splitlines():
+        u, a, b = map(int, line.split())
+        assert 1 < u <= D < min(a, b) and a != b
+        assert len(intervals["factor"](u, primes)) in (1, 2)
+        assert len(intervals["factor"](a, primes)) == len(intervals["factor"](b, primes)) == 1
+        parity = len(intervals["factor"](u*a, primes)) % 2
+        ref.append(u*a)
+        zero.append(u*b)
+        adj[parity] += u*(a-b)
+        additions[parity] += 1
+    assert set(ref).isdisjoint(zero)
+    assert all(before[j]+adj[j] == 0 for j in (0, 1))
+    assert before[1] % 4 == 2
+    expected = {223092870: ([1653938742, -5481658282], [16, 53], 4837),
+                455206966: ([4654550958, -15892901550], [22, 88], 6929)}
+    assert (before, additions, len(ref)) == expected[n] and len(ref) == len(zero)
+    rows, p, _, _ = intervals["measure"](n, D, primes, ref)
+    alt, q, _, _ = intervals["measure"](n, D, primes, zero)
+    assert rows == alt and p[1] == 2*len(case["cycle"]) and q[1] == 0
+    assert height["readings"](ref, n, D, primes) == height["readings"](zero, n, D, primes)
+    moments = Counter()
+    for sign, points in ((1, ref), (-1, zero)):
+        for m in points:
+            parity = len(intervals["factor"](m, primes)) % 2
+            for j in range(3):
+                moments[parity, j] += sign*(n-m)**j
+    assert all(moments[r, j] == 0 for r in (0, 1) for j in (0, 1))
+    assert any(moments[r, 2] != 0 for r in (0, 1))
+    print(f"N={n} Boolean original gaps={before} additions={additions} "
+          f"size={len(ref)} first moments match, second gaps={moments[0, 2]},{moments[1, 2]}")
+
+
 def check(case, params):
     x, y, changes, r, count, cap_bits = params
     n, D = case["N"], case["D"]
@@ -81,6 +123,7 @@ def check(case, params):
     assert A == B and layer[1] == 2*len(case["cycle"]) and other[1] == 0
     assert height["readings"](ref, n, D, primes) == height["readings"](zero, n, D, primes)
     fs = {m: intervals["factor"](m, primes) for m in used}
+    check_boolean_first_moment(case, ref, zero, primes, fs)
     odd = odd_nodes(case, x, y, changes, fs)
     even = even_nodes(n, D, r, count, primes, used)
     assert len(set(odd)) == len(set(even)) == count
@@ -130,4 +173,4 @@ if __name__ == "__main__":
     assert [c["N"] for c in cases] == list(expected)
     for item in cases:
         check(item, expected[item["N"]])
-    print("PASS: finite rational weights. No claim about Boolean moment matching.")
+    print("PASS: Boolean first moments and rational higher moments on finite supports.")
