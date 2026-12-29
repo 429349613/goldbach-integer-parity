@@ -3,6 +3,7 @@ from collections import Counter
 from fractions import Fraction
 from itertools import accumulate
 import json
+import runpy
 from math import isqrt, prod
 from pathlib import Path
 
@@ -210,7 +211,9 @@ def check():
     for case in cases:
         verify(case, prime)
     transfer_grid()
-    print("PASS: two finite windows and one index grid only.")
+    print("PASS: bounded trades in two windows and one index grid.")
+    runpy.run_path(str(HERE / "rigidity.py"))["check"](sieve, odd_layer)
+    runpy.run_path(str(HERE / "unbounded.py"))["check"](prime, odd_layer)
 
 
 if __name__ == "__main__":
