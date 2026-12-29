@@ -10,7 +10,7 @@ def check():
         raise SystemExit("Run without -O so assertions remain enabled.")
     for module in (
         "orientation.py", "source.py", "parity.py", "odd.py", "splice.py",
-        "projection.py", "primitive.py", "block_sieve.py",
+        "projection.py", "primitive.py", "block_sieve.py", "balance.py",
     ):
         runpy.run_path(str(HERE / module))["check"]()
 

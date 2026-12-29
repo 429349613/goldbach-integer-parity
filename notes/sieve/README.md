@@ -2,6 +2,7 @@
 
 [全部笔记](../README.md) · [研究记录](../../ledger/README.md)
 
+- [平方根以下因子检验与反射行的线性尺度](20261230-mars102574-max-平方根以下因子检验与反射行的线性尺度.md) · [全段平衡二素积替换](../../certificates/finite/ip19_boolean/balance.py)
 - [平方根内的保留素因子与反射清零代价](20261230-mars102574-max-平方根内的保留素因子与反射清零代价.md) · [旧段冲突与重选](../../certificates/finite/ip19_boolean/primitive.py)
 - [小模投影补偿与全区间混合表示的消去](20261230-mars102574-max-小模投影补偿与全区间混合表示的消去.md) · [有限余类投影与三阶补偿](../../certificates/finite/ip19_boolean/projection.py)
 - [固定零一集的稀疏替换与整段无表示](20261230-mars102574-max-固定零一集的稀疏替换与整段无表示.md) · [三阶段接续](../../certificates/finite/ip19_boolean/splice.py)
