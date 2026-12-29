@@ -2,6 +2,7 @@
 
 [全部笔记](../README.md) · [研究记录](../../ledger/README.md)
 
+- [乘法覆盖代价的稀有上尾与素数元组读数](20261230-mars102574-max-乘法覆盖代价的稀有上尾与素数元组读数.md) · [有限触发与反演](../../certificates/finite/ml27_coverage/events.py)
 - [反射下最少合数生成元的短进展平均](20261230-mars102574-max-反射下最少合数生成元的短进展平均.md) · [有限计费与局部常数](../../certificates/finite/ml27_coverage/mass.py)
 - [乘法覆盖最小缺口的两类主项与中心分布](20261230-mars102574-max-乘法覆盖最小缺口的两类主项与中心分布.md) · [共享中心的两阶矩](../../certificates/finite/ml27_coverage/moments.py)
 - [同一偶数的反射禁令与乘法覆盖最小缺口](20261230-mars102574-max-同一偶数的反射禁令与乘法覆盖最小缺口.md) · [逐个偶数重选与闭包](../../certificates/finite/ml27_coverage/reflection.py)
