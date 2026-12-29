@@ -2,6 +2,7 @@
 
 [全部笔记](../README.md) · [研究记录](../../ledger/README.md)
 
+- [反射素数两层幂矩与短行同步配平](20261229-mars102574-max-反射素数两层幂矩与短行同步配平.md) · [有限复算](../../certificates/finite/ip19_moments/check.py)
 - [量化对数位置与短除数的加权重配](20261229-mars102574-max-量化对数位置与短除数的加权重配.md) · [有限复算](../../certificates/finite/ip19_height/check.py)
 - [分段整除行中的四素积补偿与零一反例](20261229-mars102574-max-分段整除行中的四素积补偿与零一反例.md) · [有限复算](../../certificates/finite/ip19_intervals/check.py)
 - [互补短除数的反对称检验与两组零解](20261229-mars102574-max-互补短除数的反对称检验与两组零解.md) · [有限复算](../../certificates/finite/ip19_orientation/check.py)
