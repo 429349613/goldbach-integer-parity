@@ -147,4 +147,5 @@ if __name__ == "__main__":
     grid()
     balance_slots(3)
     balance_slots(4)
-    print("PASS: finite Boolean witnesses, rational grid and two marginal tests only.")
+    runpy.run_path(str(HERE / "transport.py"))["check"]()
+    print("PASS: finite Boolean witnesses, rational grid, marginal tests and integer flows only.")
