@@ -2,6 +2,7 @@
 
 [全部笔记](../README.md) · [研究记录](../../ledger/README.md)
 
+- [真素数载体上越过平方根的整除行与整数清零](20261230-mars102574-max-真素数载体上越过平方根的整除行与整数清零.md) · [积分与 451 个中心复算](../../certificates/finite/ip19_source/check.py)
 - [自选普通短行的最少条数与前缀稳定性](20261230-mars102574-max-自选普通短行的最少条数与前缀稳定性.md) · [自由选行及混合行复算](../../certificates/finite/ip19_plain/cutoff.py)
 - [普通短素数行排除零解的临界截点](20261230-mars102574-max-普通短素数行排除零解的临界截点.md) · [指数证书与有理区间](../../certificates/finite/ip19_plain/threshold.py)
 - [普通短行的三素积损失与整数重配](20261230-mars102574-max-普通短行的三素积损失与整数重配.md) · [整数和有理原对偶复算](../../certificates/finite/ip19_plain/check.py)
