@@ -2,6 +2,7 @@
 
 [全部笔记](../README.md) · [研究记录](../../ledger/README.md)
 
+- [有理指数配平到实际短除数的共同边际构造](20261230-mars102574-max-有理指数配平到实际短除数的共同边际构造.md) · [两张分拆表与单份障碍](../../certificates/finite/ip19_boolean/grid21.py)
 - [超半程临界的五素积补偿与局部移动截点](20261230-mars102574-max-超半程临界的五素积补偿与局部移动截点.md) · [五素积的十六点交易](../../certificates/finite/ip19_boolean/pentad.py)
 - [超半程反射行最低成本的临界指数与等号型](20261230-mars102574-max-超半程反射行最低成本的临界指数与等号型.md) · [短边短面的等号与临界积分](../../certificates/finite/ip19_boolean/equality.py)
 - [原始集全前缀配平与正幂反射行的同阶反测](20261230-mars102574-max-原始集全前缀配平与正幂反射行的同阶反测.md) · [单位类收缩和有理校准](../../certificates/finite/ip19_boolean/arcs.py)

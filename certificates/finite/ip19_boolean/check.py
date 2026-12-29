@@ -12,6 +12,7 @@ def check():
         "orientation.py", "source.py", "parity.py", "odd.py", "splice.py",
         "projection.py", "primitive.py", "block_sieve.py", "balance.py", "chains.py",
         "primitive_splice.py", "reflected.py", "prefix.py", "arcs.py", "equality.py", "pentad.py",
+        "grid21.py",
     ):
         runpy.run_path(str(HERE / module))["check"]()
 
