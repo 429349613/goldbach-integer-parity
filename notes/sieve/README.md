@@ -2,6 +2,7 @@
 
 [全部笔记](../README.md) · [研究记录](../../ledger/README.md)
 
+- [偶数乘法覆盖的正密度缺口与原始性](20261230-mars102574-max-偶数乘法覆盖的正密度缺口与原始性.md) · [乘法覆盖与配对图](../../certificates/finite/ip19_boolean/products.py)
 - [有理指数配平到实际短除数的共同边际构造](20261230-mars102574-max-有理指数配平到实际短除数的共同边际构造.md) · [两张分拆表与单份障碍](../../certificates/finite/ip19_boolean/grid21.py)
 - [超半程临界的五素积补偿与局部移动截点](20261230-mars102574-max-超半程临界的五素积补偿与局部移动截点.md) · [五素积的十六点交易](../../certificates/finite/ip19_boolean/pentad.py)
 - [超半程反射行最低成本的临界指数与等号型](20261230-mars102574-max-超半程反射行最低成本的临界指数与等号型.md) · [短边短面的等号与临界积分](../../certificates/finite/ip19_boolean/equality.py)
