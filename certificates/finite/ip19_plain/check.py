@@ -4,6 +4,7 @@ from collections import Counter
 from fractions import Fraction
 from itertools import accumulate
 import json
+import runpy
 from math import isqrt, prod
 from pathlib import Path
 
@@ -154,6 +155,27 @@ def two_tails(n, counts, factor):
     return sum(U.values()), sum(V.values()), Fraction(u, 2), Fraction(v, 2)
 
 
+def first_cutoff(n, P, classes, target):
+    """Direct integer witnesses on both sides of the first forcing cutoff."""
+    M = P+sum(classes.values())
+    for D in (78, 79):
+        sizes = Counter()
+        for sig, count in classes.items():
+            sizes[tuple(d for d in sig if d <= D)] += count
+        used = 0
+        for p in range(2, D+1):
+            assert target[p] <= 2*sizes[p,]
+            used += target[p]
+        assert used <= M
+        raw = M-used-2*sizes[()]
+        assert max(0, raw) <= P
+        assert (used, sizes[()], raw) == {
+            (N1, 78): (77006, 111220, -405), (N1, 79): (80823, 108287, 1644),
+            (N2, 78): (17623, 25377, -215), (N2, 79): (18490, 24718, 236),
+        }[n, D]
+        print(f"  D={D}: raw score {raw}, exact minimum {max(0, raw)}")
+
+
 def verify(case, factor):
     n = case["n"]
     D = isqrt(n)
@@ -163,6 +185,7 @@ def verify(case, factor):
     labels = [d for d, v in enumerate(target) if v]
     assert len(labels) == 494
     print(f"N={n}: P={P}, composites={sum(classes.values())}, classes={len(keys)}")
+    first_cutoff(n, P, classes, target)
     overlap(n, factor)
     singles, edges, bonus, cost = two_tails(n, target, factor)
     phi = P+sum(classes.values())-singles+edges
@@ -216,6 +239,8 @@ def check():
     if not __debug__:
         raise SystemExit("Run without -O so assertions remain enabled.")
     constant()
+    runpy.run_path(str(HERE / "threshold.py"))["check"]()
+    runpy.run_path(str(HERE / "shift.py"))["check"]()
     cases = json.loads((HERE / "ordinary.json").read_text(encoding="utf-8"))
     assert [case["n"] for case in cases] == [N1, N2]
     factor = table(N2)
