@@ -2,6 +2,7 @@
 
 [全部笔记](../README.md) · [研究记录](../../ledger/README.md)
 
+- [平方预算附近的真实乘积排序和反射损失](20261230-mars102574-max-平方预算附近的真实乘积排序和反射损失.md) · [直接购买与反射冲突](../../certificates/finite/ml27_coverage/ranking.py)
 - [单枚删素数的精确选择与小预算过渡](20261230-mars102574-max-单枚删素数的精确选择与小预算过渡.md) · [逐笔复算](../../certificates/finite/ml27_coverage/single.py)
 - [中等预算下两枚删素数的乘积与最少漏率](20261230-mars102574-max-两枚删素数的乘积与中等预算的最少漏率.md) · [真实双因子覆盖规则](../../certificates/finite/ml27_coverage/pair_mass.py)
 - [增长中心的乘法漏率与三倍素数共享](20261230-mars102574-max-增长中心的大预算漏率与三倍素数的共享.md) · [固定中心十二的完整重选](../../certificates/finite/ml27_coverage/twelve.py)
