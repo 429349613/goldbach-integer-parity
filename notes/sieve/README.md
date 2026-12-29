@@ -2,6 +2,7 @@
 
 [全部笔记](../README.md) · [研究记录](../../ledger/README.md)
 
+- [固定零一集的稀疏替换与整段无表示](20261230-mars102574-max-固定零一集的稀疏替换与整段无表示.md) · [三阶段接续](../../certificates/finite/ip19_boolean/splice.py)
 - [互补除数奇路径与零一替换的删点代价](20261230-mars102574-max-互补除数奇路径与零一替换的删点代价.md) · [余类删点最优值](../../certificates/finite/ip19_boolean/odd.py)
 - [双合数的反射定向与零一源替换](20261230-mars102574-max-双合数的反射定向与零一源替换.md) · [定向容量与整数替换](../../certificates/finite/ip19_boolean/check.py)
 - [全体合数可动时的局部二次行阈值与五素积长边](20261230-mars102574-max-全体合数可动时的局部二次行阈值与五素积长边.md) · [长边图和全层临界根](../../certificates/finite/ip19_source/five.py)
