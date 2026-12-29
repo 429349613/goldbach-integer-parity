@@ -63,6 +63,8 @@ Wave 29–31 经零共享代码 12-陷阱双独立敌对反审（[SV-123](studie
 
 ## 当前障碍和边界
 
+[六次根局部幂等的最优损失](notes/sieve/20261230-mars102574-max-六次根局部幂等下的五素积补偿和最优损失.md)在上限 2 下给出逐中心带误差界，密度一最大损失约为 $0.8465731T$，由三、四、五素积同时配平取到首项。仍缺指定中心的真源正性。[容量检验](certificates/finite/ip19_source/sixth.py) · [两行代价](certificates/finite/ip19_source/joint.py)
+
 [局部二次行的精度](notes/sieve/20261230-mars102574-max-真反射行阻止整数清零所需的局部二次精度.md)给逐点损失界。固定普通短行且点权上限 2 时，密度一上清零需要在一批素数行付出相对量级 $\mathfrak S(N)/\log N$ 的二次偏差，整数解可同时达到该阶。仍缺指定中心的粗层正性。[有限二次代价](certificates/finite/ip19_source/idempotent.py)
 
 [四素积与双倍整数权](notes/sieve/20261230-mars102574-max-四素积的三条短边与双倍整数权清零.md)在密度一范围内只用 0、1、2 三种重数，保留至 $N^{0.5001}$ 的普通行并清零中央素数伙伴。四素积低边和单素数需求同时受控，未保持源端零一性。[326 格](certificates/finite/ip19_source/triangles.py) · [有限反测](certificates/finite/ip19_source/small_two.py)
