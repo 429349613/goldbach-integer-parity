@@ -2,6 +2,7 @@
 
 [全部笔记](../README.md) · [研究记录](../../ledger/README.md)
 
+- [超半程反射行最低成本的临界指数与等号型](20261230-mars102574-max-超半程反射行最低成本的临界指数与等号型.md) · [短边短面的等号与临界积分](../../certificates/finite/ip19_boolean/equality.py)
 - [原始集全前缀配平与正幂反射行的同阶反测](20261230-mars102574-max-原始集全前缀配平与正幂反射行的同阶反测.md) · [单位类收缩和有理校准](../../certificates/finite/ip19_boolean/arcs.py)
 - [从全部前缀的余类配平限制删素数聚集](20261230-mars102574-max-从全部前缀的余类配平限制删素数聚集.md) · [固定反射行与模四前缀](../../certificates/finite/ip19_boolean/prefix.py)
 - [全素因子约束与正幂反射行的四重对数界](20261230-mars102574-max-全素因子约束与正幂反射行的四重对数界.md) · [精确行和六条乘法约束](../../certificates/finite/ip19_boolean/reflected.py)
