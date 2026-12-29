@@ -2,6 +2,7 @@
 
 [全部笔记](../README.md) · [研究记录](../../ledger/README.md)
 
+- [中等预算下两枚删素数的乘积与最少漏率](20261230-mars102574-max-两枚删素数的乘积与中等预算的最少漏率.md) · [真实双因子覆盖规则](../../certificates/finite/ml27_coverage/pair_mass.py)
 - [增长中心的乘法漏率与三倍素数共享](20261230-mars102574-max-增长中心的大预算漏率与三倍素数的共享.md) · [固定中心十二的完整重选](../../certificates/finite/ml27_coverage/twelve.py)
 - [固定目标的乘法漏率与共享素因子分配](20261230-mars102574-max-固定目标下乘法漏率与共享素因子的最优分配.md) · [闭包、反贪心与上凹包](../../certificates/finite/ml27_coverage/factor_edges.py)
 - [超额删除的九十枚偏移门槛与全部最小触发集](20261230-mars102574-max-超额删除的九十枚偏移门槛与全部最小触发集.md) · [有理极值与四支无重计数](../../certificates/finite/ml27_coverage/reciprocal.py)
