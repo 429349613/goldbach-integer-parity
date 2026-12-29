@@ -2,6 +2,7 @@
 
 [全部笔记](../README.md) · [研究记录](../../ledger/README.md)
 
+- [线性预算的小素数修正与共用幂的精确代价](20261230-mars102574-max-线性预算的小素数修正与共用幂的精确代价.md) · [共用幂的独立优化](../../certificates/finite/ml27_coverage/common_power.py)
 - [逐中心分离小删素数和超线性预算的统一漏率](20261230-mars102574-max-逐中心分离小删素数和超线性预算的统一漏率.md) · [实际分件复算](../../certificates/finite/ml27_coverage/small_parts.py)
 - [平方预算附近的真实乘积排序和反射损失](20261230-mars102574-max-平方预算附近的真实乘积排序和反射损失.md) · [直接购买与反射冲突](../../certificates/finite/ml27_coverage/ranking.py)
 - [单枚删素数的精确选择与小预算过渡](20261230-mars102574-max-单枚删素数的精确选择与小预算过渡.md) · [逐笔复算](../../certificates/finite/ml27_coverage/single.py)

@@ -11,7 +11,7 @@ def check():
     for module in (
         "reflection.py", "moments.py", "mass.py", "events.py", "reciprocal.py",
         "factor_edges.py", "twelve.py", "pair_mass.py", "single.py", "ranking.py",
-        "small_parts.py",
+        "small_parts.py", "common_power.py",
     ):
         runpy.run_path(str(HERE / module))["check"]()
 
