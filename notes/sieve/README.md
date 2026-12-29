@@ -2,6 +2,7 @@
 
 [全部笔记](../README.md) · [研究记录](../../ledger/README.md)
 
+- [同一素数簇的平移与恰好任意枚小素数反射](20261230-mars102574-max-同一素数簇的平移与恰好任意枚小素数反射.md) · [后缀平移与真实分配](../../certificates/finite/ml27_coverage/suffix.py)
 - [小合数反射下的临界预算与最优覆盖表](20261230-mars102574-max-小合数反射下的临界预算与最优覆盖表.md) · [小合数和真实反射](../../certificates/finite/ml27_coverage/odd_cover.py)
 - [固定小素数下两次购买的临界预算与近优刚性](20261230-mars102574-max-固定小素数下两次购买的临界预算与近优刚性.md) · [单枚层逐预算重选](../../certificates/finite/ml27_coverage/anchor_curve.py)
 - [线性预算的小素数修正与共用幂的精确代价](20261230-mars102574-max-线性预算的小素数修正与共用幂的精确代价.md) · [共用幂的独立优化](../../certificates/finite/ml27_coverage/common_power.py)
