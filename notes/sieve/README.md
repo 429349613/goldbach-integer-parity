@@ -2,6 +2,7 @@
 
 [全部笔记](../README.md) · [研究记录](../../ledger/README.md)
 
+- [全窗带号读数的权重上限与平均反测](20261229-mars102574-max-全窗带号读数的权重上限与平均反测.md) · [有限复算](../../certificates/finite/ip19_cap/check.py)
 - [等和四元组与两层二阶矩的零一配平](20261229-mars102574-max-等和四元组与两层二阶矩的零一配平.md) · [整数复算](../../certificates/finite/ip19_squares/check.py)
 - [反射素数两层幂矩与短行同步配平](20261229-mars102574-max-反射素数两层幂矩与短行同步配平.md) · [有限复算](../../certificates/finite/ip19_moments/check.py)
 - [量化对数位置与短除数的加权重配](20261229-mars102574-max-量化对数位置与短除数的加权重配.md) · [有限复算](../../certificates/finite/ip19_height/check.py)

@@ -63,6 +63,8 @@ Wave 29–31 经零共享代码 12-陷阱双独立敌对反审（[SV-123](studie
 
 ## 当前障碍和边界
 
+[全窗带号读数](notes/sieve/20261229-mars102574-max-全窗带号读数的权重上限与平均反测.md)给出两个完整窗口在总量和一项带号读数固定时的精确权重上限。正比例偶数上的抗重配下界用到真实素数对的平均计数，未排除例外中心。[有限复算](certificates/finite/ip19_cap/check.py)
+
 [反射素数幂矩](notes/sieve/20261229-mars102574-max-反射素数两层幂矩与短行同步配平.md)在两组有限支撑上保留分格和两档位置读数，并在奇偶两层同时补齐全局位置矩。高阶结论依赖有理权和缩放。[等和四元组](notes/sieve/20261229-mars102574-max-等和四元组与两层二阶矩的零一配平.md)给出两组零一扩表，两层全局矩均匹配到二阶，未覆盖每个短除数行内的矩。[二阶复算](certificates/finite/ip19_squares/check.py) · [复算](certificates/finite/ip19_moments/check.py)
 
 [量化位置与重配](notes/sieve/20261229-mars102574-max-量化对数位置与短除数的加权重配.md)增加一个有界位置加权和，系数按对数尺度分档时可把相同读数下的质量差限制到 $O(\mathfrak S(N)N/\log^4 N)$。粗分档已排除两份旧参考集的零解，但扩表后仍可清零。未得到真素数源的带号下界。[复算](certificates/finite/ip19_height/check.py)
