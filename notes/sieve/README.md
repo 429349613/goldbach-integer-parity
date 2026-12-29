@@ -2,6 +2,7 @@
 
 [全部笔记](../README.md) · [研究记录](../../ledger/README.md)
 
+- [真反射行阻止整数清零所需的局部二次精度](20261230-mars102574-max-真反射行阻止整数清零所需的局部二次精度.md) · [局部二次误差与整数反测](../../certificates/finite/ip19_source/idempotent.py)
 - [四素积的三条短边与双倍整数权清零](20261230-mars102574-max-四素积的三条短边与双倍整数权清零.md) · [326 格容量证书](../../certificates/finite/ip19_source/triangles.py)
 - [真素数载体上越过平方根的整除行与整数清零](20261230-mars102574-max-真素数载体上越过平方根的整除行与整数清零.md) · [积分与 451 个中心复算](../../certificates/finite/ip19_source/check.py)
 - [自选普通短行的最少条数与前缀稳定性](20261230-mars102574-max-自选普通短行的最少条数与前缀稳定性.md) · [自由选行及混合行复算](../../certificates/finite/ip19_plain/cutoff.py)

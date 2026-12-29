@@ -63,6 +63,8 @@ Wave 29–31 经零共享代码 12-陷阱双独立敌对反审（[SV-123](studie
 
 ## 当前障碍和边界
 
+[局部二次行的精度](notes/sieve/20261230-mars102574-max-真反射行阻止整数清零所需的局部二次精度.md)给逐点损失界。固定普通短行且点权上限 2 时，密度一上清零需要在一批素数行付出相对量级 $\mathfrak S(N)/\log N$ 的二次偏差，整数解可同时达到该阶。仍缺指定中心的粗层正性。[有限二次代价](certificates/finite/ip19_source/idempotent.py)
+
 [四素积与双倍整数权](notes/sieve/20261230-mars102574-max-四素积的三条短边与双倍整数权清零.md)在密度一范围内只用 0、1、2 三种重数，保留至 $N^{0.5001}$ 的普通行并清零中央素数伙伴。四素积低边和单素数需求同时受控，未保持源端零一性。[326 格](certificates/finite/ip19_source/triangles.py) · [有限反测](certificates/finite/ip19_source/small_two.py)
 
 [真素数载体的整数清零](notes/sieve/20261230-mars102574-max-真素数载体上越过平方根的整除行与整数清零.md)在密度一范围将中央素数伙伴权清零，重数上限 3，整窗指定余类逐模匹配至 $N^{0.52}$。上限 2 且只改至多三因子位置时存在严格阻碍。未保持源端零一性。[有理证书](certificates/finite/ip19_source/check.py)
