@@ -1,7 +1,7 @@
 # Published-Only Shifted Box-Factorable Linear Sieve for `SV-91 §3.2` via Assing–Blomer–Li (2021, *Adv. Math.*, Thm 2.3)
 
-> **Upstream Baseline**: `SV-91 §3.2` ($c_H \approx 1.786784$, $\alpha_\star \approx 0.119330$, $K_H^{\mathrm{strip}} \approx 3.200250 > 3.20$; building on `SV-72` repairs `W1–W3, P1, R2–R6`).  
-> **Literature Discipline**: **100% published literature only** (Assing–Blomer–Li 2021 *Adv. Math.* Thm 2.3, Kim–Sarnak 2003, Iwaniec 1980, Friedlander–Iwaniec 2010, Maynard 2025 *Mem. AMS* 306 (1543), DOI `10.1090/memo/1543`, with explicit section/lemma locators citing author version `arXiv:2006.07088v1`; zero Lichtman `arXiv:2309.08522` preprint, zero `SV-86` $\mathcal M_6$, zero Pascadi/WZS, zero RH/GRH).  
+> **Upstream Baseline**: `SV-91 §3.2` ($c_H \approx 1.786784$, $\alpha_\star \approx 0.119330$, $K_H^{\mathrm{strip}} \approx 3.200250 > 3.20$; building on `SV-72` repairs `W1–W3, P1, R2–R6`).
+> **Literature Discipline**: **100% published literature only** (Assing–Blomer–Li 2021 *Adv. Math.* Thm 2.3, Kim–Sarnak 2003, Iwaniec 1980, Friedlander–Iwaniec 2010, Maynard 2025 *Mem. AMS* 306 (1543), DOI `10.1090/memo/1543`, with explicit section/lemma locators citing author version `arXiv:2006.07088v1`; zero Lichtman `arXiv:2309.08522` preprint, zero `SV-86` $\mathcal M_6$, zero Pascadi/WZS, zero RH/GRH).
 > **Companion Verifier**: [verify_w13_2_v4_pr_ready.py](verify.py) (SHA-256 `d69d1af32f87c73dd7e37d059567db8d3da3d370f130158adfadaa54152bff90`; pure Python 3.12 stdlib, `-E -S -B -X utf8`, `EXIT 0`, wall time `~1.03 s` [internal `~0.77 s`], stdout `2,832 bytes`, stderr `0 bytes`, `173,104` dynamic assertions across 5 suites, zero `__pycache__`, zero side effects).
 
 ---

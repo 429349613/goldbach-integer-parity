@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Offline Finite Verification Suite (`verify_r4_4_v5_pr_ready.py`)
+Offline Finite Verification Suite (`tools/spectral/check_lxiaosel1_r4_4_multishift_repulsion_wall.py`)
 Pure Python 3.12 stdlib (`fractions`, `math`, `time` only).
 Zero file writes, zero network, zero subprocesses, zero `__pycache__` when run with:
-  python3 -E -S -B -X utf8 verify_r4_4_v5_pr_ready.py
+  python3 -E -S -B -X utf8 tools/spectral/check_lxiaosel1_r4_4_multishift_repulsion_wall.py
 
 Scope notice:
   This script executes 8 finite computational, combinatorial, and exact rational

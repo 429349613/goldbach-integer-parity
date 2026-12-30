@@ -1,15 +1,15 @@
-# Wave9R3P-PATCH4 终审补丁定稿报告：Pre-CS `(2,4,4)` 诚实分层（Tier A 无条件工具库 + Tier B 谱归约义务）与 `W25-5` 完整无条件双线性 `BV(1/2)` 及 `d=1` 质量平移定理
+# Pre-CS `(2,4,4)` 的局部密度与谱归约、`W25-5` 双线性分布和质量平移
 
-2026-12-26 · 角色：`Wave9R3P-PATCH4` · 只读基线：`429349613/goldbach-integer-parity @ 1248b3e` · 敌对审稿源：`redteam_r2_track4.md`（私有审稿记录，未入公开仓） & `redteam_r3_track4.md`（私有审稿记录，未入公开仓） · 独立复算脚本：[verify_r3_4_patched.py](verify.py)（纯 Python 3.12 标准库，`-E -S -B -X utf8`，实测 **`1.09 s`** / 墙钟 **`1.14 s`**，`EXIT 0`，零 `__pycache__`）
+原稿基线 `1248b3e`，2026-12-26。[有限复算](verify.py)覆盖下文列出的子项。
 
-> **严正诚实声明与四级标签规范（Brutal Honesty Banner — 必读）：**
+> **适用范围与原稿标签**
 > 1. **本报告没有证明整数二元哥德巴赫猜想（`1+1`），没有打破逐偶数奇偶壁垒（$w_- = 1 - \lambda\otimes\lambda$），也没有突破任意系数双 Type-II `B22Separated` 的 `5/4` 锁。**
 > 2. **关于 `7/6` 的硬性基准澄清（Codex Round-2 顶栏警示）：** 对非负全光滑六因子和 $\Sigma_{\mathrm{preCS}}(N)$，平凡除数界 $\sum_{n < N} \tau_3(n)\tau_3(N - n) \ll_\varepsilon N^{1+\varepsilon}$ 已严格优于 $N^{7/6 + \varepsilon}$。因此平衡中心 $(1/3)^6$ 处的 **`7/6` 严格只是相对于双 $\mathrm{GL}_3$ Voronoi 方法 `5/4` 的内部相对基准**，不能单独宣称在 $(1/3)^6$ 处得到任何非平凡哥德巴赫信息或 $\tau_3 \times \tau_3$ 主项渐近！
 > 3. **Part I 严格三层边界（本轮彻底闭合 Codex Round-3 全部 3 条 Catch `CATCH-R3-4-1..3`）：**
 >    - **Tier A `[PROVED UNCONDITIONAL]`**（PR-ready）：全部精确代数/分析恒等式、局域密度与几何定理——耦合 $W_b$ 二维 Poisson 恒等式、**精确零频分支表示 $\mathcal M_0(N)$**、**正重叠阿基米德积分 $I(W)$（精确 Jacobian $\kappa_1/(rs)$ 与 $I(W) > 0$ 充要条件）**、**从零推导并穷举验证的精确局部 $p$-adic 密度 $\sigma_p(N) = 1 - 4p^{-2} + 4p^{-3} - p^{-4}$ ($p \nmid N$) 及 $p^k \parallel N$ 的完整 Hensel 极限 $\sigma_p(N)$（严格区分素模 $\sigma_p^{(1)}(0)$）**、一致 $L^1$ Fourier 平移、精确 6 变量 GCD 双射、精确外层整数 $X_0(v^*, q_A^*)$ + **显式定义的光滑紧支撑平台函数 $\eta \in C_c^\infty([1/16, 16])$（$\eta|_{[1/8, 8]} \equiv 1$）Mellin 反演恒等式**、严格 $K \le N^{-\delta}$ vs $K \asymp 1$ 频带边界、带 $e \mid (\ell_1,\ell_2)$ 与 $(e,R_1)=1$ 的精确 Hecke 平方恒等式、Atkin–Lehner 零相位与 Kıral–Young Lemma 2.5 矩阵恒等式、修复对角为 $1$ 的分段良素 Gram $G_{f,p}$ 及精确 Toeplitz 谱密度一致下界、仅用 $g_{d,\mathrm{out}} \mid \tilde v_1 q''_A$ 的 15 变量精确 `Fraction` 吸收账本、以及定向反对称与单纯形有理体积定理。**Tier A 严禁包含未经独立证明的零频或全和幂次渐近公式 $\mathfrak S(N)I(W)N + O_\varepsilon(N^{1-\delta+\varepsilon})$！**
 >    - **显式主项渐近桥梁注记（Explicit Main-Term Asymptotic Bridge — 独立于 Tier A）：** 将离散零频分支 $\mathcal M_0(N)$ 进一步渐近求值为 $\mathfrak S_{\tau_3 \times \tau_3}(N)\, I(W)\, N + O_\varepsilon(N^{1-\delta_0+\varepsilon})$ 须另行完成标准多变量光滑除数和 / 圆法主弧 / Euler–Maclaurin 渐近证明；将非零频合并成完整主项渐近更须叠合 Tier B `SB-1..SB-4`（且仅于 $R_{\min} < 1/2$ 或 $h < 0$ 处误差低于 $N^1$）。
 >    - **Tier B `[CONDITIONAL SPECTRAL REDUCTION]`**：完整的 Route `(2, 4, 4)` `N^{7/6+\varepsilon}` / `95/96` 与 Route `(2, 2, \infty)` 谱归约（写作相对精确零频分支 $\mathcal M_0(N)$ 的误差），显式列出全部 **4 项待逐行闭合的谱桥梁验证义务**（`SB-1` 坏素数非无平方旧形式 Gram、`SB-2` 任意水平正交 Eisenstein 四阶大筛、`SB-3` 对一切 $T \ge 1$ 一致的单 $N'$ 逆 Kuznetsov 二阶矩、`SB-4` 对一切 $X_0(v^*, q_A^*) \in [N^{-10}, N^\varepsilon]$ 一致的 Bessel 积分变换尾项与例外谱界）。*（跨轮注记：独立后续报告 `r4_2`（`wave9_round4/r4_2_precs_b22_sb1_and_polytope`）已无条件闭合 `SB-1`；为保持本补丁包 `r3_4_patched` 100% 自包含且不引入外部依赖，本稿仍保留 `SB-1..SB-4` 全部四项自包含声明。）*
-> 4. **Part II（Candidate 2C — 与 Part I 完全解耦，可独立作为 `IP-4x` 候选入库）：** **定理 2C-1**（精确非循环划分 $R_{1,2} = S - C - P_{\mathrm{low}}$）、**定理 2C-2**（含 Brun–Titchmarsh 窄盒边界、$P \ge N^{1/3}$ 诱导导子归约、$(d,N)>1$ 及 $p_1=p_2$ 对角的完整自包含 PR-ready 无条件双线性 `BV(1/2)`）、**定理 2C-3**（纯无条件 $d=1$ 质量平移与 Rosser–Iwaniec 精确恒等式）及 **引理 2C-3a**（全区间 $u \ge 3$ 的 4 行纯解析证明 $B(u) \le \frac{2}{3}u - (1 - \log 2)$）均为 **`[PROVED UNCONDITIONAL]`**，零 HL 依赖，且已获 Codex Round-3 定点复核通过；所有归一化渐近常数与 `2/\theta + 1 > B(3/\theta) + 1` 比较严格隔离在 **`[CONDITIONAL ON HL]`** 下。
+> 4. **Part II（Candidate 2C — 与 Part I 完全解耦，按未编号候选稿收录）：** **定理 2C-1**（精确非循环划分 $R_{1,2} = S - C - P_{\mathrm{low}}$）、**定理 2C-2**（含 Brun–Titchmarsh 窄盒边界、$P \ge N^{1/3}$ 诱导导子归约、$(d,N)>1$ 及 $p_1=p_2$ 对角的双线性 `BV(1/2)`）、**定理 2C-3**（纯无条件 $d=1$ 质量平移与 Rosser–Iwaniec 精确恒等式）及 **引理 2C-3a**（全区间 $u \ge 3$ 的 4 行纯解析证明 $B(u) \le \frac{2}{3}u - (1 - \log 2)$）均为 **`[PROVED UNCONDITIONAL]`**，零 HL 依赖；所有归一化渐近常数与 `2/\theta + 1 > B(3/\theta) + 1` 比较严格隔离在 **`[CONDITIONAL ON HL]`** 下。
 
 ---
 
@@ -229,7 +229,7 @@ $$\Sigma_{\mathrm{preCS}}(N) \;=\; \mathcal M_0(N) \;+\; O_\varepsilon\!\left(N^
 
 ## 二、Part II（`Candidate 2C` — 独立可拆分 `IP-4x` 候选）：`W25-5` 精确划分、完整无条件双线性 `BV(1/2)` 与精确 `d = 1` 质量平移
 
-本节与 Part I 完全数学独立（无任何谱理论或 $\tau_3 \times \tau_3$ 依赖），可直接单独拆分为 `IP-4x` 候选入库；且严格保证**所有 `[PROVED UNCONDITIONAL]` 定理与引理 100% 脱离未证 Hardy–Littlewood 渐近假设**。
+本节独立于 Part I 的谱归约。统一使用有序表示的尺度 $U_N=\mathfrak S(N)N/(\log N)^2$，其中 $\mathfrak S(N)=2\prod_{p>2}(1-(p-1)^{-2})\prod_{p\mid N,\ p>2}(p-1)/(p-2)$。这一定义只固定比较单位，不假定实际表示数与 $U_N$ 渐近等价。
 
 ### 2.1 定理 2C-1（精确非循环 ZFC 划分、点态 Gate ①② 与 $w_+$ 判据） `[PROVED UNCONDITIONAL]`
 
@@ -239,7 +239,9 @@ $$P_{\mathrm{low}}(N; z_0, z_3) := \#\bigl\{b \in \mathbb P_2^{(1/3)}(N) : N - b
 
 **定理 2C-1 `[PROVED UNCONDITIONAL]`：** 对一切偶数 $N \ge 4$ 与 $2 \le z_0 \le z_3$，精确成立
 $$\boxed{R_{1,2}(N) \;=\; S(\mathcal A_H, z_0) \;-\; C_{z_0}(N) \;-\; P_{\mathrm{low}}(N; z_0, z_3), \qquad 0 \;\le\; P_{\mathrm{low}}(N; z_0, z_3) \;\le\; \pi(z_3 - 1).}$$
-同时，由 $\mathcal R_{1/3}(N) = \mathbb P_{1/3}(N) \sqcup \mathbb P_2^{(1/3)}(N)$，任何满足 Gate ①（$f \in \{0, 1\}$）与 Gate ②（$\operatorname{supp} f \subseteq \mathcal R_{1/3}(N)$）之函数均逐点满足 $R_{1,2}(f) \le R_{1,2}(N) + R_{2,2}(N)$；而 $w_+(a,b) = 1 + \lambda(a)\lambda(b)$ 在半素数带满足 $R_{1,2}^{w_+} = 0$（并不违背上界），其真正违背 Gate ① 布尔性之处在于它在全部偶-$\Omega$ 格点取 **`2 > 1`**（$R_{1,1}^{w_+} = 2 R_{1,1} > 0,\; R_{2,2}^{w_+} = 2 R_{2,2} > 0$）。
+令 $\mathbb P_{1/3}(N)=\mathbb P\cap[z_3,N)$，$\mathcal R_{1/3}(N)=\mathbb P_{1/3}(N)\sqcup\mathbb P_2^{(1/3)}(N)$。对 $i,j\in\{1,2\}$，$R_{i,j}$ 计这两类中有序的 $a+b=N$，上标 $w$ 表示逐对加权。若 $f$ 取值于 $\{0,1\}$ 且支撑在 $\mathcal R_{1/3}(N)$，则 $R_{1,2}(f):=\sum_{b\in\mathbb P_2^{(1/3)}(N)}f(N-b)\le R_{1,2}(N)+R_{2,2}(N)$。
+
+对 $w_+(a,b)=1+\lambda(a)\lambda(b)$，异类对上的权为 $0$，同类对上的权为 $2$。因此 $R_{1,2}^{w_+}=0$，$R_{1,1}^{w_+}=2R_{1,1}\ge0$ 且 $R_{2,2}^{w_+}=2R_{2,2}\ge0$。只有相应同类对确实存在时，这一类才给出违反布尔性的见证。例如 $N=4$ 时 $R_{2,2}=0$。恒等式不能推出逐偶数严格正性。
 
 **表 2-1：四路独立非循环实整数核验（Suite 3A，$z_0 = z_6 = \lceil N^{1/6}\rceil$）**
 
@@ -254,7 +256,7 @@ $$\boxed{R_{1,2}(N) \;=\; S(\mathcal A_H, z_0) \;-\; C_{z_0}(N) \;-\; P_{\mathrm
 
 ---
 
-### 2.2 定理 2C-2（完整自包含 PR-Ready 无条件双线性 Bombieri–Vinogradov 定理 $\theta(\mathcal A_H) = 1/2$） `[PROVED UNCONDITIONAL]`
+### 2.2 定理 2C-2（双线性 Bombieri–Vinogradov 估计，分布水平至少为 $1/2$） `[PROVED UNCONDITIONAL]`
 
 **定理 2C-2 `[PROVED UNCONDITIONAL]`：** 设 $g(d)$ 为无平方 $d$ 上的乘性函数 $g(p) = 0$（$p \mid N$）、$g(p) = \frac{p}{p-1}$（$p \nmid N$），$X_H(N) := |\mathbb P_2^{(1/3)}(N)| = (1 + O(1/\log N))(\log 2)\frac{N}{\log N}$（经典素数定理 + Mertens 定理，无条件）。对任意固定 $A > 0$，取 $B := 5A + 20$ 与 $Q := N^{1/2}(\log N)^{-B}$，则对一切偶数 $N \ge 4$ 一致成立：
 $$\sum_{\substack{d \le Q \\ \mu(d)^2 = 1}} \left|\,\#\bigl\{b \in \mathbb P_2^{(1/3)}(N) : N - b \equiv 0 \pmod d\bigr\} \;-\; \frac{g(d)}{d} X_H(N)\,\right| \;\ll_A\; \frac{N}{(\log N)^A}.$$
@@ -281,9 +283,11 @@ $$\sum_{\substack{d \le Q \\ \mu(d)^2 = 1}} \left|\,\#\bigl\{b \in \mathbb P_2^{
      $$\sum_{R_1 < r \le 2 R_1} \frac{1}{\varphi(r)} \sum_{\chi^* \bmod r}^* \left|\sum_{p_1 \in I_j} \chi^*(p_1)\right|\left|\sum_{p_2 \in J_j} \chi^*(p_2)\right| \;\ll\; N^{1/2}\!\left(R_1 + \frac{N^{1/2}}{R_1} + M_j^{1/2} + K_j^{1/2}\right) \;\ll\; \frac{N}{(\log N)^B} + N^{5/6}.$$
      乘 $(\log N)^2$ 并对 $J = O((\log N)^{4A+12})$ 个矩形求和，由 $B = 5A + 20$ 得总误差 $\ll N(\log N)^{-A - 6} + N^{5/6+\varepsilon} \ll_A N(\log N)^{-A}$。$\square$
 
-**推论 2C-2b（对无权真实序列 $\mathcal A_H$ 的 100% 无条件上筛与归约） `[PROVED UNCONDITIONAL]`：**
+**推论 2C-2b（无权序列 $\mathcal A_H$ 的上筛与归约） `[PROVED UNCONDITIONAL]`**
+
+对 $z=N^{1/6}$，筛密度为 $V(z)=\prod_{p<z}(1-g(p)/p)=(1+o(1))e^{-\gamma}\mathfrak S(N)/\log z$。这是把每个局部因子除以 $1-1/p$ 后应用 Mertens 公式的结果，其中 $p=2$ 贡献 $2$，而 $p\mid N,\ p\ge z$ 的遗漏修正只涉及至多六个素数。故 $X_H(N)V(z)F(3)=(4+o(1))(\log 2)U_N$。
 将定理 2C-2 代入经典一维线性上筛（Friedlander–Iwaniec *Opera de Cribro* Thm 11.12，取 $z_0 = N^{1/6}, D = N^{1/2-\delta}, s \uparrow 3, F(3) = \frac{2 e^\gamma}{3}$）并令 $\delta \downarrow 0$，联立定理 2C-1 精确得（零 HL 假设）：
-$$S(\mathcal A_H, N^{1/6}) \;\le\; (4 + o(1))(\log 2)\frac{H_N}{\log N} \quad\Longrightarrow\quad R_{1,2}(N) \;\le\; (4 + o(1))(\log 2)\frac{H_N}{\log N} \;-\; C_{N^{1/6}}(N).$$
+$$S(\mathcal A_H, N^{1/6}) \;\le\; (4 + o(1))(\log 2)U_N \quad\Longrightarrow\quad R_{1,2}(N) \;\le\; (4 + o(1))(\log 2)U_N \;-\; C_{N^{1/6}}(N).$$
 
 ---
 
@@ -315,19 +319,19 @@ $$\boxed{\frac{2}{3} u - B(u) \;\ge\; 1 - \log 2 \;\approx\; 0.3068528 \;>\; 0 \
 *(Suite 3C 在 $u \in [2, 30]$ 交叉复验：`max(omega) = 0.567143 < 41/70 = 0.585714`，`min_deriv = 0.099524 >= 17/210 = 0.080952`，`min_gap = 0.306853 == 1 - log 2`!)*
 
 #### 推论 2C-3b（条件 HL 归一化 `IP-41` 障碍与 Buchstab–Dickman 门槛） `[CONDITIONAL ON HL-1, HL-2 & HL-C]`
-以下结论**严格条件依赖于**未证固定-$N$ Hardy–Littlewood 渐近 **(HL-1)** $R_{1,2}(N) = (1+o(1))(\log 2)\frac{H_N}{\log N}$、**(HL-2)** $R_{2,2}(N) = (1+o(1))(\log 2)^2\frac{H_N}{\log N}$ 及 **(HL-C)** $S(\mathcal A_H, N^{\theta/3}) = (1+o(1)) B(3/\theta) (\log 2)\frac{H_N}{\log N}$：
-1. **全区间 $\theta \in (0, 1]$ 的 `IP-41` 线性上筛存活定理 `[CONDITIONAL ON HL-1 & HL-C]`：** 在归一化尺度 $(\log 2)\frac{H_N}{\log N}$ 下，由定理 2C-3（$d=1$ 精确平移 $+R_{1,2}(N)$）联立水平 $\theta$ 线性上筛，作用于 $w_{\mathrm{evil}}$ 的合法上界为 $\frac{2}{\theta} + 1$（于 $\theta = 1/2$ 处为 **`5.0000`**，而非 `4.0000`），而 $w_{\mathrm{evil}}$ 自身筛值为 $B(3/\theta) + 1$（于 $\theta = 1/2$ 处为 `4.3688`）。由无条件引理 2C-3a，对**一切 $\theta \in (0, 1]$**（令 $u = 3/\theta \ge 3$）严格有
+以下结论**严格条件依赖于**未证固定-$N$ Hardy–Littlewood 渐近 **(HL-1)** $R_{1,2}(N) = (1+o(1))(\log 2)U_N$、**(HL-2)** $R_{2,2}(N) = (1+o(1))(\log 2)^2U_N$ 及 **(HL-C)** $S(\mathcal A_H, N^{\theta/3}) = (1+o(1)) B(3/\theta) (\log 2)U_N$：
+1. **逐个固定参数 $\theta \in (0, 1]$ 的 `IP-41` 线性上筛常数比较 `[CONDITIONAL ON HL-1 & HL-C]`：** 在归一化尺度 $(\log 2)U_N$ 下，由定理 2C-3（$d=1$ 精确平移 $+R_{1,2}^{\mathrm{all}}(N)$，其中低素数项为 $o(U_N)$）比较水平 $\theta$ 的线性上筛常数。若该水平的筛余项可控，则 $w_{\mathrm{evil}}$ 的上界常数为 $\frac{2}{\theta} + 1$（于 $\theta = 1/2$ 处为 **`5.0000`**，而非 `4.0000`），而 $w_{\mathrm{evil}}$ 自身筛值为 $B(3/\theta) + 1$（于 $\theta = 1/2$ 处为 `4.3688`）。由无条件引理 2C-3a，对**一切 $\theta \in (0, 1]$**（令 $u = 3/\theta \ge 3$）严格有
    $$\left(\frac{2}{\theta} + 1\right) - \left(B\!\left(\frac{3}{\theta}\right) + 1\right) \;=\; \frac{2}{3} u - B(u) \;\ge\; 1 - \log 2 \;\approx\; 0.306853 \;>\; 0,$$
-   故在 HL-1 & HL-C 下，任何水平 $\theta \in (0, 1]$ 的一维线性上筛均无法单独杀死 $w_{\mathrm{evil}}$（必须施加 Gate ① 布尔性 $w \le 1$ 或将 $d=1$ 总质量精度约束至 $o(N/\log^2 N)$）。
+   故上述线性上筛常数与该权的条件预测值相容。定理 2C-2 只供给水平 $1/2$，$1/2<\theta\le1$ 的比较属于假设模型，不能据此推出更高分布水平，也不能推出该权满足全部约束。
 2. **条件性数值门槛汇总 `[CONDITIONAL ON HL-1 & HL-2]`：** $K_H^{\mathrm{bool\text{-}rough}} = (1+\log 2)^2 \approx 2.866747 < 3.20 < 4$；无合数扣除下门槛 $\theta > 0.742626$（对 $4$）与 $\theta \ge 0.805801$（对 $3.20$）；在 $\theta = 1/2$ 处 $B(6) \approx 3.3688$，破 $K_H < 4$ 需扣除 $\gamma_{\mathrm{req}}(1/2) \approx 84.43\%$ 合数，而奇偶障碍 $w_-$ 上限仅 $\gamma_{w_-}(1/2) \approx 57.80\%$。同时明确区分：全局一阶和界可直接替换 `SV-90` 式 (1) 中的纯半素数带 $\mathcal C_H$，但**不自动推出** `SV-90` 式 (12) 所需的逐 B3 窄矩形 $U_k \times V_k$ 局部四阶矩 $q_k \le C^*$。
 
 ---
 
-## 三、最终 PR-Ready 边界与不可宣称清单（Sealed Handoff Checklist — `PASS_PR_READY`）
+## 三、候选结论的范围与待证项
 
-| 可直接入库（PR-Ready，`[PROVED UNCONDITIONAL]`） | 严禁标为“无条件已证”（须保留现行限定标签） |
+| 原稿列出的无条件结论 | 有条件结论及限制 |
 |---|---|
 | 1. **Part I Tier A（§1.1a–c & 定理 2A-A1..A6）**：耦合 $W_b$ 二维 Poisson 精确恒等式与精确零频分支表示 $\mathcal M_0(N)$、精确阿基米德重叠积分 $I(W)$（修正 Jacobian $\kappa_1/(rs)$）与正重叠支撑充要条件、精确局部 $p$-adic 密度 $\sigma_p(N) = 1 - 4p^{-2} + 4p^{-3} - p^{-4}$（$p \nmid N$，如 $p=3$ 得 `56/81`）与 $p^k \parallel N$ 完整 Hensel 极限 $\sigma_p(N)$（显式区分素模 $\sigma_p^{(1)}(0)$）及 $\mathfrak S_{\tau_3\times\tau_3}(N) \ge c_0 \approx 0.217779 > 0$、全公因子双射、一致 $L^1$ Fourier 平移、精确外层整数 $X_0(v^*, q_A^*)$ + 显式 $C_c^\infty([1/16, 16])$ 平台 $\eta$（$\eta|_{[1/8,8]} \equiv 1$）Mellin 反演、严格 $K \le N^{-\delta}$ vs $K \asymp 1$ 频带截断、精确 Hecke 平方 $e \mid (\ell_1,\ell_2)$ & $(e,R_1)=1$、Atkin–Lehner 零相位、510 组 Kıral–Young Lemma 2.5 矩阵、修复对角的良素 $G_{f,p}$ 及精确 Toeplitz 谱下界、无硬编码 `1/g_d` 的 15 变量精确吸收账本、定向反对称与精确有理体积。 | 1. **Part I 主项渐近桥梁（严格剥离出 Tier A）**：$\mathcal M_0(N) = \mathfrak S_{\tau_3 \times \tau_3}(N)\, I(W)\, N + O_\varepsilon(N^{1-\delta+\varepsilon})$ 或 $\Sigma_{\mathrm{preCS}}(N) = \mathfrak S_{\tau_3 \times \tau_3}(N)\, I(W)\, N + O_\varepsilon(N^{1-\delta+\varepsilon})$ 须另行独立完成多变量光滑除数和 / 圆法 / Euler–Maclaurin 零频渐近证明，且全和渐近须叠加 Tier B `SB-1..SB-4`（严禁并入 Tier A！）。 |
-| 2. **Part II（独立 `IP-4x` 候选，与 Part I 完全解耦）定理 2C-1**：精确非循环 $R_{1,2} = S - C - P_{\mathrm{low}}$、ZFC Gate ①②、修正 $w_+$ 判据。 | 2. **Part I Tier B 谱归约**：完整 Route `(2, 4, 4)` `7/6` / `95/96` 与 Route `(2, 2, \infty)` 须标 **`[CONDITIONAL SPECTRAL REDUCTION]`**，直到 `SB-1..SB-4` 在本框架内逐行闭合（`r4_2` 独立解决 `SB-1` 不改变本包自包含标签）；且须声明 **`7/6 > 1`** 仅系相对 `5/4` 之基准，劣于平凡除数界 `1`。 |
-| 3. **Part II（独立 `IP-4x` 候选）定理 2C-2 & 推论 2C-2b**：完整自包含无条件双线性 `BV(1/2)` 及 $R_{1,2}(N) \le (4+o(1))(\log 2)\frac{H_N}{\log N} - C_{N^{1/6}}(N)$。 | 3. **Part II 推论 2C-3b 及全部 HL 归一化门槛**（`2/\theta+1 > B(3/\theta)+1`、`2.866747`、`84.43%`、`57.80%`）：须标 **`[CONDITIONAL ON HL]`**。 |
-| 4. **Part II（独立 `IP-4x` 候选）定理 2C-3 & 引理 2C-3a**：无条件 $d=1$ 质量平移与 Rosser–Iwaniec 精确恒等式、全区间 $u \ge 3$ 纯解析证明 $B(u) \le \frac{2}{3}u - (1 - \log 2)$。 | 4. 任何宣称打破奇偶壁垒、打破 `B22Separated` `5/4` 锁、穿透 `1/96` 核或导出 `SV-90` 局部矩形 $q_k$ 一致性的外推。本补丁包全部 3 条 R3 + 7 条 R2 回归测试（`verify_r3_4_patched.py`，实测 **`1.09 s`**，`EXIT 0`）应随 PR 同步归档防回退。 |
+| 2. **Part II（未编号候选，与 Part I 完全解耦）定理 2C-1**：精确非循环 $R_{1,2} = S - C - P_{\mathrm{low}}$、ZFC Gate ①②、修正 $w_+$ 判据。 | 2. **Part I Tier B 谱归约**：完整 Route `(2, 4, 4)` `7/6` / `95/96` 与 Route `(2, 2, \infty)` 须标 **`[CONDITIONAL SPECTRAL REDUCTION]`**，直到 `SB-1..SB-4` 在本框架内逐行闭合（`r4_2` 独立解决 `SB-1` 不改变本包自包含标签）；且须声明 **`7/6 > 1`** 仅系相对 `5/4` 之基准，劣于平凡除数界 `1`。 |
+| 3. **Part II（未编号候选）定理 2C-2 & 推论 2C-2b**：完整自包含无条件双线性 `BV(1/2)` 及 $R_{1,2}(N) \le (4+o(1))(\log 2)U_N - C_{N^{1/6}}(N)$。 | 3. **Part II 推论 2C-3b 及全部 HL 归一化门槛**（`2/\theta+1 > B(3/\theta)+1`、`2.866747`、`84.43%`、`57.80%`）：须标 **`[CONDITIONAL ON HL]`**。 |
+| 4. **Part II（未编号候选）定理 2C-3 & 引理 2C-3a**：无条件 $d=1$ 质量平移与 Rosser–Iwaniec 精确恒等式、全区间 $u \ge 3$ 纯解析证明 $B(u) \le \frac{2}{3}u - (1 - \log 2)$。 | 4. 任何宣称打破奇偶壁垒、打破 `B22Separated` `5/4` 锁、穿透 `1/96` 核或导出 `SV-90` 局部矩形 $q_k$ 一致性的外推。有限检查见[复算脚本](verify.py)。 |

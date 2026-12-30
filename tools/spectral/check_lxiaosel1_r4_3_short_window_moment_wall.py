@@ -48,9 +48,9 @@ SCOPE DISCLAIMER (Strict Honesty & Tier Hygiene; aligns with studies/README.md):
 Upstream baseline: a1f9df0 (SV-90 / SV-91 / IP-40 / IP-41).
 
 Execution contract:
-  python -E -S -B -X utf8 verify_r4_3_v7_pr_ready.py
+  python -E -S -B -X utf8 tools/spectral/check_lxiaosel1_r4_3_short_window_moment_wall.py
   Pure Python 3.12 stdlib only (cmath, fractions, math, random, time),
-  portable runtime sanity guard (< 10.0 s), stdout < 9.5 KB, stderr 0 B,
+  elapsed time for information only,
   EXIT 0, zero __pycache__ / temp files.
 """
 
@@ -1389,7 +1389,6 @@ def main():
     run_suite_6(is_prime)
 
     dt = time.perf_counter() - t0
-    assert 0.0 <= dt < 10.0, f"Portable runtime sanity check failed: {dt:.3f} s"
     print("\n" + "=" * 72)
     print(f"ALL 6 SUITES PASS (finite checks) | runtime = {dt:.3f} s")
     print("REMINDER: Finite checks cover specified identities/constructions/samples only;")

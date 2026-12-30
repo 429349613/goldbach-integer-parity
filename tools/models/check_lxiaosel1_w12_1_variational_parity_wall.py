@@ -3,8 +3,8 @@
 Closes Codex Batch-3 findings B3-W12-1-01 through B3-W12-1-06 as well as prior
 Track 4 catches CATCH-W11W12-4-1 through CATCH-W11W12-4-7 with zero regressions.
 Run strictly with:
-    python.exe -E -S -B -X utf8 verify_w12_1_pr_ready.py
-Zero external dependencies, zero file side effects, < 3.5 s wall time, < 10 KB stdout, 0 stderr.
+    python.exe -E -S -B -X utf8 tools/models/check_lxiaosel1_w12_1_variational_parity_wall.py
+No external dependencies or file writes. Elapsed time is for information only.
 """
 from __future__ import annotations
 
@@ -1367,7 +1367,6 @@ def main() -> None:
     suite4_model_conservation_and_counterexamples(spf, lam, primes, is_p)
     suite5_and_6_discrete_calibration(spf, lam, primes, is_p)
     elapsed = time.perf_counter() - t0
-    chk(elapsed < 3.5, f"runtime budget exceeded: {elapsed:.3f}s")
     print(f"ALL 6 SUITES PASSED ({ASSERT_COUNT} dynamic assertions) in {elapsed:.3f}s.", flush=True)
 
 

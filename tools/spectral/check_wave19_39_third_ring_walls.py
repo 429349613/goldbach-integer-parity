@@ -2,24 +2,10 @@
 """
 IP-53 Offline Verification Script (Python 3.12+ stdlib only, zero external deps).
 
-Independently certifies the Six-Family Third-Ring Cross-Paradigm Obstructions
-(Waves 19-39, 35+ orthogonal mathematical domains) and Universal Extreme-Family
-Calibration Benchmarks (2q, P_r#, 2^k):
-  Suite 1: Classical Analytic Limits (Full EH theta=1 2D barrier, Ramanujan Delta
-           tau(1..11) & Sato-Tate Catalan C_4, Hayman Stirling-2 & Lagrange z_c).
-  Suite 2: Convex/SDP (1/2-threshold, Shor_U(2310), global CP split, Horn <H_5,D_5>=-1),
-           Game Theory (co-veto/dummy), Nullstellensatz R_128 D=15 & Coding (MacWilliams, c_4).
-  Suite 3: Topology/Geometry/Operators (Cech D_2310 Descent Reversal, Persistent Homology
-           3-divisibility, Jacobi Theta_2 & Seeley-DeWitt, Cayley lambda=1/2+3/d, Tripotent T_N,
-           Selberg LTE rounded-norm & Kloosterman-shift mu_c(N), Siegel-Veech N_prim(400)).
-  Suite 4: Probability/Computability (Sanov & D_KL(nu_-||mu_ref), Doob 3-phase Lambert-Omega
-           drift, anti-FKG Cov_p=-1/p^2 & mod-15 Bootstrap 100 ceiling, Cramer entropy & Cantor).
-  Suite 5: Logic/K-Theory/Adeles/Designs/Ramsey (Model Theory M_4096 & EF_53/54, Milnor K_2
-           Steinberg + closed 2-adic Hilbert sum + even 2^k Brauer collapse, Adelic local
-           convolution sigma_p(N), Singer PG(2,q)/Paley sum blindness, Rado gcd(M,N)>=3).
-  Suite 6: Universal Cross-Family Benchmarks (exact Fraction Euler telescoping, Mertens
-           1*e^{gamma_EM}*log log P_5000# = 1.000890, P_7# 45.92% < 50% phase transition,
-           and 0% w_-^{(2)} prime survival across 2q, P_r#, 2^k).
+Finite tests and numerical cross-checks for the six sections of IP-53.
+The full-wheel counts for r=3..8 and rational inequalities starting at r=9
+support the written proof. Floating-point samples do not certify general
+asymptotics, and the explicit 1+lambda test is not adversarial optimization.
 
 Run from repo root:
   python -E -S -B -X utf8 tools/spectral/check_wave19_39_third_ring_walls.py
@@ -41,12 +27,17 @@ class CheckCounter:
             raise AssertionError(msg or f"Assertion #{self.count} failed")
 
 
-def sieve_primes(limit: int) -> tuple[bytearray, list[int]]:
+def sieve_flags(limit: int) -> bytearray:
     s = bytearray(b"\x01") * (limit + 1)
     s[0] = s[1] = 0
     for i in range(2, math.isqrt(limit) + 1):
         if s[i]:
             s[i * i :: i] = bytearray((limit - i * i) // i + 1)
+    return s
+
+
+def sieve_primes(limit: int) -> tuple[bytearray, list[int]]:
+    s = sieve_flags(limit)
     primes = [i for i in range(2, limit + 1) if s[i]]
     return s, primes
 
@@ -151,13 +142,12 @@ def suite1_classical_analytic_limits(ck: CheckCounter, primes: list[int]) -> Non
 def suite2_convex_game_symbolic_coding(
     ck: CheckCounter, is_p: bytearray, primes: list[int]
 ) -> None:
-    # 2A. SDP / Lasserre / CP exact 1/2 threshold & Horn separation
-    odd_100 = [m for m in range(3, 98, 2)]
-    ck.check(len(odd_100) == 48 and sum(1 for m in odd_100 if is_p[m]) == 24, "N=100 critical rho=1/2")
-    # Global CP split construction X = 2 x_L x_L^T + 2 x_R x_R^T + diag(x - 2x^2) on x_i = 1/3 (<= 1/2)
-    x_val = Fraction(1, 3)
-    diag_rem = x_val - 2 * x_val * x_val
-    ck.check(diag_rem == Fraction(1, 9) and diag_rem > 0, "CP split positive diag for x<=1/2")
+    # 2A. Uniform marginal examples. The plain Shor block allows negative entries.
+    odd_100 = list(range(3, 98, 2))
+    ck.check(len(odd_100) == 48 and sum(is_p[m] for m in odd_100) == 24, "N=100 critical rho=1/2")
+    x = Fraction(1, 3)
+    off = 2 * x * x - x
+    ck.check(off == Fraction(-1, 9) and x - x*x == -(off - x*x) > 0, "PSD Schur complement, negative pair")
     # Shor U_2310 exact LB = 33026/239
     u_2310 = [m for m in range(3, 2308) if math.gcd(m, 2310) == 1]
     p_u2310 = sum(1 for m in u_2310 if is_p[m])
@@ -168,9 +158,9 @@ def suite2_convex_game_symbolic_coding(
     inner_hd = 5 * (Fraction(1) - 2 * Fraction(3, 5))
     ck.check(inner_hd == Fraction(-1), "<H_5, D_5> = -1")
 
-    # 2B. Game theory: 15658 co-veto {3,5,7} & 2310 dummy players {3,5,7,11}
-    ck.check(3 * 5 * 7 == 105 <= math.isqrt(15658) == 125 < 3 * 5 * 11 == 165, "15658 co-veto")
-    ck.check(all(2310 % p == 0 for p in (3, 5, 7, 11)) and 2310 % 13 != 0, "2310 dummies")
+    # 2B. Divisor sizes and divisibility only.
+    ck.check(3 * 5 * 7 == 105 <= math.isqrt(15658) == 125 < 3 * 5 * 11 == 165, "15658 cut")
+    ck.check(all(2310 % p == 0 for p in (3, 5, 7, 11)) and 2310 % 13 != 0, "2310 divisors")
 
     # 2C. Symbolic algebra: R_128 super-sqrt(N) D=15 Cap-2 refutation C1-C3-C5+C15 = 9 > 6
     r128 = [m for m in range(3, 128, 2) if is_p[128 - m]]
@@ -194,13 +184,13 @@ def suite2_convex_game_symbolic_coding(
 def suite3_topology_geometry_operators(
     ck: CheckCounter, is_p: bytearray, primes: list[int]
 ) -> None:
-    # 3A. Category / Cech Descent Reversal on D_2310 at N = 16384
+    # 3A. Compare residue supports on D_2310 at N = 16384
     a_16384 = sum(1 for r in range(2310) if math.gcd(r, 2310) == 1 and math.gcd(16384 - r, 2310) == 1)
     p_16384 = {p % 2310 for p in primes if p < 16384 and is_p[16384 - p]
                and math.gcd(p, 2310) == 1 and math.gcd(16384 - p, 2310) == 1}
     w_16384 = {m % 2310 for m in range(1, 16384) if (omega_total(m) + omega_total(16384 - m)) % 2 == 1
                and math.gcd(m, 2310) == 1 and math.gcd(16384 - m, 2310) == 1}
-    ck.check(a_16384 == 135 and len(p_16384) == 129 and len(w_16384) == 135, "Descent Reversal 129 < 135 == 135")
+    ck.check(a_16384 == 135 and len(p_16384) == 129 and len(w_16384) == 135, "Coverage 129 < 135 == 135")
 
     # 3B. Persistent Homology 3-divisibility equilateral obstruction
     ck.check(is_p[3] and is_p[773] and is_p[1543] and 773 - 3 == 770 and 1543 - 773 == 770, "P_5# equilateral")
@@ -229,7 +219,7 @@ def suite3_topology_geometry_operators(
     for m_p in range(1, 7):
         ck.check(tr_schrodinger(10, {0, 1, 4}, m_p) == tr_schrodinger(10, {0, 1, 5}, m_p), f"Tr(H^{m_p})")
 
-    # 3D. Discrete Ricci / Cayley: S_del^low edge identity & exact spectral gap lambda_{P_r#/6} = 1/2 + 3/d
+    # 3D. Undirected support and one eigenvalue; no extremality claim.
     for n_g in (30, 210, 2310):
         p_odd = {p for p in primes if 3 <= p < n_g}
         s_sym = p_odd | {n_g - p for p in p_odd}
@@ -264,7 +254,7 @@ def suite3_topology_geometry_operators(
         if math.gcd(x, y) == 1
     )
     ck.check(n_prim == 305616, "Siegel-Veech N_prim(400) = 305616")
-    print(f"  [Suite 3] PASS: DescentRev(129<135), P6#_eq=0, Cayley 1/2+3/d, LTE 0, N_prim(400)={n_prim}")
+    print(f"  [Suite 3] PASS: Coverage(129<135), P6#_eq=0, Cayley 1/2+3/d, LTE 0, N_prim(400)={n_prim}")
 
 
 def suite4_probability_percolation_computability(
@@ -292,7 +282,7 @@ def suite4_probability_percolation_computability(
     ck.check(abs(1.0 + 1.0 / w1 - 2.763223) < 1e-5, "Lambert-Omega u*")
     ck.check(abs(eg / 2.0 - 0.890536) < 1e-5, "Buchstab drop e^gamma/2")
 
-    # 4C. Percolation: exact anti-FKG sign flip & mod-15 Bootstrap 10x10 = 100 ceiling
+    # 4C. Covariance on a uniform residue and selected integers.
     for p in (3, 5, 7, 11, 13):
         ck.check(Fraction(p - 2, p) - Fraction(p - 1, p) ** 2 == Fraction(-1, p * p), f"anti-FKG p={p}")
         ck.check(Fraction(p - 1, p) - Fraction(p - 1, p) ** 2 == Fraction(p - 1, p * p), f"pos-FKG p={p}")
@@ -315,7 +305,7 @@ def suite4_probability_percolation_computability(
 def suite5_logic_ktheory_adeles_designs_ramsey(
     ck: CheckCounter, is_p: bytearray
 ) -> None:
-    # 5A. Model theory: non-squarefree lift M_4096 = 2048 & sharp EF_53 / EF_54 at N=4096, W=30
+    # 5A. Allowed residues and set sizes for the equality-only comparison.
     m_4096 = sum(1 for r in range(4096) if math.gcd(r, 4096) == 1 and math.gcd(4096 - r, 4096) == 1)
     ck.check(m_4096 == 2048, "M_4096(4096) = 2048")
     c_p29 = sum(1 for m in range(1, 4096) if m % 30 == 29 and is_p[m])
@@ -326,11 +316,18 @@ def suite5_logic_ktheory_adeles_designs_ramsey(
     def hilb2_odd(a: int, b: int) -> int:
         return -1 if (((a - 1) // 2) * ((b - 1) // 2)) % 2 else 1
 
-    for n_h, exp_s in ((2038, 2), (2310, 0), (4096, 2048)):
-        s_h = sum(hilb2_odd(a, n_h - a) for a in range(1, n_h) if math.gcd(a, n_h) == 1)
+    # Exercise both branches, including odd prime powers in N/2.
+    for n_h in [*range(2, 258, 2), 2038, 2310, 4096, 16384]:
+        units = [a for a in range(1, n_h) if math.gcd(a, n_h) == 1]
+        s_h = sum(hilb2_odd(a, n_h - a) for a in units)
+        if n_h % 4 == 0:
+            exp_s = len(units)
+        else:
+            exp_s = math.prod(
+                1 - (-1) ** ((p - 1) // 2)
+                for p in range(3, n_h // 2 + 1, 2) if is_p[p] and (n_h // 2) % p == 0
+            )
         ck.check(s_h == exp_s, f"2-adic Hilbert sum N={n_h}")
-    # Even 2^k: for N=4096, every odd a in [1,4095] has (a, 4096-a)_2 = +1 (since 4096-a == -a == 3 mod 4 when a == 1 mod 4)
-    ck.check(all(hilb2_odd(a, 4096 - a) == 1 for a in range(1, 4096, 2)), "even 2^k all (a,N-a)_2=+1")
 
     # 5C. Adelic local p-adic convolution == sigma_p(N)
     for n_a in (2038, 2310, 4096):
@@ -347,13 +344,13 @@ def suite5_logic_ktheory_adeles_designs_ramsey(
     q7 = {x * x % 7 for x in range(1, 7)}
     ck.check(sum(1 for a in q7 for b in q7 if (a + b) % 7 == 0) == 0, "Paley Q_7 s(0)=0")
 
-    # 5E. Ramsey / Rado: exact periodic 2-coloring criterion gcd(M, N) >= 3
+    # 5E. Two finite residue-coloring examples, restricted to prime pairs.
     # Mod-3 on P_5#=2310 gives 0 mono pairs; mod-4 on 2^k=4096 gives 0 mono pairs
     p_2310 = [m for m in range(5, 2310) if is_p[m] and is_p[2310 - m]]
     ck.check(all((p % 3) != ((2310 - p) % 3) for p in p_2310), "P_5# mod-3 0 mono pairs")
     p_4096 = [m for m in range(3, 4096) if is_p[m] and is_p[4096 - m]]
     ck.check(all((p % 4) != ((4096 - p) % 4) for p in p_4096), "2^12 mod-4 0 mono pairs")
-    print("  [Suite 5] PASS: M_4096=2048, EF_53/54, K_2 Hilbert, Adelic sigma_p, Singer/Paley, Rado mod-3/4")
+    print("  [Suite 5] PASS: M_4096=2048, EF_53/54, K_2 Hilbert, Adelic sigma_p, Singer/Paley, mod-3/4")
 
 
 def suite6_universal_mertens_and_benchmarks(
@@ -369,31 +366,50 @@ def suite6_universal_mertens_and_benchmarks(
             rhs *= Fraction(p, p - 1)
         ck.check(lhs == rhs, f"Euler telescoping r={r}")
 
-    # 6B. Exact Mertens primorial constant 1 * e^{gamma_EM} * log log P_5000# (refuting 2*e^{gamma_EM})
+    # 6B. Numerical ratio with a tail bound. No directed rounding.
     ps5000 = primes[:5000]
     ck.check(len(ps5000) == 5000 and ps5000[-1] == 48611, "p_5000 == 48611")
-    # Exact infinite-tail adjustment prod_{p > 48611} (1 - 1/(p-1)^2) via primes up to 60000 + O(1/(X log X))
-    log_s2 = math.log(2.0) + sum(math.log(p / (p - 1.0)) for p in ps5000[1:])
-    log_tail = sum(math.log(1.0 - 1.0 / ((p - 1.0) ** 2)) for p in primes[5000:]) - 1.0 / (60000.0 * math.log(60000.0))
-    log_p = sum(math.log(p) for p in ps5000)
-    s2_val = math.exp(log_s2 + log_tail)
-    mertens_1x = math.exp(gamma_em) * math.log(log_p)
-    ratio_1x = s2_val / mertens_1x
-    ratio_2x = s2_val / (2.0 * mertens_1x)
-    ck.check(abs(ratio_1x - 1.000890) < 5e-5, f"Mertens 1x ratio={ratio_1x}")
-    ck.check(abs(ratio_2x - 0.500445) < 5e-5, f"Refute 2x ratio={ratio_2x}")
+    log_s2 = math.log(2.0) + math.fsum(math.log(p / (p - 1.0)) for p in ps5000[1:])
+    log_tail = math.fsum(math.log1p(-1.0 / ((p - 1.0) ** 2)) for p in primes[5000:])
+    log_p = math.fsum(math.log(p) for p in ps5000)
+    ratio_hi = math.exp(log_s2 + log_tail - gamma_em) / math.log(log_p)
+    # Product over all integers k >= X of (1 - k^-2) is (X-1)/X.
+    cutoff = len(is_p) - 1
+    ratio_lo = ratio_hi * (cutoff - 1) / cutoff
+    ck.check(1.0008 < ratio_lo <= ratio_hi < 1.001, "Mertens numerical check")
 
-    # 6C. Exact P_7# = 510,510 permanent coprime-wheel < 50% crossover
-    is_p511, _ = sieve_primes(510510)
-    p_cop_7 = sum(1 for n in range(19, 510510) if is_p511[n])
-    phi_7 = 1 * 2 * 4 * 6 * 10 * 12 * 16
-    ck.check(phi_7 == 92160 and p_cop_7 == 42324 and 2 * p_cop_7 < phi_7, "P_7# < 50% phase transition")
+    # 6C. Full wheels (endpoints retained). Count points before applying any weights.
+    flags = sieve_flags(math.prod(primes[:8]))
+    for r, expected in enumerate((7, 42, 338, 3242, 42324, 646021), start=3):
+        n = math.prod(primes[:r])
+        phi = math.prod(p - 1 for p in primes[:r])
+        coprime_primes = flags.count(1, primes[r - 1] + 1, n)
+        ck.check(coprime_primes == expected, f"full wheel P_{r}# count")
+        ck.check((2 * coprime_primes > phi if r < 7 else 2 * coprime_primes < phi), f"wheel P_{r}# threshold")
+        print(f"    P_{r}#={n}: {coprime_primes}/{phi} ({coprime_primes / phi:.2%})")
 
-    # 6D. Universal 0% w_-^{(2)} prime survival across all 6 canonical targets
+    # Elementary tail inequalities in section 6. Check with exact rational arithmetic.
+    n9 = math.prod(primes[:9])
+    phi9 = math.prod(p - 1 for p in primes[:9])
+    ck.check((n9, phi9) == (223092870, 36495360), "P_9# and phi")
+    # Lower Taylor sum for exp(0.695) > 2, so c = 2 log 2 < 1.39.
+    c_hi = Fraction(139, 100)
+    ck.check(sum((c_hi / 2) ** k / math.factorial(k) for k in range(5)) > 2, "log 2 bound")
+    # For exp(1), terms from k=6 have ratio <= 1/7. For exp(1/5), bound k! >= 2 for k >= 2.
+    e_hi = sum(Fraction(1, math.factorial(k)) for k in range(6)) + Fraction(7, 6 * math.factorial(6))
+    e_fifth_hi = 1 + Fraction(1, 5) + Fraction(1, 40)
+    log_lo = Fraction(96, 5)
+    ck.check(e_hi**19 * e_fifth_hi < n9 and 120**4 < n9, "log and fourth-root bounds")
+    factor = Fraction(157, 100)
+    ck.check(c_hi + Fraction(1, 120) + (c_hi + 1) / (Fraction(3, 4) * log_lo) < factor, "prime-counting factor")
+    ck.check(2 * factor * n9 < phi9 * log_lo, "P_9# upper bound below half")
+
+    # 6D. One explicitly specified weight, not an optimization over feasible measures.
     for n_t in (2038, 2310, 4096, 16384, 20014, 30030):
-        surv = sum(1 + ((-1) ** omega_total(m)) for m in range(3, n_t - 2) if is_p[n_t - m] and is_p[m])
-        ck.check(surv == 0, f"w_-^(2) prime survival N={n_t}")
-    print(f"  [Suite 6] PASS: Mertens P_5000#={ratio_1x:.6f} (2x refuted:{ratio_2x:.6f}), P_7#={p_cop_7}/{phi_7} ({p_cop_7/phi_7:.2%}), 0% w_-^(2) survival")
+        pairs = [m for m in range(3, n_t - 2) if is_p[n_t - m] and is_p[m]]
+        ck.check(bool(pairs), f"nonempty prime-pair sample N={n_t}")
+        ck.check(all(1 + (-1) ** omega_total(m) == 0 for m in pairs), f"w_-^(2) survival N={n_t}")
+    print(f"  [Suite 6] PASS: P_5000# ratio endpoints ~{ratio_lo:.7f}, {ratio_hi:.7f}, P_9# tail checks, w_-^(2) samples")
 
 
 def main() -> None:
@@ -401,14 +417,14 @@ def main() -> None:
     is_p, primes = sieve_primes(60000)
     gamma_em = compute_gamma_em()
     ck.check(abs(gamma_em - 0.5772156649015329) < 1e-13, "gamma_EM")
-    print("=== IP-53 Offline Verification: Waves 19-39 Third-Ring Cross-Paradigm Obstructions ===")
+    print("=== IP-53 Offline Verification: Waves 19-39 finite checks and calibration ===")
     suite1_classical_analytic_limits(ck, primes)
     suite2_convex_game_symbolic_coding(ck, is_p, primes)
     suite3_topology_geometry_operators(ck, is_p, primes)
     suite4_probability_percolation_computability(ck, is_p, primes, gamma_em)
     suite5_logic_ktheory_adeles_designs_ramsey(ck, is_p)
     suite6_universal_mertens_and_benchmarks(ck, is_p, primes, gamma_em)
-    print(f"ALL 6 SUITES PASSED ({ck.count} exact assertions). 1+1 (L3)=0%, L1=0%, w_-^(2) NOT broken.")
+    print(f"ALL 6 SUITES PASSED ({ck.count} checks, including floating-point samples). No 1+1 claim.")
 
 
 if __name__ == "__main__":

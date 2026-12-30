@@ -25,7 +25,7 @@ report-only minors B13-T3-M1 / B13-T3-M2 (all 301,837 assertions unchanged):
       sampled point u_samp = 8.26765 (K_M(8.25) < K_M(8.26) < K_M(u_samp), no
       continuous-peak claim), plus (0, 2) row first-moment vs second-moment counterexample.
 
-  Suite 2 [CATCH-10 -> CLOSED; B2-MINOR-3; provisional SV-94 combinatorial core]:
+  Suite 2 [CATCH-10 -> CLOSED; B2-MINOR-3; combinatorial core]:
     - Unconditional 5-Line Prefix-Jump All-Length r >= 1 Rosser-Iwaniec 3-bin packing
       at theta_0 = 249/448 into (P1)-(P7) + ABL extra bound (<= 509/256 < 2).
     - Deterministic extremal packing across EVERY length r = 1..31 (explicitly including
@@ -41,14 +41,14 @@ report-only minors B13-T3-M1 / B13-T3-M2 (all 301,837 assertions unchanged):
     - Heath-Brown K=2 combinatorial checks vs explicit open analytic gaps.
     - (Unsupported extra analytic level / mismatched DFT block from CATCH-9 removed.)
 
-  Suite 4 [CATCH-10, B2-MINOR-6; provisional IP-45 packing barrier]:
+  Suite 4 [CATCH-10, B2-MINOR-6; packing barrier]:
     - Domain restriction u = (3/5)*theta - eps in (0, 1 - theta) on (285/512, 5/8)
       plus 1-line LP dual certificate A + B + C <= 153/256 covering all theta > 153/256.
     - Unpruned exhaustive 3^r brute-force checks: 0/59049 (10 atoms), 0/6561 (8 atoms),
       0/729 (6 atoms), plus explicit P1-P3 derivation of A=0 => u <= 9/224 and
       C=0 => 11/32 <= u <= 7/16 excluding all 5 cuts of the smooth 4-factor tuple.
 
-  Suite 5 [CATCH-4, 5, 6, 11; B2-MAJOR-2, B2-MINOR-5, B5-M3; provisional IP-45 parity obstructions]:
+  Suite 5 [CATCH-4, 5, 6, 11; B2-MAJOR-2, B2-MINOR-5, B5-M3; parity obstructions]:
     - Non-universality counterexample: single m with (+1, -1) gives termwise L^1 = 2
       vs grouped signed sum = 0 for every lambda(m) in {-1, +1}.
     - EH boundary saturation (1 == 1) and SV-91 U_0 denominator alignment.
@@ -84,7 +84,7 @@ report-only minors B13-T3-M1 / B13-T3-M2 (all 301,837 assertions unchanged):
     - Consistent sign convention -U1_wm / U0_wm == +1.0000 and exact R12_wm == 2*R12.
 
 Run strictly as:
-  python.exe -E -S -B -X utf8 verify_w10_1_v5_pr_ready.py
+  python.exe -E -S -B -X utf8 tools/models/check_lxiaosel1_w10_1_ri_packing_wall.py
 Pure Python 3.12 stdlib, zero external dependencies, zero file side effects, < 2.5 s.
 """
 from __future__ import annotations

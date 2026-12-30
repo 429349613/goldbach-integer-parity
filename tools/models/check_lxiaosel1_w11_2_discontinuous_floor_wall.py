@@ -29,7 +29,7 @@ empirical sanity only; they do NOT certify asymptotic limit theorems (which rest
 in REPORT.md).
 
 Pure Python 3.12 stdlib only; run strictly with:
-  python.exe -E -S -B -X utf8 verify_w11_2_v2_pr_ready.py
+  python.exe -E -S -B -X utf8 tools/models/check_lxiaosel1_w11_2_discontinuous_floor_wall.py
 """
 from __future__ import annotations
 

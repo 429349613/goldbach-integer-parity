@@ -1,6 +1,6 @@
 # Wave12-B2 Technical Report (`w12_2_v2_pr_ready`): Exact `(d, r) = 1` Inclusion–Exclusion Accounting, Local Oldform & GCD Ledger Analysis, Physical-Space Coprimality Repair, Conditional-on-Input 5-Tier & Continuous-$\theta$ Geometry, Separate `SV-91/verify.py:217` Test Audit, and Honest Parity Boundary
 
-2026-12-27 · Agent: `Wave14-MicroSweep3` · Read-Only Upstream Baseline: `429349613/goldbach-integer-parity @ a1f9df0` (`SV-89`, `SV-91`, `IP-40`, `IP-41`) · Audit History: `redteam_w10_track3.md` (`CATCH-W10-3-1..11`, **11/11 CLOSED** in Batch 9) + `signoff_b3_w12_2.md` (`M1..M3, M5..M8, N1..N4`, **11/12 CLOSED**, with `M4` PARTIAL in Batch 9 pending `B9-T2-1`) + `signoff_b6_w12_2.md` (`F1..F3, n1..n8`, **11/11 CLOSED** in Batch 9; total **33/34 prior CLOSED**) + `signoff_b9_w12_2_pr.md` (`0 FATAL`, `1 MAJOR B9-T2-1` + `5 MINOR B9-T2-2..6`, **6/6 addressed in `w12_2_v2_pr_ready` pending independent sign-off**) · Companion Finite/Rational Verification Script: `verify_w12_2_v2_pr_ready.py` (pure Python 3.12 stdlib, `-E -S -B -X utf8`, `EXIT 0`, `< 0.8 s` wall, `28,143` dynamic assertions `[15365, 227, 488, 255, 11808]`, `0` stderr bytes, zero `__pycache__`, zero temp files)
+2026-12-27 · Baseline `a1f9df0` (`SV-89`, `SV-91`, `IP-40`, `IP-41`) · [Finite and rational checks](verify.py)
 
 ---
 
@@ -376,6 +376,8 @@ At $(6/11, 6/11)$, `I_A` collapses empty, `I_HDI4'` misses $3/11$, `I_DI6` reach
 ---
 
 # PART III: Separate Upstream `SV-91/verify.py:217` Test Defect Audit (`N4`)
+
+> Historical audit of `a1f9df0`. The [current SV-91 verifier](../20261226-429349613-双边Vaughan零KS推至6比11与单侧lambda锥及高导子暗物质等价/verify.py) already checks the splicing condition directly and includes the `(11/20,11/20)` negative test.
 
 *(Explicitly flagged as a **separate upstream PR / test correction**, distinct from the main bilateral-Vaughan study PR.)*
 

@@ -59,10 +59,12 @@
 - IP-49：[粗补数联合归约障碍与双敌对反审四项证伪壁垒](20261227-429349613-粗补数联合归约障碍与双敌对反审四项证伪壁垒.md) · [标准库复算](../tools/spectral/check_rough_surplus_joint_walls.py)
 - IP-50：[第29至31轮第二圈跨范式禁行定理与六类永久壁垒](20261227-429349613-第29至31轮第二圈跨范式禁行定理与六类永久壁垒.md) · [标准库复算](../tools/spectral/check_wave29_31_second_ring_walls.py)
 - IP-51：[固定偶数行列式引擎的多项式移植、Hecke 对应与高斯相位](20261228-429349613-固定偶数行列式引擎多项式移植与Hecke流形及高斯相位壁垒.md) · [标准库复算](../tools/spectral/check_engine5_poly_and_hecke_walls.py)
-- IP-52：[IP-19 七层观测谱系独立反审、Dickman 奇偶倒挂与四轨联合壁垒](20261230-lXiaoSel1-IP19七层观测谱系反审与Dickman奇偶倒挂及四轨联合壁垒.md) · [标准库复算](../tools/spectral/check_ip19_seven_tier_and_four_lever.py)
-- IP-53：[第19至39轮第三圈跨范式禁行定理与极端族统一标尺](20261230-lXiaoSel1-第19至39轮第三圈跨范式禁行定理与极端族统一标尺.md) · [标准库复算](../tools/spectral/check_wave19_39_third_ring_walls.py)
+- IP-52：[IP-19 七层观测的连续模型与有限行复核](20261230-lXiaoSel1-IP19七层观测的连续模型与有限行复核.md) · [标准库复算](../tools/spectral/check_ip19_seven_tier_and_four_lever.py)
+- IP-53：[第19至39轮跨范式观测边界与极端族标尺](20261230-lXiaoSel1-第19至39轮跨范式观测边界与极端族标尺.md) · [标准库复算](../tools/spectral/check_wave19_39_third_ring_walls.py)
 
-### 独立审签新增壁垒卡（2026-12-27，lXiaoSel1，待总账统一编号）
+### 补充障碍稿（2026-12-27，lXiaoSel1）
+
+以下 12 篇保留各自的前提、模型与有限复算范围，未分配总账编号。文中原批次的拟号不作为引用编号。
 
 - [Rosser–Iwaniec 全长度三箱装箱（249/448）、条件积分校准与局部装箱/加权奇偶障碍](20261227-lXiaoSel1-线性筛全长度三箱装箱二四九比四四八与奇偶障碍.md) · [标准库复算](../tools/models/check_lxiaosel1_w10_1_ri_packing_wall.py)
 - [SV-91 §3.3 的 GL(1)-GRH 锐相变可见壳与 IP-41 (q,2q) 高导子暗物质壁垒](20261227-lXiaoSel1-GL1GRH锐相变可见壳与导子双生暗物质壁垒.md) · [标准库复算](../tools/spectral/check_lxiaosel1_w10_2_conductor_shell_wall.py)

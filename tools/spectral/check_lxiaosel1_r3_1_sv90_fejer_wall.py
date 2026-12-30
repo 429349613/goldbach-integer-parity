@@ -1,4 +1,4 @@
-"""Wave9 Round-3 SEAL-1 (SV-90 Fejer Final Sealed Dossier) Finite Verification Suite.
+"""Wave9 Round-3 SEAL-1 (SV-90 Fejer supplement) Finite Verification Suite.
 
 Pure Python 3.12 stdlib finite regression suite closing ALL Round-1 and Round-2
 Codex Red-Team catches (CATCH-R2-1-1 through CATCH-R2-1-6):
@@ -1316,7 +1316,7 @@ def main() -> None:
 
     dt = time.perf_counter() - t0
     print("\n" + "=" * 80)
-    print(f"ALL WAVE9-ROUND3-SEAL1 FINITE REGRESSIONS PASS in {dt:.2f} s (< 10 s budget).")
+    print(f"ALL WAVE9-ROUND3-SEAL1 FINITE REGRESSIONS PASS in {dt:.2f} s.")
     print("NOTE: Finite scripts verify identities and numerical regressions only; they do NOT")
     print("replace the analytic zeta-RH and algebraic proofs in REPORT.md.")
     print("=" * 80)

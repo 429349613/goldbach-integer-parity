@@ -37,7 +37,7 @@ ZERO regressions on ALL 7 Codex Round-2 catches (CATCH-R2-4-1..7) and Part II (2
 
   Suite 3 (Part II Candidate 2C — Unconditional Partition, Complete BV & Exact d=1 Shift):
     3A. Theorem 2C-1 [PROVED UNCONDITIONAL]: Non-circular R12 == S(A_H, z6) - C_{z6} - P_low.
-    3B. Theorem 2C-2 [PROVED UNCONDITIONAL]: Complete airtight Bilinear BV theta(A_H) = 1/2.
+    3B. Theorem 2C-2 [PROVED UNCONDITIONAL]: Bilinear BV exponent checks at level 1/2.
     3C. Theorem 2C-3 + Lemma 2C-3a [PROVED UNCONDITIONAL] + Corollary 2C-3b [CONDITIONAL ON HL].
 
 Pure Python 3.12 stdlib (-E -S -B -X utf8); target < 5 s; exit 0 iff ALL pass.
@@ -1018,7 +1018,7 @@ def suite3_part2_semiprime_and_bv(spf: list[int], primes: list[int], mu: list[in
 
     # --- 3A. Theorem 2C-1 [PROVED UNCONDITIONAL]: Non-circular R12 == S(A_H, z6) - C_{z6} - P_low ---
     rows_3a = []
-    for N in [420, 2310, 9984, 10000, 30030, 100000]:
+    for N in [4, 420, 2310, 9984, 10000, 30030, 100000]:
         z3 = math.ceil(N ** (1.0 / 3.0))
         z6 = math.ceil(N ** (1.0 / 6.0))
         semi = []
@@ -1061,10 +1061,15 @@ def suite3_part2_semiprime_and_bv(spf: list[int], primes: list[int], mu: list[in
         R12_wp = sum((1 + lam[N - b] * lam[b]) for b in semi if (N - b) >= z3 and is_p[N - b])
         R22_wp = sum((1 + lam[N - b] * lam[b]) for b in semi if (N - b) in semi_set)
         R11_wp = sum((1 + lam[p] * lam[N - p]) for p in primes if z3 <= p <= N - z3 and is_p[N - p])
-        assert R12_wp == 0 and R22_wp == 2 * R22 and R11_wp == 2 * R11 and R22 > 0 and R11 > 0
+        assert R12_wp == 0 and R22_wp == 2 * R22 and R11_wp == 2 * R11
+        # An identity on same-type pairs never implies that the class is nonempty.
+        if N == 4:
+            assert (R11, R11_wp, R22, R22_wp) == (1, 2, 0, 0)
+        else:
+            assert R22 > 0 and R11 > 0  # Only the six fixed examples in Table 2-1.
         rows_3a.append((N, z3, z6, R12, S_z6, C_z6, P_low, R22, hit_one))
 
-    # --- 3B. Theorem 2C-2 [PROVED UNCONDITIONAL]: Complete Airtight Bilinear BV theta(A_H) = 1/2 ---
+    # --- 3B. Theorem 2C-2 [PROVED UNCONDITIONAL]: Bilinear BV at level 1/2, with no optimality claim ---
     for A_bv in [10, 50, 100]:
         Delta_exp = -(2 * A_bv + 5)
         J_exp = -2 * Delta_exp + 2
@@ -1198,7 +1203,7 @@ def suite3_part2_semiprime_and_bv(spf: list[int], primes: list[int], mu: list[in
     for row in ap_audit:
         print(f"    N={row[0]:6d}, Q={row[1]:3d}: X_H={row[2]:5d}, d1_shift={row[3]:4d}, sum_d>=2={row[4]:2d}<=pi(Q)={row[5]:2d}, RI_shift={row[6]:4d}")
     print(
-        f"  PASS: Thm 2C-1 exact on 6 N's; Thm 2C-2 complete BV exponents & N=10^5 checks passed; "
+        f"  PASS: Thm 2C-1 exact on {len(rows_3a)} N's; Thm 2C-2 complete BV exponents & N=10^5 checks passed; "
         f"Thm 2C-3 exact RI shift verified; Lemma 2C-3a max(omega)={max_omega_2_30:.6f} < 41/70={41/70:.6f}, "
         f"min_deriv={min_deriv_3_30:.6f} >= 17/210={17/210:.6f}, exact_min_gap=1-log2={exact_min_gap:.6f}."
     )
@@ -1214,7 +1219,7 @@ def suite3_part2_semiprime_and_bv(spf: list[int], primes: list[int], mu: list[in
 def main() -> None:
     t0 = time.perf_counter()
     print("=" * 88)
-    print("Wave9R3P-PATCH4 Final Verification (ALL 3 Codex R3 + ALL 7 Codex R2 Fixes, 0 Regressions)")
+    print("Pre-CS and semiprime band: finite regression checks")
     print("=" * 88)
     spf, primes, mu, lam, phi = sieve_all(100005)
     suite1_codex_r2_r3_regressions(primes)

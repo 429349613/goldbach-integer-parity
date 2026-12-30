@@ -1,10 +1,10 @@
-"""Wave9R3-SEAL3 (IP-41 Candidate) Final Sealed Verification:
+"""Wave9R3-SEAL3 (unnumbered supplement) Finite Verification:
 Direct Counter-Attack on Codex's S_N via TRUE Gate (2) Global Unique Factorization
 (1 * Lambda = log) & SV-90 Sec. 10.2/10.3 — All 12 Codex Round-2 Catches Resolved.
 
 Pure Python 3.12 stdlib only (no third-party packages, no file writes, no network).
 Run with:
-  python.exe -E -S -B -X utf8 verify_r3_3.py
+  python.exe -E -S -B -X utf8 tools/models/check_lxiaosel1_r3_3_gate2_ring_law_wall.py
 
 Honesty banner:
   Fixed-even binary Goldbach (1+1) is NOT proved (OPEN), and the pointwise
@@ -1412,7 +1412,7 @@ def suite7_codex_r2_regressions(
 def main() -> None:
     t0 = time.perf_counter()
     print(
-        "Wave9R3-SEAL3 (IP-41 Candidate) Verification: Integer 1+1 NOT proved; w_- parity wall NOT broken.\n",
+        "Wave9R3-SEAL3 (unnumbered supplement) Verification: Integer 1+1 NOT proved; w_- parity wall NOT broken.\n",
         flush=True,
     )
     is_p, spf, lam, mu, Lam, log_arr = build_tables(100100)

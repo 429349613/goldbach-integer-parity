@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Offline Verification Suite (`verify_w13_1_v2_pr_ready.py`, Pure Python 3.12 Stdlib Only).
+Offline Verification Suite (`tools/models/check_lxiaosel1_w13_1_2d_selberg_floor_wall.py`, Pure Python 3.12 Stdlib Only).
 Zero file writes, zero third-party imports, deterministic execution.
 
 Precision distinction:

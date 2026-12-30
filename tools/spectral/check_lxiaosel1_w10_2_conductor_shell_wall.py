@@ -26,7 +26,7 @@ Part II: Exact (q, 2q) twin phase-decoherence, rank-1 C_odd(chi) orthogonal proj
          (actual vs model baselines).
 
 Run strictly with:
-  python.exe -E -S -B -X utf8 verify_w10_2_v5_pr_ready.py
+  python.exe -E -S -B -X utf8 tools/spectral/check_lxiaosel1_w10_2_conductor_shell_wall.py
 """
 from __future__ import annotations
 

@@ -36,7 +36,7 @@ Suites:
            sum omega(c)log(c) check, 1_{N} & odd N=1001).
 
 Pure Python 3.12 stdlib only; run via:
-  python.exe -E -S -B -X utf8 verify_w10_4_v6_pr_ready.py
+  python.exe -E -S -B -X utf8 tools/models/check_lxiaosel1_w10_4_prediction_floor_wall.py
 """
 from __future__ import annotations
 

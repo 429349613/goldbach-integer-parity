@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Offline Verifier for W11-1 v5 (Provisional IP-4x, extending IP-41 Sec. II).
+Offline Verifier for W11-1 v5 (unnumbered supplement to IP-41 Sec. II).
 External review candidate preserving all 31 closed prior findings (CATCH-W11W12-1-1 .. 1-10,
 Batch-4 M1..M5, m1..m7, Batch-12 B12-T2-1..7, Batch-15 B15-T3-1, Batch-19 Residual B12-T2-6
 & B19-T3-1) and closing Batch-23 minor B23-T2-1 (explicit separation of distinct-semiprime
@@ -8,7 +8,7 @@ R2 vs wider Rg pool counts at N=14,16 including 12=2^2*3 and at N=50000 includin
 and smallest extra 25327=19*31*43).
 
 Pure Python 3.12 stdlib, offline, zero side effects, zero temp files.
-Run: python3 -E -S -B -X utf8 verify_w11_1_v5_pr_ready.py
+Run: python3 -E -S -B -X utf8 tools/models/check_lxiaosel1_w11_1_broad_rough_wall.py
 """
 from __future__ import annotations
 

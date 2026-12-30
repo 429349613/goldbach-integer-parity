@@ -1,32 +1,15 @@
 #!/usr/bin/env python3
-"""
-IP-52 Offline Verification Script (Python 3.12+ stdlib only, zero external deps).
+"""IP-52: numerical model checks and exact finite row comparisons.
 
-Independent Blue/Red Audit of the Seven-Tier IP-19 Observation Hierarchy
-(PR #26 commits 54e3ecc -> f97fb8b -> f83e72d -> f367835 -> d630a11, continuing
-through 5886ff8) and Joint Four-Lever Frontier Stress Test (SV-123 + SV-122 +
-PR #26 Tiers 6 & 7) across all three extreme even families (2q, P_r#, 2^k):
-  Suite 1: Blue-Team 12-digit independent quadrature verification of all 7 tier
-           continuum constants (6*J_4(1/5), gamma=8*log(3/2), 2*J_G(1/5), tau(0),
-           J_G(1/8,197/400), kappa_6, a_*, a_all, J_2(1/5), osc, and P_9# dual break).
-  Suite 2: Red-Team finite-arithmetic audit: hardcoded isqrt(N) & omitted 2^k/P_r#
-           triad (15658 vs 16384 vs 30030), N=128 super-sqrt(N) cap-2 vs cap-3,
-           N=158 super-sqrt(N) Fenchel gap 14/5 < 4, and N=194 Boolean witness.
-  Suite 3: Dickman-de Bruijn parity-collapse law -H_1(1_{W_{1/r}})/T ~ rho(r-1),
-           5615x narrowing from Tier 3 to Tier 7, concrete sign inversion H_1=+29
-           on joint.py's sole target 15658, and primorial activation ladder P_8#..P_13#.
-  Suite 4: Four-Quadrant Source-Target Duality (unique A_del collapse matching 100%
-           of all 22,623 nontrivial rows 2<=d<=floor(N/4) across 7 targets; alpha_sym),
-           Joint Four-Lever 10,811.6x/21,462.6x BV-vs-Dickman deficit ratio, and exact
-           Mertens primorial scaling 1*e^{gamma_EM}*log log P_5000# = 1.000890.
-
-Run from repo root:
-  python -E -S -B -X utf8 tools/spectral/check_ip19_seven_tier_and_four_lever.py
+Default run uses only the Python standard library and no external data.
+Pass --source-json to supply the nine PR #26 cases on stdin (see the card).
+No fixed-N asymptotics or joint optimization claims are tested here.
 """
 from __future__ import annotations
 
-from fractions import Fraction
+import json
 import math
+import sys
 
 
 class CheckCounter:
@@ -124,7 +107,7 @@ def j_g_box(a: float, b: float) -> float:
     return sum(quad(f, cuts[i], cuts[i + 1]) for i in range(len(cuts) - 1)) / 6.0
 
 
-def j_4_exact(a: float) -> float:
+def j_4_quad(a: float) -> float:
     def f2(s: float) -> float:
         return (2.0 / s) * math.log((s - a) / a) if s > 2.0 * a else 0.0
 
@@ -134,7 +117,7 @@ def j_4_exact(a: float) -> float:
     return quad(lambda x: f3(1.0 - x) / x, a, 1.0 - 3.0 * a) / 24.0
 
 
-def j_5_exact(a: float) -> float:
+def j_5_quad(a: float) -> float:
     def f2(s: float) -> float:
         return (2.0 / s) * math.log((s - a) / a) if s > 2.0 * a else 0.0
 
@@ -147,7 +130,7 @@ def j_5_exact(a: float) -> float:
     return quad(lambda x: f4(1.0 - x) / x, a, 1.0 - 4.0 * a) / 120.0
 
 
-def e_and_a4_exact(a: float) -> tuple[float, float]:
+def e_and_a4_quad(a: float) -> tuple[float, float]:
     def f2(s: float) -> float:
         return (2.0 / s) * math.log((s - a) / a) if s > 2.0 * a else 0.0
 
@@ -177,7 +160,7 @@ def e_and_a4_exact(a: float) -> tuple[float, float]:
 
 
 def dickman_rho_eval(u_val: float, u_max: int = 8, order: int = 50) -> float:
-    """Machine-precision (< 1e-15) Dickman-de Bruijn rho(u) via midpoint Taylor
+    """Approximate Dickman-de Bruijn rho(u) via midpoint Taylor
     expansion on each unit interval [k, k+1] around u_0 = k + 0.5 (|s| <= 1/2).
     """
     if u_val <= 1.0:
@@ -203,16 +186,16 @@ def dickman_rho_eval(u_val: float, u_max: int = 8, order: int = 50) -> float:
 
 
 def suite1_seven_tier_continuum(ck: CheckCounter, primes: list[int]) -> tuple[float, float]:
-    # Tier 1 (54e3ecc): 6*J_4(1/5) < 1/10 < 5/48
-    j4_15 = j_4_exact(0.2)
+    # Tier 1: 6*J_4(1/5) < 1/10 < 5/48
+    j4_15 = j_4_quad(0.2)
     ck.check(abs(6.0 * j4_15 - 0.089318080364) < 1e-10, "T1 6*J_4(1/5)")
     ck.check(6.0 * j4_15 < 0.1 < 5.0 / 48.0, "T1 6*J_4 < 1/10 < 5/48")
 
-    # Tier 2 (f97fb8b): gamma = 8*log(3/2)
+    # Tier 2: gamma = 8*log(3/2)
     gamma_t2 = 8.0 * math.log(1.5)
     ck.check(abs(gamma_t2 - 3.243720864865) < 1e-11, "T2 gamma=8*log(3/2)")
 
-    # Tier 3 (f83e72d, ip19_plain): 2*J_G(1/5) & transcendental root tau(0)
+    # Tier 3 (ip19_plain): 2*J_G(1/5) & transcendental root tau(0)
     jg_15 = j_g_box(0.2, 0.5)
     ck.check(abs(2.0 * jg_15 - 0.637828193310) < 1e-10, "T3 2*J_G(1/5)")
 
@@ -259,14 +242,20 @@ def suite1_seven_tier_continuum(ck: CheckCounter, primes: list[int]) -> tuple[fl
     jg_t4 = j_g_box(0.125, 197.0 / 400.0)
     ck.check(abs(jg_t4 - 0.502841165285) < 1e-10 and jg_t4 > 0.5, "T4/T7 J_G(1/8, 197/400)")
     ck.check(abs(math.log(4.0) - 1.386294361120) < 1e-11, "T7 J_2(1/5) = log 4")
-    ck.check(abs(math.log(123.0 / 50.0) - 0.900161349944) < 1e-11, "T7 osc = log(123/50)")
-    # Naive dual breakdown on P_9# = 23# = 223,092,870
+    # The piecewise monotone g attains its extrema at endpoints or its kink.
+    a, b, beta = 1 / 8, 197 / 400, 1 / 5
+    values = []
+    for x in (beta, 1 - a - b, b):
+        c = max(a, 1 - b - x)
+        values.append(math.log((1 - x - c) / c))
+    ck.check(abs(max(values) - min(values) - math.log(123 / 50)) < 1e-11, "T7 osc = log(123/50)")
+    # Harmonic sum on P_9# = 23# = 223,092,870
     h_p9 = sum(1.0 / (p - 1.0) for p in primes if 23 < p <= math.isqrt(223092870))
-    ck.check(abs(h_p9 - 1.03489) < 1e-4 and h_p9 > 1.0, "T7 P_9# naive dual breakdown > 1")
+    ck.check(abs(h_p9 - 1.034892160285) < 1e-10 and h_p9 > 1.0, "T7 P_9# harmonic sum > 1")
 
     # Tier 5 (c2cb35c, sixth.py): kappa_6 = 2*J_G(1/6) + 6*J_5(1/6)
     jg_16 = j_g_box(1.0 / 6.0, 0.5)
-    j5_16 = j_5_exact(1.0 / 6.0)
+    j5_16 = j_5_quad(1.0 / 6.0)
     kappa6 = 2.0 * jg_16 + 6.0 * j5_16
     ck.check(abs(jg_16 - 0.420663120207) < 1e-10, "T5 J_G(1/6)")
     ck.check(abs(j5_16 - 0.000874477750) < 1e-10, "T5 J_5(1/6)")
@@ -283,89 +272,108 @@ def suite1_seven_tier_continuum(ck: CheckCounter, primes: list[int]) -> tuple[fl
     a_star = 0.5 * (lo + hi)
     ck.check(abs(a_star - 0.138501013818) < 1e-10, f"T6a a_*={a_star}")
 
+    # Test the residual at the quoted point, without solving for this root.
     a_all = 0.145031901029018
     jg_aa = j_g_box(a_all, 0.5)
-    j5_aa = j_5_exact(a_all)
-    e_aa, a4_aa = e_and_a4_exact(a_all)
+    j5_aa = j_5_quad(a_all)
+    e_aa, a4_aa = e_and_a4_quad(a_all)
     lam_aa = 2.0 * jg_aa + 6.0 * j5_aa - 2.0 * e_aa + 4.0 * a4_aa
     ck.check(abs(a4_aa - 0.00017813491569) < 1e-10 and abs(lam_aa - 1.0) < 1e-10, f"T6b Lambda={lam_aa}")
-    ck.check(0.125 < a_star < 1.0 / 7.0 < a_all < 1.0 / 6.0 < 0.2, "Exact 7-tier threshold ordering")
+    ck.check(0.125 < a_star < 1.0 / 7.0 < a_all < 1.0 / 6.0 < 0.2, "Numerical threshold ordering")
     print(f"  [Suite 1] PASS: 6J4={6*j4_15:.9f}, tau0={tau0:.9f}, k6={kappa6:.9f}, a*={a_star:.9f}, a_all={a_all:.9f}, P9#={h_p9:.4f}>1")
     return a_star, a_all
 
 
-def suite2_finite_redteam_catches(ck: CheckCounter, is_p: bytearray) -> None:
-    # 2A. (5^6, 7^6) triad: joint.py's sole target 15658 vs omitted 16384 (2^14) & 30030 (P_6#)
+TARGETS = (2038, 2310, 4096, 15658, 16384, 20014, 30030)
+
+
+def window(n: int, is_p: bytearray) -> list[int]:
+    return [m for m in range(n // 4 + 1, (3 * n - 1) // 4 + 1) if is_p[n - m]]
+
+
+def first_mismatch(n: int, removed: list[int], added: list[int], is_p: bytearray) -> int:
+    """Compare all ordinary rows, including the mass row, from source sites."""
+    original = set(window(n, is_p))  # Targets m with N-m prime.
+    pp = {n - m for m in original if is_p[m]}
+    gone = pp | set(removed)
+    if (len(gone) != len(pp) + len(removed) or len(added) != len(set(added))
+            or any(n - s not in original for s in gone)
+            or any(not n < 4 * s < 3 * n or is_p[s] or is_p[n - s] for s in added)):
+        raise ValueError(f"Invalid replacement sites at N={n}")
+    return next((d for d in range(1, n)
+                 if sum((n - s) % d == 0 for s in gone)
+                 != sum((n - s) % d == 0 for s in added)), n)
+
+
+def check_source_cases(ck: CheckCounter, is_p: bytearray) -> None:
+    cases = json.load(sys.stdin)["cases"]
+    expected = [(194, 15), (2978, 57), (1838, 43), (15658, 127), (15658, 127),
+                (15898, 127), (15898, 127), (16622, 129), (16622, 129)]
+    misses_at_floor = 0
+    for case, (n, d) in zip(cases, expected, strict=True):
+        ck.check(n == case["n"], "Unexpected order of source.json cases")
+        first = first_mismatch(n, case["removed"], case["added"], is_p)
+        ck.check(first == d and d > math.isqrt(n) and (d - 1)**1000 < n**507,
+                 f"N={n} first mismatch d={first}")
+        misses_at_floor += first**1000 <= n**507
+    ck.check(misses_at_floor == 8, "Failures at floor(N^0.507)")
+    print(f"  [Optional] PASS: first mismatches (N,d)={expected}, failures at floor={misses_at_floor}")
+
+
+def suite2_finite_rows(ck: CheckCounter, is_p: bytearray) -> None:
     triad = [(15658, 868, 119, (3, 5)), (16384, 905, 138, (3, 5)), (30030, 1566, 846, ())]
-    for n_t, exp_m, exp_p, exp_act in triad:
-        ck.check(5 ** 6 < n_t < 7 ** 6, f"triad range {n_t}")
-        w0 = [m for m in range(n_t // 4 + 1, (3 * n_t - 1) // 4 + 1) if is_p[n_t - m]]
-        p_cnt = sum(1 for m in w0 if is_p[m])
-        act = tuple(p for p in (3, 5) if any(m % p == 0 for m in w0))
-        ck.check((len(w0), p_cnt, act) == (exp_m, exp_p, exp_act), f"triad {n_t}")
+    for n, exp_m, exp_p, exp_act in triad:
+        w0 = window(n, is_p)
+        act = tuple(p for p in range(2, n) if p**6 <= n and is_p[p] and any(m % p == 0 for m in w0))
+        ck.check((len(w0), sum(is_p[m] for m in w0), act) == (exp_m, exp_p, exp_act), f"triad {n}")
 
-    # 2B. Exact 0 rough squarefree 5-primes across all canonical targets up to 30030 (a_all = 0.1450319)
-    for n_t in (2038, 2310, 4096, 15658, 16384, 20014, 30030):
-        cut = n_t ** 0.145031901029
-        w0 = [m for m in range(n_t // 4 + 1, (3 * n_t - 1) // 4 + 1) if is_p[n_t - m]]
-        f5_rough = [m for m in w0 if (lambda t: t[0] and t[1] == 5 and t[2] > cut)(factor_sqf_omega_lpf(m))]
-        ck.check(len(f5_rough) == 0, f"0 rough 5-primes N={n_t}")
+    for n in TARGETS:
+        factors = (factor_sqf_omega_lpf(m) for m in window(n, is_p))
+        ck.check(not any(sqf and om == 5 and lpf > n**0.145031901029018 for sqf, om, lpf in factors),
+                 f"0 rough squarefree 5-primes N={n}")
 
-    # 2C. Super-sqrt(N) on N=128 (D=12 > 11): Cap-2 impossible (C1 - C3 - C7 - C11 > 0) vs Cap-3 zeroing
-    w128 = [m for m in range(128 // 4 + 1, (3 * 128 - 1) // 4 + 1) if is_p[128 - m]]
-    p128 = [m for m in w128 if is_p[m]]
-    # Dual y_1=1, y_3=y_7=y_11=-1 on rough composites in (32, 96]: check rough composites not div by 3,7,11
-    # Verify explicitly on w128: primes {37, 43, 61, 67, 73, 79, 83, 89} -> check P and rough
-    ck.check(len(p128) >= 2 and all(128 % d != 0 for d in (3, 7, 11)), "N=128 coprime check")
+    # On this window C1-C3-C7-C11 is 3, supported on the two primes and 85.
+    w128 = window(128, is_p)
+    coeff = {m: 1 - sum(m % d == 0 for d in (3, 7, 11)) for m in w128}
+    ck.check({m: v for m, v in coeff.items() if v} == {61: 1, 67: 1, 85: 1}, "N=128 cap-2 obstruction")
+    delta = {61: -1, 67: -1, 85: 2, 45: -1, 75: -1, 81: 1, 87: 1}
+    ck.check(delta.keys() <= set(w128) and all(0 <= 1 + delta.get(m, 0) <= 3 for m in w128)
+             and all(delta.get(m) == -1 for m in w128 if is_p[m]), "N=128 cap-3 witness")
+    for d in range(1, 13):
+        ck.check(sum(delta.get(m, 0) for m in w128 if m % d == 0) == 0, f"N=128 row {d}")
 
-    # 2D. N=194 concrete Boolean {0, 1} source replacement witness (PR #26 d630a11) & source.py sawtooth checks:
-    w194 = [m for m in range(194 // 4 + 1, (3 * 194 - 1) // 4 + 1) if is_p[194 - m]]
-    pp194 = [m for m in w194 if is_p[m]]
-    ck.check(len(pp194) == 3 and math.isqrt(194) == 13, f"N=194 PP={len(pp194)}")
-    # Confirm 451 even biprimes in [74, 6542] < 3^8=6561, LIMIT=16622 sits 185 below 7^5=16807, and s=m=105 on 210
-    bips_451 = [2 * q for q in range(37, 3272) if is_p[q]]
-    bips_lim = [2 * q for q in range(37, 16622 // 2 + 1) if is_p[q]]
-    ck.check(len(bips_451) == 451 and bips_451[0] == 74 and bips_451[-1] == 6542 and 3 ** 8 == 6561, "451 biprime sweep")
-    ck.check(len(bips_lim) == 1032 and 7 ** 5 - 16622 == 185, "7^5 sawtooth boundary")
-    ck.check(105 + 105 == 210 and 105 == 3 * 5 * 7 and 3 ** 5 > 210, "P_4#=210 s=m=105 crash")
-    ck.check(all(is_p[n // 2] for n in (16838, 16846, 16858)), "biprimes immediately past 7^5")
-    print("  [Suite 2] PASS: Triad (15658/16384/30030 empty), 0 rough 5-primes on 7/7 targets, 451-sweep & 7^5 sawtooth verified")
+    # PR #26, Boolean source replacement, section 6.
+    ck.check(first_mismatch(194, [89, 103, 139], [51, 65, 69, 75, 99, 145], is_p) == 15,
+             "N=194 first mismatched row")
+    print("  [Suite 2] PASS: three families, seven rough counts, N=128 caps, N=194 first mismatch d=15")
 
 
-def suite3_dickman_collapse_and_primorial_ladder(
+def suite3_model_and_hybrid(
     ck: CheckCounter, is_p: bytearray, primes: list[int], a_star: float, a_all: float
 ) -> None:
-    # 3A. Exact Dickman rho(r - 1) collapse across Tiers 3, 5, 6b, 6a, 4/7 (r=5, 6, 1/a_all, 1/a_*, 8)
+    # 3A. Continuous model: rho(r - 1) at five cutoffs (r=5, 6, 1/a_all, 1/a_*, 8)
     r_vals = [5.0, 6.0, 1.0 / a_all, 1.0 / a_star, 8.0]
     rho_vals = [dickman_rho_eval(r - 1.0) for r in r_vals]
-    # Monotone super-exponential collapse from rho(4) ~ 4.9109e-3 down to rho(7) ~ 8.7457e-7 (>5600x drop!)
+    # Five decreasing values from rho(4) ~ 4.9109e-3 down to rho(7) ~ 8.7457e-7 (>5600x drop!)
     for i in range(len(rho_vals) - 1):
         ck.check(rho_vals[i] > rho_vals[i + 1] > 0.0, f"Dickman monotone drop {i}")
     drop_ratio = rho_vals[0] / rho_vals[-1]
     ck.check(abs(rho_vals[0] - 0.004910925648) < 1e-11 and abs(rho_vals[-1] - 8.74566995e-7) < 1e-12, "rho(4) & rho(7)")
-    ck.check(drop_ratio > 5615.0, f"Tier 3 -> Tier 7 Dickman collapse ratio={drop_ratio:.1f}x")
+    ck.check(drop_ratio > 5615.0, f"Model rho(4) / rho(7) ratio={drop_ratio:.1f}x")
 
-    # 3B. Concrete finite sign inversion on joint.py's SOLE target 15658!
-    w15658 = [m for m in range(15658 // 4 + 1, (3 * 15658 - 1) // 4 + 1) if is_p[15658 - m]]
-    w6_15658 = [m for m in w15658 if (lambda t: t[0] and t[2] > 5)(factor_sqf_omega_lpf(m))]
-    h1_sqf_15658 = sum(1 if factor_sqf_omega_lpf(m)[1] % 2 == 0 else -1 for m in w6_15658)
-    h1_all_15658 = sum(1 if factor_sqf_omega_lpf(m)[1] % 2 == 0 else -1 for m in w15658 if m % 3 and m % 5)
-    ck.check(h1_sqf_15658 == 29 and h1_all_15658 == 19, f"15658 H_1 inversion sqf={h1_sqf_15658}, all={h1_all_15658}")
-
-    # Verify hybrid cap-2 w_{hyb,1/6}^{(2)} has EXACT 0 linear AND quadratic error on frozen rows (3, 5)
-    # and 0 prime mass while exceeding C_1 on W_{1/6}!
-    def w_hyb(m: int) -> int:
-        if m % 3 == 0 or m % 5 == 0:
-            return 1
-        return 2 if factor_sqf_omega_lpf(m)[1] % 2 == 0 else 0
-
-    for p_frz in (3, 5):
-        lin_diff = sum((w_hyb(m) - 1) for m in w15658 if m % p_frz == 0)
-        quad_diff = sum((w_hyb(m) - 1) ** 2 for m in w15658 if m % p_frz == 0)
-        ck.check(lin_diff == 0 and quad_diff == 0, f"15658 frozen p={p_frz} exact 0 error")
-    ck.check(sum(w_hyb(m) for m in w15658 if is_p[m]) == 0, "w_hyb 0 prime mass")
-    ck.check(sum(w_hyb(m) - 1 for m in w6_15658) == 29, "w_hyb exceeds C_1 by +29")
-
+    # Two different perturbations. Compare every row required by joint.py.
+    w = window(15658, is_p)
+    for sqf_only, expected in ((False, (19, 12)), (True, (29, 15))):
+        changes = {}
+        for m in w:
+            sqf, om, lpf = factor_sqf_omega_lpf(m)
+            active = lpf**6 > 15658 and (sqf or not sqf_only)
+            changes[m] = (-1)**om if active else 0
+        ck.check(all(changes[m] == -1 for m in w if is_p[m]), "Zero prime mass")
+        ck.check(all(changes[m] == 0 for m in w if m % 3 == 0 or m % 5 == 0), "Two frozen rows")
+        dc = {d: sum(v for m, v in changes.items() if m % d == 0) for d in range(1, 126)}
+        ck.check((dc[1], dc[7]) == expected and sum(v != 0 for v in dc.values()) == 31,
+                 f"N=15658 squarefree only={sqf_only} row mismatches")
     # 3C. Exact Primorial Activation Ladder: smallest r with p_{r+1} <= (P_r#)^a
     thresholds = [(0.2, 8), (1.0 / 6.0, 10), (a_all, 11), (a_star, 12), (0.125, 13)]
     for a_exp, exp_r in thresholds:
@@ -378,66 +386,53 @@ def suite3_dickman_collapse_and_primorial_ladder(
                 first_r = r
                 break
         ck.check(first_r == exp_r, f"Primorial activation a={a_exp:.6f} -> P_{first_r}# != P_{exp_r}#")
-    print(f"  [Suite 3] PASS: Dickman collapse={drop_ratio:.1f}x, 15658 H_1=+{h1_sqf_15658}>0, Ladder P_8#/10#/11#/12#/13#")
+    print(f"  [Suite 3] PASS: rho(4)/rho(7)={drop_ratio:.1f}, both hybrid weights fail 31/125 rows, ladder 8/10/11/12/13")
 
 
-def suite4_duality_four_lever_and_mertens(
-    ck: CheckCounter, is_p: bytearray, primes: list[int], gamma_em: float, a_star: float, a_all: float
+def suite4_deletion_and_reference(
+    ck: CheckCounter, is_p: bytearray, gamma_em: float, a_star: float, a_all: float
 ) -> None:
-    # 4A. Four-Quadrant Simultaneous Double Lock -> Unique A_del exact 0 error on ALL 22,623 rows 2<=d<=N/4
-    targets = (2038, 2310, 4096, 15658, 16384, 20014, 30030)
     total_rows = 0
-    for n_t in targets:
-        w0 = [m for m in range(n_t // 4 + 1, (3 * n_t - 1) // 4 + 1) if is_p[n_t - m]]
-        # Every prime m in (N/4, 3N/4] exceeds floor(N/4), so NO 2 <= d <= floor(N/4) divides any prime in w0!
-        # Hence A_del (0 on primes, 1 on composites) preserves ALL linear, signed, and quadratic sums on 2<=d<=N/4!
-        d_max = n_t // 4
-        # Fast exact check: verify every prime in w0 has m > d_max
-        ck.check(all(m > d_max for m in w0 if is_p[m]), f"A_del prime isolation N={n_t}")
-        # Direct row-by-row check on all 2 <= d <= min(d_max, 250)
-        for d in range(2, min(d_max, 250) + 1):
-            c_all = sum(1 for m in w0 if m % d == 0)
-            c_del = sum(1 for m in w0 if m % d == 0 and not is_p[m])
-            ck.check(c_all == c_del, f"A_del exact row d={d} N={n_t}")
-        total_rows += (d_max - 1)
-    ck.check(total_rows == 22623, f"Total exact A_del rows={total_rows} != 22623")
+    for n in TARGETS:
+        w = set(window(n, is_p))
+        composites = {m for m in w if not is_p[m]}
+        covered = set()
+        for d in range(2, n // 4 + 1):
+            # Pointwise equality on the entire row implies equality for any
+            # signed weights and zero quadratic deviations there.
+            row = {m for m in range((n // (4 * d) + 1) * d, (3 * n - 1) // 4 + 1, d) if m in w}
+            ck.check(row <= composites, f"A_del N={n} d={d}")
+            covered.update(row)
+            total_rows += 1
+        ck.check(covered == composites, f"Composite coverage N={n}")
+    ck.check(total_rows == 22623, "A_del row count")
 
-    # 4B. Self-symmetric Boolean rough semiprime root alpha_sym = 1/(1 + e)
-    alpha_sym = 1.0 / (1.0 + math.e)
-    ck.check(abs(alpha_sym - 0.268941421370) < 1e-11, "alpha_sym = 1/(1+e)")
-
-    # 4C. Joint Four-Lever Linear-Sieve BV (theta=1/2) deficit vs Dickman rho(r-1) at a_all & a_*
-    r_all = 1.0 / a_all  # ~6.895035, so s = r_all/2 ~ 3.4475 in [2, 4]!
-    r_st = 1.0 / a_star  # ~7.220164, so s = r_st/2 ~ 3.6101 in [2, 4]!
-    def_all = r_all * math.exp(-gamma_em) - 4.0 * math.log(0.5 * r_all - 1.0)
-    def_st = r_st * math.exp(-gamma_em) - 4.0 * math.log(0.5 * r_st - 1.0)
-    ratio_all = def_all / dickman_rho_eval(r_all - 1.0)
-    ratio_st = def_st / dickman_rho_eval(r_st - 1.0)
-    ck.check(abs(def_all - 0.2910) < 1e-3 and ratio_all > 10800.0, f"BV deficit at a_all: {def_all:.4f} ({ratio_all:.1f}x)")
-    ck.check(abs(def_st - 0.216) < 2e-3 and ratio_st > 21000.0, f"BV deficit at a_*: {def_st:.4f} ({ratio_st:.1f}x)")
-
-    # 4D. Exact Mertens primorial constant 1 * e^{gamma_EM} * log log P_5000#
-    ps5000 = primes[:5000]
-    ck.check(len(ps5000) == 5000 and ps5000[-1] == 48611, "p_5000 == 48611")
-    log_s2 = math.log(2.0) + sum(math.log(p / (p - 1.0)) for p in ps5000[1:])
-    log_tail = sum(math.log(1.0 - 1.0 / ((p - 1.0) ** 2)) for p in primes[5000:]) - 1.0 / (60000.0 * math.log(60000.0))
-    log_p = sum(math.log(p) for p in ps5000)
-    ratio_1x = math.exp(log_s2 + log_tail) / (math.exp(gamma_em) * math.log(log_p))
-    ck.check(abs(ratio_1x - 1.000890) < 2e-5, f"Mertens P_5000# ratio={ratio_1x}")
-    print(f"  [Suite 4] PASS: A_del exact {total_rows} rows, BV/rho=({ratio_all:.0f}x, {ratio_st:.0f}x), Mertens={ratio_1x:.6f}")
+    # Reference scale only. No SV-122, SV-123 or joint constraints enter here.
+    ratios = []
+    for a, expected in ((a_all, 10811.57), (a_star, 21462.60)):
+        r = 1.0 / a
+        ck.check(2 <= r / 2 <= 4, "Linear sieve formula range")
+        gap = r * math.exp(-gamma_em) - 4 * math.log(r / 2 - 1)
+        ratios.append(gap / dickman_rho_eval(r - 1))
+        ck.check(abs(ratios[-1] - expected) < 0.01, f"Model ratio at a={a}")
+    print(f"  [Suite 4] PASS: A_del {total_rows} rows, reference ratios {ratios[0]:.2f}, {ratios[1]:.2f}")
 
 
 def main() -> None:
+    if sys.argv[1:] not in ([], ["--source-json"]):
+        raise SystemExit("Usage: check_ip19_seven_tier_and_four_lever.py [--source-json]")
     ck = CheckCounter()
     is_p, primes = sieve_primes(60000)
     gamma_em = compute_gamma_em()
     ck.check(abs(gamma_em - 0.5772156649015329) < 1e-13, "gamma_EM")
-    print("=== IP-52 Offline Verification: 7-Tier IP-19 Audit & Joint 4-Lever Frontier Barrier ===")
+    print("=== IP-52: numerical models and finite row checks ===")
     a_star, a_all = suite1_seven_tier_continuum(ck, primes)
-    suite2_finite_redteam_catches(ck, is_p)
-    suite3_dickman_collapse_and_primorial_ladder(ck, is_p, primes, a_star, a_all)
-    suite4_duality_four_lever_and_mertens(ck, is_p, primes, gamma_em, a_star, a_all)
-    print(f"ALL 4 SUITES PASSED ({ck.count} exact assertions). 1+1 (L3)=0%, L1=0%, w_-^(2) NOT broken.")
+    suite2_finite_rows(ck, is_p)
+    suite3_model_and_hybrid(ck, is_p, primes, a_star, a_all)
+    suite4_deletion_and_reference(ck, is_p, gamma_em, a_star, a_all)
+    if sys.argv[1:]:
+        check_source_cases(ck, is_p)
+    print(f"PASS ({ck.count} checks). No fixed-N asymptotic estimate.")
 
 
 if __name__ == "__main__":

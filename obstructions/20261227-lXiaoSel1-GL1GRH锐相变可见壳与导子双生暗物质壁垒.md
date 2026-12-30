@@ -1,7 +1,10 @@
-# Wave10-W2 候选报告（Candidate package prepared for independent Codex sign-off）：`SV-91` §3.3 的 $\mathrm{GL}(1)$-GRH 锐相变可见壳定理与 `IP-41` $(q, 2q)$ 双生精准秩-1 投影及受限重排剖析
+# `SV-91` §3.3 的 $\mathrm{GL}(1)$-GRH 锐相变可见壳定理与 `IP-41` $(q, 2q)$ 双生精准秩-1 投影及受限重排剖析
 
-> **归档元数据（`lXiaoSel1`，`2026-12-27`）**：独立复审 `Codex gpt-6.3-astra max Sign-Off Batch 13 (0/0/0 独立复审通过)` · 离线复算脚本 [tools/spectral/check_lxiaosel1_w10_2_conductor_shell_wall.py](../tools/spectral/check_lxiaosel1_w10_2_conductor_shell_wall.py)（运行命令：`python -E -S -B -X utf8 tools/spectral/check_lxiaosel1_w10_2_conductor_shell_wall.py`）。**固定偶数二元哥德巴赫（1+1）未证，奇偶壁垒 $w_- = 1 - \lambda \otimes \lambda$ 未破。**
-
+> **未编号补充稿** · lXiaoSel1 · 2026-12-27　可见壳只在条带冻结与所列假设下讨论。另见总账 SV-101 的高导子结论。
+>
+> 正文的审稿批次、结论标签与旧版耗时沿用作者记录。[有限复算](../tools/spectral/check_lxiaosel1_w10_2_conductor_shell_wall.py)只覆盖脚本列明的检查，逐偶数 1+1 和筛法奇偶障碍仍未解决。
+>
+> 在仓库根执行 `python -E -S -B -X utf8 tools/spectral/check_lxiaosel1_w10_2_conductor_shell_wall.py`。
 
 > **奇偶与证据边界声明（Brutal Honesty Declaration）**：
 > 1. **未证明固定偶数二元哥德巴赫猜想（`1+1`）**；
@@ -18,18 +21,18 @@
 > - **本工作（Wave10-W2 v5）的增量贡献**：
 >   - **Part I 增量**：条带冻结对象 $U_1^{\mathrm{strip}}(N)$ 及其合格素数二进条带划分；Cauchy–Schwarz + Parseval + 初等 $\tau_4$ 解耦非主壳对 $\theta_{\max}$ 的依赖；单 Perron 矩形/半方格拆分与精确半整数截断（省 $(\log N)^5$）；精确余导子测度 $\mathbb P_N(D=d)=\varphi^*(d)/\varphi(N)$ 的 $O(1)$-矩界与锐相变开侧临界常数 $C_* = K = 15$（严分对数矩 $\log\mathbb E_N[M^{t_N}]$ 与未取对数矩）；$N=2^k, D=N-1$ 锐边界反例（无条件 $X=1$ 障碍 + $\mathrm{GL}(1)$-GRH 下延伸至三个增长截断）及 $D=\lfloor N/\log^{12} N\rfloor$ 非必要性例（含取整余项 $O(\log^{11} N/N)$ 与 $N=2^{68}$ 见证）；修正 `SV-91/verify.py` 奇数步 `p^2` 为标准线性筛 `d_prev * p^3 <= D`；确立素数阶乘奇异级数亏空精确常数 $e^{\gamma_E} N/\log N$；
 >   - **Part II 增量**：显式 $(S_\Lambda^{\mathrm{odd}}, D_\Lambda^{\mathrm{odd}}, E_2)$ 支撑分解与完整 $q$ 上的 $E_2$ 修正 $\langle E_2, C_{\mathrm{odd}}\rangle_{\mathrm{odd}} = -\frac{1}{2}E_0$（含 $q=11, k=1$ 素幂项检验）；$\mathcal H_{\mathrm{odd}}$ 中的秩-1 $C_{\mathrm{odd}}$ 显式正交投影与加权互素正性门槛 $\rho_\perp(q) < \Theta_{\mathrm{cop}}(q)$（严格分离无条件恒等式与 RH/HL 渐近）；Hadamard 奇偶可恢复观察（撤回普遍谱禁令）；严格限定的 1-点对角和（$-(\log 2)\alpha q + O(\log^2 q)$、平方总体误差 $O(q^{1/2}\log^4 q)$、精确区分 $2\operatorname{Re}(L'/L)$ 与 $\operatorname{Re}(L'/L)$ 以及 GRH 下精确无号均值 $\log(q/\pi)+\frac{1}{2}(\psi(1/2)+\psi(1))+O(\log^2 q/q)$ 与双侧 $|s/u|=\Theta(1/\log q)$ 比值）与无条件奇偶盲重排 / 等奇偶条件均值线性分解定理（明确 $K\neq 0$ 商条件与随机 $\mathbb E[s]/\mathbb E[u]$ vs $\mathbb E[s/u]$ 区分）。
-> - **离线复算**：纯 Python 3.12 标准库脚本 [verify_w10_2_v5_pr_ready.py](../tools/spectral/check_lxiaosel1_w10_2_conductor_shell_wall.py)（`python.exe -E -S -B -X utf8 verify_w10_2_v5_pr_ready.py`，实测 wall `< 2.0 s`，stdout `< 10 KB`，stderr `0 bytes`，`EXIT 0`）。本版已逐条关闭 Codex 原始全部 13 条审查捕获（`CATCH-W10-2-1..13`）、Batch-1 Sign-Off 全部 6 条（`M1..M6`）、Batch-3 Sign-Off 全部 4 条（`B3-1..B3-4`，其中 `B3-3` 经 `B5-1` 100% 补齐）、Batch-5 Sign-Off 全部 4 条 MINOR（`B5-1..B5-4`）、Batch-8 Sign-Off 全部 3 条 MINOR（`B8-1..B8-3`，其中 `B8-2` 经 `B10-2` 100% 补齐）及 Batch-10 Sign-Off 全部 2 条 MINOR（`B10-1`, `B10-2`）。
+> - **离线复算**：纯 Python 3.12 标准库脚本 [check_lxiaosel1_w10_2_conductor_shell_wall.py](../tools/spectral/check_lxiaosel1_w10_2_conductor_shell_wall.py)（`python -E -S -B -X utf8 tools/spectral/check_lxiaosel1_w10_2_conductor_shell_wall.py`，实测 wall `< 2.0 s`，stdout `< 10 KB`，stderr `0 bytes`，`EXIT 0`）。本版已逐条关闭 Codex 原始全部 13 条审查捕获（`CATCH-W10-2-1..13`）、Batch-1 Sign-Off 全部 6 条（`M1..M6`）、Batch-3 Sign-Off 全部 4 条（`B3-1..B3-4`，其中 `B3-3` 经 `B5-1` 100% 补齐）、Batch-5 Sign-Off 全部 4 条 MINOR（`B5-1..B5-4`）、Batch-8 Sign-Off 全部 3 条 MINOR（`B8-1..B8-3`，其中 `B8-2` 经 `B10-2` 100% 补齐）及 Batch-10 Sign-Off 全部 2 条 MINOR（`B10-1`, `B10-2`）。
 
 ---
 
 ## `SKILL.md` 三问准入门槛（3-Question Gate）
 
 1. **① 要越过哪一步？**
-   - **Part I（升级 `SV-91` §3.3，未预留候选编号 `SV-92`，集成时按主库账本协调）**：对按二进条带冻结参数的审计对象 $U_1^{\mathrm{strip}}(N)$，在**一致筛水平间隙 $D_{1,j} \le N^{1-\eta}$（固定常数 $\eta > 0$ 与 $N$ 无关，足以令式 (1.1) 给出一致幂次节省）**下——对锁定 `SV-91/verify.py` 的**连续曲线**而言，纯 Tier I 上包络 $\min(1-u, 2/3, 57/160 + 3u/5)$ 的真实连续峰值为 $\theta_{\max} = 153/256$（取于 $u = 103/256$，一致间隙 $\eta = 103/256$，未含裕度可见天花板 $N^{359/512 - \delta} = N^{0.701171875 - \delta}$），可选条件 `SV-86` $\mathcal M_6$ 曲线的真实连续峰值为 $\theta_{\max} = 313/512$（取于 $u = 199/512$，一致间隙 $\eta = 199/512$，未含裕度可见天花板 $N^{711/1024 - \delta} = N^{0.6943359375 - \delta}$）；而 `SV-91/README.md` 援引的两处较小**采样基准**分别为 $477/800$（$u = 2/5$，间隙 $323/800$，天花板 $N^{1123/1600 - \delta} = N^{0.701875 - \delta}$，低于连续峰值 $9/6400$）与 $213/352$（间隙 $139/352$，天花板 $N^{491/704 - \delta} = N^{0.697443 - \delta}$，低于连续峰值 $35/5632$）——越过 `SV-91` 式 (56) 在已形式化 $\mathrm{GL}(1)$-GRH 下仅覆盖至 $q_\chi \le N^{1 - \theta_1(\gamma)/2 - \delta}$ 的可见导子门槛，将全部灰色地带压至 $o(H_N)$，把 $U_1^{\mathrm{strip}}(N)$ 的全部质量（**模 $o(H_N)$**）钉死在超顶层余导子壳：
+   - **Part I（升级 `SV-91` §3.3）**：对按二进条带冻结参数的审计对象 $U_1^{\mathrm{strip}}(N)$，在**一致筛水平间隙 $D_{1,j} \le N^{1-\eta}$（固定常数 $\eta > 0$ 与 $N$ 无关，足以令式 (1.1) 给出一致幂次节省）**下——对锁定 `SV-91/verify.py` 的**连续曲线**而言，纯 Tier I 上包络 $\min(1-u, 2/3, 57/160 + 3u/5)$ 的真实连续峰值为 $\theta_{\max} = 153/256$（取于 $u = 103/256$，一致间隙 $\eta = 103/256$，未含裕度可见天花板 $N^{359/512 - \delta} = N^{0.701171875 - \delta}$），可选条件 `SV-86` $\mathcal M_6$ 曲线的真实连续峰值为 $\theta_{\max} = 313/512$（取于 $u = 199/512$，一致间隙 $\eta = 199/512$，未含裕度可见天花板 $N^{711/1024 - \delta} = N^{0.6943359375 - \delta}$）；而 `SV-91/README.md` 援引的两处较小**采样基准**分别为 $477/800$（$u = 2/5$，间隙 $323/800$，天花板 $N^{1123/1600 - \delta} = N^{0.701875 - \delta}$，低于连续峰值 $9/6400$）与 $213/352$（间隙 $139/352$，天花板 $N^{491/704 - \delta} = N^{0.697443 - \delta}$，低于连续峰值 $35/5632$）——越过 `SV-91` 式 (56) 在已形式化 $\mathrm{GL}(1)$-GRH 下仅覆盖至 $q_\chi \le N^{1 - \theta_1(\gamma)/2 - \delta}$ 的可见导子门槛，将全部灰色地带压至 $o(H_N)$，把 $U_1^{\mathrm{strip}}(N)$ 的全部质量（**模 $o(H_N)$**）钉死在超顶层余导子壳：
      - 简明 $O(1)$-矩门槛：$X_{\mathrm{univ}}(N) = N\exp(-A(\log\log N)^2)$（任意 $A > 15$）；
      - **精确计数相变门槛**：$X_{\mathrm{sharp}}(N) = N\exp\!\bigl(-C\frac{(\log\log N)^2}{\log\log\log N}\bigr)$（基础证明 $C > 30$，经初等对称和开侧临界定理优化后任意 $C > 15$），并配以素数阶乘上匹配量级的下界，锁定全部计数/Cauchy–Schwarz 上界的精确相变尺度与临界常数 $C_* = K$；
      - 有界除数目标 $\tau(N) \le (\log N)^C$：直达纯多对数门槛 $X = N/(\log N)^B$（任意 $B > 15 + C$）。
-   - **Part II（升级 `IP-41` §一，未预留候选编号 `IP-43`，集成时按主库账本协调）**：越过 `IP-41` 对 $(q, 2q)$ 双生仅做定性相位瓦解描述的阶段，建立精确代数分解（含全 $q$ 的 $E_2$ 修正与 $q = 11$ 的 $k=1$ 素幂项检验）、$\mathcal H_{\mathrm{odd}}$ 中的秩-1 $C_{\mathrm{odd}}(\chi)$ 精确正交投影定理（严格剥离无条件恒等式与条件于 RH/HL 的渐近式），以及严格限定的 **1-点对角和假阳性定理** 与 **独立奇偶盲重排 / 等奇偶条件均值与等标量核分解定理**（同时明确记录 Hadamard 奇偶可恢复反例及同一核公式 $1/(\frac{1}{4}+\gamma^2)$ 在 GRH 下具精确无号均值 $\log(q/\pi)+\frac{1}{2}(\psi(1/2)+\psi(1))+O(\log^2 q/q)$ 与双侧 $|s/u| = \Theta(1/\log q)$ 压制比而非 $O(1/q)$ 的对照，不越界声称普遍纵向谱不可能）。
+   - **Part II（升级 `IP-41` §一）**：越过 `IP-41` 对 $(q, 2q)$ 双生仅做定性相位瓦解描述的阶段，建立精确代数分解（含全 $q$ 的 $E_2$ 修正与 $q = 11$ 的 $k=1$ 素幂项检验）、$\mathcal H_{\mathrm{odd}}$ 中的秩-1 $C_{\mathrm{odd}}(\chi)$ 精确正交投影定理（严格剥离无条件恒等式与条件于 RH/HL 的渐近式），以及严格限定的 **1-点对角和假阳性定理** 与 **独立奇偶盲重排 / 等奇偶条件均值与等标量核分解定理**（同时明确记录 Hadamard 奇偶可恢复反例及同一核公式 $1/(\frac{1}{4}+\gamma^2)$ 在 GRH 下具精确无号均值 $\log(q/\pi)+\frac{1}{2}(\psi(1/2)+\psi(1))+O(\log^2 q/q)$ 与双侧 $|s/u| = \Theta(1/\log q)$ 压制比而非 $O(1/q)$ 的对照，不越界声称普遍纵向谱不可能）。
 
 2. **② 靠什么改变？**
    - **Part I 的三项结构性工具**：
@@ -51,7 +54,7 @@
 
 ### 1.1 明确审计对象（条带冻结 $U_1^{\mathrm{strip}}(N)$）与 `SV-91` 诊断
 
-**定义（条带冻结上界双线性对象 $U_1^{\mathrm{strip}}(N)$）**（关闭 `CATCH-W10-2-6`、`M1`、`M5`、`B3-2`、`B5-3`）：  
+**定义（条带冻结上界双线性对象 $U_1^{\mathrm{strip}}(N)$）**（关闭 `CATCH-W10-2-6`、`M1`、`M5`、`B3-2`、`B5-3`）：
 对任意偶数 $N \ge 16$，先注意**两端点 $N^{1/3}$ 与 $N^{1/2}$ 均不可能是素数**（若 $N^{1/3}$ 或 $N^{1/2}$ 为整数，因 $N$ 为偶数且 $N \ge 16$，该整数必为 $\ge 4$ 的偶数，故必为合数；$2^3 = 8 < 16$ 且 $2^2 = 4 < 16$）。因此实区间 $(N^{1/3}, N^{1/2}]$ 与 $[N^{1/3}, N^{1/2})$ 包含**完全相同的合格素数集合**：
 $$(N^{1/3}, N^{1/2}] \cap \mathbb P \;=\; [N^{1/3}, N^{1/2}) \cap \mathbb P.$$
 令 $J := \lceil \frac{1}{6}\log_2 N\rceil \ll \log N$，递推取实端点 $P_1 := N^{1/3}$、$P_{j+1} := \min(2 P_j, N^{1/2})$（$1 \le j \le J$），则 $J$ 个左开右闭二进条带 $I_j := (P_j, P_{j+1}]$（恒满足 $P_{j+1} \le 2 P_j$）精确无交划分 $(N^{1/3}, N^{1/2}]$，从而**精确无交划分全部合格素数** $\{p \in \mathbb P : N^{1/3} \le p < N^{1/2}\}$。本部分所审计的对象是在每条固定二进条带 $I_j$ 上冻结筛参数 $(D_{1,j}, z_{1,j}, \lambda_{d,j}^+)$ 的双线性之和
@@ -70,7 +73,7 @@ $$f_{1,j}(n) := \mathbf 1_{z_{1,j} < n < N,\, (n,N)=1}\,\lambda(n)\beta_{1,j}^+(
   对于原始未过滤互素条件的和（允许 $p_1 \mid N$ 或 $p_2 \mid N$），因 $p_1, p_2 \ge N^{1/3}$ 且整除 $N$ 的素因子至多 $\omega(N) \ll \log N$ 个，另一素因子至多 $N^{2/3}$ 个，再乘 $|\beta_{1,j}^+(n)| \le \tau(n) \ll_\varepsilon N^\varepsilon$，该非单位余项保留为 $O_\varepsilon(N^{2/3 + \varepsilon}) = o(H_N)$。
 
 **诊断与主特征项的严格 RH 上界**（关闭 `CATCH-W10-2-5`、`M1`、`B3-2`）：
-- **主特征项（$q_\chi = 1$）的纯上界证明** `[CONDITIONAL ON RH]`：  
+- **主特征项（$q_\chi = 1$）的纯上界证明** `[CONDITIONAL ON RH]`：
   不作任何关于 $s = 1/2$ 极点留数的逐点双侧渐近、恒定符号或有限 $N$ 交叉点猜测（临界线 $\Re s = 1/2$ 上全部非平凡零点 $\rho = \frac{1}{2} + i\gamma$ 同样产生 $x^{1/2}$ 量级振荡）。仅证明严格上界：由恒等式 $\lambda = \mathbf 1_{\square} * \mu$（素幂处直接核对）得 $L(x) := \sum_{m\le x}\lambda(m) = \sum_{r \le \sqrt x} M(x/r^2)$；在 RH 下对任意固定 $\varepsilon > 0$ 一致有 $M(u) \ll_\varepsilon u^{1/2+\varepsilon}$，故 $|L(x)| \ll_\varepsilon x^{1/2+\varepsilon}$。加入互素约束 $(m, N) = 1$ 等价于 Dirichlet 级数乘以互素修正因子 $\prod_{p\mid N}(1 + p^{-s}) = \sum_{k\mid N}\mu^2(k) k^{-s}$，即
   $$\sum_{\substack{m \le x \\ (m, N)=1}}\lambda(m) \;=\; \sum_{k \mid N}\mu^2(k)\,L(x/k), \qquad \left|\sum_{\substack{m \le x \\ (m, N)=1}}\lambda(m)\right| \;\ll_\varepsilon\; \sum_{k\mid N}\mu^2(k)\left(\frac{x}{k}\right)^{1/2+\varepsilon} \;\le\; \tau(N)\,x^{1/2+\varepsilon} \;\ll_\varepsilon\; N^\varepsilon x^{1/2+\varepsilon}$$
   （利用 $\tau(N) = N^{o(1)}$）。代入条带冻结的 $\widetilde f_{1,j}(\chi_0) = \sum_{d \le D_{1,j},\, (d,N)=1}\lambda_{d,j}^+\lambda(d)\sum_{z_{1,j}/d < m < N/d,\, (m,N)=1}\lambda(m)$ 并对 $d \le D_{1,j} \le N^{\theta_{\max}(N)}$ 求和 $\sum_{d\le D_{1,j}} d^{-1/2} \ll D_{1,j}^{1/2}$，得 $|\widetilde f_{1,j}(\chi_0)| \ll_\varepsilon N^{(1+\theta_{\max}(N))/2 + 2\varepsilon}$。乘以 $|\widetilde g_{\mathrm{semi},j}(\chi_0)| \le N$、除以 $\varphi(N) \gg N/\log\log N$ 并对 $J \ll \log N$ 条带求和（吸收全部对数因子入 $N^\varepsilon$），得**逐点上界**（对任意固定 $\varepsilon > 0$ 成立，隐含常数依赖于 $\varepsilon$、不依赖于 $N$）：
@@ -123,7 +126,7 @@ $$\bigl|\widetilde g_{\mathrm{semi}, j}(\bar\chi)\bigr| \;\ll\; N^{1/2}(\log N)^
      $$\frac{M_N(X)}{\varphi(N)} \;\le\; \exp\!\left(-\frac{C}{2}\ell + o(\sqrt{\ell})\right) \;=\; o\!\bigl((\log N)^{-K}\bigr).$$
    - **开侧最优上界（任意 $C > K$）**：对任意固定 $\delta \in (0, 1)$ 与充分大 $N$（使 $t_\delta := (1-\delta)\frac{\log\ell}{\ell} \le \frac{1}{4}$），成立 $\log\mathbb E_N[M^{t_\delta}] \le \ell^{1-\delta} + O(1)$；取足够小的 $\delta > 0$ 使 $(1-\delta)C > K$，即得对**任意 $C > K$** 均有 $\frac{M_N(X)}{\varphi(N)} = o((\log N)^{-K})$。
 4. **素数阶乘匹配下界与精确临界常数 $C_* = K$——全部计数/Cauchy–Schwarz 界的精确相变障碍（关闭 `CATCH-W10-2-8` 与 `M4`）**：
-   *作用域声明*：本项刻画的是对非主可见壳密度 $\frac{M_N(X)}{\varphi(N)}$ 的任何**计数 / Cauchy–Schwarz 上界**之精确极限；带号特征和在超顶壳以下的相消仍然开放。  
+   *作用域声明*：本项刻画的是对非主可见壳密度 $\frac{M_N(X)}{\varphi(N)}$ 的任何**计数 / Cauchy–Schwarz 上界**之精确极限；带号特征和在超顶壳以下的相消仍然开放。
    在素数阶乘 $N = P_r\# = \prod_{p\le y} p$（$y \sim \log N = e^\ell$）上，对任意奇素数子集 $S \subseteq \{p \le y : p \ge 3\}$，记 $Z_S := \sum_{p\in S}\mathbf 1_{p\mid M}$（独立 Bernoulli($q_p$)，$q_p = \frac{1}{p-1}$），$\mu_S := \sum_{p\in S} q_p$；当 $S \neq \varnothing$ 时记 $b_S := \max_{p\in S} q_p > 0$（从而 $\mu_S > 0$）。
    - **通用初等对称和下界（按 $S = \varnothing$ 与 $S \neq \varnothing$ 严格分列，关闭 `B8-1`）**：对任意整数 $k \ge 1$，
      - 若 **$S = \varnothing$**（例如 $N = 30,\, y = 5,\, k = 2$ 时取空子集 $S = \varnothing$，此时 $Z_\varnothing \equiv 0,\, \mu_\varnothing = 0$ 且 $b_\varnothing = \max\varnothing$ 无定义，若强行取 $0$ 则 $b_\varnothing/\mu_\varnothing = 0/0$ 无意义），则精确成立 **$\mathbb P_N(Z_\varnothing = k) = 0$**；
@@ -172,9 +175,9 @@ $$\bigl|\widetilde g_{\mathrm{semi}, j}(\bar\chi)\bigr| \;\ll\; N^{1/2}(\log N)^
 $$\bigl|U_{1,j}^{(1 < q_\chi \le X)}(N)\bigr| \;\le\; \frac{1}{\varphi(N)}\Bigl(\sum_{\chi\bmod N}|\widetilde f_{1,j}(\chi)|^2\Bigr)^{1/2}\Bigl(\sum_{\chi\in\mathcal C_N(X)}|\widetilde g_{\mathrm{semi},j}(\bar\chi)|^2\Bigr)^{1/2} \;\ll\; N\left(\frac{M_N(X)}{\varphi(N)}\right)^{1/2}(\log N)^{9/2}.$$
 对 $J \ll \log N$ 条带求和得 $N\sqrt{M_N(X)/\varphi(N)}(\log N)^{11/2}$，证毕 (1.1)。使该非主项 $= o(N/(\log N)^2) = o(H_N)$ 只需 $\frac{M_N(X)}{\varphi(N)} = o((\log N)^{-15})$（即 $K = 15$）。代入引理 1.3(3)（基础 $C > 2K = 30$，开侧优化 $C > K = 15$）、引理 1.3(2)（$N \ge \exp(\exp 4) \implies \sigma_N = 1/\ell$，$A > 15$）及有界 $\tau(N)$ 界即证 (B)(1)–(4)。 $\square$
 
-> **注 1（锐边界反例——证伪仅凭逐点 $\theta_{\max}(N) < 1$ 推出一致 $o(H_N)$，关闭 `M1`、`B3-1`、`B3-2`）**：  
-> **证据分级严格拆分为两层**：**构造与 $X = 1$ 主项障碍 `[PROVED UNCONDITIONAL]`**；**排除非主壳抵消并延伸至定理 1(B) 三个增长截断 `[CONDITIONAL ON GL(1)-GRH]`**。  
-> 仅假定逐点条件 $\theta_{\max}(N) < 1$（而不附带一致水平控制）不足以保证一致 $o(H_N)$ 成立（注：固定间隙 $\eta > 0$ 足以令式 (1.1) 产生一致幂次节省，而对某些慢逼近个别族并非严格必要，见 §1.1 的 $D = \lfloor N/(\log N)^{12}\rfloor$ 例）。如下构造满足 §1.1 全部无平方因子支撑、$|\lambda_d^+| \le 1$ 乃至**上界筛基本不等式**（在 $z$-粗糙数上精确取等）：  
+> **注 1（锐边界反例——证伪仅凭逐点 $\theta_{\max}(N) < 1$ 推出一致 $o(H_N)$，关闭 `M1`、`B3-1`、`B3-2`）**：
+> **证据分级严格拆分为两层**：**构造与 $X = 1$ 主项障碍 `[PROVED UNCONDITIONAL]`**；**排除非主壳抵消并延伸至定理 1(B) 三个增长截断 `[CONDITIONAL ON GL(1)-GRH]`**。
+> 仅假定逐点条件 $\theta_{\max}(N) < 1$（而不附带一致水平控制）不足以保证一致 $o(H_N)$ 成立（注：固定间隙 $\eta > 0$ 足以令式 (1.1) 产生一致幂次节省，而对某些慢逼近个别族并非严格必要，见 §1.1 的 $D = \lfloor N/(\log N)^{12}\rfloor$ 例）。如下构造满足 §1.1 全部无平方因子支撑、$|\lambda_d^+| \le 1$ 乃至**上界筛基本不等式**（在 $z$-粗糙数上精确取等）：
 > 取 $N = 2^k$、$A_0 = 2$、每条带统一取 $D = N - 1$（逐点 $\theta_{\max}(N) = \frac{\log(N-1)}{\log N} < 1$，但 $1 - \theta_{\max}(N) \sim \frac{1}{N\log N} \to 0$）与 $z = \lfloor N/\log^2 N\rfloor$。令 $\lambda_1^+ = 1$，并对全部满足 $d \in (N/2, N)$、$2 \nmid d$、$\mu(d) = +1$ 且最大素因子 $P^+(d) < z$ 的奇无平方因子整数 $d$ 取 $\lambda_d^+ = 1$，其余 $\lambda_d^+ = 0$。则：
 > 1. **上界筛不等式成立且粗糙数取等 `[PROVED UNCONDITIONAL]`**：因 $\lambda_d^+ \in \{0, 1\}$ 且每条提升除数 $d > N/2$ 满足 $d \mid n \iff d = n$（对 $1 \le n < N$），有 $\beta^+(n) \in \{1, 2\} \ge \mathbf 1_{(n, P(z))=1}$；若 $(n, P(z)) = 1$，则 $n = 1$ 或 $P^+(n) \ge z$，均不在提升集中，故 $\beta^+(n) = 1$ 精确取等；
 > 2. **提升个数与主特征变换 `[PROVED UNCONDITIONAL]`**：仅用素数定理与初等算术——奇无平方因子整数密度为 $4/\pi^2$，在 $(N/2, N)$ 中两 Möbius 符号各占一半，故有 $\frac{N}{\pi^2} + o(N)$ 个 $\mu(d) = +1$ 奇无平方因子数；扣除含素因子 $p \ge z$ 者至多耗 $N\sum_{z \le p < N}\frac{1}{p} = O(N\frac{\log\log N}{\log N}) = o(N)$。每个提升 $d$ 仅在 $n = d > z$ 处贡献 $\lambda(d)\lambda_d^+ = +1$，而基线 $\lambda_1^+ = 1$ 贡献 $\sum_{z < n < N,\, 2\nmid n}\lambda(n) = o(N)$，故主特征变换 $\widetilde f_1(\chi_0) = \frac{N}{\pi^2} + o(N)$；
@@ -295,7 +298,7 @@ $$S_\Lambda^{\mathrm{odd}}(q;\chi) := \sum_{\substack{1 \le n < q \\ 2\nmid n}}\
 ### 2.3 Hadamard 奇偶可恢复反例、精确 1-点对角和与受限奇偶盲重排定理（关闭 `CATCH-W10-2-1/2/12`、`M2`、`B3-3`、`B5-1`、`B5-2`）
 
 #### 命题 2.3A（撤回普遍纵向谱禁令：GRH 下完整纵坐标多重集恢复特征奇偶）`[CONDITIONAL ON GL(1)-GRH]`
-原稿声称“任何仅依赖各单条 $L(s,\chi)$ 自身纵向零点谱 $\{\gamma_\chi\}$ 的泛函均无法区分奇偶/哥德巴赫信号”是**错误的**，现予以彻底撤回。事实如下：  
+原稿声称“任何仅依赖各单条 $L(s,\chi)$ 自身纵向零点谱 $\{\gamma_\chi\}$ 的泛函均无法区分奇偶/哥德巴赫信号”是**错误的**，现予以彻底撤回。事实如下：
 对任意本原特征 $\chi \bmod q$（奇偶指标 $\mathfrak a \in \{0, 1\}$），记 $H_\chi(x) := \sum_{j}\frac{x - 1/2}{(x - 1/2)^2 + \gamma_j^2}$（按零点出现次数**计重数**求和，其中 $\rho_j = \frac{1}{2} + i\gamma_j$）。由 completed $L$-函数 $\xi(s,\chi) = (q/\pi)^{(s+\mathfrak a)/2}\Gamma((s+\mathfrak a)/2)L(s,\chi)$ 的 Hadamard 对数微分及函数方程 $\operatorname{Re} B(\chi) = -\sum_j \operatorname{Re}(1/\rho_j)$，对一切实数 $x > 1/2$ 精确成立：
 $$2 H_\chi(x) \;=\; \log\frac{q}{\pi} \;+\; \psi\!\left(\frac{x + \mathfrak a}{2}\right) \;+\; 2\operatorname{Re}\frac{L'}{L}(x, \chi).$$
 当 $x \to +\infty$ 时，$\bigl|2\operatorname{Re}\frac{L'}{L}(x,\chi)\bigr| \le 2\sum_{n\ge 2}\Lambda(n)n^{-x} = 2\bigl|\frac{\zeta'}{\zeta}(x)\bigr| = O(2^{-x})$，而由 Stirling 展开 $\psi((x+\mathfrak a)/2) - \psi(x/2) = \frac{\mathfrak a}{x} + O(x^{-2})$，故
@@ -323,12 +326,12 @@ $$\bigl|S_\Lambda^{\mathrm{cop}(\alpha q)}(\alpha q;\chi)\bigr|^2 \;=\; \underbr
 2. **精确独立奇偶盲重排期望与等标量 / 等奇偶条件均值分解（关闭 `CATCH-W10-2-1/12`、`M2`、`B3-3`、`B5-1`、`B5-2`）**：
    - **重排恒等式与等奇偶条件均值分解 `[PROVED UNCONDITIONAL]`**：对 $(q-2)$ 个非主特征作独立均匀随机重排 $\pi \in S_{q-2}$（忽略命题 2.3A 的 Hadamard 奇偶约束），无论采用实际基线 $B = A_0^2/(q-1)$ 还是模型基线 $B = X_\alpha^2/(q-1)$，精确重排期望恒为：
      $$\mathbb E_\pi\!\left[B \;+\; \frac{1}{q-1}\sum_{\chi\neq\chi_0}\chi(-1)\bigl|S_\Lambda^{\mathrm{cop}(\alpha q)}(\alpha q;\pi(\chi))\bigr|^2\right] \;=\; B \;-\; \frac{V - A_0^2/(q-1)}{q - 2}.$$
-     （由 PNT 知 $V \sim \alpha q\log q$，故第二项为 $-\alpha\log q + O(1)$：对 $B_{\mathrm{mod}}$ 给出 $\alpha^2 q - \alpha\log q + O(1)$，在 $N_0 = q$ 产生 `+q` 假阳性、在 $N_0 = 2q$ 产生 `+4q` 丢失奇异级数亏空。）  
+     （由 PNT 知 $V \sim \alpha q\log q$，故第二项为 $-\alpha\log q + O(1)$：对 $B_{\mathrm{mod}}$ 给出 $\alpha^2 q - \alpha\log q + O(1)$，在 $N_0 = q$ 产生 `+q` 假阳性、在 $N_0 = 2q$ 产生 `+4q` 丢失奇异级数亏空。）
      一般地，对任意赋于非主特征的量 $f(\chi)$，记归一化带号和与无号和 $s := \frac{1}{q-1}\sum_{\chi\neq\chi_0}\chi(-1) f(\chi)$、$u := \frac{1}{q-1}\sum_{\chi\neq\chi_0} f(\chi)$ 以及两奇偶条件均值 $\mu_+ := \frac{2}{q-3}\sum_{\chi\neq\chi_0,\chi(-1)=+1} f(\chi)$ 与 $\mu_- := \frac{2}{q-1}\sum_{\chi(-1)=-1} f(\chi)$。当两奇偶条件均值相等（$\mu_+ = \mu_- =: K \in \mathbb R$，特别涵盖对所有非主特征赋予同一已求值标量常数 $K$）时，对**一切** $K \in \mathbb R$ 无条件成立线性恒等式：
      $$s \;=\; -\frac{K}{q-1}, \qquad (q-2)\,s \;=\; -u \qquad \Bigl(\text{其中 } u = \frac{q-2}{q-1}K\Bigr),$$
      且**严格在附加假设 $K \neq 0$（等价于 $u \neq 0$）下**成立商恒等式：
      $$\frac{s}{u} \;=\; \frac{\sum_{\chi\neq\chi_0}\chi(-1) f(\chi)}{\sum_{\chi\neq\chi_0} f(\chi)} \;=\; -\frac{1}{q-2} \qquad (K \neq 0).$$
-     （$K = 0$ 边界见证：在 $q = 5$ 对唯一非主偶特征赋值 $0$、两奇特征赋值 $1, -1$，则 $\mu_+ = \mu_- = K = 0$，无条件满足 $s = -K/4 = 0$ 与 $3s = -u = 0$，但商 $s/u = 0/0$ 无定义。）  
+     （$K = 0$ 边界见证：在 $q = 5$ 对唯一非主偶特征赋值 $0$、两奇特征赋值 $1, -1$，则 $\mu_+ = \mu_- = K = 0$，无条件满足 $s = -K/4 = 0$ 与 $3s = -u = 0$，但商 $s/u = 0/0$ 无定义。）
      对于在期望意义下满足 $\mathbb E[\mu_+] = \mathbb E[\mu_-] = K$（例如期望独立于特征奇偶 $\chi(-1)$）的**随机统计量**，线性恒等式在期望意义下成立：$\mathbb E[s] = -\frac{K}{q-1}$ 且 $(q-2)\mathbb E[s] = -\mathbb E[u]$；从而在 $\mathbb E[u] \neq 0$ 时断言的是**期望之比** $\frac{\mathbb E[s]}{\mathbb E[u]} = -\frac{1}{q-2}$，必须与**比值之期望** $\mathbb E[s/u]$ 严格区分（例如在 $q = 5$ 取独立均匀 $X, Y \in \{1, 3\}$ 并对非主偶与两奇特征依次赋值 $(X, Y, Y)$，则 $\mathbb E[\mu_+] = \mathbb E[\mu_-] = 2$、$\mathbb E[s]/\mathbb E[u] = -\frac{1}{3}$，而 $\mathbb E[s/u] = \frac{1}{4}\bigl(-\frac{1}{3}-\frac{5}{7}+\frac{1}{5}-\frac{1}{3}\bigr) = -\frac{31}{105} \neq -\frac{1}{3}$）。**仅共享同一公式本身不提供任何此类分解**。
    - **纵坐标核反照例 `[CONDITIONAL ON GL(1)-GRH]`**：将同一核公式 $F(\chi) = \sum_{|\gamma_j|\le T}(\frac{1}{4}+\gamma_j^2)^{-1}$ 分别求值于各特征自身零点谱 $\{\gamma_j(\chi)\}$ 时，由本定理 (1)（依赖 $\mathrm{GL}(1)$-GRH）：其带号归一化均值为 $s = -\log 2 + O(\frac{\log^2 q}{q})$，而其无号归一化均值为 $u = \log\frac{q}{\pi} + \frac{1}{2}(\psi(1/2) + \psi(1)) + O(\frac{\log^2 q}{q}) = \log q + O(1)$（既有上界亦有匹配下界），因此带号与无号均值之比的**绝对值** $|s/u|$ 具有精确双侧量级 **$\Theta(1/\log q)$**（$|s/u|$ 的正主阶为 $\frac{\log 2}{\log q}$，而带号比值 $s/u$ 本身主阶为 $-\frac{\log 2}{\log q}$），绝非 $O(1/q)$。
 3. **非对角零点对相位和的条件渐近**：
@@ -466,7 +469,7 @@ Batch-5 独立审查确认 `0 FATAL / 0 MAJOR / 4 MINOR`（`B5-1..B5-4`），全
 
 ### 3.5 成果总汇与诚实边界
 
-| 成果编号 | 精确结论（未预留候选编号 `SV-92` / `IP-43`，集成时按主库协调） | 证据分级 | 仍未解决的硬壁垒 |
+| 本文条目 | 精确结论 | 证据分级 | 仍未解决的硬壁垒 |
 |---|---|---|---|
 | **定理 1** | 逐点建立两项界 (1.1)；在**充分的固定一致筛水平间隙 $D_{1,j}\le N^{1-\eta}$**（$\eta > 0$，足以令式 (1.1) 得一致幂次节省：连续 `SV-91` 曲线峰值 Tier I $153/256$ [$\eta=103/256$] 与条件 `SV-86` $\mathcal M_6$ $313/512$ [$\eta=199/512$]，及较小 README 采样帽 $477/800, 213/352$ 均满足，见 `B10-1`；仅逐点 $\theta_{\max}<1$ 不足，而对个别族如 $D=\lfloor N/\log^{12} N\rfloor$ 并非严格必要，见 `B5-3`）下，将 `SV-91` §3.3 条带冻结对象 $U_1^{\mathrm{strip}}(N)$ 的 $\mathrm{GL}(1)$-GRH 可见导子门槛推进至锐相变门槛 **$N\exp(-C(\log\log N)^2/\log\log\log N)$**（$C>30$，开侧优化 $C>15$）与简明门槛 **$N\exp(-A(\log\log N)^2)$**（$A>15$），有界 $\tau(N)\le(\log N)^C$ 达 **$N/(\log N)^B$**（$B>15+C$），并由初等对称和下界锁定精确临界常数 $C_* = K$ | `[CONDITIONAL ON GL(1)-GRH]`（引理 1.1、1.3 与注 1 构造及 $X=1$ 主项障碍 `[PROVED UNCONDITIONAL]`；注 1 向定理 1(B) 三个增长截断的延伸 `[CONDITIONAL ON GL(1)-GRH]`；主特征项 `[CONDITIONAL ON RH]`） | 超顶余导子壳仍含 $1 - o(1)$ 比例的特征；带号特征和相消未知；变 $\gamma$ 权重向冻结条带的归约须另证；$w_-$ 壁垒未破，固定偶数 `1+1` 未证 |
 | **推论 1B** | 证出 $\mathfrak S(N)/(N/\varphi(N)) = \prod_{p>2,p\nmid N}(1-(p-1)^{-2})<1$ 及素数阶乘精确亏空量级 **$e^{\gamma_E} N/\log N$**；GRH 下实际主项偏差模 $o(N/\log N)$ 全集于超顶壳 | 比值与亏空常数 `[PROVED UNCONDITIONAL]`；偏差局部化 `[CONDITIONAL ON GL(1)-GRH]`；等同奇异级数亏空另需 HL | 超顶壳高导子相位和的带号相消完全未知 |
@@ -475,4 +478,4 @@ Batch-5 独立审查确认 `0 FATAL / 0 MAJOR / 4 MINOR`（`B5-1..B5-4`），全
 
 ---
 
-*归档说明：Candidate package prepared for independent Codex sign-off（候选归档包 `w10_2_v5_pr_ready`，仅含 `REPORT.md` 与 `verify_w10_2_v5_pr_ready.py`；集成至主库 `studies/` 与 `obstructions/` 前须按固定提交 `a1f9df0dd8c649b667e6598d215b0635cfedf872` 协调编号、交叉链接、前沿文档与全库验证）。*
+*原稿 `w10_2_v5_pr_ready` 以 `a1f9df0` 为对照基线。引用本稿时请注明条带冻结与筛水平间隙。*

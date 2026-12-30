@@ -23,7 +23,7 @@ rounding-marker polish:
 
 Pure Python 3.12 stdlib only; zero network, subprocess, or file-write side effects.
 Run with:
-  python -E -S -B -X utf8 verify_r4_1_r5_1_v7_pr_ready.py
+  python -E -S -B -X utf8 tools/models/check_lxiaosel1_r4_1_boolean_minimax_wall.py
 """
 
 import math
@@ -917,7 +917,7 @@ def compute_c_disc_bounds(limit: int = 5_000_000):
 
 
 # =============================================================================
-# 2. Five Finite Regression Suites (< 2.5 s, < 10 KB; Finite Checks Only)
+# 2. Five Finite Regression Suites (Finite Checks Only)
 # =============================================================================
 
 def suite_1_bruteforce_unit_doublecount_thm2c():
