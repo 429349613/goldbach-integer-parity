@@ -20,6 +20,7 @@
 - **单侧信息。** IP-54 给出 Vaughan 分解的单侧 Liouville 相关恒等式。截断参数满足所列增长条件时，全部相关主项由非平衡项承担。固定 $N$ 的双线性相消仍待估计。只约束真源单侧数据和双合数权的模型存在明确的零表示见证。
 - **固定观测。** [IP-52](obstructions/20261230-lXiaoSel1-IP19七层观测的连续模型与有限行复核.md) 区分连续体积与真源有限行。截点取整可使旧见证失配，结论止于该见证。[IP-53](obstructions/20261230-lXiaoSel1-第19至39轮跨范式观测边界与极端族标尺.md) 的完整互素轮自第七个素数阶乘起素数比例低于一半，只限制直接过半论证。
 - **既有归约。** B22 的分离短因子、粗补数的长除数分解和顶导子投影可用于核算指定部分。单个分块的指数、面积、常数或有限对偶值不能当作整条算术估计。涉及旧版本的结果先查 [IP-37 勘误](obstructions/20261225-lXiaoSel1-基线5702ae6六十四项实测勘误与回归验证.md)。
+- **M5 主项与双合数收缩。** [M5 平衡主项无条件闭合与双合数方差奇偶边界](obstructions/20261231-mars102574-max-M5平衡主项无条件闭合与双合数方差奇偶边界.md)（未编号边界，[离线复算](certificates/finite/m5_balance/check.py)）在 $\eta+\nu<1/66$ 无条件闭合 $G_W(C,C)-\sum\Lambda B=(1+o(1))\mathfrak S(N)W_0 N$（含 $P_r\#$ 一致 VK 与 $W\equiv 1$），并无条件证得 $\mathcal C_B, \widetilde V_{2C_1}^{\mathrm{cent}}, \widetilde V_{2C_2^{(1)}}\ll_A N^2 L^{-A}$（击杀 $w_{\mathrm{evil}}$），将 M5 收缩至纯双合数双斜率残差 $\widetilde V_{\mathrm{rem}}$（仍受 $w_-$ 与 $w_{\mathrm{evil}}^{(U)}$ 封锁，对角需 $U/L^4\to\infty$）。
 
 ## 核心缺口
 
