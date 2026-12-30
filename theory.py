@@ -95,6 +95,8 @@ def decision(folder, plan, preview=False):
     scopes = SCOPES
     if modern:
         fields.add("impact")
+        if v2().has_p5(plan):
+            fields.add("p5")
         scopes += ("order",)
         if v2().legacy_decision(plan):
             scopes += ("estimate", "construction")
@@ -212,22 +214,18 @@ def begin(args, version, active, parent, count, records, history):
                 step=args.step, test=args.test, stop=args.stop)
     text_fields(plan, ("claim", "step", "test", "stop"))
     draft = dict(scope="", action="", records=[], **{k: "" for k in TEXT}, **{k: [] for k in FILES})
-    modern = args.protocol == 2 or any(getattr(args, k) for k in
-                                       ("goal", "gap", "lever", "before", "win", "team", "unlock", "uses"))
-    unlock_bytes = None
-    if modern:
-        require(v2().wants_protocol2(args), "新版立项标志不符")
-        unlock_bytes = v2().make_plan(args, plan, records, history, WORK, read, sha)
-        draft.update(dict.fromkeys(EXTRA_SOURCES, ""))
-        draft["impact"] = v2().fresh_impact()
+    # Keep legacy receipts readable, but never start a round without a gap.
+    unlock_bytes = v2().make_plan(args, plan, records, history, WORK, read, sha)
+    draft.update(dict.fromkeys(EXTRA_SOURCES, ""))
+    draft["impact"] = v2().fresh_impact()
+    draft["p5"] = dict(status="", basis="", old=None, new=None)
     ordinary(WORK).mkdir(exist_ok=True, parents=True)
     with tempfile.TemporaryDirectory(dir=WORK, prefix=".plan-") as temp:
         folder = Path(temp) / key
         folder.mkdir()
-        if modern:
-            (folder / "team").mkdir()
-            if unlock_bytes is not None:
-                (folder / "unlock.md").write_bytes(unlock_bytes)
+        (folder / "team").mkdir()
+        if unlock_bytes is not None:
+            (folder / "unlock.md").write_bytes(unlock_bytes)
         for name, value in (("plan.json", plan), ("decision.json", draft)):
             (folder / name).write_text(encode(value), encoding="utf-8")
         (folder / "plan.sha256").write_text(sha(read(folder / "plan.json")), encoding="ascii")
@@ -296,11 +294,15 @@ def main():
     new.add_argument("--track", required=True, choices=TRACKS)
     for field in ("claim", "step", "test", "stop"):
         new.add_argument("--" + field, required=True)
-    new.add_argument("--protocol", choices=(1, 2), type=int)
+    new.add_argument("--protocol", choices=(2,), type=int, default=2, help="旧格式只供接续和复核")
+    new.add_argument("--forbidden-ops", required=True, help="本轮禁用的旧操作及其失效条件")
+    new.add_argument("--p5", choices=("ratio", "direct"), required=True,
+                     help="缩窗或细化用 ratio 比误差/余量，独立构造等用 direct 写直接检验")
     new.add_argument("--goal", choices=("eventual", "all_even", "subsequence", "order"))
     new.add_argument("--team", choices=("six", "solo"))
-    for field in ("gap", "lever", "before", "win", "unlock"):
-        new.add_argument("--" + field)
+    for field in ("gap", "lever", "before", "win"):
+        new.add_argument("--" + field, required=True)
+    new.add_argument("--unlock")
     new.add_argument("--uses", nargs="+", default=[])
     sub.add_parser("seal").add_argument("id")
     sub.add_parser("check").add_argument("--full", action="store_true", help="另跑 verify.py --reproduce")
@@ -373,7 +375,7 @@ def main():
             report["previous"] = previous if args.detail else {k: previous[k] for k in ("id", "ledger_changed")}
         report["next"] = ("先核对总账变动，谨慎使用旧计划。" if (active or previous or {}).get("ledger_changed") else "")
         report["next"] += ("接续当前目录的独立推导，核对草稿与证据。" if active else
-                           "从定义独立写出第一步，再用 research.py prior 查命题和未证估计，核对研究台及外部原文。独立判断后可用 status --detail 回看判决。")
+                           "先从定义独立写出第一步，再查 prior、gaps 和原文。正式攻关须冻结禁用操作和 P5；同缺口只凭票传递一次。")
     else:
         require(not active or active["draft"] != "invalid_json", "未完判决草稿不是完整 JSON")
         report["certificates"] = audit()

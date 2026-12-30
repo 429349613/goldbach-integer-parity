@@ -12,7 +12,7 @@ import sys
 import unicodedata
 
 GOALS = ("eventual", "all_even", "subsequence", "order")
-DECISION_SCHEMA = 2
+DECISION_SCHEMA = 3
 TEAMS = ("six", "solo")
 ROLES = {
     "target": "team/target.md",
@@ -24,11 +24,11 @@ ROLES = {
 }
 ROLE_DUTY = {
     "target": "从定义归约：同一支撑、真正量词、缺口所在行。",
-    "attack": "攻真实整数的带号估计，给端点、主项、费用与未付项。",
-    "invent": "独立发明运算或假宇宙，保留回代和可证伪预测。",
-    "challenge": "先独立重推或找反例，只审确定增量。",
+    "attack": "从定义独立提出第一条机制，列真实算术约束、主项、费用与未付项。",
+    "invent": "隔离第一路，从定义发明不同操作，保留回代和可证伪预测。",
+    "challenge": "不共享候选代码，独立反测三族、奇零解和重优化对手。",
     "replay": "用独立算法/公式复算，冻结留出范围。",
-    "value": "盲判真实缺口、删除效果与一次续投是否值得。",
+    "value": "盲判缺口、删除效果、未付项和 P5，独立否决无效续投。",
 }
 PREFLIGHT = "team/preflight.json"
 GAP = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+){0,7}\Z")
@@ -80,10 +80,9 @@ def legacy_decision(plan):
     return plan.get("protocol") == 2 and "decision_schema" not in plan
 
 
-def wants_protocol2(args):
-    flags = (args.goal, args.gap, args.lever, args.before, args.win, args.team, args.unlock, args.uses)
-    need(args.protocol != 1 or not any(flags), "协议 1 不接收协议 2 字段")
-    return args.protocol == 2 or bool(any(flags))
+def has_p5(plan):
+    # Select by frozen plan so that replay never changes a historical receipt.
+    return plan.get("decision_schema") == 3
 
 
 def fresh_impact():
@@ -119,7 +118,7 @@ def gaps(history, words):
                    for term in terms)]
 
 
-def unlock_record(raw, gap, last, sha):
+def unlock_record(raw, plan, sha):
     data = {}
     for line in raw.decode("utf-8-sig").splitlines():
         key, _, value = line.partition(" ")
@@ -127,10 +126,16 @@ def unlock_record(raw, gap, last, sha):
             need(key not in data and value.strip(), f"解冻文件重复或缺空 {key}")
             data[key] = value.strip()
     need(set(data) == {"GAP", "PREVIOUS", "INPUT", "DELTA", "TEST"}
-         and data["GAP"] == gap and data["PREVIOUS"] == last, "解冻文件缺五行或未对应本缺口最新轮")
+         and data["GAP"] == plan["gap"] and data["PREVIOUS"] == plan["gap_parent"],
+         "解冻文件缺五行或未对应本缺口最新轮")
     substantive = "\x1f".join(norm(data[key]) for key in ("INPUT", "DELTA", "TEST"))
     need(all(norm(data[key]) for key in ("INPUT", "DELTA", "TEST")), "新输入不能只写标点")
-    return dict(sha256=sha(raw), content=sha(substantive.encode("utf-8")))
+    result = dict(sha256=sha(raw), content=sha(substantive.encode("utf-8")))
+    if has_p5(plan):
+        nonempty(data, ("INPUT", "DELTA", "TEST"))
+        need(math_key(data["TEST"]) == math_key(plan["test"]), "解冻 TEST 须与本轮 --test 一致")
+        result["input_sha256"] = sha(math_key(data["INPUT"]).encode("utf-8"))
+    return result
 
 
 def gap_phase(plan, history, proposed_unlock):
@@ -149,6 +154,9 @@ def gap_phase(plan, history, proposed_unlock):
                  (math_key(plan["lever"]), math_key(plan["test"])),
                  "旧操作与检验不变；不能重新取票")
             if old["gap"] != plan["gap"]:
+                if has_p5(plan):
+                    need(math_key(old["before"]) != math_key(before),
+                         "已有轮次使用同一前界；不能更名重新取票")
                 need((math_key(old["lever"]), math_key(old["win"])) !=
                      (math_key(plan["lever"]), math_key(plan["win"])),
                      "旧操作与预期胜点不变；不能换缺口重新取票")
@@ -163,19 +171,24 @@ def gap_phase(plan, history, proposed_unlock):
         need(all(math_key(x) != math_key(plan["lever"]) for x in old_levers), "解冻须有不同的实质操作")
         return "reopen", last
     need(row["ticket"], "该缺口没有未用的续投资格；须独立新输入解冻或真正换机制")
+    if has_p5(plan):
+        designated = history[last]["decision"]["next_test"]
+        need(math_key(plan["test"]) == math_key(designated),
+             "续票只允许原判决 next_test 指定的传递试验")
     return "consume", last
 
 
 def make_plan(args, plan, records, history, home, read, sha):
     plan.update(protocol=2, decision_schema=DECISION_SCHEMA, goal=args.goal or "eventual", team=args.team or "six",
-                gap=args.gap, lever=args.lever, before=args.before, win=args.win, uses=args.uses or [])
+                gap=args.gap, lever=args.lever, before=args.before, win=args.win, uses=args.uses or [],
+                forbidden_ops=args.forbidden_ops, p5=args.p5)
     nonempty(plan, ("gap", "lever", "before", "win"))
     raw = None
     if args.unlock:
         need(bool(UNLOCK.fullmatch(args.unlock)), "解冻文件名使用本地 inputs 内的安全短名")
         raw = read(home / "inputs" / args.unlock)
     plan["phase"], plan["gap_parent"] = gap_phase(plan, history, bool(raw))
-    plan["unlock"] = (dict(name=args.unlock, **unlock_record(raw, plan["gap"], plan["gap_parent"], sha))
+    plan["unlock"] = (dict(name=args.unlock, **unlock_record(raw, plan, sha))
                       if raw is not None else None)
     validate_plan(plan, records, history, raw, sha)
     return raw
@@ -185,9 +198,13 @@ def validate_plan(plan, records, history, unlock_bytes, sha):
     if legacy_decision(plan):
         need(set(plan) == PLAN_FIELDS - {"decision_schema"}, "旧协议 2 计划字段不完整")
     else:
-        need(set(plan) == PLAN_FIELDS, "协议 2 计划字段不完整")
-        need(type(plan["decision_schema"]) is int and plan["decision_schema"] == DECISION_SCHEMA,
+        need(type(plan["decision_schema"]) is int and plan["decision_schema"] in (2, DECISION_SCHEMA),
              "未知的协议 2 判决格式")
+        fields = PLAN_FIELDS | {"forbidden_ops", "p5"} if has_p5(plan) else PLAN_FIELDS
+        need(set(plan) == fields, "协议 2 计划字段不完整")
+        if has_p5(plan):
+            nonempty(plan, ("forbidden_ops",))
+            need(plan["p5"] in ("direct", "ratio"), "P5 须预先指定 ratio 或 direct")
     need(plan["goal"] in GOALS and plan["team"] in TEAMS, "目标范围或队伍选择不符")
     nonempty(plan, ("gap", "lever", "before", "win", "claim", "step", "test", "stop"))
     need(math_key(plan["before"]) != math_key(plan["win"]), "预期改变与旧界完全相同")
@@ -205,11 +222,14 @@ def validate_plan(plan, records, history, unlock_bytes, sha):
         u = plan["unlock"]
         need(isinstance(u, dict) and isinstance(u.get("name"), str) and UNLOCK.fullmatch(u["name"]),
              "解冻元数据错误")
-        info = unlock_record(unlock_bytes, plan["gap"], plan["gap_parent"], sha)
+        info = unlock_record(unlock_bytes, plan, sha)
         need(u == dict(name=u["name"], **info), "解冻证据或指纹不符")
         for entry in history.values():
             old = entry["plan"].get("unlock")
             need(not old or old["content"] != info["content"], "同一新输入不能用在第二次解冻")
+            if old and has_p5(plan) and entry["plan"]["gap"] == plan["gap"]:
+                need(old.get("input_sha256") != info["input_sha256"],
+                     "同一缺口不能仅换 DELTA 或 TEST 重用解冻 INPUT")
 
 
 def roles(entry):
@@ -231,6 +251,30 @@ def exact(value):
          and re.fullmatch(r"-?[0-9]+(?:/[1-9][0-9]*)?", value) is not None,
          "精确预算必须为整数或分数字符串，拒绝浮点、布尔及非正分母")
     return Fraction(value)
+
+
+def check_p5(mode, data):
+    """Check declared comparable bounds only. Evidence and scope still need review."""
+    need(isinstance(data, dict) and set(data) == {"status", "basis", "old", "new"},
+         "P5 须给 status、basis、old、new")
+    nonempty(data, ("basis",))
+    status = data["status"]
+    if status != "bounded":
+        need(status in ("unknown", "model", "failed") or (mode == "direct" and status == "direct"),
+             "P5 状态与冻结的检验方式不符")
+        need(data["old"] is None and data["new"] is None, "P5 无精确比较时 old、new 应为 null")
+        return dict(status=status, passed=status == "direct")
+    need(mode == "ratio", "P5 比值检验须在立项时选 ratio")
+
+    def ratio(pair):
+        need(isinstance(pair, dict) and set(pair) == {"error", "margin"},
+             "P5 每一侧须给 error 和 margin")
+        error, margin = exact(pair["error"]), exact(pair["margin"])
+        need(error >= 0 and margin > 0, "P5 误差须非负、余量须严格为正；无正余量时用 failed")
+        return error / margin
+
+    old, new = ratio(data["old"]), ratio(data["new"])
+    return dict(status=status, old=str(old), new=str(new), passed=new < old)
 
 
 def checked_budget(budget):
@@ -343,6 +387,7 @@ def team_checks(folder, hashes, data, ordinary, read, load, sha):
 
 def assess(plan, data, folder, hashes, history, ordinary, read, load, sha, preview):
     added, budget = impact_ok(data, plan)
+    p5 = check_p5(plan["p5"], data["p5"]) if has_p5(plan) else None
     need(data["action"] != "archive", "新协议直接 seal 保存证据；archive 仅属旧协议")
     pre, reports, missing, included = team_checks(folder, hashes, data, ordinary, read, load, sha)
     if plan["unlock"]:
@@ -365,6 +410,10 @@ def assess(plan, data, folder, hashes, history, ordinary, read, load, sha, previ
     allowed = ["review", "pause", "switch"]
     if attack.get("verdict") == "fail":
         route, reason, allowed = "retire", "独立反方否决该机制，保留反例", ["pause", "switch"]
+    elif p5 and not p5["passed"]:
+        route, allowed = "park", ["pause", "switch"]
+        reason = ("P5 误差与正余量之比未严格下降" if p5["status"] == "bounded"
+                  else f"P5 {p5['status']}，缺少通过检验的真实输入")
     elif not added["new"]:
         route, reason, allowed = "store", "没有实质增量，允许保存但不重复投入", ["pause", "switch"]
     elif plan["team"] == "solo" and not legacy_decision(plan):
@@ -398,11 +447,14 @@ def assess(plan, data, folder, hashes, history, ordinary, read, load, sha, previ
          "整体/终点标签缺完整、通过的独立审查；请按实际所得范围重写")
     need(preview or compatible, f"封存动作 {data['action']} 不匹配 {route}；可选 {', '.join(allowed)}")
     eligible = route in ("test", "transfer") and compatible and data["action"] == "incubate"
+    if eligible and has_p5(plan):
+        nonempty(data, ("next_test",))
+        need(math_key(data["next_test"]) != math_key(plan["test"]), "next_test 不得重复本轮检验")
     return dict(route=route, allowed=allowed, reason=reason, phase=plan["phase"], gap=plan["gap"],
                 action_compatible=compatible, eligible_on_seal=eligible, ticket=eligible and not preview,
                 complete=complete, missing_roles=missing, preflight_pass=prepass,
                 preflight=({k:v["verdict"] for k,v in pre.items()} if pre else None), budget=budget,
-                reused_evidence=reused, math_certified=False)
+                reused_evidence=reused, math_certified=False, **({"p5": p5} if p5 else {}))
 
 
 def audit(history, active):

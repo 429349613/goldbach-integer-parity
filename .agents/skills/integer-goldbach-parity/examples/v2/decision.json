@@ -16,6 +16,12 @@
   "checks": ["team/replay.md"],
   "independent_review": ["team/challenge.json"],
   "lean": [],
+  "p5": {
+    "status": "direct",
+    "basis": "合成示例固定原支撑，未缩窗。直接比较该分项的旧下界与新下界，未控制另一项。",
+    "old": null,
+    "new": null
+  },
   "impact": {
     "kind": "bound",
     "reach": "piece",

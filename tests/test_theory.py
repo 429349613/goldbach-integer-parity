@@ -1,4 +1,5 @@
 """Behavior tests for the local integer research handoff and finite certificates."""
+import hashlib
 import json
 from math import isqrt
 from pathlib import Path
@@ -19,15 +20,17 @@ class HandoffTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name) / "desk"
         self.root.mkdir()
-        for name in ("research.py", "theory.py"):
+        for name in ("research.py", "theory.py", "theory_protocol.py"):
             (self.root / name).write_bytes((ROOT / name).read_bytes())
         self.ledger = self.root / "ledger" / "records.jsonl"
         self.ledger.parent.mkdir()
         self.record = dict(id="SV-01", status="test", idea="old idea",
                            reason="private judgement", evidence="example", refs=[])
         self.ledger.write_text(json.dumps(self.record) + "\n", encoding="utf-8")
-        self.begin = ("begin", "--track", "structure", "--claim", "sample claim",
-                      "--test", "held-out model", "--step", "identity", "--stop", "counterexample")
+        self.begin = ("begin", "--track", "structure", "--claim", "new claim",
+                      "--test", "new model", "--step", "identity", "--stop", "counterexample",
+                      "--gap", "new-gap", "--lever", "fresh input", "--before", "old bound",
+                      "--win", "strict gain", "--forbidden-ops", "cutoff tuning", "--p5", "direct")
         self.work = self.root / ".local" / "theory" / "Z0001"
         self.fields = dict(scope="finite", action="switch", finding="labelled answer", keep="identity",
                            first_gap="uniform estimate", next_test="new object", evidence=["proof.md"],
@@ -44,8 +47,19 @@ class HandoffTests(unittest.TestCase):
     def fill(self, **changes):
         (self.work / "decision.json").write_text(json.dumps(self.fields | changes), encoding="utf-8")
 
+    def legacy_plan(self):
+        # The live CLI must not create a fresh protocol 1 plan.
+        self.work.mkdir(parents=True)
+        plan = dict(id="Z0001", previous=None, ledger=hashlib.sha256(self.ledger.read_bytes()).hexdigest(),
+                    track="structure", claim="sample claim", step="identity",
+                    test="held-out model", stop="counterexample")
+        path = self.work / "plan.json"
+        path.write_text(json.dumps(plan), encoding="utf-8")
+        (self.work / "plan.sha256").write_text(hashlib.sha256(path.read_bytes()).hexdigest(), encoding="ascii")
+        self.fill(**{k: [] if isinstance(v, list) else "" for k, v in self.fields.items()})
+
     def prepare(self):
-        self.run_cmd(*self.begin)
+        self.legacy_plan()
         (self.work / "proof.md").write_text("exact test evidence", encoding="utf-8")
         self.fill()
 
@@ -65,11 +79,14 @@ class HandoffTests(unittest.TestCase):
         self.assertIn("labelled answer", str(self.run_cmd("status", "--detail")))
         self.assertEqual(self.ledger.read_bytes(), before)
         self.assertEqual(self.run_cmd(*self.begin)["active"], "Z0002")
+        successor = self.run_cmd("status")["active"]["plan"]
+        self.assertEqual(successor["protocol"], 2)
+        self.assertEqual(successor["previous"], hashlib.sha256((self.work / "seal.json").read_bytes()).hexdigest())
         (self.work / "proof.md").write_text("changed evidence", encoding="utf-8")
         self.run_cmd("status", ok=False)
 
     def test_unfinished_and_lost_seal(self):
-        self.run_cmd(*self.begin)
+        self.legacy_plan()
         self.run_cmd("seal", "Z0001", ok=False)
         self.fill()
         self.run_cmd("seal", "Z0001", ok=False)
@@ -79,7 +96,7 @@ class HandoffTests(unittest.TestCase):
         self.run_cmd("status", ok=False)
 
     def test_legacy_scope_and_source_fields_are_unchanged(self):
-        self.run_cmd(*self.begin)
+        self.legacy_plan()
         draft = json.loads((self.work / "decision.json").read_text(encoding="utf-8"))
         self.assertEqual(set(draft), set(self.fields))
         (self.work / "proof.md").write_text("v1 fixture", encoding="utf-8")
