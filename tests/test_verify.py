@@ -61,6 +61,9 @@ class Verification(unittest.TestCase):
                 ("tools/models", "check_model.py"),
             ])
         scripts = set(verify.discovered_checks(ROOT))
+        self.assertIn(("tools/spectral", "check_ip54_boundaries.py"), verify.DEFAULT_STUDY_CHECKS)
+        self.assertTrue(set(verify.DEFAULT_STUDY_CHECKS) <= scripts)
+        self.assertTrue(scripts.isdisjoint(verify.EXTRA_STUDY_CHECKS))
         for folder, name in (
             ("tools/spectral", "check_free_weights.py"),
             ("tools/spectral", "check_signed_groups.py"),
