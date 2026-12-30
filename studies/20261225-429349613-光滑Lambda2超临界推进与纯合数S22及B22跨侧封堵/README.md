@@ -1,5 +1,7 @@
 # 光滑 $\Lambda_2$ 超临界推进（$1101/1072$）、纯合数 $S_{2,2}(N)$ 幂次节省与 B22 跨侧谱封堵
 
+> **[IP-37 勘误 · BUG-13–16](../../obstructions/20261225-lXiaoSel1-基线5702ae6六十四项实测勘误与回归验证.md)**　定理 4 的特征例更换了六列权，不能据此断言原 Möbius 权无相消。专题脚本第 6 组只复算互反与 $\mu/\lambda$ 恒等式。特征对照见 [IP-37 复算](../../tools/spectral/check_5702ae6_64bug_errata.py)。
+
 2026-12-25 · 作者：`429349613` · 独立复算脚本：[verify.py](verify.py)
 
 本专题联动活跃脑洞 [光滑 $\Lambda_2$ 克洛斯特曼–莫比乌斯超临界恒等式](../../notes/ideas/20261225-429349613-光滑Lambda2克洛斯特曼莫比乌斯超临界恒等式.md)（Key C）、[平方根光滑纤维谱测度与无莫比乌斯纯合数对偶](../../notes/ideas/20261225-429349613-平方根光滑纤维谱测度与无莫比乌斯纯合数对偶.md)（Key B）与 [B22 无条件一类突破](../20261225-429349613-B22分离短因子的无条件一类突破/README.md)（`SV-72`），并经独立敌对反审逐行核查与补丁加固，交付三项紧密咬合的成果：
@@ -57,7 +59,8 @@ $$\frac{153}{128} = 2\times \frac{153}{256},\qquad \frac{53}{384} = 2\times \fra
 1. **`B22-A`（精确 `{0,1}` 消元，零色散）**：因 $m_1=u_1v_1>\sqrt N$ 与 $m_2=u_2v_2>\sqrt N$ 强制 $m_1m_2>N$，对一切互素且 $m_1,m_2\nmid N$ 的对，满足精确 `{0,1}` 二分：
    $$\rho_N(m_1,m_2) := \left\{\frac{N\overline{m_1}}{m_2}\right\} + \left\{\frac{N\overline{m_2}}{m_1}\right\} - \frac{N}{m_1 m_2} \in \{0, 1\},$$
    $\rho_N=0 \iff$ 存在唯一正整数解 $(a,b)$ 使 $a m_1 + b m_2 = N$（且 $a=m_2\{N\overline{m_1}/m_2\},\,b=m_1\{N\overline{m_2}/m_1\}$）。在光滑 $c\equiv 1$ 区域（无奇偶锁），此式完全绕开 $(a,b)$ 色散，将 `B22` 双 Type-II 等价归约为四变量模逆和 $\mathcal S(h;N)=\sum\alpha_{u_1}\beta_{v_1}\gamma_{u_2}\delta_{v_2}e(hN\overline{u_1v_1}/(u_2v_2))$ 突破单侧 $N^{-1/6}$ 地板至 $N^{-1/3-\delta}$。
-2. **`B22-B`（$c=\mu$ 时的二点 Chowla 障碍）**：取 $c=\mu$、$\alpha=\beta=\gamma=\delta=\lambda$（六序列全满足 GL(1) GRH），精确得 $\Sigma_{B22}(N;\mu,\mu,\lambda^4) = \sum_{m+n=N}\lambda(m)\lambda(n)W_{\alpha,\beta}(m,n)$（$W_{\alpha,\beta}\ge 0$），且对 $q\mid N$ 的实偶本原特征 $\chi\pmod q$ 给出无相消正和（比值恒为 `1.0000`），说明 Regime I 的壁垒非色散假象而是二点 Liouville–Chowla 壁垒。
+2. **B22-B 的权与支撑**　取 $c=\mu$、$\alpha=\beta=\gamma=\delta=\lambda$，则 $\mu(a)\lambda(u)\lambda(v)=\mu^2(a)\lambda(auv)$。因此 $\Sigma_{B22}(N;\mu,\mu,\lambda^4)=\sum_{m+n=N}\lambda(m)\lambda(n)W_{\alpha,\beta}(m,n)$，其中 $W_{\alpha,\beta}\ge0$ 按两侧无平方短因子的分解计重。若沿用 B22-A 的 $(m_1,m_2)=1$，等号两侧都要保留此约束。专题脚本第 6 组的第二个算例没有该约束。原题的 $c_U(a)\lambda(a)$ 在 $U$-粗糙整数上仍可变号。
+3. **实特征对照**　另取 $q\mid N$ 的实特征 $\chi$，六列均用 $\chi$。在 $(mn,q)=1$ 的非空支撑上，$\chi(m)\chi(n)=\chi(-1)$。以同一支撑的质量归一，得到带号比值 $\chi(-1)$。例如 $N=2038$ 没有导子 $q>1$ 且 $q\mid N$ 的实偶本原特征。
 
 ---
 
