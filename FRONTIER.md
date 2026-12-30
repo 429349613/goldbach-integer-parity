@@ -1,6 +1,6 @@
 # 整数二元哥德巴赫前沿作战图
 
-更新时间：2026-12-28。当前主线账本为 408 条，覆盖 `SV-1` 至 `SV-123` 与 `IP-1` 至 `IP-51`。逐偶数整数二元哥德巴赫仍未证明，固定偶数的
+更新时间：2026-12-30。当前主线账本为 410 条，覆盖 `SV-1` 至 `SV-123` 与 `IP-1` 至 `IP-53`。逐偶数整数二元哥德巴赫仍未证明，固定偶数的
 \[
 w_- = 1-\lambda\ast\lambda,\qquad
 w_{\mathrm{evil}}(m,n)=(1+\mathbf 1_{\mathbb P}(m)\lambda(n))(1+\lambda(m)\mathbf 1_{\mathbb P}(n))
@@ -64,6 +64,10 @@ Wave 29–31 经零共享代码 12-陷阱双独立敌对反审（[SV-123](studie
 ## 当前障碍和边界
 
 [IP-51](obstructions/20261228-429349613-固定偶数行列式引擎多项式移植与Hecke流形及高斯相位壁垒.md) 限定 ML-17、ML-21 的旧法障碍。多项式标记有同类团，Hecke 换积未保权，粗糙层仍缺带号估计。
+
+[IP-52](obstructions/20261230-lXiaoSel1-IP19七层观测谱系反审与Dickman奇偶倒挂及四轨联合壁垒.md) 对公开 PR #26（`54e3ecc -> d630a11`，已续推至 `5886ff8`）七层 `IP-19` 观测谱系完成零共享代码独立蓝/红队复核：12 位精度复验全七层连续常数；红队定位有限脚本硬编码 `isqrt(n)` 与漏测 $2^k/P_r\#$、`7^5=16807` 锯齿与 `source.json` 越界失效，证出 Dickman 奇偶崩塌律 $-H_1(\mathbf 1_{W_{1/r}})/T\sim\rho(r-1)$（5,600 倍收窄，且 `15658` 上实测 $H_1=+29>0$ 反转）、激活阶梯 `P_8#..P_13#`、双锁唯一塌缩 `A_del`（精确匹配 `22,623` 条非平凡行）及 `SV-123+SV-122+PR#26 T6+T7` 四轨联合 $\theta=1/2$ 亏损超 `10,800x–21,000x` 壁垒。
+
+[IP-53](obstructions/20261230-lXiaoSel1-第19至39轮第三圈跨范式禁行定理与极端族统一标尺.md) 封存第 19 至 39 轮覆盖 35+ 个正交数学分支的六大第三圈永久禁行家族（满额 EH/RH/GRH/拟分裂 Langlands/Hayman–Lagrange；Shor/Lasserre/CP `1/2` 充要塌缩、零和博弈/Shapley、Gröbner/Nullstellensatz/积和式与 MacWilliams/LDPC；范畴下降反转、持续同调、Sunada 等谱、Ollivier–Ricci、三幂算子、Selberg/KAM；Sanov、Doob 三阶段漂移/Freedman、Bootstrap mod-15/反 FKG 与 Cramér–Kolmogorov；模型论、Milnor $K_2$、Adele/Tate、Singer/Paley 与 Rado），并统一认证素数阶乘精确 Mertens 常数 $1\cdot e^{\gamma_{\mathrm{EM}}}\log\log P_r\#$ 与 $P_7\#=510510$ 互素轮永久跌破 `50%` 相变。后续主攻应锁定单固定偶数带号 Type-II 双线性抵消（`SV-123` $k=1$ 缺口）与 `SV-101/SV-105` 顶导子–进位联合结构。`1+1`、`L1` 与 $w_-^{(2)}$ 均未破。
 
 `IP-42` 至 `IP-47` 汇总纯单参数 \(3/2\) 墙、Harman 双侧区间、Sarnak/Hankel、Siegel/GUE、代数张量和进位悬崖。`IP-48` 是 PR#14 的二维 Selberg、Schatten-4 和八路五比四障碍净增卡。`IP-49` 封存 Wave 28 对 `goldbach-rough-surplus` 的双反审障碍与 4 项 `REJECT`（素数阶乘 $\max(a,b)\le L^2$ 截断发散、奇 $q$ $O(1/L^2)$ 证伪、`Lock_Leg` $q=1$ 击穿、跨 $N$ Fejér 多对数带幻觉与相盲对角墙）。`IP-50` 封存 Wave 29–31 六类第二圈跨范式永久壁垒（盲截断与满额 EH 精确相变 $-(1-\log(u-1))^2<0$、Burnside–Nakayama 紧界与严限 pro-$p$/幂零商的 Shafarevich 熵墙、3 行证毕的 Poonen–Rains 矩奇偶盲性与 Deligne–Weil $N^2$ 动机导体下界、全域完全乘性 `lambda_ghost_CM` 与本原 HS 正交墙、固定偶数 `L1` 五层壁垒、以及 30 位精度精修的 Buchstab 壁垒 $1/(4\omega(4))=0.44526909<0.5$）。PR#14 的两张外部文献卡保留核读与空真漏洞定位，并注明与既有 `IP-38` 资料的重复范围。任何 `Tier I`、GRH、零 RH、零 GL₂ 或函数域模块都必须在标题和正文标出假设，不能写成无条件整数 1+1。
 

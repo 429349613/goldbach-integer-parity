@@ -59,3 +59,5 @@
 - IP-49：[粗补数联合归约障碍与双敌对反审四项证伪壁垒](20261227-429349613-粗补数联合归约障碍与双敌对反审四项证伪壁垒.md) · [标准库复算](../tools/spectral/check_rough_surplus_joint_walls.py)
 - IP-50：[第29至31轮第二圈跨范式禁行定理与六类永久壁垒](20261227-429349613-第29至31轮第二圈跨范式禁行定理与六类永久壁垒.md) · [标准库复算](../tools/spectral/check_wave29_31_second_ring_walls.py)
 - IP-51：[固定偶数行列式引擎的多项式移植、Hecke 对应与高斯相位](20261228-429349613-固定偶数行列式引擎多项式移植与Hecke流形及高斯相位壁垒.md) · [标准库复算](../tools/spectral/check_engine5_poly_and_hecke_walls.py)
+- IP-52：[IP-19 七层观测谱系独立反审、Dickman 奇偶倒挂与四轨联合壁垒](20261230-lXiaoSel1-IP19七层观测谱系反审与Dickman奇偶倒挂及四轨联合壁垒.md) · [标准库复算](../tools/spectral/check_ip19_seven_tier_and_four_lever.py)
+- IP-53：[第19至39轮第三圈跨范式禁行定理与极端族统一标尺](20261230-lXiaoSel1-第19至39轮第三圈跨范式禁行定理与极端族统一标尺.md) · [标准库复算](../tools/spectral/check_wave19_39_third_ring_walls.py)
