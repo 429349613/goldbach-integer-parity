@@ -13,6 +13,6 @@
 
 ## 攻关与换路
 
-- **Max-2 是上限**。先核 `theory.py gaps` 和协作记录。同一未控量、同一实质输入与操作家族只许一次首探，至多再做一次指定传递。换人、换分支、换参数、同波重做均不重置。由协调者按[操作规程](.agents/skills/integer-goldbach-parity/references/operations.md)用 `begin --protocol 2` 立一个本地计划，冻结 `FORBIDDEN_OPS`、P5 比较方法、留出检验和停止条件。只读侦察止于提出对象和预测。
+- **Max-2 是上限**。先核 `theory.py gaps` 和协作记录。同一未控量、同一实质输入与操作家族只许一次首探，至多再做一次指定传递。换人、换分支、换参数、同波重做均不重置。由协调者按[操作规程](.agents/skills/integer-goldbach-parity/references/operations.md)用 `begin --protocol 2` 立一个本地计划，按[开题前检查清单](METHOD.md#forbidden_ops)冻结 `FORBIDDEN_OPS`、P5 比较方法、留出检验和停止条件。只读侦察止于提出对象和预测。
 - **先验否决条件**。新增约束要让对手重新优化。缩窗后同单位误差与正余量之比未降、盲评否决或缺乏可靠证据，停止续投。只有 `assess` 允许、实际选 `incubate` 且 `seal` 后读回 `ticket=true`，才可按 `next_test` 传递一次。无票或已用即停。解冻沿用原缺口，用 `--unlock` 提交可独立核对的 `INPUT / DELTA / TEST`。
 - **换路从定义重来**。停止后先列明失效的具体操作和假设，再从零表示反推独立新约束。不得封禁整个学科。按[分工](.agents/skills/integer-goldbach-parity/references/team.md)隔离发明、反方和盲评。缺岗只记录实做证据。个人记录留在 `.local/theory/`，按[交接](.agents/skills/integer-goldbach-parity/references/handoff.md)保留旧轮与指纹。跨机查公开的缺口、动作和重启条件，不把本机空历史当新首探。
