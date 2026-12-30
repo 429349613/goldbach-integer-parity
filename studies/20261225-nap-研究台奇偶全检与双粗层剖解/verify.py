@@ -1430,14 +1430,14 @@ def _run_sv66_sv67_sv68_ip25():
                   f"sym alpha < {float(alpha_sym):.5f}); uniform-X^(1/2+tk) wall beta < {beta_bh_unif} ({float(beta_bh_unif):.5f})")
             assert (Fraction(1, 2) + tk) > (1 - Fraction(1))  # strictly trivial at beta=1 even for tk=0!
 
-        # 5. DFI delta-method + double Voronoi + Weil (c = sqrt(X), q_1 = X^{t1}, q_2 = X^{t2}, T = X^al)
-        #    Prefactor: 1/(c*C) * 1/(c*sqrt(q1)) * 1/(c*sqrt(q2)) = X^{-3/2 - (t1+t2)/2}
+        # 5. DFI delta-method + double Voronoi + Weil (c = sqrt(X), C = sqrt(X), q_1 = X^{t1}, q_2 = X^{t2}, T = X^al)
+        #    Prefactor: 1/(c*C) * 1/(c*sqrt(q1)) * 1/(c*sqrt(q2)) = X^{-2 - (t1+t2)/2}
         #    Weil |S(.,X;c)| <= c^{1/2} = X^{1/4}; M* = q1*T^2, N* = q2*T^2; |I_f||I_g| = X^2/T^2
-        #    Single c=sqrt(X) shell: X^{3/4 + (t1+t2)/2 + 2*al}; summing c~sqrt(X) adds +1/2 => X^{5/4 + ...}
+        #    Single c=sqrt(X) shell: X^{1/4 + (t1+t2)/2 + 2*al}; summing c~sqrt(X) adds +1/2 => X^{3/4 + (t1+t2)/2 + 2*al} (DFI 1993)
         c_exp = Fraction(1, 2)
-        single_shell = -3 * c_exp + Fraction(1, 2) * c_exp + 2  # q1=q2=1, T=1
+        single_shell = -4 * c_exp + Fraction(1, 2) * c_exp + 2  # q1=q2=1, T=1
         full_csum = single_shell + c_exp
-        assert single_shell == Fraction(3, 4) and full_csum == Fraction(5, 4)
+        assert single_shell == Fraction(1, 4) and full_csum == Fraction(3, 4)
         # Check Plancherel conservation of GL_2 Voronoi: 1/(c^2*q1) * M* * (X/T)^2 = X
         # Exponents: -2*c - t1 + (t1 + 2*c + 2*al - 1) + 2*(1 - al) = 1
         for c_e in [Fraction(1, 4), Fraction(1, 2)]:

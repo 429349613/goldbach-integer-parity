@@ -376,7 +376,7 @@ def mask_lps(b, mode):
     for mask in range(128):
         constraints = rows + [([-v for v in ev(i,j)],0) for k,(i,j) in enumerate(boxes) if (mask>>k)&1]
         gain, pivots = simplex(constraints,[-v for v in ev(0,0)])
-        maxpivots = max(pivots,pivots)
+        maxpivots = max(maxpivots,pivots)
         choices[mask] = 1-gain/(scale*scale)
         assert 0 <= choices[mask] <= 1
         for k in range(7):

@@ -139,8 +139,9 @@ def suite1_double_vaughan_and_patches() -> None:
     assert new_full == Fraction(149603, 200772)
     assert old_core == Fraction(144875, 2023632)
     assert new_core == Fraction(3875, 42768)
+    assert (new_core - old_core) / old_core == Fraction(91420, 344223)
     gain_pct = float((new_core - old_core) / old_core * 100)
-    assert abs(gain_pct - 26.5646) < 0.01, f"unexpected gain {gain_pct}"
+    assert abs(gain_pct - float(Fraction(9142000, 344223))) < 1e-9, f"unexpected gain {gain_pct}"
 
     # Diagonal strictly below 6/11 covered; at 6/11 fails; 27/50 beats SV-89
     assert not covers_splicing_w26_1(Fraction(27, 50), Fraction(27, 50), "sv89")
@@ -214,9 +215,11 @@ def suite1_double_vaughan_and_patches() -> None:
     for k in range(50):
         x = x_new + (Fraction(6, 11) - x_new) * Fraction(k, 50)
         y = Fraction(12, 11) - x - Fraction(1, 10000)
-        assert (2 * x + 5 * y < 4) or covers_splicing_w26_1(x, y, "hdi4", require_c1=False), (
+        assert covers_splicing_w26_1(x, y, "hdi4", require_c1=False), (
             f"12/11 uncovered at {(x, y)}"
         )
+    # Regression guard: (11/20, 11/20) satisfies 2x+5y<4 yet lies outside 6/11
+    assert not covers_splicing_w26_1(Fraction(11, 20), Fraction(11, 20), "hdi4", require_c1=False)
 
     # W27-R1 REJECT witness for weight-8 32/29 (ceiling 11/10 at (1/2, 3/5))
     bx, by = Fraction(501, 1000), Fraction(601, 1000)
@@ -347,11 +350,18 @@ def suite2_flat_km_and_tier1_cone() -> None:
     assert abs(alpha_t1 - 0.11933) < 5e-4, f"alpha_*^TierI mismatch: {alpha_t1}"
     assert abs(c_h_s - 1.757988) < 5e-4 and k_strip_s > c_h_s**2 + 0.002
 
-    # Verify GRH dark-matter conductor exponents
-    exp_t1 = 1 - Fraction(477, 800) / 2
-    exp_sv86 = 1 - Fraction(213, 352) / 2
-    assert exp_t1 == Fraction(1123, 1600) and exp_t1 > Fraction(7, 10)
-    assert exp_sv86 == Fraction(491, 704) and exp_sv86 > Fraction(697, 1000)
+    # Verify GRH dark-matter conductor exponents: sampled nodes vs exact continuous interior peaks
+    exp_t1_sampled = 1 - Fraction(477, 800) / 2
+    exp_sv86_sampled = 1 - Fraction(213, 352) / 2
+    assert exp_t1_sampled == Fraction(1123, 1600) and exp_t1_sampled > Fraction(7, 10)
+    assert exp_sv86_sampled == Fraction(491, 704) and exp_sv86_sampled > Fraction(697, 1000)
+    # Exact continuous piecewise-linear interior peaks on [1/3, 1/2]
+    assert max_theta1(Fraction(103, 256), "tier1_ks") == Fraction(153, 256)
+    assert max_theta1(Fraction(199, 512), "sv86_l6") == Fraction(313, 512)
+    exp_t1 = 1 - Fraction(153, 256) / 2
+    exp_sv86 = 1 - Fraction(313, 512) / 2
+    assert exp_t1 == Fraction(359, 512) and Fraction(7, 10) < exp_t1 < exp_t1_sampled
+    assert exp_sv86 == Fraction(711, 1024) and exp_sv86 < Fraction(697, 1000) < exp_sv86_sampled
 
     print(f"[Suite 2 PASS] I_2={i2:.6f}, K_H^flat(u*={best_u:.2f})={best_kh:.6f}<4, "
           f"c_H^TierI={c_h_t1:.6f}<2 (alpha_*={alpha_t1:.5f}, K_strip={k_strip_t1:.4f}), "
@@ -372,9 +382,9 @@ def ri_upper_beta(n: int, z: int, D: int, primes: list[int], mu: list[int], N: i
             nd = d * p
             if nd > D:
                 continue
-            # RI beta=2 upper condition on odd steps: p^(beta+1) * d <= D -> p^3 * d <= D?
-            # Standard linear sieve beta=2: for odd step (new omega odd), require nd * p <= D (or nd <= D for even)
-            if (omega_d + 1) % 2 == 1 and nd * p > D:
+            # Standard Rosser-Iwaniec linear upper sieve (beta=2, Lichtman eq. (3.1)):
+            # on odd steps (new omega odd), require d * p^(beta+1) = (d*p) * p^2 = nd * p^2 <= D
+            if (omega_d + 1) % 2 == 1 and nd * p * p > D:
                 continue
             rec(j + 1, nd, omega_d + 1, p)
 
@@ -429,6 +439,9 @@ def suite3_single_sided_cone_and_plancherel() -> None:
         else:
             assert 2 * R12 <= U0 - U1, f"cone bound failed at N={N}"
             assert U1_wm == -U0_wm and U0_wm > 0, f"w_- identity failed at N={N}"
+
+    # Regression check for cubic odd-step RI upper sieve (N=97424, p=307, q=317, n1=105, D=621, z=8)
+    assert ri_upper_beta(105, 8, 621, primes, mu, 97424) == 1
 
     # Exact (Z/NZ)* character-table Plancherel verification for N = 210 (phi = 48)
     # Factor 210 = 2 * 3 * 5 * 7 -> units = Z/1 x Z/2 x Z/4 x Z/6
