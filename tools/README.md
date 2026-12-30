@@ -6,6 +6,10 @@
 
 在仓库根运行 `python -B -X utf8 verify.py --reproduce` 可自动发现 `studies/*/verify.py`、`tools/spectral/check_*.py` 和 `tools/models/check_*.py`。这些入口只用标准库、无参数、离线运行。资料快照不参与公开复算，只有本机已保存相应快照时才可使用 [intake.py](intake.py)。
 
+默认检查与 `--fast` 也运行 [IP-54 有限复算](spectral/check_ip54_boundaries.py)。`--studies-only` 与 `--reproduce` 各通过自动发现运行它一次，并按[额外入口清单](../verify.py)补跑讨论区、带号除数、对数余因子、中点、反射除数块、轮类和 T0113 的十个无参数入口。轮类仅运行默认有理数检验，分层与证书选项另需 NumPy。
+
+`--audit` 按总账直接引用的 Python 路径去重，对照 `--reproduce` 的直接入口，列出差集。覆盖数不含间接导入，也不表示本次已执行全量复算。需要 NumPy 或 SciPy 的九项检查单独运行。下方[复现记录](#复现记录)列明 `adv_gate.py`、`adv_gate_t2.py` 和 `swap_bv_probe.py` 的参数，其余六项使用默认参数。无断言的诊断程序只检查是否正常退出。
+
 ## 开题查重
 
 先独立写一步，再用[查重入口](precedents.py)查两次。一次问想做的事，一次只写卡住的那条估计，去掉自己起的名字。
@@ -122,11 +126,12 @@ python -B -X utf8 tools/adversaries/regress.py 100004 --jobs=1
 python -m pip install numpy==2.5.3 scipy==1.18.1 sympy==1.14.0 mpmath==1.3.0
 ```
 
-68 个 Python 文件均完成语法检查。其中 61 个作为入口，在独立的临时工作目录中串行运行了 62 次，全部正常退出。轮类证书分生成、重放两次。`regress.py` 在 $N=100004$ 的六项比较符合预期，72 次 LP 的状态码均为 0。布尔诊断的 6 项测试通过。没有断言的统计或搜索入口只检查了程序能否跑完。
+以下为原工具集的复现记录。当时 68 个 Python 文件均完成语法检查。其中 61 个作为入口，在独立的临时工作目录中串行运行了 62 次，全部正常退出。轮类证书分生成、重放两次。`regress.py` 在 $N=100004$ 的六项比较符合预期，72 次 LP 的状态码均为 0。布尔诊断的 6 项测试通过。没有断言的统计或搜索入口只检查了程序能否跑完。
 
 下列是使用显式参数的入口，其余已跑入口采用各自默认参数。调用 `wheel_bounds.py` 的两条命令应在同一工作目录按顺序执行。
 
 ```sh
+python -B -X utf8 tools/adversaries/adv_gate.py --N 10004 --stat g2 --jobs 1
 python -B -X utf8 tools/adversaries/adv_gate_t2.py --N 2004 --max-iter 2
 python -B -X utf8 tools/g2/g2_scan.py 1000006
 python -B -X utf8 tools/reflection/e1_adversaries.py 100004
@@ -137,6 +142,6 @@ python -B -X utf8 tools/models/sidon_relocation.py 10004 100004
 python -B -X utf8 tools/models/boolean_diagnostic.py '["mul", ["w"], ["w"]]'
 ```
 
-另两条显式命令见上面的对手权示例。`g2_scan.py` 和轮类证书会在工作目录写出 JSON 或 NPZ，复跑同名文件会被覆盖。$N=2004$ 的轮类示例重放得到 $[0,1643/8]$，只验证该分数模型的上下界。
+其余对手权示例见上文。`g2_scan.py` 和轮类证书会在工作目录写出 JSON 或 NPZ，复跑同名文件会被覆盖。$N=2004$ 的轮类示例重放得到 $[0,1643/8]$，只验证该分数模型的上下界。
 
 `stats_builtin.py` 作为导入模块参与测试。未单独运行 `g2/g2_lp.py` 的完整优化、`bv/bv_large_prime_adv.py`、`models/sv12_five_holdouts.py`，以及 `windows` 下的 `double_semiprime_interval.py`、`quarter_semiprime_residual.py`、`cross_scale_cofactor.py` 三个大区间程序。这些程序的默认规模更大。

@@ -31,7 +31,7 @@ $$\mathop{\sum_{m\in\mathcal{I}}\sum_{n\in\mathcal{J}}}_{(m,n,c)=1}\alpha_m\beta
 
 ## 对我们的意义
 
-- **对 $a=N$ 良分解分布水平**：将 Thm 9.4 代入 Lichtman `2309.08522`（$153/256\approx 0.5977$）的例外谱项至多在 $(153/256, 5/8)$ 内小幅削减 Kim–Sarnak 惩罚，方法天花板仍被 Selberg 极限 $5/8$ 锁死；且按 [高分布水平下陈氏筛的常数障碍](../obstructions/20261212-429349613-高分布水平下陈氏筛的常数障碍.md)，即便 Type I 推到 $\theta=1$（满 EH），母对手 $\nu$ 与 $\nu_{\mathrm{rough}}$ 仍完胜，无法破奇偶。
+- **[应用勘误 · IP-37 BUG-11](../obstructions/20261225-lXiaoSel1-基线5702ae6六十四项实测勘误与回归验证.md)**　对 $a=N$ 的[良分解权优化式](../notes/sieve/20261201-429349613-移动剩余类中良分解筛权的分布水平核查.md)，取 $\alpha=1,\ \theta_{\rm RP}=7/32$，只降低例外谱参数仍得 $153/256$。旧稿把 Theorem 9.4 对例外谱的改进直接用于最终水平，遗漏了另一项限制。
 - **对单 $N$ 粗糙半素数核 `II_roughP2`（$K\asymp L\asymp N^{1/2}$）与素数模**：存在五重硬断点：(P1) 仅界算子范数 $\|\alpha\|_2\|\beta\|_2$，天然 K2 符号对称、对 $\nu_{\mathrm{rough}}$/`rnd` 盲；(P2) 色散单变量 CS 退回 G6.c 移位素数相关 `(d)/(f)`，Voronoï 仅适用光滑/除数系数而非素支撑 `II_roughP2`；(P3) $\delta$-法+Voronoï 下 $c\sim N^{1/2}$ 导致对偶长 $H_{\mathrm{dual}}\asymp 1$ 与 $M\asymp c^2\gg c$ 严重错位，完全落出 Thm 7.1 的 $[c^{2/5},c^{3/4}]$ 窗；(P4) **核错位**——原文仅覆盖 $S(am,n;c)$（区间 $m,n$），而逆元核 $S(m\bar{n},N;c)=S(Nm,\bar{n};c)$ 中 $\bar{n}\bmod c$ 破坏区间 Fourier 局域化使 $H_2\asymp c$（同时注意固定 $c$ 的 Thm 7.1 对 $(a,c)=1$ 一致，不含 $a=N$ 相位爆炸，爆炸仅在 Kuznetsov 谱求和出现）；(P5) 素数模 $q\sim N^{1/2+\eta}$ 无非平凡正规子群 $\Gamma_q(d)$，放大器坍缩为 $\{I\}$（[粗糙素合判别中的目标结构与模长界限制](../obstructions/20261212-429349613-粗糙素合判别中的目标结构与模长界限制.md)）。
 
 ## 我们的评估与证据等级

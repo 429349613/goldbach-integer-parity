@@ -295,7 +295,7 @@ def main():
     for field in ("claim", "step", "test", "stop"):
         new.add_argument("--" + field, required=True)
     new.add_argument("--protocol", choices=(2,), type=int, default=2, help="旧格式只供接续和复核")
-    new.add_argument("--forbidden-ops", required=True, help="本轮禁用的旧操作及其失效条件")
+    new.add_argument("--forbidden-ops", required=True, help="本轮禁用的旧操作及其失效条件，见 METHOD.md#forbidden_ops 与 IP-54")
     new.add_argument("--p5", choices=("ratio", "direct"), required=True,
                      help="缩窗或细化用 ratio 比误差/余量，独立构造等用 direct 写直接检验")
     new.add_argument("--goal", choices=("eventual", "all_even", "subsequence", "order"))
@@ -375,7 +375,7 @@ def main():
             report["previous"] = previous if args.detail else {k: previous[k] for k in ("id", "ledger_changed")}
         report["next"] = ("先核对总账变动，谨慎使用旧计划。" if (active or previous or {}).get("ledger_changed") else "")
         report["next"] += ("接续当前目录的独立推导，核对草稿与证据。" if active else
-                           "先从定义独立写出第一步，再查 prior、gaps 和原文。正式攻关须冻结禁用操作和 P5；同缺口只凭票传递一次。")
+                           "先从定义独立写出第一步，再查 prior、gaps 和原文。正式攻关对照 METHOD.md#forbidden_ops 和 IP-54 冻结操作与 P5。同缺口只凭票传递一次。")
     else:
         require(not active or active["draft"] != "invalid_json", "未完判决草稿不是完整 JSON")
         report["certificates"] = audit()
