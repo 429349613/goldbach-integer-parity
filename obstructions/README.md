@@ -3,6 +3,7 @@
 每个反例都有条件。若要使用一条排除结论，先比对统计量、变量范围、归一化和允许的误差。改变这些条件时应重新检查反例。
 
 - [IP-54　固定偶数局部观测边界与双线性估计](20261230-429349613-固定偶数局部观测边界与双线性估计.md) · [离线复算](../tools/spectral/check_ip54_boundaries.py) · [操作检查](../METHOD.md#forbidden_ops) · [数学依赖索引](../ledger/20261230-429349613-逐偶数正性与候选估计依赖索引.md)
+- [固定偶数同支撑 B22 双 Type II 归一化总账、平凡特征谱桥 12/11 闭合与奇偶盲视边界](20261231-mars102574-max-B22同支撑双TypeII归一化与谱桥边界.md) · [标准库复算](../certificates/finite/b22_dual_type2/check.py)
 
 - [IP-41　同 L-函数双生、连续非线性预测地板、Lock 13 结案与过渡壳奇偶守恒壁垒](20261226-429349613-同L函数双生与连续非线性预测地板及过渡壳奇偶守恒壁垒.md) · [标准库复算](../tools/spectral/check_iso_l_twin_and_transition_parity.py)
 - [非回溯谱与白化盒的两个有限反例](20261226-429349613-非回溯谱与白化盒判据的有限反例.md) · [标准库复算](../certificates/finite/ideas/check.py)
