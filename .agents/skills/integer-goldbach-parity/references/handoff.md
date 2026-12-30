@@ -1,6 +1,6 @@
 # 实验交接与有限复算
 
-从仓库根执行。日常研究与归档见[技能入口](../SKILL.md#日常协作)，跳到[有限证书](#有限证书)即可单独复算。仅在明确要求本地 Z 轮时使用[第二版操作规程](operations.md)，选择六岗时另读[三阶段角色](team.md)。这些命令只读写本地数据，不能代替在线核对。
+从仓库根执行。日常研究与归档见[技能入口](../SKILL.md#日常协作)，跳到[有限证书](#有限证书)即可单独复算。日常及并行实质攻关均使用[第二版操作规程](operations.md)，选择六岗时另读[三阶段角色](team.md)。这些命令只读写本地数据，不能代替在线核对。
 
 ## 如何接续
 
@@ -24,11 +24,12 @@ python -I -B research.py show IP-14
 
 ## 本地实验
 
-新轮按[立项与一次传递](operations.md#二立项与一次传递)运行 `python -I -B theory.py begin --protocol 2` 并填写相应参数。程序在 Git 已忽略的 `.local/theory/` 下分配本地编号，同一时间只保留一个活动计划。`plan.json` 自动写入 `decision_schema=2`，请按本轮生成的 `decision.json` 填写。[完整示例](../examples/v2/decision.json)给出合成的六岗判决及精确预算。示例中的材料不能成为真实证据。
+新轮按[立项与一次传递](operations.md#二立项与一次传递)运行 `python -I -B theory.py begin --protocol 2` 并填写相应参数。程序在 Git 已忽略的 `.local/theory/` 下分配本地编号，同一时间只保留一个活动计划。`plan.json` 自动写入 `decision_schema=3`，请按本轮生成的 `decision.json` 填写。[完整示例](../examples/v2/decision.json)给出合成的六岗判决及精确预算。示例中的材料不能成为真实证据。
 
 | 新版字段 | 填写内容 |
 |---|---|
 | `scope` | `finite` 有限、`identity` 恒等式、`conditional` 条件、`average` 平均、`subsequence` 无穷子序列、`eventual` 逐充分大偶数、`all_even` 全体偶数、`order` 自然量级 |
+| `p5` | 按[比较规则](operations.md#p5-检验与停机)写明核验依据和同单位误差与余量。旧轮不补填 |
 | `impact` | 按[判决规则](operations.md#三判决证据和删除检查)说明增量、层次、删除效果、下游和预算。`eventual` 可以对应 `piece` 或 `total`。`endpoint` 须覆盖 `goal` |
 | `action` | 在 `assess` 允许的动作中选择 `incubate`、`switch`、`pause` 或 `review`。`archive` 仅供协议 1 |
 | `finding`、`keep` | 实际发现及可复用运算，包括新对象怎样恢复旧量 |
@@ -48,7 +49,7 @@ python -I -B theory.py check
 
 先处理预览提示和缺失证据，按实际结果选择动作，完成[链接与验收](operations.md#五链接与验收)。需要封存时由协调者将 `Z编号` 替换成 `active` 的实际编号，仅运行一次 `python -I -B theory.py seal Z编号`。再用 `python -I -B theory.py status --detail` 和 `python -I -B theory.py recall Z编号` 回读。封存检查格式、编号、文件边界并保存 SHA-256，不自动改写总账或确认数学正确性。只有 `seal.json` 与目录外同编号 `.sha256` 均存在且核对一致，才按已封存处理。
 
-跨机器协作以[正式总账](../../../../ledger/README.md)、公开推导与复算文件为准。未完命题可将首个缺口、证据和下一次检验写入署名笔记。`.local/` 的草稿不加入版本控制，不向外部服务发送私有材料或凭据。
+跨机器协作以[正式总账](../../../../ledger/README.md)、公开推导与复算文件为准。攻关 PR 写明稳定缺口、首探或传递、可公开的 P5 结论、已用机会与停机条件。跨机对照 PR、署名笔记和最新实际票据，不能凭缺失历史续投。`.local/` 的草稿不加入版本控制，不向外部服务发送私有材料或凭据。
 
 ## 有限证书
 
@@ -70,7 +71,7 @@ python -I -B .agents/skills/integer-goldbach-parity/scripts/certificate.py .agen
 
 ## 新轮、旧轮和封印分离
 
-协议 1 和未带 `decision_schema=2` 的旧协议 2 计划接续或回放时保留原字段、原判决和原指纹链。不补填新来源字段，不改写封印，不添加虚拟角色。发现旧记录有误时另存纠错说明和影响范围。
+协议 1 和旧协议 2 计划（未带 `decision_schema` 或其值为 2）接续或回放时保留原字段、原判决和原指纹链。不补填新来源字段，不改写封印，不添加虚拟角色。发现旧记录有误时另存纠错说明和影响范围。
 
 从目录导出/跨机交接时保留根脚本、隐藏的 .agents、相关公开证据和受授权交接的本地 Z 计划/证据与匹配指纹，保持相对路径；原证据与元数据完整再运行 `status` 和 `check`，不重签缺失旧指纹。缺少环境时手工查最近活动目录，不把消息摘要当一致性核验。把首个缺口、禁区、上次实际运行的命令、下一次可证伪试验和明确尚未验证项放在可见交接。若只要本地协作，不建立云端额外发布、推送或计划任务。
 

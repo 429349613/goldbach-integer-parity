@@ -38,4 +38,4 @@
 - **单次核查**。按[增量规程](../../../../references/updates/README.md)用 `tools/increment.py diff` 查重，确有增量用 `tools/daily.py add` 收录，按站用 `tools/daily.py receipt` 留存本次查询。单条命中、普通回执和 Z 轮的来源说明均不推进连续覆盖日期。
 - **连续窗口**。先运行 `python -I -B tools/increment.py plan`，按站查完规定范围并核对分页、修订与回看期。用 `tools/increment.py record` 登记，完整有新增用 `found`，完整无新增用 `none`。不完整用 `unavailable` 并写明待查范围。只有成功且连续的完整窗口才推动该站日期，随后再用 `plan` 核对。
 
-新协议 2 计划的 `decision_schema=2` 对应六个独立的 `decision.json` 来源字段。未能核实的写明原因、已查部分和未查范围。旧轮保留原字段与封印。使用 [RH 与 Dirichlet GRH 的 Lean 声明](../../../../references/20261212-429349613-RH与狄利克雷GRH的Lean定理及引用范围.md)时，逐一核实函数族和签名，单列额外 QRH、自守、密度或谱假设。整数项目须独立证明所用算术输入，不能从 \(\mathbb F_q[T]\) 照搬次数、迹、Weil 界、Frobenius 或线性结构。
+协议 2 计划的 `decision_schema=2` 和 `decision_schema=3` 对应六个独立的 `decision.json` 来源字段。未能核实的写明原因、已查部分和未查范围。旧轮保留原字段与封印。使用 [RH 与 Dirichlet GRH 的 Lean 声明](../../../../references/20261212-429349613-RH与狄利克雷GRH的Lean定理及引用范围.md)时，逐一核实函数族和签名，单列额外 QRH、自守、密度或谱假设。整数项目须独立证明所用算术输入，不能从 \(\mathbb F_q[T]\) 照搬次数、迹、Weil 界、Frobenius 或线性结构。

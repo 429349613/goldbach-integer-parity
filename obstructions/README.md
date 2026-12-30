@@ -59,3 +59,22 @@
 - IP-49：[粗补数联合归约障碍与双敌对反审四项证伪壁垒](20261227-429349613-粗补数联合归约障碍与双敌对反审四项证伪壁垒.md) · [标准库复算](../tools/spectral/check_rough_surplus_joint_walls.py)
 - IP-50：[第29至31轮第二圈跨范式禁行定理与六类永久壁垒](20261227-429349613-第29至31轮第二圈跨范式禁行定理与六类永久壁垒.md) · [标准库复算](../tools/spectral/check_wave29_31_second_ring_walls.py)
 - IP-51：[固定偶数行列式引擎的多项式移植、Hecke 对应与高斯相位](20261228-429349613-固定偶数行列式引擎多项式移植与Hecke流形及高斯相位壁垒.md) · [标准库复算](../tools/spectral/check_engine5_poly_and_hecke_walls.py)
+- IP-52：[IP-19 七层观测的连续模型与有限行复核](20261230-lXiaoSel1-IP19七层观测的连续模型与有限行复核.md) · [标准库复算](../tools/spectral/check_ip19_seven_tier_and_four_lever.py)
+- IP-53：[第19至39轮跨范式观测边界与极端族标尺](20261230-lXiaoSel1-第19至39轮跨范式观测边界与极端族标尺.md) · [标准库复算](../tools/spectral/check_wave19_39_third_ring_walls.py)
+
+### 补充障碍稿（2026-12-27，lXiaoSel1）
+
+以下 12 篇保留各自的前提、模型与有限复算范围，未分配总账编号。文中原批次的拟号不作为引用编号。
+
+- [Rosser–Iwaniec 全长度三箱装箱（249/448）、条件积分校准与局部装箱/加权奇偶障碍](20261227-lXiaoSel1-线性筛全长度三箱装箱二四九比四四八与奇偶障碍.md) · [标准库复算](../tools/models/check_lxiaosel1_w10_1_ri_packing_wall.py)
+- [SV-91 §3.3 的 GL(1)-GRH 锐相变可见壳与 IP-41 (q,2q) 高导子暗物质壁垒](20261227-lXiaoSel1-GL1GRH锐相变可见壳与导子双生暗物质壁垒.md) · [标准库复算](../tools/spectral/check_lxiaosel1_w10_2_conductor_shell_wall.py)
+- [无条件 1/8 连续非线性预测地板（零 EH/BV/Weil）与闭式 >1/216 任意不连续下界壁垒](20261227-lXiaoSel1-无条件八分之一连续预测地板与闭式不连续下界壁垒.md) · [标准库复算](../tools/models/check_lxiaosel1_w10_4_prediction_floor_wall.py)
+- [IP-41 §II 宽支撑粗糙替换精确边界与反射补数转移壁垒](20261227-lXiaoSel1-宽支撑粗糙替换范围与反射补数转移壁垒.md) · [标准库复算](../tools/models/check_lxiaosel1_w11_1_broad_rough_wall.py)
+- [无条件 (1-ln 2)/4 任意不连续预测地板、多元 1/8 与 SV-91 尾壳壁垒](20261227-lXiaoSel1-不连续预测地板与多元八分之一及尾壳壁垒.md) · [标准库复算](../tools/models/check_lxiaosel1_w11_2_discontinuous_floor_wall.py)
+- [W25-5 混合带连续 Euler–Lagrange 唯一最优权、O(K^-2) 量化与离散 w_- 奇偶守恒壁垒](20261227-lXiaoSel1-W25五混合带变分唯一最优权与量子化奇偶守恒壁垒.md) · [标准库复算](../tools/models/check_lxiaosel1_w12_1_variational_parity_wall.py)
+- [无条件二维 Selberg 对角条越过 (1-ln 2)/4 认证 >=0.0767343 地板与 K=2/3 结构相图壁垒](20261227-lXiaoSel1-二维Selberg对角条零点零七六七三地板与相图壁垒.md) · [标准库复算](../tools/models/check_lxiaosel1_w13_1_2d_selberg_floor_wall.py)
+- [SV-90 第四章奇偶双侧 Fejér 短窗全平面极限与精确代数/布尔整性边界壁垒](20261227-lXiaoSel1-SV90费耶尔双侧短窗全平面极限与整性边界壁垒.md) · [标准库复算](../tools/spectral/check_lxiaosel1_r3_1_sv90_fejer_wall.py)
+- [门二全局环律证伪两端删点 S_N、N=328 平手与 lcm(q,d)/带号权锐度壁垒](20261227-lXiaoSel1-门二全局环律证伪与两端删点及带号权锐度壁垒.md) · [标准库复算](../tools/models/check_lxiaosel1_r3_3_gate2_ring_law_wall.py)
+- [门一至门三布尔环律极小极大与乘性不可约奇偶壁垒](20261227-lXiaoSel1-门一至三布尔环律极小极大与乘性不可约壁垒.md) · [标准库复算](../tools/models/check_lxiaosel1_r4_1_boolean_minimax_wall.py)
+- [SV-90 第四章突破 H>>L^2 l^{3/2} 短窗方差极限与布尔高阶矩 (f^2=f, L^4) 壁垒](20261227-lXiaoSel1-SV90第四章短窗方差极限与布尔高阶矩壁垒.md) · [标准库复算](../tools/spectral/check_lxiaosel1_r4_3_short_window_moment_wall.py)
+- [多移位素数条件非线性排斥 (e^-1/4 - 3/4)、模 Q 格平均谱等距与 k<=2/k=3 壁垒](20261227-lXiaoSel1-多移位素数条件非线性排斥与模Q谱等距壁垒.md) · [标准库复算](../tools/spectral/check_lxiaosel1_r4_4_multishift_repulsion_wall.py)
