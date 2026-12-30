@@ -35,6 +35,7 @@ python -I -B -X utf8 verify.py --audit --reproduce
 | [SV-87、88](chen/check.py) | 分块 Parseval 反例、二标记有向积分、给定输入的定温 Gibbs 第二档对偶下界 | 需要另给分布传递、系数与余项 |
 | [SV-89](sv89/check.py) | 六区边界、带号行及 ASDA 纤维、混合项和光滑合数例 | 完整尾和不等于纯素数项 |
 | [SV-90](sv90/check.py) | 最小素因子整行、分带阈值、四阶归约与[510 个非空行的双带见证](sv90/README.md#非空双带与正损失的有限见证) | 双带见证只核对两组二阶前提。三种充分条件分别使用，未证真算术矩界 |
+| [跨归约算子桥与顶导子壁垒](cross_reduction_bridge/check.py) | `M5`/`M1` $\to$ `SV-122` 精确桥、带号 Buchstab–Dickman 与奇-$\Omega$ 消逝、`(\mathbb{Z}/N\mathbb{Z})^\times` 提升对偶、4 枚留出盲检与 4 项失败注入 | 仅认证跨归约传递、不可逆性与单侧奇偶壁垒；不破 `w_-` 或 `1+1` |
 | [外部引文](literature/check.py) | 受限同余的例外族、Wu 标记支撑差异及指定预算换算 | 不执行外部代码，不认证整篇外稿 |
 
 [Lean 主包](../../lean/README.md)中的形式化范围由各定理签名限定。有限反例用于检查支撑和数值方向。对已有条件归约，必须另外证明其每个前提。
