@@ -2,6 +2,8 @@
 
 2026-12-26 · 作者 `nap` · [独立复算脚本](verify.py) · [RH 与 Dirichlet GRH 引用范围](../../references/20261212-429349613-RH与狄利克雷GRH的Lean定理及引用范围.md)
 
+> **适用范围勘误 · [IP-54](../../obstructions/20261230-429349613-固定偶数局部观测边界与双线性估计.md)**　这里的限制针对各节列出的统计量、投影与估计方法。把若干猜想仅用于这些观测仍不足以排除给定模型，不能据此推出这些猜想合取在逻辑上不蕴涵逐偶数正性。
+
 **整数二元哥德巴赫猜想（$1+1$）尚未证明，逐偶数筛法奇偶壁垒（$w_- = 1 - \lambda\otimes\lambda$）尚未打破。**
 
 > **2026 学术基线说明：** 经典黎曼猜想（RH）与 $\mathrm{GL}(1)$ Dirichlet $L$-函数广义黎曼猜想（Dirichlet GRH）已由 Levent Alpöge 于 **2026-11-20** 在 Lean 4 中完成形式化证明，并经 Lean FRO 与 Mathlib Initiative 机械验真（传统期刊同行评审进行中）；整数 $\mathbb{Z}$ 上按 $N$ 平均的普通 Chowla 猜想已在 $k=2$（`openai/math` Family 007）及任意固定移位（`Vlado-V/ordinary-chowla`，结合 Dirichlet GRH）上获证并导出定性 Sarnak 不交性；全纯模形式的全部对称幂函子性 $\mathrm{Sym}^m f$（Newton–Thorne 2021）与 Sato–Tate 等分布（Barnet-Lamb–Geraghty–Harris–Taylor 2011）为无条件定理。本文全程以已证 RH 与 $\mathrm{GL}(1)$ Dirichlet GRH（$\theta = 1/2^-$）为基线，绝不将二者表述为“未证猜想”。本专题**不包含任何 Lean 形式化代码**，所有代数恒等式、高精度区间围堵、大整数 $q$-展开、直接围道近似函数方程（AFE）估值、精确有理域 Bernstein 连续认证及无混叠 FFT 诊断均由独立纯 Python 3.12+ 标准库脚本 [`verify.py`](verify.py) 离线复核。

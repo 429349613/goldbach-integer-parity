@@ -92,6 +92,8 @@ def integrity():
             programs += 1
         if path.suffix != ".md":
             continue
+        if br"\operatorname" in path.read_bytes():
+            raise ValueError(f"Markdown 数学算子请用直立体或标准命令 {path}")
         docs += 1
     print(f"Checked {len(records)} records, {len(tasks)} public task mappings, {docs} Markdown files, "
           f"{programs} Python sources.", flush=True)
@@ -137,6 +139,11 @@ def finite_checks(root):
             yield folder.relative_to(root).as_posix(), script.name
 
 
+# Small entries also run in plain integrity mode and --fast. They must be
+# discoverable by reproduce_studies(), which runs them in the full modes.
+DEFAULT_STUDY_CHECKS = (
+    ("tools/spectral", "check_ip54_boundaries.py"),
+)
 EXTRA_FAST_CHECKS = (
     ("tools/models", "verify_lagrangian_frey_selmer.py"),
     ("tools/models", "test_boolean_diagnostic.py"),
@@ -146,6 +153,16 @@ EXTRA_STUDY_CHECKS = (
     ("studies/20261212-429349613-粗糙集合的熵与标签互补", "replay_swaps.py"),
     ("studies/20261225-429349613-CaseC2推至13比8与零GL2超临界5比9自旋及混合MR", "checks.py"),
     ("studies/20261225-429349613-无条件亚哥德巴赫L2压缩与倍数桥头堡及布尔GRH坍塌", "checks.py"),
+    ("tools", "forum_checks.py"),
+    ("tools", "full_signed_cutoffs.py"),
+    ("tools", "log_cofactor_check.py"),
+    ("tools", "midpoint_receipt.py"),
+    ("tools", "signed_divisor_pairs.py"),
+    ("tools/reflection", "reflected_divisor_block_check.py"),
+    ("tools/replacement", "wheel_bounds.py"),  # default rational audit only
+    ("tools/t0113_integer", "countermodels.py"),
+    ("tools/t0113_integer", "four_actual.py"),
+    ("tools/t0113_integer", "replay.py"),
 )
 
 
@@ -181,8 +198,7 @@ def audit():
     auto_scripts = {f"{folder}/{script}" for folder, script in discovered_checks(ROOT)}
     auto_scripts.update(f"{folder}/{script}" for folder, script in finite_checks(ROOT))
     auto_scripts.update(f"{folder}/{script}" for folder, script in (*EXTRA_FAST_CHECKS, *EXTRA_STUDY_CHECKS))
-    ledger_py = sorted({ref for ref in ledger_refs if ref.endswith(".py")})
-    covered_py = [ref for ref in ledger_py if ref in auto_scripts]
+    ledger_py = {ref for ref in ledger_refs if ref.endswith(".py")}
 
     long_log_lines = []
     log_path = ROOT / "RESEARCH_LOG.md"
@@ -203,7 +219,10 @@ def audit():
     print(f"Open ideas cited in obstructions/: {len(stale_open)}", flush=True)
     for ipath, cited in stale_open:
         print(f"  [stale open idea] {ipath} <- {', '.join(cited)}", flush=True)
-    print(f"Ledger .py reproduction coverage: {len(covered_py)}/{len(ledger_py)} scripts auto-run", flush=True)
+    print(f"Ledger .py reproduction coverage: {len(ledger_py & auto_scripts)}/{len(ledger_py)} "
+          "direct entries in --reproduce", flush=True)
+    for ref in sorted(ledger_py - auto_scripts):
+        print(f"  [no direct entry] {ref}", flush=True)
     print(f"RESEARCH_LOG.md lines > {LOG_LINE_WARN_BYTES} bytes: {len(long_log_lines)}", flush=True)
     for lineno, nbytes in long_log_lines:
         print(f"  [long log line] RESEARCH_LOG.md:{lineno} ({nbytes} bytes)", flush=True)
@@ -255,6 +274,9 @@ if __name__ == "__main__":
         run("tools", "ideas_index.py", "check")
         run("tools", "daily.py", "check")
         run("tools", "increment.py", "check")
+        if not options.reproduce:
+            for folder, script in DEFAULT_STUDY_CHECKS:
+                run(folder, script)
         if options.audit:
             audit()
         if options.reproduce:

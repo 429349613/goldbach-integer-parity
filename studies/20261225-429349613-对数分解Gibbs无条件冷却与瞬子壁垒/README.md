@@ -1,5 +1,7 @@
 # 对数分解 Gibbs 配分函数的无条件次常数冷却定理与非微扰瞬子壁垒
 
+> **[IP-37 勘误 · BUG-10](../../obstructions/20261225-lXiaoSel1-基线5702ae6六十四项实测勘误与回归验证.md)**　定理 C(2) 沿用 $2\le m\le N-2$。专题脚本第 3 组采用含端点 $1,N-1$ 的另一口径，第 2 组的 Parseval 检查为空。本文口径与系数的有限检验见 [IP-37 复算](../../tools/spectral/check_5702ae6_64bug_errata.py)。
+
 2026-12-25 · 作者：`429349613` · 独立复算脚本：[verify.py](verify.py)
 
 本专题针对活跃脑洞 [对数分解算术 Gibbs 配分函数与四幂单调性](../../notes/ideas/20261225-429349613-对数分解算术Gibbs配分函数与四幂单调性.md)（`g-gibbs-log-factorization-4alpha-monotonicity`），在完全无条件（零 $\zeta$-RH、零 Dirichlet GRH）下把高温冷却控制从原先 GRH 下的 $\alpha \ll \sqrt{\log\log\log N}/(\log\log N)^{3/2}$ 推进至**全部次常数温度 $\alpha = o(1)$**，同时在 Wright 热力学极限中精确刻画了奇偶差距的非微扰瞬子结构 $e^{4\gamma}\alpha^2 e^{-4/\alpha}$、比热 $2\ln 2$ 量子化与算术重整化群（RG）的 $\mathbb Z/2$-扭转不动点。全文经独立敌对反审逐行核验，补齐了 5 项必改补丁，并同步撤除了两项未能通过 $\zeta$-RH / GL(1) GRH 的正值伪替身尝试（`P1`/`P2`）。
@@ -55,9 +57,9 @@ $$\mathcal I(\alpha) := \frac{\Phi_N^{\mathrm{TRUE}}(\alpha) - \Phi_N^{w_-}(\alp
 
 ### 定理 C（Wright 极限 $2\ln 2$ 比热量子化与算术 RG 的 $\mathbb Z/2$-扭转不动点）
 1. **比热量子化（严格限定于 Wright 热力学极限，补丁 5）**：由热力学恒等式 $\frac{d}{d\alpha}\langle E\rangle_\alpha = -\mathrm{Var}_\alpha(E)$，在 Wright 极限下 $\int_0^\infty (\mathrm{Var}^{\mathrm{TRUE}}(\alpha) - \mathrm{Var}^{w_-}(\alpha))\,d\alpha = 2\ln 2$（等价于存在平衡哥猜对将基态能量从 $w_-$ 的 $2\ln 2$ 压到 $0$）。
-2. **精确算术 RG 流与 $\mathbb Z/2$-扭转不动点（对一切有限 $N$ 零误差成立）**：记 $\Phi_{N, p^k}(\alpha) := \sum_{p^k u + n = N,\; u \ge 1,\; n \ge 1} h_{1,\alpha}(u)h_{1,\alpha}(n)$，利用 $\sum_{p^a\|m} a = \sum_{p^k\mid m} 1$ 与完全积性，精确有
-   $$\Phi_N(\alpha)\langle E_N\rangle_\alpha = 2 \sum_{p^k < N} \log\!\left(\frac{\log N}{\log p}\right) h_{1,\alpha}(p)^k\,\Phi_{N, p^k}(\alpha).$$
-   因对一切奇数 $k$ 有 $w_-(p^k u, n) = w_+(u, n)$，故双分量 $(\Phi_N^{w_-}, \Phi_N^{w_+})$ 构成该算术 RG 方程的**精确 $\mathbb Z/2$-扭转不动点**；攻破此不动点等价于在 Type-II 尺度 $p \sim N^{1/2}$ 上控制 $\Phi_{N, p}(\alpha)$（$\alpha = \Theta(1)$）。
+2. **精确算术 RG 流与 $\mathbb Z/2$-扭转不动点（对一切有限 $N$ 零误差成立）**：记 $\Phi_{N, p^k}(\alpha) := \sum_{p^k u + n = N,\; u \ge 1,\; n \ge 2} h_{1,\alpha}(u)h_{1,\alpha}(n)$，利用 $\sum_{p^a\|m} a = \sum_{p^k\mid m} 1$ 与完全积性，精确有
+   $$\Phi_N(\alpha)\langle E_N\rangle_\alpha = 2 \sum_{p^k \le N-2} \log\!\left(\frac{\log N}{\log p}\right) h_{1,\alpha}(p)^k\,\Phi_{N, p^k}(\alpha).$$
+   因对一切奇数 $k$ 有 $w_-(p^k u, n) = w_+(u, n)$，故双分量 $(\Phi_N^{w_-}, \Phi_N^{w_+})$ 构成该算术 RG 方程的**精确 $\mathbb Z/2$-扭转不动点**。该分解本身没有估计 $\alpha = \Theta(1)$ 时 $p \sim N^{1/2}$ 的项，也没有排除其余尺度的贡献。
 
 ---
 
