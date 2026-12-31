@@ -69,6 +69,7 @@
 - IP-51：[固定偶数行列式引擎的多项式移植、Hecke 对应与高斯相位](20261228-429349613-固定偶数行列式引擎多项式移植与Hecke流形及高斯相位壁垒.md) · [标准库复算](../tools/spectral/check_engine5_poly_and_hecke_walls.py)
 - IP-52：[IP-19 七层观测的连续模型与有限行复核](20261230-lXiaoSel1-IP19七层观测的连续模型与有限行复核.md) · [标准库复算](../tools/spectral/check_ip19_seven_tier_and_four_lever.py)
 - IP-53：[第19至39轮跨范式观测边界与极端族标尺](20261230-lXiaoSel1-第19至39轮跨范式观测边界与极端族标尺.md) · [标准库复算](../tools/spectral/check_wave19_39_third_ring_walls.py)
+- [IP-52 七层零隙区间认证、LP 点权帽相变与 IP-53 互素轮 SDP、全局 Buchstab 及全素数 p-进 Hilbert 壁垒](20261231-mars102574-max-IP52七层区间认证与IP53互素轮SDP及Hilbert壁垒.md) · [有限证书](../certificates/finite/ip52_ip53_wheel_hilbert/check.py)
 
 ### 补充障碍稿（2026-12-27，lXiaoSel1）
 
