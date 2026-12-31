@@ -6,6 +6,7 @@
 - [IP-59　双粗糙核和积与四圈壁垒及重优化布尔洞 Reopt_z4 固件](20261231-429349613-双粗糙核和积四圈壁垒与重优化布尔洞Reopt固件.md) · [离线复算](../tools/spectral/check_ip58_60_wave6_8_algebraic_walls.py)
 - [IP-58　Frey 导子维数壁垒、虚拟迹分母 L 函数与 Kato–Lusztig/GSp_4 定理](20261231-429349613-Frey导子维数壁垒与虚拟迹分母L函数及KatoLusztig定理.md) · [离线复算](../tools/spectral/check_ip58_60_wave6_8_algebraic_walls.py)
 - [IP-57　顶导子负 Hilbert 核定理、次弧三相崩塌与单侧非对角门槛](20261231-429349613-顶导子负Hilbert核定理与次弧三相崩塌及单侧非对角门槛.md) · [离线复算](../tools/spectral/check_ip55_57_wave6_8_analytic_walls.py)
+- [IP-57 保相次弧 Vaughan 三通道闭合、Farey 顶倍频双对数常律、任意模回声矩阵与交叉矩自对偶壁垒](20261231-mars102574-max-IP57保相次弧Farey叠混与Vaughan三通道及自对偶壁垒.md) · [有限证书](../certificates/finite/ip57_minor_arc_farey_echo/check.py)
 - [IP-56　标记素数双层燃料壁垒、双异常和阻断与二步即返路径下界](20261231-429349613-标记素数双层燃料壁垒与双异常和阻断及即返路径下界.md) · [离线复算](../tools/spectral/check_ip55_57_wave6_8_analytic_walls.py)
 - [IP-55　预平方四点行列式、五类高秩谱互反与带号行列式 GRH 紧致基准及 v=1/7 探针](20261231-429349613-预平方四点行列式与五类高秩谱互反及带号行列式GRH紧致基准.md) · [离线复算](../tools/spectral/check_ip55_57_wave6_8_analytic_walls.py)
 - [IP-54　固定偶数局部观测边界与双线性估计](20261230-429349613-固定偶数局部观测边界与双线性估计.md) · [离线复算](../tools/spectral/check_ip54_boundaries.py) · [操作检查](../METHOD.md#forbidden_ops) · [数学依赖索引](../ledger/20261230-429349613-逐偶数正性与候选估计依赖索引.md)
