@@ -86,3 +86,4 @@
 - [门一至门三布尔环律极小极大与乘性不可约奇偶壁垒](20261227-lXiaoSel1-门一至三布尔环律极小极大与乘性不可约壁垒.md) · [标准库复算](../tools/models/check_lxiaosel1_r4_1_boolean_minimax_wall.py)
 - [SV-90 第四章突破 H>>L^2 l^{3/2} 短窗方差极限与布尔高阶矩 (f^2=f, L^4) 壁垒](20261227-lXiaoSel1-SV90第四章短窗方差极限与布尔高阶矩壁垒.md) · [标准库复算](../tools/spectral/check_lxiaosel1_r4_3_short_window_moment_wall.py)
 - [多移位素数条件非线性排斥 (e^-1/4 - 3/4)、模 Q 格平均谱等距与 k<=2/k=3 壁垒](20261227-lXiaoSel1-多移位素数条件非线性排斥与模Q谱等距壁垒.md) · [标准库复算](../tools/spectral/check_lxiaosel1_r4_4_multishift_repulsion_wall.py)
+- [SV-124 无 Siegel 零点二幂族二进小波壳层等距、IP-57 负 Hilbert 核与四族振幅幸存者壁垒](20261231-mars102574-max-SV124无Siegel二幂族二进小波等距与四族振幅幸存者壁垒.md) · [有限证书](../certificates/finite/sv124_2k_dyadic_hilbert/check.py)
