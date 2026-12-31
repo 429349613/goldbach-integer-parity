@@ -9,6 +9,7 @@
 - [IP-56　标记素数双层燃料壁垒、双异常和阻断与二步即返路径下界](20261231-429349613-标记素数双层燃料壁垒与双异常和阻断及即返路径下界.md) · [离线复算](../tools/spectral/check_ip55_57_wave6_8_analytic_walls.py)
 - [IP-55　预平方四点行列式、五类高秩谱互反与带号行列式 GRH 紧致基准及 v=1/7 探针](20261231-429349613-预平方四点行列式与五类高秩谱互反及带号行列式GRH紧致基准.md) · [离线复算](../tools/spectral/check_ip55_57_wave6_8_analytic_walls.py)
 - [IP-54　固定偶数局部观测边界与双线性估计](20261230-429349613-固定偶数局部观测边界与双线性估计.md) · [离线复算](../tools/spectral/check_ip54_boundaries.py) · [操作检查](../METHOD.md#forbidden_ops) · [数学依赖索引](../ledger/20261230-429349613-逐偶数正性与候选估计依赖索引.md)
+- [SV-122 带标记 (1113)–(1115) 顺序极限实锤勘误、奇偶盲 L^2 锐地板与一般剖面全局变分壁垒](20261231-mars102574-max-SV122带标记顺序极限勘误与奇偶盲地板及全局变分壁垒.md) · [标准库复算](../certificates/finite/sv122_marked_1115/check.py)
 
 - [IP-41　同 L-函数双生、连续非线性预测地板、Lock 13 结案与过渡壳奇偶守恒壁垒](20261226-429349613-同L函数双生与连续非线性预测地板及过渡壳奇偶守恒壁垒.md) · [标准库复算](../tools/spectral/check_iso_l_twin_and_transition_parity.py)
 - [非回溯谱与白化盒的两个有限反例](20261226-429349613-非回溯谱与白化盒判据的有限反例.md) · [标准库复算](../certificates/finite/ideas/check.py)
