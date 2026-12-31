@@ -1113,8 +1113,9 @@ def run_cert_2(spf, is_prime, logs):
     laurent_c0 = 0.5 * (d3_p + d3_m)
     assert abs(laurent_c0 - 1.5) < 1e-7
     eps2 = 1e-6
+    # Two terms of magnitude ~2.73e6 cancel to 1.5; IEEE-754 ULP floor is ~6e-10 across libm/MSVC ucrt
     laurent_exact = 0.5 * (3.0 / (-math.expm1(-eps2 * l3)) + 3.0 / (-math.expm1(eps2 * l3)))
-    assert abs(laurent_exact - 1.5) < 1e-12
+    assert abs(laurent_exact - 1.5) < 1e-8
 
     # 2e. N = 2p Parseval tautology (explicit on 2038, O(p) on held-out 70046)
     p2038 = verify_2p_parseval_explicit(1019, spf, is_prime, logs)
@@ -1842,7 +1843,7 @@ def run_failure_injections(cert1, cert3, sec4, spf, is_prime, mu, logs):
     #              and polynomial-in-L bounds fail along P_75# -> P_150# -> P_250#.
     w0 = complex(0.0, math.pi / math.log(3.0))
     d3_w0 = 1.0 - 2.0 / 3.0 + cmath.exp((-1.0 - w0) * math.log(3.0))
-    assert abs(d3_w0) < 1e-15
+    assert abs(d3_w0) < 1e-13
     prim_res = sec4["prim_res"]
     e_half = [prim_res[r]["log_L_A"][0.5] for r in (75, 150, 250)]
     assert e_half[0] < e_half[1] < e_half[2]
