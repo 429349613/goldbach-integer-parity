@@ -59,6 +59,7 @@
 
 - IP-42：[新增壁垒卡](20261227-nap-纯单参数二分之三墙与进位一级悬崖及二阶SDP与BV发散壁垒.md)，有限复算脚本按账本 refs 执行。
 - IP-43：[新增壁垒卡](20261226-nap-双边单侧五比四与Putinar及符号测度率一壁垒.md)，有限复算脚本按账本 refs 执行。
+- [超 GRH 双核更新率一解答、Machine-C 率一压降、IP-50 全 EH 纠偏与反射元组 Maynard–Tao 催化剂壁垒](20261231-mars102574-max-超GRH双核更新率一解与MachineC降率及反射元组壁垒.md) · [有限证书](../certificates/finite/eh_twokernel_putinar_mt/check.py)
 - IP-44：[新增壁垒卡](20261226-nap-Harman二型临界与VaughanL1及双向孪生分离壁垒.md)，有限复算脚本按账本 refs 执行。
 - IP-45：[新增壁垒卡](20261226-nap-Sarnak零熵子移位与BonnetMyers及Hankel壁垒.md)，有限复算脚本按账本 refs 执行。
 - IP-46：[新增壁垒卡](20261226-nap-Siegel零点悖论与FujiiGUE及双侧反常壁垒.md)，有限复算脚本按账本 refs 执行。
