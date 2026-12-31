@@ -8,6 +8,7 @@
 - [IP-57　顶导子负 Hilbert 核定理、次弧三相崩塌与单侧非对角门槛](20261231-429349613-顶导子负Hilbert核定理与次弧三相崩塌及单侧非对角门槛.md) · [离线复算](../tools/spectral/check_ip55_57_wave6_8_analytic_walls.py)
 - [IP-56　标记素数双层燃料壁垒、双异常和阻断与二步即返路径下界](20261231-429349613-标记素数双层燃料壁垒与双异常和阻断及即返路径下界.md) · [离线复算](../tools/spectral/check_ip55_57_wave6_8_analytic_walls.py)
 - [IP-55　预平方四点行列式、五类高秩谱互反与带号行列式 GRH 紧致基准及 v=1/7 探针](20261231-429349613-预平方四点行列式与五类高秩谱互反及带号行列式GRH紧致基准.md) · [离线复算](../tools/spectral/check_ip55_57_wave6_8_analytic_walls.py)
+- [IP-55 四点行列式双射、五类高秩互反零下降墙、零浮点带号基准与梳状导子锁壁垒](20261231-mars102574-max-IP55四点行列式五类高秩互反与带号基准及梳状锁壁垒.md) · [有限证书](../certificates/finite/ip55_4pt_det_highrank/check.py)
 - [IP-54　固定偶数局部观测边界与双线性估计](20261230-429349613-固定偶数局部观测边界与双线性估计.md) · [离线复算](../tools/spectral/check_ip54_boundaries.py) · [操作检查](../METHOD.md#forbidden_ops) · [数学依赖索引](../ledger/20261230-429349613-逐偶数正性与候选估计依赖索引.md)
 
 - [IP-41　同 L-函数双生、连续非线性预测地板、Lock 13 结案与过渡壳奇偶守恒壁垒](20261226-429349613-同L函数双生与连续非线性预测地板及过渡壳奇偶守恒壁垒.md) · [标准库复算](../tools/spectral/check_iso_l_twin_and_transition_parity.py)
