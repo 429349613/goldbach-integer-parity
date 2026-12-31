@@ -2,6 +2,7 @@
 
 每个反例都有条件。若要使用一条排除结论，先比对统计量、变量范围、归一化和允许的误差。改变这些条件时应重新检查反例。
 
+- [ZL-35 带号相位比模长悖论、GUE 零点移位壁垒、模 $N$ 磨光器反号与 $4\mid N$ 顶壳根号不变性](20261231-mars102574-max-ZL35带号相位比模长悖论与GUE移位及磨光器顶壳壁垒.md) · [有限证书](../certificates/finite/zl35_phase_gue_wall/check.py)
 - [IP-60　布尔乘法独立相变阈值、T3-IP14/Cascade-IP14 固件与钉死非正性二分法](20261231-429349613-布尔乘法独立相变阈值与IP14修补反例及钉死非正性二分法.md) · [离线复算](../tools/spectral/check_ip58_60_wave6_8_algebraic_walls.py)
 - [IP-59　双粗糙核和积与四圈壁垒及重优化布尔洞 Reopt_z4 固件](20261231-429349613-双粗糙核和积四圈壁垒与重优化布尔洞Reopt固件.md) · [离线复算](../tools/spectral/check_ip58_60_wave6_8_algebraic_walls.py)
 - [IP-58　Frey 导子维数壁垒、虚拟迹分母 L 函数与 Kato–Lusztig/GSp_4 定理](20261231-429349613-Frey导子维数壁垒与虚拟迹分母L函数及KatoLusztig定理.md) · [离线复算](../tools/spectral/check_ip58_60_wave6_8_algebraic_walls.py)
