@@ -86,3 +86,4 @@
 - [门一至门三布尔环律极小极大与乘性不可约奇偶壁垒](20261227-lXiaoSel1-门一至三布尔环律极小极大与乘性不可约壁垒.md) · [标准库复算](../tools/models/check_lxiaosel1_r4_1_boolean_minimax_wall.py)
 - [SV-90 第四章突破 H>>L^2 l^{3/2} 短窗方差极限与布尔高阶矩 (f^2=f, L^4) 壁垒](20261227-lXiaoSel1-SV90第四章短窗方差极限与布尔高阶矩壁垒.md) · [标准库复算](../tools/spectral/check_lxiaosel1_r4_3_short_window_moment_wall.py)
 - [多移位素数条件非线性排斥 (e^-1/4 - 3/4)、模 Q 格平均谱等距与 k<=2/k=3 壁垒](20261227-lXiaoSel1-多移位素数条件非线性排斥与模Q谱等距壁垒.md) · [标准库复算](../tools/spectral/check_lxiaosel1_r4_4_multishift_repulsion_wall.py)
+- [IP-59 与 IP-60 布尔重优化、反射轨道容量充要定理、乘法 Sidon 条件边界与超立方体回溯精化](20261231-mars102574-max-IP59与IP60布尔重优化反射容量Sidon条件与超立方体精化.md) · [有限证书](../certificates/finite/ip59_ip60_boolean_reopt/check.py)
