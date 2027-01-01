@@ -1,0 +1,19 @@
+{
+  "date": "2027-01-01",
+  "who": "nap",
+  "id": "hexagon:2612.10255@v1",
+  "url": "https://hexagonmath.org/abs/2612.10255v1",
+  "aliases": {},
+  "authors": "Ziming Wang",
+  "title": "Prime pairs in convex cocompact orbits of large critical exponent",
+  "published": "2026-12-28",
+  "depth": "reproduced",
+  "card": "references/20270101-nap-薄轨道素数对261210255原文核查与固定中心移植.md",
+  "scope": "逐行核查 19 页 v1 TeX 源码（delta >= 1 - 4e-7），证明全参 v1 天花板 sigma*=1/54 与 Collatz-Wielandt 界 delta_309 < 0.998 < delta_310，独立验证固定中心坍塌。",
+  "delta": "二维轨道无需 Patterson-Sullivan 即可破奇偶，但切到固定和 c+d=N 时单坐标傅里叶引擎 100% 坍塌（对抗比恒等于 1）。",
+  "impact": {
+    "general": "证固定偶数切片坍塌（1,459 矩阵最大正解数=1）与带状相变 theta > 1 - 2*eta_F。"
+  },
+  "event": "entry",
+  "previous": null
+}

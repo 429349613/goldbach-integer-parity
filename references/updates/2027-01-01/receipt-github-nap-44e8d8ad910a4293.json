@@ -1,0 +1,10 @@
+{
+  "date": "2027-01-01",
+  "hits": [
+    "github:openai/math@a2bbc6fd79ca59f967fa6599169d1e688ca75185"
+  ],
+  "outcome": "found",
+  "query": "2026-12-31 至 2027-01-01 核查 openai/math PR #12 广义 RH 与拉马努金源码语义",
+  "site": "github",
+  "who": "nap"
+}

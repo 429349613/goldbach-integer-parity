@@ -1,0 +1,19 @@
+{
+  "date": "2027-01-01",
+  "who": "nap",
+  "id": "github:openai/math@a2bbc6fd79ca59f967fa6599169d1e688ca75185",
+  "url": "https://github.com/openai/math/pull/12",
+  "aliases": {},
+  "authors": "OpenAI Math",
+  "title": "The Arithmetic Tensor Curve Paper VII: Grand RH, Generalized Ramanujan, and Selberg 1/4 (PR #12)",
+  "published": "2026-12-31",
+  "depth": "statement",
+  "card": "references/20270101-nap-OpenAI广义RH与拉马努金PR12源码语义核查.md",
+  "scope": "核查挑战声明、24 项 Atlas.Sound、6 份 nanoda 配置、47 个核心 Lean 文件及 Paper VII §§2-46；尚未独立全量重放 comparator+nanoda，整体按 [C] 标记。",
+  "delta": "挑战声明为真实经典存在性陈述（无空真陷阱），但即使全秩 GL_n Grand RH 与拉马努金/Selberg 1/4 成立仍不解决固定偶数 1+1。",
+  "impact": {
+    "SV-124": "给出条件 1+1 影响图谱并明确 mu^2 chi_q 非自守且 w_-/Atom I-II 仍未破。"
+  },
+  "event": "entry",
+  "previous": null
+}

@@ -1,0 +1,19 @@
+{
+  "date": "2027-01-01",
+  "who": "nap",
+  "id": "arxiv:2612.48721@v1",
+  "url": "https://arxiv.org/abs/2612.48721v1",
+  "aliases": {},
+  "authors": "Yujiao Jiang, Yuk-Kam Lau, Ziyang Tang",
+  "title": "The quadratic large sieve on dyadic intervals",
+  "published": "2026-12-31",
+  "depth": "reproduced",
+  "card": "references/20270101-nap-JiangLauTang无ε二次大筛原文核查与变分压紧.md",
+  "scope": "逐行核查全部 1,073 行 TeX 与 Lemma 2.2-2.4、Section 3-4，独立复算常数并压紧至 7.998843 < 8.00，同时证伪固定偶数移位与四次 C_4<=144。",
+  "delta": "消除 Heath-Brown 二次大筛中的 (MN)^eps 损失并压至常数 < 8.00；移植函数域得 10 行精确常数 1 大筛；对固定偶数 1+1 存在四重结构障碍。",
+  "impact": {
+    "general": "提供无 eps 二次大筛工具（整数 < 8.00、函数域常数 1），并证固定偶数移位存在四重障碍与 r>=3 极点反演障碍。"
+  },
+  "event": "entry",
+  "previous": null
+}

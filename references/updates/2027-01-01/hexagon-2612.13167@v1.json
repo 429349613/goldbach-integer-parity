@@ -1,0 +1,19 @@
+{
+  "date": "2027-01-01",
+  "who": "nap",
+  "id": "hexagon:2612.13167@v1",
+  "url": "https://hexagonmath.org/abs/2612.13167v1",
+  "aliases": {},
+  "authors": "M. Wronski",
+  "title": "Coupled sieve weights for the binary Goldbach exceptional set",
+  "published": "2026-12-31",
+  "depth": "reproduced",
+  "card": "references/20270101-nap-Wronski哥德巴赫例外集14比125独立复算核查.md",
+  "scope": "离线拆包审计全 86 文件与 877,576 行数据表，独立复算 Lemma 7.1 围道留数、L.31.54 与 k=2,3,8 重求积（含 230 格 34,589 单形 7D 包络）；新谱证明无 Lean 且待审故标 [C]。",
+  "delta": "E(Y) << Y^(14/125) 未检出致命漏洞，核裕度夹逼至 [5.3086e-5, 5.3096e-5]；证明 Selberg 1/4 在 14/125 处精确零增益及固定偶数双线性奇偶墙。",
+  "impact": {
+    "general": "确立 Selberg 1/4 在 14/125 零增益与固定偶数 |A|=1 的双线性奇偶墙及 Dickman 36,895x 超指数衰减。"
+  },
+  "event": "entry",
+  "previous": null
+}
