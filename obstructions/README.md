@@ -86,3 +86,7 @@
 - [门一至门三布尔环律极小极大与乘性不可约奇偶壁垒](20261227-lXiaoSel1-门一至三布尔环律极小极大与乘性不可约壁垒.md) · [标准库复算](../tools/models/check_lxiaosel1_r4_1_boolean_minimax_wall.py)
 - [SV-90 第四章突破 H>>L^2 l^{3/2} 短窗方差极限与布尔高阶矩 (f^2=f, L^4) 壁垒](20261227-lXiaoSel1-SV90第四章短窗方差极限与布尔高阶矩壁垒.md) · [标准库复算](../tools/spectral/check_lxiaosel1_r4_3_short_window_moment_wall.py)
 - [多移位素数条件非线性排斥 (e^-1/4 - 3/4)、模 Q 格平均谱等距与 k<=2/k=3 壁垒](20261227-lXiaoSel1-多移位素数条件非线性排斥与模Q谱等距壁垒.md) · [标准库复算](../tools/spectral/check_lxiaosel1_r4_4_multishift_repulsion_wall.py)
+
+### 2027-01-02 非筛机制四重结构障碍稿（nap）
+
+- [垂直 Sato–Tate 双路锁、仿射图沮丧、$\mathrm{GL}_2$ 谱因子化与粗糙乘性能量壁垒](20270102-nap-垂直SatoTate双路锁与仿射图沮丧及GL2谱因子化与粗糙能量壁垒.md) · [伴随专题与复算](../studies/20270102-nap-垂直SatoTate四阶矩与哥德巴赫仿射链及GL2谱互反与粗糙乘性能量/verify.py)
