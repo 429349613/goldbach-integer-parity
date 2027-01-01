@@ -1,0 +1,19 @@
+{
+  "date": "2027-01-02",
+  "who": "nap",
+  "id": "arxiv:2612.50095@v1",
+  "url": "https://arxiv.org/abs/2612.50095v1",
+  "aliases": {},
+  "authors": "Tingting Hu, Qi Liu",
+  "title": "What Can Banach Space Geometry Tell Us about the Goldbach Problem?",
+  "published": "2026-12-31",
+  "depth": "reproduced",
+  "card": "references/20270102-nap-HuLiu巴拿赫空间哥德巴赫几何261250095原文核查.md",
+  "scope": "直读 LaTeX 源码并逐定理离线复算 Theorem 1.1、Corollary 2.9、Theorem 2.10 及 Theorems 2.11-2.13。",
+  "delta": "确认全文对固定偶数 1+1 为 PARITY_BLIND：Theorem 1.1 与 Corollary 2.9 为集合重叠/全模奇特征正交同义重述，Theorem 2.10（d_+<=0.62 rho_N）在吸收至 Y~ 且 K_N(1)=o(M_N^o) 时被 w_- 锁死于 [0.62343, 0.66050] > 0.62。",
+  "impact": {
+    "general": "界定巴拿赫空间几何重述在逐偶数 1+1 上的奇偶边界，未新增可穿透 w_- 的算术机制。"
+  },
+  "event": "entry",
+  "previous": null
+}
