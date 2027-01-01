@@ -1,0 +1,19 @@
+{
+  "date": "2027-01-01",
+  "who": "nap",
+  "id": "hexagon:2612.10127@v1",
+  "url": "https://hexagonmath.org/abs/2612.10127v1",
+  "aliases": {},
+  "authors": "Brice Pouly",
+  "title": "Primes in arbitrary residue classes for forty-nine per cent of the moduli",
+  "published": "2026-12-28",
+  "depth": "reproduced",
+  "card": "references/20270101-nap-Pouly总变差奇偶律与49任意类BV复算核查.md",
+  "scope": "核查全部 31 条 sizes/joining 不等式与 7 项积分包络，独立拐点切分 GL8（0.49094175）与纯整数零缺口证书（>= 0.49044471 > 0.49）；标明 96.78% 依赖未审 [Div]。",
+  "delta": "内部计算与任意类 BV 结构无误，但对固定偶数 1+1 筛法超额 delta_0=1e-8 被 [Dil] 的 1/514 压制 194,553 倍且不破 w_-。",
+  "impact": {
+    "general": "给出 49% 任意类 BV 纯整数零缺口复算证书，并量化其对固定偶数 1+1 的 194,553x 压制界。"
+  },
+  "event": "entry",
+  "previous": null
+}

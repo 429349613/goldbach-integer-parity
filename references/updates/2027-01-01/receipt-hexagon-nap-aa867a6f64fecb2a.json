@@ -1,0 +1,13 @@
+{
+  "date": "2027-01-01",
+  "hits": [
+    "hexagon:2612.13167@v1",
+    "hexagon:2612.10255@v1",
+    "hexagon:2612.09989@v2",
+    "hexagon:2612.10127@v1"
+  ],
+  "outcome": "found",
+  "query": "2026-12-28 至 2027-01-01 核查 Wroński 2612.13167v1、Wang 2612.10255v1、Pouly 2612.09989v2 与 2612.10127v1",
+  "site": "hexagon",
+  "who": "nap"
+}

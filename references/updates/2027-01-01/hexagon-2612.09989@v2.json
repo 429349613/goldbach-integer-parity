@@ -1,0 +1,19 @@
+{
+  "date": "2027-01-01",
+  "who": "nap",
+  "id": "hexagon:2612.09989@v2",
+  "url": "https://hexagonmath.org/abs/2612.09989v2",
+  "aliases": {},
+  "authors": "Brice Pouly",
+  "title": "Small prime factors and parity at a prescribed sieve level",
+  "published": "2026-12-28",
+  "depth": "reproduced",
+  "card": "references/20270101-nap-Pouly总变差奇偶律与49任意类BV复算核查.md",
+  "scope": "核查全套 TeX 模块，160 位 Decimal 验证 Hessian Dickman 幂恒等式，精确有理数验证 F_N(n)=n(N-n) 反射移植与修补后的三区 L-对偶相图。",
+  "delta": "内部证明严谨；在素数阶乘 P_r# 上 eq:higher 爆破 824.63x 且不触及 0-GB 或 Reopt_z4；与超 GRH 裂隙处于相反参数角落。",
+  "impact": {
+    "SV-110": "建立精确 L <-> L/(L-1) 自对偶与三区相图，证不能直接闭合超 GRH 裂隙或打破 Reopt_z4。"
+  },
+  "event": "entry",
+  "previous": null
+}
