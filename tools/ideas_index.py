@@ -30,6 +30,7 @@ END_MARKER = "<!-- AUTO-INDEX:END -->"
 
 GID_DEF = re.compile(rf"^关联编号\s+`({GID_PATTERN})`\s*$", re.M)
 GID_REF = re.compile(rf"`({GID_PATTERN})`")
+RETIRED_ROW = re.compile(rf'^\| <a id="({GID_PATTERN})"></a>`\1` \| `[^`/\\|]+\.md` \|$')
 IGNORED_GID_TERMS = {"g-id"}
 FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 META_RE = {
@@ -134,7 +135,7 @@ def parse_idea(path: Path, require_meta: bool):
     if gid:
         refs.discard(gid)
 
-    return {
+    row = {
         "path": path.relative_to(ROOT).as_posix(),
         "name": path.name,
         "date": date_str,
@@ -148,6 +149,18 @@ def parse_idea(path: Path, require_meta: bool):
         "script": meta.get("script"),
         "gid_refs": sorted(refs),
     }
+    if not require_meta:
+        # Only explicit rows in archive prose can reserve retired IDs.
+        retired = []
+        for line in prose.splitlines():
+            if line.startswith('| <a id="g-'):
+                match = RETIRED_ROW.fullmatch(line)
+                if not match:
+                    raise ValueError(f"{path.name}: 退役编号、锚点或原文件名格式错误：{line}")
+                retired.append(match[1])
+        row["retired_gids"] = retired
+        row["gid_refs"] = sorted(refs.difference(retired))
+    return row
 
 
 def scan():
@@ -156,16 +169,20 @@ def scan():
     return active, archived
 
 
+def archived_idea_count(archived):
+    """Count individual ideas, including those indexed in a retained wave report."""
+    return sum(bool(r["gid"]) + len(r.get("retired_gids", ())) for r in archived)
+
+
 def validate():
     active, archived = scan()
     defined = {}
     for row in (*active, *archived):
-        gid = row["gid"]
-        if not gid:
-            continue
-        if gid in defined:
-            raise ValueError(f"重复关联编号 {gid}: {defined[gid]} 与 {row['path']}")
-        defined[gid] = row["path"]
+        gids = [row["gid"]] if row["gid"] else []
+        for gid in gids + row.get("retired_gids", []):
+            if gid in defined:
+                raise ValueError(f"重复关联编号 {gid}: {defined[gid]} 与 {row['path']}")
+            defined[gid] = row["path"]
 
     dangling = []
     for row in (*active, *archived):
@@ -194,7 +211,7 @@ def render_index_block(active, archived):
         f"当前活跃 **{len(active)}** 篇（`open` {by_status['open']} · `adopted` {by_status['adopted']} · "
         f"`parked` {by_status['parked']} · `killed` {by_status['killed']}；"
         f"`A` 层 {by_tier['A']} · `B` 层 {by_tier['B']} · `C` 层 {by_tier['C']}），"
-        f"历史耦合矩阵归档 **{len([r for r in archived if r['gid']])}** 篇（见 [archive/README.md](archive/README.md)）。"
+        f"[历史归档](archive/README.md)登记 **{archived_idea_count(archived)}** 个编号。"
     )
     rows = sorted(
         active,
@@ -240,7 +257,7 @@ def build_readme():
     block = render_index_block(active, archived)
     updated = readme_text.replace(current, block, 1)
     README_PATH.write_text(updated, encoding="utf-8", newline="\n")
-    return len(active), len([r for r in archived if r["gid"]])
+    return len(active), archived_idea_count(archived)
 
 
 def main():
@@ -262,11 +279,11 @@ def main():
     try:
         if args.command == "build":
             n_act, n_arch = build_readme()
-            print(f"已更新 notes/ideas/README.md：活跃 {n_act} 篇，归档 {n_arch} 篇。")
+            print(f"已更新 notes/ideas/README.md：活跃 {n_act} 篇，归档编号 {n_arch} 个。")
         elif args.command == "check":
             active, archived = validate()
-            arch_ideas = sum(1 for r in archived if r["gid"])
-            print(f"脑洞索引检查通过：活跃 {len(active)} 篇，归档 {arch_ideas} 篇，关联编号无重复无悬空。")
+            arch_ideas = archived_idea_count(archived)
+            print(f"脑洞索引检查通过：活跃 {len(active)} 篇，归档编号 {arch_ideas} 个，关联编号无重复无悬空。")
         elif args.command == "stats":
             active, archived = scan()
             open_by_author = Counter(r["author"] for r in active if r["status"] == "open")
@@ -277,7 +294,7 @@ def main():
             ]
             data = {
                 "active": len(active),
-                "archived_ideas": sum(1 for r in archived if r["gid"]),
+                "archived_ideas": archived_idea_count(archived),
                 "by_status": dict(Counter(r["status"] for r in active)),
                 "by_tier": dict(Counter(r["tier"] for r in active)),
                 "open_by_author": dict(open_by_author),
@@ -286,7 +303,7 @@ def main():
             if args.json:
                 print(json.dumps(data, ensure_ascii=False, indent=2))
             else:
-                print(f"活跃脑洞 {data['active']} 篇，归档 {data['archived_ideas']} 篇")
+                print(f"活跃脑洞 {data['active']} 篇，归档编号 {data['archived_ideas']} 个")
                 print("状态：", data["by_status"])
                 print("层级：", data["by_tier"])
                 print("各作者 open 数量：", data["open_by_author"])

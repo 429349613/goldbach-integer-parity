@@ -212,7 +212,7 @@ def audit():
     print(f"Studies total: {len(study_dirs)}, unindexed in ledger/records.jsonl: {len(unindexed)}", flush=True)
     for sd in unindexed:
         print(f"  [unindexed study] studies/{sd}", flush=True)
-    print(f"Ideas active: {len(active)}, archived: {sum(1 for r in archived if r['gid'])}", flush=True)
+    print(f"Ideas active: {len(active)}, archived: {ideas_index.archived_idea_count(archived)}", flush=True)
     print(f"Open ideas by author: {dict(sorted(open_by_author.items()))}", flush=True)
     for author, count in wip_over:
         print(f"  [WIP advisory] {author}: {count} open ideas (soft limit {ideas_index.WIP_SOFT_LIMIT})", flush=True)
