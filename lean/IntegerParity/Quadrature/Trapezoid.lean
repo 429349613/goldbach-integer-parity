@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Tactic.Linarith
 
 open Finset
 

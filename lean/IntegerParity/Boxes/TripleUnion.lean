@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Basic.Real.Basic
+import Mathlib.Data.Nat.Totient
+import Mathlib.Tactic.Linarith
 
 open Finset
 

@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Algebra.Ring.Divisibility.Basic
+import Mathlib.Data.Nat.ModEq
+import Mathlib.Data.Nat.Prime.Defs
 
 namespace Goldbach.PrimeRowMultiplier
 

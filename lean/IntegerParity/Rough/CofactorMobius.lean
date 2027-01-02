@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 
 open Finset ArithmeticFunction
 open scoped BigOperators Classical

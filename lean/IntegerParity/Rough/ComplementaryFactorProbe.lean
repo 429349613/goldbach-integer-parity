@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Linarith
 
 namespace RoughComplementaryProbe
 

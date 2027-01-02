@@ -1,6 +1,7 @@
 name = "integer_parity"
 version = "0.1.0"
-defaultTargets = ["IntegerParity"]
+defaultTargets = ["IntegerParityCore", "IntegerParity", "NapIntegerParity"]
+allowNonModules = true
 
 [[require]]
 name = "mathlib"
@@ -9,3 +10,10 @@ rev = "v4.36.0"
 
 [[lean_lib]]
 name = "IntegerParity"
+
+[[lean_lib]]
+name = "IntegerParityCore"
+
+[[lean_lib]]
+name = "NapIntegerParity"
+srcDir = "nap"

@@ -1,4 +1,8 @@
-import Mathlib
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Basic.Real.Basic
+import Mathlib.Data.Nat.Factorization.Defs
+import Mathlib.NumberTheory.Divisors
+import Mathlib.Tactic.Linarith
 
 open Finset BigOperators
 

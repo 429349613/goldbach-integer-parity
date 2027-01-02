@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 namespace RoughFifthHalfDivisor
 

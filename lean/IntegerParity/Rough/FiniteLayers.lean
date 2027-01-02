@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.NumberTheory.ArithmeticFunction.Liouville
+import Mathlib.Tactic.IntervalCases
 
 open Finset ArithmeticFunction
 open scoped BigOperators
