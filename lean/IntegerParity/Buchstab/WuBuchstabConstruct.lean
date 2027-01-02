@@ -1,4 +1,5 @@
 import IntegerParity.Buchstab.WuBuchstabData
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 open MeasureTheory Set Filter
 namespace WuKernel

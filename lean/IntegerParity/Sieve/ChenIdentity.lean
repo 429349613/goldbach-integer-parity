@@ -1,4 +1,8 @@
-import Mathlib
+import Mathlib.Basic.Real.Basic
+import Mathlib.Data.Nat.Factorization.Defs
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
 
 namespace ChenIdentity
 

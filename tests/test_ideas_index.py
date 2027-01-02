@@ -11,6 +11,30 @@ from tools import archive_rules, ideas_index
 
 
 class IdeasIndexTests(unittest.TestCase):
+    def test_archived_report_reserves_only_explicit_ids(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            archive = root / "notes" / "ideas" / "archive"
+            archive.mkdir(parents=True)
+            report = archive / "20261225-alice-汇总.md"
+            readme = archive.parent / "README.md"
+            readme.write_text("<!-- AUTO-INDEX:START -->\n<!-- AUTO-INDEX:END -->\n", encoding="utf-8")
+            row = '| <a id="g-old"></a>`g-old` | `20261224-alice-原稿.md` |\n'
+            with patch.multiple(ideas_index, ROOT=root, IDEAS_DIR=archive.parent,
+                                ARCHIVE_DIR=archive, README_PATH=readme):
+                report.write_text("正文引用 `g-old`\n" + row, encoding="utf-8")
+                self.assertEqual(ideas_index.build_readme(), (0, 1))
+                ideas_index.validate()
+                report.write_text(row + row, encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "重复关联编号"):
+                    ideas_index.validate()
+                report.write_text(row.replace('id="g-old"', 'id="g-other"'), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "退役编号"):
+                    ideas_index.validate()
+                report.write_text("正文引用 `g-old`\n~~~\n" + row + "~~~\n", encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "悬空"):
+                    ideas_index.validate()
+
     def test_live_repository_passes(self):
         active, archived = ideas_index.validate()
         self.assertGreater(len(active), 0)

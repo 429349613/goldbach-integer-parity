@@ -1,4 +1,7 @@
-import Mathlib
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Nat.PrimeFin
+import Mathlib.Order.Interval.Finset.Nat
 
 open Finset
 open scoped BigOperators

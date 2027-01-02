@@ -1,4 +1,7 @@
-import Mathlib
+import Mathlib.Analysis.Convex.Function
+import Mathlib.Basic.Real.Basic
+import Mathlib.Data.Nat.Prime.Defs
+import Mathlib.Tactic.Linarith
 
 open Finset
 

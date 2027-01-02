@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 open Filter Real
 open scoped Topology Asymptotics

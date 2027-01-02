@@ -54,6 +54,6 @@ python -B -X utf8 verify.py --audit
 python -B -X utf8 verify.py --reproduce
 ~~~
 
-[有限证书目录](certificates/finite/README.md)列出各项适用范围。`--finite-only` 只跑这些标准库入口，`--reproduce` 还运行单元测试和专题复算。Lean 主包与伴随包按[编译及公理审查说明](lean/README.md)分别验证。
+[有限证书目录](certificates/finite/README.md)列出各项适用范围。`--finite-only` 只跑这些标准库入口，`--reproduce` 还运行单元测试和专题复算。Lean 主包与伴随包按[编译及公理审查说明](lean/README.md)统一验证。
 
-检索与查重默认跳过 `notes/ideas/archive/` 历史耦合矩阵归档，需要全库检索时加 `--include-archive`。更多说明见[项目指引](AGENTS.md)和[研究技能](.agents/skills/integer-goldbach-parity/SKILL.md)。
+检索与查重默认跳过历史耦合矩阵归档。加 `--include-archive` 可查波次记录和编号表，282 篇原稿的全文检索方法见[回查原稿](notes/ideas/archive/README.md#回查原稿)。更多说明见[项目指引](AGENTS.md)和[研究技能](.agents/skills/integer-goldbach-parity/SKILL.md)。

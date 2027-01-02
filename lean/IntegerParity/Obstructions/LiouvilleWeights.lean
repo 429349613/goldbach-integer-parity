@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.NumberTheory.ArithmeticFunction.Liouville
+import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 
 open Finset ArithmeticFunction Filter
 

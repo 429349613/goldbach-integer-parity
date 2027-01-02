@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 open MeasureTheory Set
 namespace WuKernel
 noncomputable section

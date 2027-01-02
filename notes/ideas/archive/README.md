@@ -1,11 +1,18 @@
-# 脑洞库历史归档（有限耦合矩阵探索批次）
+# 有限耦合矩阵探索归档
 
-本目录完整保留 2026-12-24 至 2026-12-25 期间 `mars102574-max` 围绕统一有限粗糙耦合矩阵模型 $C_N^{(1/k)}$（状态空间 $\{P, P_{2,0}, \dots, P_{2,K-1}, H\}$）开展的 282 篇跨学科探索笔记及[完整波次发版归档](20261225-mars102574-max-脑洞波次发版归档.md)。
+2026-12-24 至 12-25，`mars102574-max` 围绕固定有限耦合矩阵 $C_N^{(1/k)}$ 留下 282 篇探索原稿。这个目录保留[24 条波次记录](20261225-mars102574-max-脑洞波次发版归档.md)及其[编号和原文件名对照](20261225-mars102574-max-脑洞波次发版归档.md#退役编号与原文件名)。原稿均未被研究总账直接引用。
 
-## 为什么与活跃脑洞库分流
+共同的适用范围与反例见[有限耦合矩阵模型的统一零素数伪装边界](../../../obstructions/20261225-429349613-有限耦合矩阵模型的统一零素数伪装边界.md)。原稿中的仓外数值表未随附独立复算脚本，不能据此推断逐偶数正性。
 
-1. **避免淹没日常检索与开题查重**：这些条目共享同一有限耦合矩阵框架与高频术语，曾占全仓 Markdown 字节近半。分流后，`research.py search` 与 `research.py prior` 默认只索引活跃目录，按需加 `--include-archive` 即可全量检索本目录。
-2. **共同边界已沉淀为统一反例卡**：这批实验在红方对抗下反复暴露出同一组零素数伪装边界（无标度 LP `Q_PAR` / `Q_WMIN`、双参数保边际混合 `M_3pt^MP`、块可聚合全秩 `Q_LUMP_H_FULLRANK`、有限离散 `0/1 M_exact` 及 $\Pi_{00}=0$ 同义重述）。其共性障碍已浓缩为[有限耦合矩阵模型的统一零素数伪装边界](../../../obstructions/20261225-429349613-有限耦合矩阵模型的统一零素数伪装边界.md)。
-3. **无可复算代码归档**：该批条目正文所列数值表多在仓外运行，未附带入仓的独立 `.py` 复算脚本，不纳入 `verify.py --reproduce` 覆盖范围。
+## 回查原稿
 
-若后续从本目录中提取出针对真素数支撑的独立算术估计（且附带可运行复算脚本与明确未证行），可将其补齐四行元数据后移回活跃[脑洞库](../README.md)或直接立项进入[研究成果](../../../studies/README.md)。历史旧路径均可经 `python -I -B research.py locate <旧路径>` 回溯。
+原稿保存在附注标签 `archive/ideas-wave-20261225`，对应提交 `30e7c60c1b834d1188c87f104fd3012ba7f8ee49`。在仓库根目录运行以下命令即可列出文件、按编号定位并查看一篇原稿。若本机没有标签，可用上述提交号代替标签。
+
+~~~sh
+git -c core.quotepath=false ls-tree -r --name-only archive/ideas-wave-20261225 -- notes/ideas/archive/
+git -c core.quotepath=false grep -l -F '关联编号 `g-padic-kummer-carry-mahler`' archive/ideas-wave-20261225 -- notes/ideas/archive/
+git show 'archive/ideas-wave-20261225:notes/ideas/archive/20261224-mars102574-max-多倍库默尔进位赋值与p进马勒反射对合刚性.md'
+git show archive/ideas-wave-20261225:ledger/renames.tsv
+~~~
+
+`research.py search` 和 `research.py prior` 默认跳过本目录。加 `--include-archive` 可查工作树内的波次记录与编号表。检索原稿全文请在上面的 `git grep` 命令中换用所需关键词。当前路径迁移表只登记工作树中仍存在的目标。
